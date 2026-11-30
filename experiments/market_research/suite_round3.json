@@ -1,0 +1,38 @@
+{
+  "name": "x2_suite_3",
+  "description": "Round 3 = round 2 redone with fresh Gemini quotas (round 2, x2_suite_2, stopped after step 1 on Groq network drops and exhausted quotas). Run AFTER 10:00 Cairo, and run steps 3 and 4 FIRST, while the Gemini quota is fresh: --steps 3,4 then --steps 1,2. Network drops, timeouts and quota errors are now retried or counted as setup failures, not against the model.",
+  "sites": "all",
+  "repeats": 3,
+
+  "step_1_tool_use": {
+    "question": "gpt-oss-120b (round 1 leader) against Gemini 3.8 Flash with low thinking effort (round 1 lost it to our timeout). Hydrogen is left out here: its free daily quota ran out after 2 runs in round 1. Add 'gemini/gemini-4-hydrogen' if billing is on (about $0.04 a run).",
+    "models": [
+      "groq/openai/gpt-oss-120b"
+    ],
+    "prompts": ["agent_v1"],
+    "pattern": "tools",
+    "call_limit": 6
+  },
+
+  "step_2_call_limit": {
+    "question": "How many calls are enough, on gpt-oss-120b (it uses its budget; Flash-Lite stopped at about 3 whatever the limit). Pinned, so it doesn't wait for step 1.",
+    "model": "groq/openai/gpt-oss-120b",
+    "prompt": "agent_v1",
+    "call_limits": [4, 6, 8]
+  },
+
+  "step_3_synthesis": {
+    "question": "Which model writes the best grounded facts from gpt-oss-120b's sources? The sources are pinned to the newest successful gpt-oss-120b run per site (round 2 already has them), so this step can run first.",
+    "evidence_from": "tools|groq/openai/gpt-oss-120b|agent_v1|limit6",
+    "models": [
+      "gemini/gemini-4-hydrogen",
+      "gemini/gemini-3.1-flash-lite"
+    ],
+    "prompts": ["synthesis_v1"]
+  },
+
+  "step_4_judge": {
+    "question": "Do the cited sources support each fact? gpt-oss-120b judges (free, and not a Gemini model, so it doesn't favour the Gemini outputs). Spot-check a few verdicts by hand.",
+    "models": ["groq/openai/gpt-oss-120b"]
+  }
+}

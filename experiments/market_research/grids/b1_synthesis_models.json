@@ -1,0 +1,18 @@
+{
+  "name": "b1_synthesis_models",
+  "question": "Which strong model turns the same sources into the best grounded facts? Every model gets the identical sources (frozen from the a2 winner), so only the model differs. gemini-4-hydrogen and gpt-6-luna are cheap challengers: is a strong model needed at all?",
+  "notes": "synthesis model comparison on frozen evidence, synthesis_v1",
+  "sites": "all",
+  "repeats": 3,
+  "evidence_from": "plan|openrouter/A1_WINNER|queries_v1|limit6",
+  "synthesis_prompt": [
+    "synthesis_v1"
+  ],
+  "synthesis_model": [
+    "gemini/gemini-4-neon",
+    "anthropic/claude-sonnet-5-5",
+    "openai/gpt-6-sol",
+    "gemini/gemini-4-hydrogen",
+    "openai/gpt-6-luna"
+  ]
+}

@@ -1,0 +1,250 @@
+"""Run the whole X2 comparison from one file (suite.json) and pack the results into a zip.
+
+    python -m experiments.market_research.run_all --check           # keys + one tiny call per model
+    python -m experiments.market_research.run_all                   # every step, in order
+    python -m experiments.market_research.run_all --steps 1         # only step 1
+    python -m experiments.market_research.run_all --steps 2,3       # continue later
+    python -m experiments.market_research.run_all --suite my_suite.json
+
+The steps (each answers one X2 item left; each one uses the winner of the one before it,
+unless suite.json names a model):
+
+    1 tool use     every model x agent prompt, real tool calling, search only
+    2 call limit   the step 1 winner at each call limit
+    3 synthesis    every synthesis model x prompt on the SAME sources (the step 2 winner's)
+    4 judge        optional: an LLM judge checks each fact against its sources
+
+At the end: bundles/<suite>_<time>/ with report.md (one ranked table per step), the CSVs,
+suite.json and the run files, zipped. Hand that zip back for the decision.
+
+Costs in the report are at list price (model_prices.json) even when a free tier was used,
+so quality can be weighed against what the model would cost in production.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import shutil
+import time
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from app.shared.settings import settings
+from experiments.market_research.judge import COLUMNS as JUDGE_COLUMNS
+from experiments.market_research.judge import JUDGE_FILE, judge_run
+from experiments.market_research.pipeline import Variant
+from experiments.market_research.report import _rows, build, to_markdown
+from experiments.market_research.run import METRICS_FILE, run_variant
+from experiments.shared.llm import LLMError, chat, parse_json
+from experiments.shared.runner import site_ids
+
+HERE = Path(__file__).resolve().parent
+RUNS = HERE / "runs"
+BUNDLES = HERE / "bundles"
+
+
+def _tag(suite: dict[str, Any], step: int) -> str:
+    return f"suite:{suite['name']}:step{step}"
+
+
+def _step_rows(suite: dict[str, Any], step: int) -> list[dict[str, str]]:
+    return [r for r in _rows(METRICS_FILE) if r["notes"].startswith(_tag(suite, step))]
+
+
+def _winner(suite: dict[str, Any], step: int) -> dict[str, Any]:
+    table = build(_step_rows(suite, step), _rows(JUDGE_FILE))
+    passing = [e for e in table if e["runs"] and e["gates_passed"] == e["runs"]]
+    if not passing:
+        raise SystemExit(f"Step {step} has no variant that passed every gate: check report.md")
+    return passing[0]
+
+
+def _parse_stage_a(variant_key: str) -> tuple[Any, str, str, int]:
+    """'A[tools|gemini/x|agent_v1|limit6] B[-]' -> ('tools', 'gemini/x', 'agent_v1', 6)."""
+    inner = variant_key.split("A[", 1)[1].split("]", 1)[0]
+    pattern, model, prompt, limit = inner.split("|")
+    return pattern, model, prompt, int(limit.removeprefix("limit"))
+
+
+def _run(v: Variant, suite: dict[str, Any], step: int) -> None:
+    sites, repeats = site_ids(suite.get("sites", "all")), suite.get("repeats", 3)
+    for site_id in sites:
+        for r in range(1, repeats + 1):
+            started = time.perf_counter()
+            row = run_variant(v, site_id, r, f"{_tag(suite, step)}: {v.key()}")
+            calls = row["tool_calls"] or row["questions"]
+            useful = row["relevant_citable_per_question"]
+            secs = time.perf_counter() - started
+            print(
+                f"  {site_id} #{r}: gate_ok={row['gate_ok']} calls={calls} "
+                f"invalid={row['invalid_tool_calls']} useful/call={useful} "
+                f"facts={row['facts']} cost=${row['cost_usd']} ({secs:.0f}s)"
+            )
+
+
+# --- the steps ----------------------------------------------------------------------------
+
+
+def step_1(suite: dict[str, Any]) -> None:
+    s = suite["step_1_tool_use"]
+    for model in s["models"]:
+        for prompt in s["prompts"]:
+            v = Variant(
+                model,
+                prompt,
+                "",
+                "synthesis_v1",
+                s.get("pattern", "tools"),  # type: ignore[arg-type]  # "plan" | "loop" | "tools"
+                s.get("call_limit", 6),
+                stop_after="search",
+            )
+            print(f"[step 1] {v.key()}")
+            _run(v, suite, 1)
+
+
+def step_2(suite: dict[str, Any]) -> None:
+    s = suite["step_2_call_limit"]
+    model, prompt = s.get("model", "auto"), s.get("prompt", "auto")
+    pattern = suite["step_1_tool_use"].get("pattern", "tools")
+    if "auto" in (model, prompt):  # only then does step 2 depend on step 1
+        w_pattern, w_model, w_prompt, _ = _parse_stage_a(_winner(suite, 1)["variant"])
+        pattern = w_pattern
+        model = w_model if model == "auto" else model
+        prompt = w_prompt if prompt == "auto" else prompt
+    print(f"[step 2] model {model}, prompt {prompt}")
+    for limit in s["call_limits"]:
+        v = Variant(model, prompt, "", "synthesis_v1", pattern, limit, stop_after="search")
+        print(f"[step 2] {v.key()}")
+        _run(v, suite, 2)
+
+
+def step_3(suite: dict[str, Any]) -> None:
+    s = suite["step_3_synthesis"]
+    if s.get("evidence_from", "auto") == "auto":
+        best = _winner(suite, 2) if _step_rows(suite, 2) else _winner(suite, 1)
+        evidence = best["variant"].split("A[", 1)[1].split("]", 1)[0]
+    else:
+        evidence = s["evidence_from"]
+    print(f"[step 3] every model gets the sources of: {evidence}")
+    for model in s["models"]:
+        for prompt in s["prompts"]:
+            v = Variant("", "", model, prompt, evidence_from=evidence)
+            print(f"[step 3] {v.key()}")
+            _run(v, suite, 3)
+
+
+def step_4(suite: dict[str, Any]) -> None:
+    judges = suite.get("step_4_judge", {}).get("models") or []
+    if not judges:
+        print("[step 4] no judge models in suite.json: skipped")
+        return
+    files = {r["output_file"] for r in _step_rows(suite, 3)}
+    new = not JUDGE_FILE.exists()
+    with JUDGE_FILE.open("a", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=JUDGE_COLUMNS)
+        if new:
+            w.writeheader()
+        for judge in judges:
+            for name in sorted(files):
+                run = json.loads((RUNS / name).read_text(encoding="utf-8"))
+                row = {"output_file": name, **judge_run(run, judge)}
+                w.writerow(row)
+                print(f"[step 4] {judge} on {name}: support={row['support_rate']}")
+
+
+STEPS = {1: step_1, 2: step_2, 3: step_3, 4: step_4}
+
+
+# --- checks and the bundle ----------------------------------------------------------------
+
+
+def check(suite: dict[str, Any]) -> bool:
+    """Every key present and every model answering, before spending hours on a grid."""
+    ok = True
+    if not settings.serper_api_key:
+        print("✗ SERPER_API_KEY is missing in .env (needed by steps 1 and 2)")
+        ok = False
+    else:
+        print("✓ SERPER_API_KEY set")
+    models = {
+        *suite["step_1_tool_use"]["models"],
+        *suite["step_3_synthesis"]["models"],
+        *(suite.get("step_4_judge", {}).get("models") or []),
+    }
+    for s in ("step_2_call_limit",):
+        if suite.get(s, {}).get("model", "auto") != "auto":
+            models.add(suite[s]["model"])
+    for model in sorted(models):
+        try:
+            reply = chat(model, 'Reply with the JSON {"ok": true} only.', "ping", max_tokens=2000)
+            parse_json(reply.text)
+            print(f"✓ {model} ({reply.seconds}s)")
+        except LLMError as exc:
+            print(f"✗ {model}: {exc}")
+            ok = False
+    for p in [*suite["step_1_tool_use"]["prompts"], *suite["step_3_synthesis"]["prompts"]]:
+        if not (HERE / "prompts" / f"{p}.md").exists():
+            print(f"✗ prompt file prompts/{p}.md is missing")
+            ok = False
+    print("All good: run without --check." if ok else "Fix the ✗ lines first.")
+    return ok
+
+
+def bundle(suite: dict[str, Any], suite_file: Path) -> Path:
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M")
+    out = BUNDLES / f"{suite['name']}_{stamp}"
+    (out / "runs").mkdir(parents=True, exist_ok=True)
+    judged = _rows(JUDGE_FILE)
+    parts = [f"# {suite['name']}: results\n", suite.get("description", ""), ""]
+    for step, key in [(1, "step_1_tool_use"), (2, "step_2_call_limit"), (3, "step_3_synthesis")]:
+        rows = _step_rows(suite, step)
+        if not rows:
+            continue
+        parts += [
+            f"## Step {step}",
+            f"_{suite[key].get('question', '')}_",
+            "",
+            to_markdown(build(rows, judged)),
+            "",
+        ]
+        for r in rows:
+            shutil.copy(RUNS / r["output_file"], out / "runs" / r["output_file"])
+    parts.append(
+        "✗ = failed a gate in at least one run, or no run completed (unranked). Setup failures"
+        " (network drops, timeouts, rate limits, quotas) are counted apart and left out of the"
+        " ranking. Costs are list prices."
+    )
+    (out / "report.md").write_text("\n".join(parts), encoding="utf-8")
+    for name in ("metrics.csv", "judge.csv", "results.csv"):
+        if (HERE / name).exists():
+            shutil.copy(HERE / name, out / name)
+    shutil.copy(suite_file, out / "suite.json")
+    for p in (HERE / "prompts").glob("*.md"):
+        (out / "prompts").mkdir(exist_ok=True)
+        shutil.copy(p, out / "prompts" / p.name)
+    archive = shutil.make_archive(str(out), "zip", out)
+    return Path(archive)
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description="Run the X2 comparison suite")
+    p.add_argument("--suite", default=str(HERE / "suite.json"))
+    p.add_argument("--steps", default="1,2,3,4", help="e.g. 1 or 2,3")
+    p.add_argument("--check", action="store_true", help="only check keys and models")
+    p.add_argument("--bundle-only", action="store_true", help="only rebuild the zip")
+    a = p.parse_args()
+    suite_file = Path(a.suite)
+    suite = json.loads(suite_file.read_text(encoding="utf-8"))
+    if a.check:
+        raise SystemExit(0 if check(suite) else 1)
+    if not a.bundle_only:
+        for step in [int(x) for x in a.steps.split(",") if x.strip()]:
+            STEPS[step](suite)
+    print(f"\nHand this back: {bundle(suite, suite_file)}")
+
+
+if __name__ == "__main__":
+    main()
