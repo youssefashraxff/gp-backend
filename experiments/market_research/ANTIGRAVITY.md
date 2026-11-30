@@ -43,14 +43,14 @@ afterwards from the zip, weighing quality against price.
 
 ## Round 3 (use this one)
 
-Settings: `experiments/market_research/suite_round3.json` (suite name `x2_suite_3`). Run it
+Settings: `experiments/market_research/suites/suite_round3.json` (suite name `x2_suite_3`). Run it
 after 10:00 Cairo, when the Gemini free quotas reset, and **run steps 3 and 4 first**, while
 the Gemini quota is fresh:
 
 ```bash
-python -m experiments.market_research.run_all --suite experiments/market_research/suite_round3.json --check
-python -m experiments.market_research.run_all --suite experiments/market_research/suite_round3.json --steps 3,4
-python -m experiments.market_research.run_all --suite experiments/market_research/suite_round3.json --steps 1,2
+python -m experiments.market_research.run_all --suite experiments/market_research/suites/suite_round3.json --check
+python -m experiments.market_research.run_all --suite experiments/market_research/suites/suite_round3.json --steps 3,4
+python -m experiments.market_research.run_all --suite experiments/market_research/suites/suite_round3.json --steps 1,2
 ```
 
 - Step 3 uses the sources of the newest *successful* gpt-oss-120b run per site, which round 2

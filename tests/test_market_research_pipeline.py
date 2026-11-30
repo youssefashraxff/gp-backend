@@ -504,7 +504,9 @@ def test_pinned_step_2_does_not_need_a_step_1_winner(monkeypatch) -> None:
     seen: list[Variant] = []
     monkeypatch.setattr(run_all, "_winner", lambda *a: (_ for _ in ()).throw(AssertionError("no")))
     monkeypatch.setattr(run_all, "_run", lambda v, suite, step: seen.append(v))
-    suite = json.loads((Path(run_all.HERE) / "suite_round3.json").read_text(encoding="utf-8"))
+    suite = json.loads(
+        (Path(run_all.HERE) / "suites" / "suite_round3.json").read_text(encoding="utf-8")
+    )
     run_all.step_2(suite)
     assert [v.call_limit for v in seen] == [4, 6, 8]
     assert {v.query_model for v in seen} == {"groq/openai/gpt-oss-120b"} and seen[

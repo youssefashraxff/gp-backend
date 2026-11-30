@@ -4,7 +4,7 @@
     python -m experiments.market_research.run_all                   # every step, in order
     python -m experiments.market_research.run_all --steps 1         # only step 1
     python -m experiments.market_research.run_all --steps 2,3       # continue later
-    python -m experiments.market_research.run_all --suite my_suite.json
+    python -m experiments.market_research.run_all --suite path/to/suites/my_suite.json
 
 The steps (each answers one X2 item left; each one uses the winner of the one before it,
 unless suite.json names a model):
@@ -249,7 +249,7 @@ def bundle(suite: dict[str, Any], suite_file: Path) -> Path:
 
 def main() -> None:
     p = argparse.ArgumentParser(description="Run the X2 comparison suite")
-    p.add_argument("--suite", default=str(HERE / "suite.json"))
+    p.add_argument("--suite", default=str(HERE / "suites" / "suite.json"))
     p.add_argument("--steps", default="1,2,3,4", help="e.g. 1 or 2,3")
     p.add_argument("--check", action="store_true", help="only check keys and models")
     p.add_argument("--bundle-only", action="store_true", help="only rebuild the zip")
