@@ -527,3 +527,24 @@ def test_checklist_fills_its_placeholder_and_old_prompts_run_unchanged(
     assert pipeline.fill_prompt("old", Variant("m", "old", "m", "old", checklist="nope")) == (
         "At most 6."
     )
+
+
+# --- round 4b: thinking budget ---------------------------------------------------------------
+
+
+def test_reasoning_budget_is_sent_only_when_set(monkeypatch) -> None:
+    from experiments.shared import llm
+
+    bodies: list[dict[str, Any]] = []
+
+    def fake_post(model, body):
+        bodies.append(body)
+        return {"choices": [{"message": {"content": "{}"}}], "usage": {}}, 0.1, "openrouter"
+
+    monkeypatch.setattr(llm, "_post", fake_post)
+    llm.chat("openrouter/deepseek/x", "s", "u", reasoning_max_tokens=2000)
+    llm.chat("openrouter/deepseek/x", "s", "u")
+    assert bodies[0]["reasoning"] == {"max_tokens": 2000} and bodies[0]["max_tokens"] == 8000
+    assert "reasoning" not in bodies[1]
+    assert variant(reasoning_max_tokens=2000).key().endswith("|synthesis_v1|reason2000]")
+    assert "reason" not in variant().key()  # earlier keys stay the same

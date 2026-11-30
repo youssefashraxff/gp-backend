@@ -202,12 +202,20 @@ def chat(
     json_mode: bool = True,
     temperature: float | None = None,
     max_tokens: int = 8000,
+    reasoning_max_tokens: int | None = None,
 ) -> LLMReply:
-    """Send one system + user message and return the reply text with its usage."""
+    """Send one system + user message and return the reply text with its usage.
+
+    `reasoning_max_tokens` caps a thinking model's reasoning (OpenRouter only), so thinking
+    can't use up `max_tokens` and cut the answer off."""
     body: dict[str, Any] = {
         "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
         "max_tokens": max_tokens,
     }
+    if reasoning_max_tokens is not None:
+        if split_model(model)[0] != "openrouter":
+            raise LLMError(f"reasoning_max_tokens is only supported through OpenRouter: {model}")
+        body["reasoning"] = {"max_tokens": reasoning_max_tokens}
     if temperature is not None:  # some reasoning models reject a temperature
         body["temperature"] = temperature
     if json_mode and PROVIDERS[split_model(model)[0]][2]:

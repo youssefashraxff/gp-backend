@@ -50,6 +50,11 @@ def _checklist(suite: dict[str, Any]) -> str:
     return suite.get("checklist", "checklist_v1")
 
 
+def _reasoning(suite: dict[str, Any], model: str) -> int | None:
+    """The model's thinking budget from suite["reasoning_max_tokens"], if it has one."""
+    return suite.get("reasoning_max_tokens", {}).get(model)
+
+
 def _tag(suite: dict[str, Any], step: int) -> str:
     return f"suite:{suite['name']}:step{step}"
 
@@ -147,7 +152,15 @@ def step_3(suite: dict[str, Any]) -> None:
     print(f"[step 3] every model gets the sources of: {evidence}")
     for model in s["models"]:
         for prompt in s["prompts"]:
-            v = Variant("", "", model, prompt, evidence_from=evidence, checklist=_checklist(suite))
+            v = Variant(
+                "",
+                "",
+                model,
+                prompt,
+                evidence_from=evidence,
+                checklist=_checklist(suite),
+                reasoning_max_tokens=_reasoning(suite, model),
+            )
             print(f"[step 3] {v.key()}")
             _run(v, suite, 3)
 
@@ -195,7 +208,14 @@ def check(suite: dict[str, Any]) -> bool:
             models.add(suite[s]["model"])
     for model in sorted(models):
         try:
-            reply = chat(model, 'Reply with the JSON {"ok": true} only.', "ping", max_tokens=2000)
+            budget = _reasoning(suite, model)  # sent here too, so the check proves it's accepted
+            reply = chat(
+                model,
+                'Reply with the JSON {"ok": true} only.',
+                "ping",
+                max_tokens=2000 + (budget or 0),
+                reasoning_max_tokens=budget,
+            )
             parse_json(reply.text)
             # cost None = price unknown: add the model to ../shared/model_prices.json
             print(f"✓ {model} ({reply.seconds}s, cost ${reply.cost_usd})")

@@ -32,7 +32,7 @@ from typing import Any
 
 from experiments.market_research.metrics import METRIC_COLUMNS, compute
 from experiments.market_research.pipeline import Variant, run_pipeline
-from experiments.shared.llm import chat
+from experiments.shared.llm import LLMReply, chat
 from experiments.shared.runner import RunConfig, run_experiment, site_ids
 
 AGENT = "market_research"
@@ -80,7 +80,11 @@ def run_variant(v: Variant, site_id: str, repeat: int = 1, notes: str = "") -> d
         + (", frozen evidence" if v.evidence_from else ""),
         notes=notes,
     )
-    run_file = run_experiment(lambda site, _c: run_pipeline(site, v, chat), config, site_id)
+    def llm(model: str, system: str, user: str) -> LLMReply:
+        budget = v.reasoning_max_tokens if model == v.synthesis_model else None
+        return chat(model, system, user, reasoning_max_tokens=budget)
+
+    run_file = run_experiment(lambda site, _c: run_pipeline(site, v, llm), config, site_id)
     return append_metrics(run_file, repeat, notes)
 
 
