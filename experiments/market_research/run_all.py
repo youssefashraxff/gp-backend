@@ -160,6 +160,7 @@ def step_3(suite: dict[str, Any]) -> None:
                 evidence_from=evidence,
                 checklist=_checklist(suite),
                 reasoning_max_tokens=_reasoning(suite, model),
+                max_tokens=s.get("max_tokens", 8000),
             )
             print(f"[step 3] {v.key()}")
             _run(v, suite, 3)

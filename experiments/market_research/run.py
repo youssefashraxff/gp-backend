@@ -81,8 +81,15 @@ def run_variant(v: Variant, site_id: str, repeat: int = 1, notes: str = "") -> d
         notes=notes,
     )
     def llm(model: str, system: str, user: str) -> LLMReply:
-        budget = v.reasoning_max_tokens if model == v.synthesis_model else None
-        return chat(model, system, user, reasoning_max_tokens=budget)
+        if model != v.synthesis_model:
+            return chat(model, system, user)
+        return chat(
+            model,
+            system,
+            user,
+            max_tokens=v.max_tokens,
+            reasoning_max_tokens=v.reasoning_max_tokens,
+        )
 
     run_file = run_experiment(lambda site, _c: run_pipeline(site, v, llm), config, site_id)
     return append_metrics(run_file, repeat, notes)

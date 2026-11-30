@@ -547,4 +547,5 @@ def test_reasoning_budget_is_sent_only_when_set(monkeypatch) -> None:
     assert bodies[0]["reasoning"] == {"max_tokens": 2000} and bodies[0]["max_tokens"] == 8000
     assert "reasoning" not in bodies[1]
     assert variant(reasoning_max_tokens=2000).key().endswith("|synthesis_v1|reason2000]")
-    assert "reason" not in variant().key()  # earlier keys stay the same
+    assert variant(max_tokens=16000).key().endswith("|synthesis_v1|max16000]")
+    assert "reason" not in variant().key() and "max" not in variant().key()  # keys unchanged

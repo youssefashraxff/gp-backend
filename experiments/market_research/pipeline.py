@@ -61,6 +61,7 @@ class Variant:
     evidence_from: str | None = None  # a saved run file: reuse its sources, skip stage A
     checklist: str = "checklist_v1"  # fills {{CHECKLIST}}; prompts without it ignore it
     reasoning_max_tokens: int | None = None  # synthesis model's thinking budget (OpenRouter)
+    max_tokens: int = 8000  # synthesis model's output limit (thinking + answer)
     # shortcut: key() leaves the checklist out (it's in notes and the run file); add it
     # there once two checklist versions are compared in one suite.
 
@@ -76,6 +77,7 @@ class Variant:
             if self.stop_after == "search"
             else f"{self.synthesis_model}|{self.synthesis_prompt}"
             + (f"|reason{self.reasoning_max_tokens}" if self.reasoning_max_tokens else "")
+            + (f"|max{self.max_tokens}" if self.max_tokens != 8000 else "")
         )
         return f"A[{a}] B[{b}]"
 
