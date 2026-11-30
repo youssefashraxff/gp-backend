@@ -510,3 +510,18 @@ def test_pinned_step_2_does_not_need_a_step_1_winner(monkeypatch) -> None:
     assert {v.query_model for v in seen} == {"groq/openai/gpt-oss-120b"} and seen[
         0
     ].pattern == "tools"
+
+
+def test_checklist_fills_its_placeholder_and_old_prompts_run_unchanged(
+    monkeypatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(pipeline, "PROMPTS_DIR", tmp_path)
+    (tmp_path / "new.md").write_text("<!-- notes -->\nAt most {{CALL_LIMIT}}.\n{{CHECKLIST}}")
+    (tmp_path / "old.md").write_text("At most {{CALL_LIMIT}}.")
+    (tmp_path / "list_v9.md").write_text("<!-- notes -->\n- PR1 price per m2")
+    v = Variant("m", "new", "m", "old", call_limit=4, checklist="list_v9")
+    assert pipeline.fill_prompt("new", v) == "At most 4.\n- PR1 price per m2"
+    # no placeholder: the checklist file isn't even read, so a missing one can't break it
+    assert pipeline.fill_prompt("old", Variant("m", "old", "m", "old", checklist="nope")) == (
+        "At most 6."
+    )

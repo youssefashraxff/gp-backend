@@ -59,6 +59,9 @@ class Variant:
     search_mode: str = "cache"  # see search.py
     stop_after: Literal["search", "synthesis"] = "synthesis"
     evidence_from: str | None = None  # a saved run file: reuse its sources, skip stage A
+    checklist: str = "checklist_v1"  # fills {{CHECKLIST}}; prompts without it ignore it
+    # shortcut: key() leaves the checklist out (it's in notes and the run file); add it
+    # there once two checklist versions are compared in one suite.
 
     def key(self) -> str:
         """A short id that groups repeats of the same variant in metrics.csv."""
@@ -84,6 +87,15 @@ def load_prompt(name: str) -> str:
     if text.lstrip().startswith("<!--"):
         text = text.split("-->", 1)[1]
     return text.strip()
+
+
+def fill_prompt(name: str, v: Variant) -> str:
+    """The prompt with {{CALL_LIMIT}} and {{CHECKLIST}} filled in. The checklist file is only
+    read when the prompt asks for it, so older prompts run exactly as before."""
+    text = load_prompt(name).replace("{{CALL_LIMIT}}", str(v.call_limit))
+    if "{{CHECKLIST}}" in text:
+        text = text.replace("{{CHECKLIST}}", load_prompt(v.checklist))
+    return text
 
 
 def site_brief(site: dict[str, Any]) -> str:
@@ -135,7 +147,7 @@ def _digest(found: list[dict[str, Any]]) -> str:
 async def stage_a(
     site: dict[str, Any], v: Variant, llm: LLM, layer: SearchLayer, trace: list[dict[str, Any]]
 ) -> list[dict[str, Any]]:
-    system = load_prompt(v.query_prompt).replace("{{CALL_LIMIT}}", str(v.call_limit))
+    system = fill_prompt(v.query_prompt, v)
     found: list[dict[str, Any]] = []
     asked: set[tuple[str, str]] = set()
     duplicates = 0
@@ -251,7 +263,7 @@ async def stage_a_tools(
     layer: SearchLayer,
     trace: list[dict[str, Any]],
 ) -> list[dict[str, Any]]:
-    system = load_prompt(v.query_prompt).replace("{{CALL_LIMIT}}", str(v.call_limit))
+    system = fill_prompt(v.query_prompt, v)
     messages: list[dict[str, Any]] = [
         {"role": "system", "content": system},
         {"role": "user", "content": f"SITE:\n{site_brief(site)}\n\nStart the market research."},
@@ -394,7 +406,7 @@ def stage_b(
     llm: LLM,
     trace: list[dict[str, Any]],
 ) -> dict[str, Any]:
-    system = load_prompt(v.synthesis_prompt)
+    system = fill_prompt(v.synthesis_prompt, v)
     citable = [s for s in pack if s["citable_url"]]  # unresolved redirects can't be cited
     user = f"SITE:\n{site_brief(site)}\n\nSOURCES ({len(citable)}):\n" + json.dumps(
         [_source_for_model(s) for s in citable], ensure_ascii=False, indent=1

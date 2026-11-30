@@ -46,6 +46,10 @@ RUNS = HERE / "runs"
 BUNDLES = HERE / "bundles"
 
 
+def _checklist(suite: dict[str, Any]) -> str:
+    return suite.get("checklist", "checklist_v1")
+
+
 def _tag(suite: dict[str, Any], step: int) -> str:
     return f"suite:{suite['name']}:step{step}"
 
@@ -74,7 +78,9 @@ def _run(v: Variant, suite: dict[str, Any], step: int) -> None:
     for site_id in sites:
         for r in range(1, repeats + 1):
             started = time.perf_counter()
-            row = run_variant(v, site_id, r, f"{_tag(suite, step)}: {v.key()}")
+            row = run_variant(
+                v, site_id, r, f"{_tag(suite, step)}: {v.key()} checklist={v.checklist}"
+            )
             calls = row["tool_calls"] or row["questions"]
             useful = row["relevant_citable_per_question"]
             secs = time.perf_counter() - started
@@ -100,6 +106,7 @@ def step_1(suite: dict[str, Any]) -> None:
                 s.get("pattern", "tools"),  # type: ignore[arg-type]  # "plan" | "loop" | "tools"
                 s.get("call_limit", 6),
                 stop_after="search",
+                checklist=_checklist(suite),
             )
             print(f"[step 1] {v.key()}")
             _run(v, suite, 1)
@@ -116,7 +123,16 @@ def step_2(suite: dict[str, Any]) -> None:
         prompt = w_prompt if prompt == "auto" else prompt
     print(f"[step 2] model {model}, prompt {prompt}")
     for limit in s["call_limits"]:
-        v = Variant(model, prompt, "", "synthesis_v1", pattern, limit, stop_after="search")
+        v = Variant(
+            model,
+            prompt,
+            "",
+            "synthesis_v1",
+            pattern,
+            limit,
+            stop_after="search",
+            checklist=_checklist(suite),
+        )
         print(f"[step 2] {v.key()}")
         _run(v, suite, 2)
 
@@ -131,7 +147,7 @@ def step_3(suite: dict[str, Any]) -> None:
     print(f"[step 3] every model gets the sources of: {evidence}")
     for model in s["models"]:
         for prompt in s["prompts"]:
-            v = Variant("", "", model, prompt, evidence_from=evidence)
+            v = Variant("", "", model, prompt, evidence_from=evidence, checklist=_checklist(suite))
             print(f"[step 3] {v.key()}")
             _run(v, suite, 3)
 
@@ -181,11 +197,13 @@ def check(suite: dict[str, Any]) -> bool:
         try:
             reply = chat(model, 'Reply with the JSON {"ok": true} only.', "ping", max_tokens=2000)
             parse_json(reply.text)
-            print(f"✓ {model} ({reply.seconds}s)")
+            # cost None = price unknown: add the model to ../shared/model_prices.json
+            print(f"✓ {model} ({reply.seconds}s, cost ${reply.cost_usd})")
         except LLMError as exc:
             print(f"✗ {model}: {exc}")
             ok = False
-    for p in [*suite["step_1_tool_use"]["prompts"], *suite["step_3_synthesis"]["prompts"]]:
+    prompts = [*suite["step_1_tool_use"]["prompts"], *suite["step_3_synthesis"]["prompts"]]
+    for p in [*prompts, _checklist(suite)]:
         if not (HERE / "prompts" / f"{p}.md").exists():
             print(f"✗ prompt file prompts/{p}.md is missing")
             ok = False
