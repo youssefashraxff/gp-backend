@@ -1,0 +1,84 @@
+{
+  "config": {
+    "agent": "gap_analysis",
+    "prompt_version": "v1",
+    "model": "openrouter/google/gemini-3.8-flash",
+    "tools": "",
+    "pattern": "",
+    "notes": ""
+  },
+  "site_id": "site_01",
+  "score": {
+    "facts": 2,
+    "facts_without_evidence": 0,
+    "missing_evidence": [],
+    "evidence_coverage": 1.0,
+    "escalations": 0
+  },
+  "output": {
+    "status": "success",
+    "facts": [
+      {
+        "id": "G1",
+        "claim": "Neighborhood Essential Services & Retail: With New Obour City having a substantial residential base of 550,000 residents heading towards 600,000 and foot traffic driven by residential proximity, there is an opportunity to develop essential daily retail offerings such as a convenience store and pharmacy.",
+        "value": "With New Obour City having a substantial residential base of 550,000 residents heading towards 600,000 and foot traffic driven by residential proximity, there is an opportunity to develop essential daily retail offerings such as a convenience store and pharmacy.",
+        "type": "retrieved",
+        "supporting_fact_ids": [
+          "F1",
+          "F5",
+          "SITE_BUSINESS_TYPES"
+        ],
+        "confidence": "medium",
+        "evidence": {
+          "source": "https://ouda-developments.com/en/obour-city-egypt-guide/",
+          "retrieved_at": "2026-11-30T09:08:24.833926+00:00"
+        }
+      },
+      {
+        "id": "G2",
+        "claim": "Family Entertainment and Sports Recreation: Expanding commercial and entertainment developments in New Obour City reflect demand for leisure destinations, supporting site opportunities for padel courts and arcade or kids activities to serve the city's expanding population.",
+        "value": "Expanding commercial and entertainment developments in New Obour City reflect demand for leisure destinations, supporting site opportunities for padel courts and arcade or kids activities to serve the city's expanding population.",
+        "type": "retrieved",
+        "supporting_fact_ids": [
+          "F1",
+          "F3",
+          "SITE_BUSINESS_TYPES"
+        ],
+        "confidence": "medium",
+        "evidence": {
+          "source": "https://ouda-developments.com/en/obour-city-egypt-guide/",
+          "retrieved_at": "2026-11-30T09:08:24.833926+00:00"
+        }
+      }
+    ],
+    "gaps": {
+      "candidates": [
+        {
+          "id": "G1",
+          "title": "Neighborhood Essential Services & Retail",
+          "description": "With New Obour City having a substantial residential base of 550,000 residents heading towards 600,000 and foot traffic driven by residential proximity, there is an opportunity to develop essential daily retail offerings such as a convenience store and pharmacy.",
+          "supporting_fact_ids": [
+            "F1",
+            "F5",
+            "SITE_BUSINESS_TYPES"
+          ],
+          "confidence": "medium"
+        },
+        {
+          "id": "G2",
+          "title": "Family Entertainment and Sports Recreation",
+          "description": "Expanding commercial and entertainment developments in New Obour City reflect demand for leisure destinations, supporting site opportunities for padel courts and arcade or kids activities to serve the city's expanding population.",
+          "supporting_fact_ids": [
+            "F1",
+            "F3",
+            "SITE_BUSINESS_TYPES"
+          ],
+          "confidence": "medium"
+        }
+      ]
+    },
+    "escalations": [],
+    "summary": "Identified 2 supported development opportunities using available site context and market research.",
+    "cost_usd": 0.005514
+  }
+}

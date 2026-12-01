@@ -1,0 +1,29 @@
+{
+  "config": {
+    "agent": "gap_analysis",
+    "prompt_version": "v1",
+    "model": "openrouter/google/gemini-2.5-flash",
+    "tools": "",
+    "pattern": "",
+    "notes": ""
+  },
+  "site_id": "site_01",
+  "score": {
+    "facts": 0,
+    "facts_without_evidence": 0,
+    "missing_evidence": [],
+    "evidence_coverage": 0.0,
+    "escalations": 0
+  },
+  "output": {
+    "status": "error",
+    "facts": [],
+    "gaps": {
+      "candidates": []
+    },
+    "escalations": [],
+    "summary": "Gap analysis failed: openrouter: HTTP 404: {\"error\":{\"message\":\"google/gemini-2.5-flash is no longer available on OpenRouter: no provider serves this model anymore. See available models at https://openrouter.ai/models\",\"code\":404},\"user_id\":\"user_3MpvVlxYZpIYoreJxgIfb6PX5Pi\"}",
+    "cost_usd": null,
+    "error": "openrouter: HTTP 404: {\"error\":{\"message\":\"google/gemini-2.5-flash is no longer available on OpenRouter: no provider serves this model anymore. See available models at https://openrouter.ai/models\",\"code\":404},\"user_id\":\"user_3MpvVlxYZpIYoreJxgIfb6PX5Pi\"}"
+  }
+}

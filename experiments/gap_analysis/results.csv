@@ -1,0 +1,6 @@
+run_at,site_id,prompt_version,model,tools,pattern,evidence_coverage,facts,facts_without_evidence,escalations,cost_usd,output_file,notes
+2026-12-01T15:06:04+00:00,site_01,v1,openrouter/google/gemini-2.5-flash,,,0.0,0,0,0,,20261201T150604401111__v1__openrouter-google-gemini-2.5-flash__site_01.json,
+2026-12-01T15:07:10+00:00,site_01,v1,openrouter/google/gemini-3.8-flash,,,1.0,2,0,0,0.005514,20261201T150710454747__v1__openrouter-google-gemini-3.8-flash__site_01.json,
+2026-12-01T15:34:06+00:00,site_01,v1,openrouter/google/gemini-3.8-flash,,,1.0,2,0,0,0.005274,20261201T153406060382__v1__openrouter-google-gemini-3.8-flash__site_01.json,
+2026-12-01T15:36:13+00:00,site_01,v1,openrouter/google/gemini-3.8-flash,,,1.0,2,0,0,0.01633275,20261201T153613660585__v1__openrouter-google-gemini-3.8-flash__site_01.json,
+2026-12-01T15:43:49+00:00,site_01,v1,openrouter/google/gemini-3.8-flash,,,1.0,3,0,0,0.009363,20261201T154349850414__v1__openrouter-google-gemini-3.8-flash__site_01.json,

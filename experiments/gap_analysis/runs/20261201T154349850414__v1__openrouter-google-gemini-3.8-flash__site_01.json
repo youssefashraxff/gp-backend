@@ -1,0 +1,119 @@
+{
+  "config": {
+    "agent": "gap_analysis",
+    "prompt_version": "v1",
+    "model": "openrouter/google/gemini-3.8-flash",
+    "tools": "",
+    "pattern": "",
+    "notes": ""
+  },
+  "site_id": "site_01",
+  "score": {
+    "facts": 3,
+    "facts_without_evidence": 0,
+    "missing_evidence": [],
+    "evidence_coverage": 1.0,
+    "escalations": 0
+  },
+  "output": {
+    "status": "success",
+    "facts": [
+      {
+        "id": "G1",
+        "claim": "Drive-Thru Coffee and Quick-Service F&B Format: While drive-thru coffee and F&B concepts represent an expanding format in Egypt and New Obour features 65 km of main road networks with traffic from residential areas, schools, and universities, existing local cafe offerings remain limited to traditional sit-down venues.",
+        "value": "While drive-thru coffee and F&B concepts represent an expanding format in Egypt and New Obour features 65 km of main road networks with traffic from residential areas, schools, and universities, existing local cafe offerings remain limited to traditional sit-down venues.",
+        "type": "retrieved",
+        "supporting_fact_ids": [
+          "SITE_BUSINESS_TYPES",
+          "F9",
+          "F11",
+          "F12"
+        ],
+        "confidence": "medium",
+        "evidence": {
+          "source": "https://newcairocompounds.com/en/icon-new-obour-mall/",
+          "retrieved_at": "2026-11-30T09:09:10.842562+00:00"
+        }
+      },
+      {
+        "id": "G2",
+        "claim": "Pharmacy and Essential Daily Convenience Retail: Rapid residential expansion and a growing population base reaching over 550,000 residents in Obour drive continuous demand for essential daily retail, yet public allocations for key services such as pharmacies remain highly limited.",
+        "value": "Rapid residential expansion and a growing population base reaching over 550,000 residents in Obour drive continuous demand for essential daily retail, yet public allocations for key services such as pharmacies remain highly limited.",
+        "type": "retrieved",
+        "supporting_fact_ids": [
+          "SITE_BUSINESS_TYPES",
+          "F1",
+          "F2",
+          "F3",
+          "F10"
+        ],
+        "confidence": "medium",
+        "evidence": {
+          "source": "https://ureeg.com/en/blog/new-obour-city-guide/",
+          "retrieved_at": "2026-11-30T09:08:24.833926+00:00"
+        }
+      },
+      {
+        "id": "G3",
+        "claim": "Family Entertainment and Youth Activity Offerings: Urban growth and proximity to residential compounds, schools, and university campuses generate sustained foot traffic and emerging demand for entertainment and commercial amenities, indicating an opportunity for kids activities, sports, and family leisure concepts.",
+        "value": "Urban growth and proximity to residential compounds, schools, and university campuses generate sustained foot traffic and emerging demand for entertainment and commercial amenities, indicating an opportunity for kids activities, sports, and family leisure concepts.",
+        "type": "retrieved",
+        "supporting_fact_ids": [
+          "SITE_BUSINESS_TYPES",
+          "F1",
+          "F3",
+          "F9"
+        ],
+        "confidence": "medium",
+        "evidence": {
+          "source": "https://ureeg.com/en/blog/new-obour-city-guide/",
+          "retrieved_at": "2026-11-30T09:08:24.833926+00:00"
+        }
+      }
+    ],
+    "gaps": {
+      "candidates": [
+        {
+          "id": "G1",
+          "title": "Drive-Thru Coffee and Quick-Service F&B Format",
+          "description": "While drive-thru coffee and F&B concepts represent an expanding format in Egypt and New Obour features 65 km of main road networks with traffic from residential areas, schools, and universities, existing local cafe offerings remain limited to traditional sit-down venues.",
+          "supporting_fact_ids": [
+            "SITE_BUSINESS_TYPES",
+            "F9",
+            "F11",
+            "F12"
+          ],
+          "confidence": "medium"
+        },
+        {
+          "id": "G2",
+          "title": "Pharmacy and Essential Daily Convenience Retail",
+          "description": "Rapid residential expansion and a growing population base reaching over 550,000 residents in Obour drive continuous demand for essential daily retail, yet public allocations for key services such as pharmacies remain highly limited.",
+          "supporting_fact_ids": [
+            "SITE_BUSINESS_TYPES",
+            "F1",
+            "F2",
+            "F3",
+            "F10"
+          ],
+          "confidence": "medium"
+        },
+        {
+          "id": "G3",
+          "title": "Family Entertainment and Youth Activity Offerings",
+          "description": "Urban growth and proximity to residential compounds, schools, and university campuses generate sustained foot traffic and emerging demand for entertainment and commercial amenities, indicating an opportunity for kids activities, sports, and family leisure concepts.",
+          "supporting_fact_ids": [
+            "SITE_BUSINESS_TYPES",
+            "F1",
+            "F3",
+            "F9"
+          ],
+          "confidence": "medium"
+        }
+      ]
+    },
+    "escalations": [],
+    "summary": "Identified 3 supported development opportunities using available site context and market research.",
+    "cost_usd": 0.009363
+  }
+}

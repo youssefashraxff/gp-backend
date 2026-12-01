@@ -1,0 +1,88 @@
+{
+  "config": {
+    "agent": "gap_analysis",
+    "prompt_version": "v1",
+    "model": "openrouter/google/gemini-3.8-flash",
+    "tools": "",
+    "pattern": "",
+    "notes": ""
+  },
+  "site_id": "site_01",
+  "score": {
+    "facts": 2,
+    "facts_without_evidence": 0,
+    "missing_evidence": [],
+    "evidence_coverage": 1.0,
+    "escalations": 0
+  },
+  "output": {
+    "status": "success",
+    "facts": [
+      {
+        "id": "G1",
+        "claim": "Drive-Thru and Convenience Retail Along Main Road Networks: New Obour City has a population of 550,000 residents targeting 600,000 (F1), with commercial projects identifying proximity to main road networks and residential neighborhoods as key foot traffic drivers (F5). Combined with strong retail unit pricing (EGP 3.2 million for a 27 sqm unit) (F4), there is an opportunity to develop accessible, roadside convenience offerings such as drive-thru coffee, convenience stores, and pharmacies (SITE_BUSINESS_TYPES).",
+        "value": "New Obour City has a population of 550,000 residents targeting 600,000 (F1), with commercial projects identifying proximity to main road networks and residential neighborhoods as key foot traffic drivers (F5). Combined with strong retail unit pricing (EGP 3.2 million for a 27 sqm unit) (F4), there is an opportunity to develop accessible, roadside convenience offerings such as drive-thru coffee, convenience stores, and pharmacies (SITE_BUSINESS_TYPES).",
+        "type": "retrieved",
+        "supporting_fact_ids": [
+          "F1",
+          "F4",
+          "F5",
+          "SITE_BUSINESS_TYPES"
+        ],
+        "confidence": "medium",
+        "evidence": {
+          "source": "https://ouda-developments.com/en/obour-city-egypt-guide/",
+          "retrieved_at": "2026-11-30T09:08:24.833926+00:00"
+        }
+      },
+      {
+        "id": "G2",
+        "claim": "Family Entertainment and Sports Recreation Offerings: With commercial and entertainment projects such as the 7,700-sqm Arriva mall entering New Obour City (F3) to serve its 550,000 residents (F1), and sustained demand driven by residential adjacency (F5), development of recreational and leisure amenities such as padel courts and arcade / kids activities (SITE_BUSINESS_TYPES) addresses active community entertainment needs.",
+        "value": "With commercial and entertainment projects such as the 7,700-sqm Arriva mall entering New Obour City (F3) to serve its 550,000 residents (F1), and sustained demand driven by residential adjacency (F5), development of recreational and leisure amenities such as padel courts and arcade / kids activities (SITE_BUSINESS_TYPES) addresses active community entertainment needs.",
+        "type": "retrieved",
+        "supporting_fact_ids": [
+          "F1",
+          "F3",
+          "F5",
+          "SITE_BUSINESS_TYPES"
+        ],
+        "confidence": "medium",
+        "evidence": {
+          "source": "https://ouda-developments.com/en/obour-city-egypt-guide/",
+          "retrieved_at": "2026-11-30T09:08:24.833926+00:00"
+        }
+      }
+    ],
+    "gaps": {
+      "candidates": [
+        {
+          "id": "G1",
+          "title": "Drive-Thru and Convenience Retail Along Main Road Networks",
+          "description": "New Obour City has a population of 550,000 residents targeting 600,000 (F1), with commercial projects identifying proximity to main road networks and residential neighborhoods as key foot traffic drivers (F5). Combined with strong retail unit pricing (EGP 3.2 million for a 27 sqm unit) (F4), there is an opportunity to develop accessible, roadside convenience offerings such as drive-thru coffee, convenience stores, and pharmacies (SITE_BUSINESS_TYPES).",
+          "supporting_fact_ids": [
+            "F1",
+            "F4",
+            "F5",
+            "SITE_BUSINESS_TYPES"
+          ],
+          "confidence": "medium"
+        },
+        {
+          "id": "G2",
+          "title": "Family Entertainment and Sports Recreation Offerings",
+          "description": "With commercial and entertainment projects such as the 7,700-sqm Arriva mall entering New Obour City (F3) to serve its 550,000 residents (F1), and sustained demand driven by residential adjacency (F5), development of recreational and leisure amenities such as padel courts and arcade / kids activities (SITE_BUSINESS_TYPES) addresses active community entertainment needs.",
+          "supporting_fact_ids": [
+            "F1",
+            "F3",
+            "F5",
+            "SITE_BUSINESS_TYPES"
+          ],
+          "confidence": "medium"
+        }
+      ]
+    },
+    "escalations": [],
+    "summary": "Identified 2 supported development opportunities using available site context and market research.",
+    "cost_usd": 0.01633275
+  }
+}

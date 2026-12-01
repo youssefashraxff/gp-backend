@@ -1,0 +1,86 @@
+{
+  "config": {
+    "agent": "gap_analysis",
+    "prompt_version": "v1",
+    "model": "openrouter/google/gemini-3.8-flash",
+    "tools": "",
+    "pattern": "",
+    "notes": ""
+  },
+  "site_id": "site_01",
+  "score": {
+    "facts": 2,
+    "facts_without_evidence": 0,
+    "missing_evidence": [],
+    "evidence_coverage": 1.0,
+    "escalations": 0
+  },
+  "output": {
+    "status": "success",
+    "facts": [
+      {
+        "id": "G1",
+        "claim": "Neighborhood Commercial and Essential Daily Services: New Obour City has a large residential base of 550,000 residents heading towards 600,000, with commercial demand heavily driven by proximity to residential areas and road networks. The site's potential mix of essential retail, such as a convenience store and pharmacy, aligns directly with the daily service needs of this expanding residential population.",
+        "value": "New Obour City has a large residential base of 550,000 residents heading towards 600,000, with commercial demand heavily driven by proximity to residential areas and road networks. The site's potential mix of essential retail, such as a convenience store and pharmacy, aligns directly with the daily service needs of this expanding residential population.",
+        "type": "retrieved",
+        "supporting_fact_ids": [
+          "SITE_BUSINESS_TYPES",
+          "F1",
+          "F5"
+        ],
+        "confidence": "medium",
+        "evidence": {
+          "source": "https://ouda-developments.com/en/obour-city-egypt-guide/",
+          "retrieved_at": "2026-11-30T09:08:24.833926+00:00"
+        }
+      },
+      {
+        "id": "G2",
+        "claim": "Family Entertainment and Sports/Recreation Facilities: With new commercial and entertainment developments entering New Obour City to capture sustained residential foot traffic, there is an opportunity to serve local demand for lifestyle amenities such as padel courts, arcade/kids activities, and drive-thru coffee.",
+        "value": "With new commercial and entertainment developments entering New Obour City to capture sustained residential foot traffic, there is an opportunity to serve local demand for lifestyle amenities such as padel courts, arcade/kids activities, and drive-thru coffee.",
+        "type": "retrieved",
+        "supporting_fact_ids": [
+          "SITE_BUSINESS_TYPES",
+          "F1",
+          "F3",
+          "F5"
+        ],
+        "confidence": "medium",
+        "evidence": {
+          "source": "https://ouda-developments.com/en/obour-city-egypt-guide/",
+          "retrieved_at": "2026-11-30T09:08:24.833926+00:00"
+        }
+      }
+    ],
+    "gaps": {
+      "candidates": [
+        {
+          "id": "G1",
+          "title": "Neighborhood Commercial and Essential Daily Services",
+          "description": "New Obour City has a large residential base of 550,000 residents heading towards 600,000, with commercial demand heavily driven by proximity to residential areas and road networks. The site's potential mix of essential retail, such as a convenience store and pharmacy, aligns directly with the daily service needs of this expanding residential population.",
+          "supporting_fact_ids": [
+            "SITE_BUSINESS_TYPES",
+            "F1",
+            "F5"
+          ],
+          "confidence": "medium"
+        },
+        {
+          "id": "G2",
+          "title": "Family Entertainment and Sports/Recreation Facilities",
+          "description": "With new commercial and entertainment developments entering New Obour City to capture sustained residential foot traffic, there is an opportunity to serve local demand for lifestyle amenities such as padel courts, arcade/kids activities, and drive-thru coffee.",
+          "supporting_fact_ids": [
+            "SITE_BUSINESS_TYPES",
+            "F1",
+            "F3",
+            "F5"
+          ],
+          "confidence": "medium"
+        }
+      ]
+    },
+    "escalations": [],
+    "summary": "Identified 2 supported development opportunities using available site context and market research.",
+    "cost_usd": 0.005274
+  }
+}
