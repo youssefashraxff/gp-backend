@@ -1,0 +1,37 @@
+{
+  "name": "x2_suite_2",
+  "description": "Round 2 (after round 1, see sdlc/phase-1/x2-results-round1.md). Retests the models round 1 lost to our timeout and the free quota, tests the call limit on a model that uses its budget, and turns the judge on. Run on a fresh day (Gemini free quotas reset at midnight Pacific time = 10:00 Cairo).",
+  "sites": "all",
+  "repeats": 3,
+
+  "step_1_tool_use": {
+    "question": "Round 1 leader (gpt-oss-120b) against the two models round 1 couldn't measure (Hydrogen: free quota; 3.8 Flash: our timeout).",
+    "models": [
+      "groq/openai/gpt-oss-120b"
+    ],
+    "prompts": ["agent_v1"],
+    "pattern": "tools",
+    "call_limit": 6
+  },
+
+  "step_2_call_limit": {
+    "question": "How many calls are enough, on gpt-oss-120b (it uses its budget; Flash-Lite stopped at ~3 whatever the limit).",
+    "model": "groq/openai/gpt-oss-120b",
+    "prompt": "agent_v1",
+    "call_limits": [4, 6, 8]
+  },
+
+  "step_3_synthesis": {
+    "question": "Which model writes the best grounded facts from gpt-oss-120b's sources? gpt-6-luna is the non-Google check (needs OPENAI_API_KEY with billing, about $0.002 a run; delete the line if you have no key).",
+    "evidence_from": "auto",
+    "models": [
+      "gemini/gemini-3.1-flash-lite"
+    ],
+    "prompts": ["synthesis_v1"]
+  },
+
+  "step_4_judge": {
+    "question": "Do the cited sources support each fact? gpt-oss-120b judges: free, and not a Gemini model, so it doesn't favour the Gemini outputs. Spot-check a few verdicts by hand.",
+    "models": ["groq/openai/gpt-oss-120b"]
+  }
+}

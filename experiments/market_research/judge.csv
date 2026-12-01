@@ -1,0 +1,20 @@
+output_file,variant,site_id,judge_model,facts_judged,supported,partial,unsupported,support_rate,expected,expected_found,expected_recall,judge_cost_usd
+20261130T085129538361__synthesis-v1__gemini-gemini-4-hydrogen__site_01.json,A[frozen] B[gemini/gemini-4-hydrogen|synthesis_v1],site_01,groq/openai/gpt-oss-120b,0,0,0,0,,0,,,0.0
+20261130T085208137092__synthesis-v1__gemini-gemini-4-hydrogen__site_01.json,A[frozen] B[gemini/gemini-4-hydrogen|synthesis_v1],site_01,groq/openai/gpt-oss-120b,0,0,0,0,,0,,,0.0
+20261130T085245359546__synthesis-v1__gemini-gemini-4-hydrogen__site_01.json,A[frozen] B[gemini/gemini-4-hydrogen|synthesis_v1],site_01,groq/openai/gpt-oss-120b,0,0,0,0,,0,,,0.0
+20261130T085626347291__synthesis-v1__gemini-gemini-4-hydrogen__site_02.json,A[frozen] B[gemini/gemini-4-hydrogen|synthesis_v1],site_02,groq/openai/gpt-oss-120b,0,0,0,0,,0,,,0.0
+20261130T085707119040__synthesis-v1__gemini-gemini-4-hydrogen__site_02.json,A[frozen] B[gemini/gemini-4-hydrogen|synthesis_v1],site_02,groq/openai/gpt-oss-120b,0,0,0,0,,0,,,0.0
+20261130T085959988887__synthesis-v1__gemini-gemini-4-hydrogen__site_02.json,A[frozen] B[gemini/gemini-4-hydrogen|synthesis_v1],site_02,groq/openai/gpt-oss-120b,0,0,0,0,,0,,,0.0
+20261130T090004199297__synthesis-v1__gemini-gemini-3.1-flash-lite__site_01.json,A[frozen] B[gemini/gemini-3.1-flash-lite|synthesis_v1],site_01,groq/openai/gpt-oss-120b,6,6,0,0,1.0,0,,,0.001006
+20261130T090007628767__synthesis-v1__gemini-gemini-3.1-flash-lite__site_01.json,A[frozen] B[gemini/gemini-3.1-flash-lite|synthesis_v1],site_01,groq/openai/gpt-oss-120b,5,4,1,0,0.8,0,,,0.000798
+20261130T090011986549__synthesis-v1__gemini-gemini-3.1-flash-lite__site_01.json,A[frozen] B[gemini/gemini-3.1-flash-lite|synthesis_v1],site_01,groq/openai/gpt-oss-120b,6,5,1,0,0.833,0,,,0.000694
+20261130T090016304674__synthesis-v1__gemini-gemini-3.1-flash-lite__site_02.json,A[frozen] B[gemini/gemini-3.1-flash-lite|synthesis_v1],site_02,groq/openai/gpt-oss-120b,6,4,2,0,0.667,0,,,0.001284
+20261130T090021307842__synthesis-v1__gemini-gemini-3.1-flash-lite__site_02.json,A[frozen] B[gemini/gemini-3.1-flash-lite|synthesis_v1],site_02,groq/openai/gpt-oss-120b,6,6,0,0,1.0,0,,,0.000761
+20261130T090025097408__synthesis-v1__gemini-gemini-3.1-flash-lite__site_02.json,A[frozen] B[gemini/gemini-3.1-flash-lite|synthesis_v1],site_02,groq/openai/gpt-oss-120b,6,6,0,0,1.0,0,,,0.000683
+20261130T114651192814__synthesis-v1__gemini-gemini-3.8-flash-low__site_01.json,A[frozen] B[gemini/gemini-3.8-flash@low|synthesis_v1],site_01,groq/openai/gpt-oss-120b,0,0,0,0,,0,,,0.0
+20261130T115114710330__synthesis-v1__gemini-gemini-3.8-flash-low__site_01.json,A[frozen] B[gemini/gemini-3.8-flash@low|synthesis_v1],site_01,groq/openai/gpt-oss-120b,0,0,0,0,,0,,,0.0
+20261130T115327660532__synthesis-v1__gemini-gemini-3.8-flash-low__site_01.json,A[frozen] B[gemini/gemini-3.8-flash@low|synthesis_v1],site_01,groq/openai/gpt-oss-120b,0,0,0,0,,0,,,0.0
+20261130T115521103964__synthesis-v1__gemini-gemini-3.8-flash-low__site_02.json,A[frozen] B[gemini/gemini-3.8-flash@low|synthesis_v1],site_02,groq/openai/gpt-oss-120b,0,0,0,0,,0,,,0.0
+20261130T115624295117__synthesis-v1__gemini-gemini-3.8-flash-low__site_02.json,A[frozen] B[gemini/gemini-3.8-flash@low|synthesis_v1],site_02,groq/openai/gpt-oss-120b,0,0,0,0,,0,,,0.0
+20261130T115726543770__synthesis-v1__gemini-gemini-3.8-flash-low__site_02.json,A[frozen] B[gemini/gemini-3.8-flash@low|synthesis_v1],site_02,groq/openai/gpt-oss-120b,0,0,0,0,,0,,,0.0
+20261130T115744454908__synthesis-v1__gemini-gemini-4-hydrogen-low__site_01.json,A[frozen] B[gemini/gemini-4-hydrogen@low|synthesis_v1],site_01,groq/openai/gpt-oss-120b,12,11,1,0,0.917,0,,,0.001269

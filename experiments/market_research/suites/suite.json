@@ -1,0 +1,43 @@
+{
+  "name": "x2_suite_1",
+  "description": "The whole X2 comparison in one go. Edit the lists, then: python -m experiments.market_research.run_all --check, then without --check. Each step uses the winner of the step before it unless you name one.",
+  "sites": "all",
+  "repeats": 3,
+
+  "step_1_tool_use": {
+    "question": "Which model uses the web_search tool best, and with which agent prompt? (X2 items: the query prompt, the query model)",
+    "models": [
+      "gemini/gemini-3.1-flash-lite",
+      "gemini/gemini-3.8-flash",
+      "gemini/gemini-4-hydrogen",
+      "groq/openai/gpt-oss-120b",
+      "groq/openai/gpt-oss-20b"
+    ],
+    "prompts": ["agent_v1"],
+    "pattern": "tools",
+    "call_limit": 6
+  },
+
+  "step_2_call_limit": {
+    "question": "How many calls are enough? (X2 item: the 6-call limit)",
+    "model": "auto",
+    "prompt": "auto",
+    "call_limits": [4, 6, 8]
+  },
+
+  "step_3_synthesis": {
+    "question": "Which model and prompt turn the same sources into the best grounded facts? (X2 item: synthesis prompt + model; the supply facts feed Q9)",
+    "evidence_from": "auto",
+    "models": [
+      "gemini/gemini-3.8-flash",
+      "gemini/gemini-4-hydrogen",
+      "gemini/gemini-3.1-flash-lite"
+    ],
+    "prompts": ["synthesis_v1"]
+  },
+
+  "step_4_judge": {
+    "question": "Do the cited sources really support each fact? Leave models empty to skip.",
+    "models": []
+  }
+}

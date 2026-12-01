@@ -1,0 +1,78 @@
+{
+  "config": {
+    "agent": "market_research",
+    "prompt_version": "agent_v1+synthesis_v1",
+    "model": "groq/openai/gpt-oss-120b -> ",
+    "tools": "serper_v5 (3 searches per question)",
+    "pattern": "tools, limit 6",
+    "notes": "suite:x2_suite_3:step2: A[tools|groq/openai/gpt-oss-120b|agent_v1|limit6] B[-]"
+  },
+  "site_id": "site_02",
+  "score": {
+    "facts": 0,
+    "facts_without_evidence": 0,
+    "missing_evidence": [],
+    "evidence_coverage": 0.0,
+    "escalations": 0
+  },
+  "output": {
+    "facts": [],
+    "escalations": [],
+    "gaps": [],
+    "summary": "",
+    "cost_usd": 0.000452,
+    "error": "stage A: groq: HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m46jsxzae7xanbheaebwpcpj` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198656, Requested 2595. Please try again in 9m0.432s. Need more tokens? Upgrade to Dev Tier today at https://c",
+    "variant": {
+      "query_model": "groq/openai/gpt-oss-120b",
+      "query_prompt": "agent_v1",
+      "synthesis_model": "",
+      "synthesis_prompt": "synthesis_v1",
+      "pattern": "tools",
+      "call_limit": 6,
+      "search_mode": "cache",
+      "stop_after": "search",
+      "evidence_from": null,
+      "key": "A[tools|groq/openai/gpt-oss-120b|agent_v1|limit6] B[-]"
+    },
+    "serper_requests": 6,
+    "cache_hits": 0,
+    "questions": [],
+    "evidence_pack": [],
+    "trace": [
+      {
+        "step": "agent",
+        "model": "groq/openai/gpt-oss-120b",
+        "input_tokens": 553,
+        "output_tokens": 155,
+        "seconds": 21.74,
+        "cost_usd": 0.000176
+      },
+      {
+        "step": "tool_call",
+        "turn": 1,
+        "name": "web_search",
+        "arguments": "{\"ar\":\"ديموغرافيا سوق مدينة العبور\",\"en\":\"El Obour City market demographics\",\"group\":\"market_division\"}",
+        "valid": true,
+        "n_results": 27,
+        "from_citable_sites": 19
+      },
+      {
+        "step": "agent",
+        "model": "groq/openai/gpt-oss-120b",
+        "input_tokens": 1496,
+        "output_tokens": 86,
+        "seconds": 2.32,
+        "cost_usd": 0.000276
+      },
+      {
+        "step": "tool_call",
+        "turn": 2,
+        "name": "web_search",
+        "arguments": "{\"ar\":\"مشاريع تطويرية جديدة في مدينة العبور\",\"en\":\"El Obour City new development projects\",\"group\":\"area_projects\"}",
+        "valid": true,
+        "n_results": 29,
+        "from_citable_sites": 22
+      }
+    ]
+  }
+}

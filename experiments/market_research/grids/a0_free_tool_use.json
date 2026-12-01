@@ -1,0 +1,19 @@
+{
+  "name": "a0_free_tool_use",
+  "question": "How does each free model USE the web_search tool? Real tool calling: valid arguments, calls used, wasted and repeated calls, Arabic, stopping, useful sources per call. Search only, no synthesis. All models free (rate-limited free tiers); Serper is cached, so repeats and reruns spend no search credits.",
+  "notes": "free models, native tool calling, agent_v1, limit 6",
+  "sites": "all",
+  "repeats": 3,
+  "stop_after": "search",
+  "search_mode": "cache",
+  "pattern": ["tools"],
+  "call_limit": [6],
+  "query_prompt": ["agent_v1"],
+  "query_model": [
+    "gemini/gemini-3.1-flash-lite",
+    "gemini/gemini-2.5-flash",
+    "gemini/gemini-4-hydrogen",
+    "groq/openai/gpt-oss-120b",
+    "groq/openai/gpt-oss-20b"
+  ]
+}

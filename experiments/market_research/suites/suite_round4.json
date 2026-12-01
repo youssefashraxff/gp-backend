@@ -1,0 +1,48 @@
+{
+  "name": "x2_suite_4",
+  "description": "Round 4: a wider model field, all through OpenRouter (one key, real cost reported), and the first second version of each prompt. agent_v2 and synthesis_v2 work through the shared checklist (prompts/checklist_v1.md, filled into {{CHECKLIST}}); v1 prompts run unchanged beside them. Steps run in order: 2 uses the step 1 winner, 3 uses the step 2 winner's sources.",
+  "sites": "all",
+  "repeats": 3,
+  "checklist": "checklist_v1",
+
+  "step_1_tool_use": {
+    "question": "Which cheap model uses the web_search tool best, and does the checklist prompt (agent_v2) cover more groups than agent_v1? gpt-oss-120b (round 3 leader) is the baseline.",
+    "models": [
+      "openrouter/openai/gpt-oss-120b",
+      "openrouter/anthropic/claude-haiku-5.5",
+      "openrouter/deepseek/deepseek-v4.1-flash",
+      "openrouter/google/gemini-3.5-flash-lite",
+      "openrouter/openai/gpt-6.1-terra",
+      "openrouter/qwen/qwen3.8-flash",
+      "openrouter/mistralai/mistral-small-2603"
+    ],
+    "prompts": ["agent_v1", "agent_v2"],
+    "pattern": "tools",
+    "call_limit": 6
+  },
+
+  "step_2_call_limit": {
+    "question": "How many calls are enough for the step 1 winner (model and prompt)?",
+    "model": "auto",
+    "prompt": "auto",
+    "call_limits": [4, 6, 8]
+  },
+
+  "step_3_synthesis": {
+    "question": "Which model writes the best grounded facts from the step 2 winner's sources, and does synthesis_v2 (every checklist item ends as a fact, gap or escalation) beat synthesis_v1? Gemini 4 Hydrogen@low was round 3's best.",
+    "evidence_from": "auto",
+    "models": [
+      "openrouter/google/gemini-4-hydrogen@low",
+      "openrouter/google/gemini-3.1-flash-lite",
+      "openrouter/anthropic/claude-haiku-5.5",
+      "openrouter/deepseek/deepseek-v4.1-flash",
+      "openrouter/openai/gpt-6-luna"
+    ],
+    "prompts": ["synthesis_v1", "synthesis_v2"]
+  },
+
+  "step_4_judge": {
+    "question": "Do the cited sources support each fact? Claude Sonnet 5.5 judges: not a synthesis candidate, and stronger than all of them. Spot-check a few verdicts by hand.",
+    "models": ["openrouter/anthropic/claude-sonnet-5.5"]
+  }
+}

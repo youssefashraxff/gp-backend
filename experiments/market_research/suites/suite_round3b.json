@@ -1,0 +1,39 @@
+{
+  "name": "x2_suite_3b",
+  "description": "Round 3b follow-up while Gemini 3.8 Flash@low, Gemini 4 Hydrogen@low, and Groq judge are all live. Compares all 3 Gemini synthesis models (with @low thinking cap on 3.8-flash and hydrogen) on the same pinned gpt-oss-120b sources with gpt-oss-120b judging, plus gemini-3.8-flash@low tool use in Step 1.",
+  "sites": "all",
+  "repeats": 3,
+
+  "step_1_tool_use": {
+    "question": "Does Gemini 3.8 Flash@low match gpt-oss-120b (already 6/6 in x2_suite_3) on tool use without timing out?",
+    "models": [
+      "gemini/gemini-3.8-flash@low"
+    ],
+    "prompts": ["agent_v1"],
+    "pattern": "tools",
+    "call_limit": 6
+  },
+
+  "step_2_call_limit": {
+    "question": "Already run on gpt-oss-120b in x2_suite_3 (skipped here to preserve Groq TPD for Step 4 judge).",
+    "model": "groq/openai/gpt-oss-120b",
+    "prompt": "agent_v1",
+    "call_limits": [4, 6, 8]
+  },
+
+  "step_3_synthesis": {
+    "question": "Which Gemini model writes the best grounded facts from gpt-oss-120b's sources once thinking effort is capped with @low?",
+    "evidence_from": "tools|groq/openai/gpt-oss-120b|agent_v1|limit6",
+    "models": [
+      "gemini/gemini-3.8-flash@low",
+      "gemini/gemini-4-hydrogen@low",
+      "gemini/gemini-3.1-flash-lite"
+    ],
+    "prompts": ["synthesis_v1"]
+  },
+
+  "step_4_judge": {
+    "question": "Do the cited sources support each fact? gpt-oss-120b judges all Step 3 runs.",
+    "models": ["groq/openai/gpt-oss-120b"]
+  }
+}

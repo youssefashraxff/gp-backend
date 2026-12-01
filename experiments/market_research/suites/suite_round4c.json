@@ -1,0 +1,35 @@
+{
+  "name": "x2_suite_4c",
+  "description": "Round 4c: round 4b again (DeepSeek V4.1 Flash and Claude Haiku 5.5, thinking budget 2000, the 6-call qwen3.8-flash sources), with the synthesis output limit raised from 8000 to 16000 tokens, because every 4b run still used all 8000. Run with --steps 3,4.",
+  "sites": "all",
+  "repeats": 3,
+  "checklist": "checklist_v1",
+  "reasoning_max_tokens": {
+    "openrouter/deepseek/deepseek-v4.1-flash": 2000,
+    "openrouter/anthropic/claude-haiku-5.5": 2000
+  },
+  "step_1_tool_use": {
+    "question": "Skipped: run with --steps 3,4.",
+    "models": [],
+    "prompts": []
+  },
+  "step_3_synthesis": {
+    "question": "With 16000 output tokens (thinking budget still 2000), do DeepSeek V4.1 Flash and Claude Haiku 5.5 return complete JSON, and how grounded are their facts?",
+    "evidence_from": "tools|openrouter/qwen/qwen3.8-flash|agent_v1|limit6",
+    "models": [
+      "openrouter/deepseek/deepseek-v4.1-flash",
+      "openrouter/anthropic/claude-haiku-5.5"
+    ],
+    "prompts": [
+      "synthesis_v1",
+      "synthesis_v2"
+    ],
+    "max_tokens": 16000
+  },
+  "step_4_judge": {
+    "question": "Do the cited sources support each fact? Claude Sonnet 5.5 judges, as in round 4.",
+    "models": [
+      "openrouter/anthropic/claude-sonnet-5.5"
+    ]
+  }
+}

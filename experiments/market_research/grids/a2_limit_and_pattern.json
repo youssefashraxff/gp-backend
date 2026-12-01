@@ -1,0 +1,13 @@
+{
+  "name": "a2_limit_and_pattern",
+  "question": "How many questions are enough, and does reacting to results (loop) beat planning up front? Run after a1, with its winning model.",
+  "notes": "call limit 4/6/8 x plan/loop, a1 winner",
+  "sites": "all",
+  "repeats": 3,
+  "stop_after": "search",
+  "search_mode": "cache",
+  "pattern": ["plan", "loop"],
+  "call_limit": [4, 6, 8],
+  "query_prompt": ["queries_v1"],
+  "query_model": ["openrouter/A1_WINNER"]
+}

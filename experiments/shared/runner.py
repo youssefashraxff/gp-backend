@@ -144,6 +144,13 @@ def run_experiment(
     return run_file
 
 
+def site_ids(site: str, sites_dir: Path = TEST_SITES_DIR) -> list[str]:
+    """`all` = every test site file, never `site_template.json` (the blank to copy)."""
+    if site != "all":
+        return [site]
+    return sorted(p.stem for p in sites_dir.glob("site_*.json") if p.stem != "site_template")
+
+
 def main(agent: str, agent_fn: AgentFn) -> None:
     """Command line for an agent's `run.py`.
 
@@ -160,11 +167,6 @@ def main(agent: str, agent_fn: AgentFn) -> None:
     args = parser.parse_args()
 
     config = RunConfig(agent, args.prompt, args.model, args.tools, args.pattern, args.notes)
-    sites = (
-        sorted(p.stem for p in TEST_SITES_DIR.glob("site_*.json"))
-        if args.site == "all"
-        else [args.site]
-    )
-    for site_id in sites:
+    for site_id in site_ids(args.site):
         path = run_experiment(agent_fn, config, site_id)
         print(f"{site_id}: saved {path.relative_to(EXPERIMENTS_DIR)}")

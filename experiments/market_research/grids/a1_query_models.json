@@ -1,0 +1,24 @@
+{
+  "name": "a1_query_models",
+  "question": "Which cheap model writes the best search questions? (stage A only, no synthesis cost)",
+  "notes": "query model comparison, queries_v1, plan, limit 6",
+  "sites": "all",
+  "repeats": 3,
+  "stop_after": "search",
+  "search_mode": "cache",
+  "pattern": [
+    "plan"
+  ],
+  "call_limit": [
+    6
+  ],
+  "query_prompt": [
+    "queries_v1"
+  ],
+  "query_model": [
+    "openai/gpt-6-luna",
+    "anthropic/claude-haiku-5-5",
+    "gemini/gemini-3.1-flash-lite",
+    "groq/openai/gpt-oss-120b"
+  ]
+}
