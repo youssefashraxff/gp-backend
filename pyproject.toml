@@ -29,6 +29,9 @@ dev = [
   "osmium>=4.0",
   # Pinned so the CI schema check always produces identical output.
   "datamodel-code-generator==0.87.0",
+   # Sun position for the site analysis experiment (experiments/site_analysis).
+  "astral>=3.2",
+  "tzdata; sys_platform == 'win32'",
 ]
 
 [build-system]
@@ -54,3 +57,5 @@ exclude = ["schemas", "app/shared/schemas_generated", ".venv"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
+
+ 

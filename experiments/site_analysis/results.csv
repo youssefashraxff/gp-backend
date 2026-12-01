@@ -1,0 +1,17 @@
+run_at,site_id,prompt_version,model,tools,pattern,evidence_coverage,facts,facts_without_evidence,escalations,cost_usd,output_file,notes
+2026-12-01T13:19:53+00:00,site_01,v1,gemini-3.5-flash-lite,,agent,1.0,9,0,2,0.001397,20261201T131953886531__v1__gemini-3.5-flash-lite__site_01.json,
+2026-12-01T13:20:05+00:00,site_02,v1,gemini-3.5-flash-lite,,agent,1.0,10,0,2,0.001592,20261201T132005448131__v1__gemini-3.5-flash-lite__site_02.json,
+2026-12-01T13:20:14+00:00,site_01,v2,gemini-3.5-flash-lite,,agent,1.0,9,0,2,0.001586,20261201T132014508851__v2__gemini-3.5-flash-lite__site_01.json,
+2026-12-01T13:20:27+00:00,site_02,v2,gemini-3.5-flash-lite,,agent,1.0,10,0,2,0.001879,20261201T132027618479__v2__gemini-3.5-flash-lite__site_02.json,
+2026-12-01T13:20:39+00:00,site_01,v3,gemini-3.5-flash-lite,,agent,1.0,9,0,2,0.00178,20261201T132039891451__v3__gemini-3.5-flash-lite__site_01.json,
+2026-12-01T13:20:51+00:00,site_02,v3,gemini-3.5-flash-lite,,agent,1.0,10,0,2,0.002125,20261201T132051222342__v3__gemini-3.5-flash-lite__site_02.json,
+2026-12-01T13:34:47+00:00,site_01,v1,openai/gpt-oss-120b,,agent,1.0,9,0,2,0.001038,20261201T133447140340__v1__openai-gpt-oss-120b__site_01.json,
+2026-12-01T13:35:57+00:00,site_02,v1,openai/gpt-oss-120b,,agent,1.0,10,0,2,0.000926,20261201T133557876937__v1__openai-gpt-oss-120b__site_02.json,
+2026-12-01T13:37:10+00:00,site_01,v2,openai/gpt-oss-120b,,agent,1.0,9,0,2,0.001194,20261201T133710260815__v2__openai-gpt-oss-120b__site_01.json,
+2026-12-01T13:38:22+00:00,site_02,v2,openai/gpt-oss-120b,,agent,1.0,10,0,2,0.001365,20261201T133822848187__v2__openai-gpt-oss-120b__site_02.json,
+2026-12-01T13:39:34+00:00,site_01,v3,openai/gpt-oss-120b,,agent,1.0,9,0,2,0.001288,20261201T133934425458__v3__openai-gpt-oss-120b__site_01.json,
+2026-12-01T13:40:48+00:00,site_02,v3,openai/gpt-oss-120b,,agent,1.0,10,0,2,0.001526,20261201T134048724745__v3__openai-gpt-oss-120b__site_02.json,
+2026-12-01T15:37:51+00:00,site_01,v2,gemini-3.5-flash-lite,,agent,1.0,10,0,2,0.001644,20261201T153751935232__v2__gemini-3.5-flash-lite__site_01.json,4 tools
+2026-12-01T16:25:16+00:00,site_02,v2,gemini-3.5-flash-lite,,agent,1.0,11,0,2,0.002049,20261201T162516282098__v2__gemini-3.5-flash-lite__site_02.json,4 tools
+2026-12-01T16:43:27+00:00,site_01,v2,openai/gpt-oss-120b,,agent,1.0,9,0,3,0.00123,20261201T164327857813__v2__openai-gpt-oss-120b__site_01.json,4 tools
+2026-12-01T16:44:40+00:00,site_02,v2,openai/gpt-oss-120b,,agent,1.0,10,0,3,0.001159,20261201T164440244501__v2__openai-gpt-oss-120b__site_02.json,4 tools
