@@ -297,6 +297,7 @@ So the spec always says how each agent actually works.
 | Distance to main roads and landmarks | computable | geometry function on OSM data | function name |
 | Sun path / orientation through the year | computable | sun-position function (e.g. `astral`/`pvlib`) | function name |
 | Terrain / elevation | retrieved | Google Elevation API (Q6) | API + query |
+| Drive times from where customers come, by time of day | retrieved | Routes tool (Google Routes, traffic-aware, Q10) | API + query + departure time |
 | Zoning / building regulations | human-only | escalation | escalation id |
 | Short site summary | LLM over the facts above | cheap model | the facts it cites |
 
@@ -304,10 +305,13 @@ So the spec always says how each agent actually works.
   functions. One LLM node writes the summary from the facts.
 - **Escalation:** zoning is always escalated in v1 (no reliable source). Also escalates if
   OSM returns nothing around the pin.
+- **Drive times:** asked at a few fixed departure times (e.g. Sunday morning and evening
+  peak, Friday midday) and reported as a range: in the A3 experiment, traffic changed them
+  by 8–27 %. Origins come from the places customers would travel from (e.g. nearby cities).
 - **Model:** cheap tier, summary only. OSM and elevation results are cached by rounded
   lat/lng.
 - **Tests:** unit tests for the distance and sun-path functions with known answers; a
-  small recorded OSM cache; "empty OSM → escalates".
+  small recorded OSM cache; a recorded Routes response; "empty OSM → escalates".
 
 ### 6.2 Market research · Owner: TBD · Status: draft
 
