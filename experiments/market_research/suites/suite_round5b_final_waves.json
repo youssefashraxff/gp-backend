@@ -1,0 +1,41 @@
+{
+  "name": "x2_suite_5b_final_waves",
+  "description": "Final X2 candidate verification: Haiku + agent_v4_waves (2-wave 3+3, max_calls_per_turn=3, strict_arabic hard guard, no Latin negative example) at 6 calls, followed by Hydrogen and Luna synthesis_v2 and Sonnet judging (ready to run once site_03 Ain Sokhna and expected.market_research answer keys are added).",
+  "sites": "all",
+  "repeats": 3,
+  "checklist": "checklist_v1",
+
+  "step_1_tool_use": {
+    "question": "Verify the proposed production search setup (Haiku + agent_v4_waves + 2-wave 3+3 + strict_arabic guard) across all real sites.",
+    "models": [
+      "openrouter/anthropic/claude-haiku-5.5"
+    ],
+    "prompts": ["agent_v4_waves"],
+    "pattern": "tools",
+    "call_limit": 6,
+    "max_calls_per_turn": 3,
+    "strict_arabic": true
+  },
+
+  "step_2_call_limit": {
+    "question": "Call limit is settled at 6.",
+    "model": "auto",
+    "prompt": "auto",
+    "call_limits": [6]
+  },
+
+  "step_3_synthesis": {
+    "question": "Final comparison of Hydrogen@low vs Luna with synthesis_v2 on the 2-wave 6-search sources across all real sites, scored against expected.market_research.",
+    "evidence_from": "auto",
+    "models": [
+      "openrouter/google/gemini-4-hydrogen@low",
+      "openrouter/openai/gpt-6-luna"
+    ],
+    "prompts": ["synthesis_v2"]
+  },
+
+  "step_4_judge": {
+    "question": "Judge support_rate and expected_recall with Claude Sonnet 5.5 and persist per-fact verdicts.",
+    "models": ["openrouter/anthropic/claude-sonnet-5.5"]
+  }
+}

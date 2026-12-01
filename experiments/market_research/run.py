@@ -119,6 +119,11 @@ def main() -> None:
         default=None,
         help="Cap tool calls executed in a single turn (e.g. 1 for sequential, 3 for 2-wave)",
     )
+    p.add_argument(
+        "--strict-arabic",
+        action="store_true",
+        help="Reject web_search calls whose `ar` contains Latin letters before calling Serper",
+    )
     p.add_argument("--repeats", type=int, default=1)
     p.add_argument("--notes", default="")
     a = p.parse_args()
@@ -136,6 +141,7 @@ def main() -> None:
         checklist=a.checklist,
         parallel_tool_calls=False if a.no_parallel_tools else None,
         max_calls_per_turn=a.max_calls_per_turn,
+        strict_arabic=a.strict_arabic,
     )
     for site_id in site_ids(a.site):
         for repeat in range(1, a.repeats + 1):

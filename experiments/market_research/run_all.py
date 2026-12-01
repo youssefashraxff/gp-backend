@@ -99,13 +99,19 @@ def _parse_turn_controls(variant_key: str) -> tuple[bool | None, int | None]:
     return parallel, max_per_turn
 
 
+def _parse_strict_arabic(variant_key: str) -> bool:
+    """True when a stage A variant key carries the '|strictar' guard suffix."""
+    inner = variant_key.split("A[", 1)[1].split("]", 1)[0]
+    return "strictar" in inner.split("|")[4:]
+
+
 def _turn_modes_for(step_cfg: dict[str, Any], prompt: str) -> list[dict[str, Any]]:
     """Turn control configs for one prompt in step 1.
 
     Supports either:
-    - `prompt_turn_modes`: {prompt_name: {parallel_tool_calls?, max_calls_per_turn?}}
-    - `turn_modes`: [{parallel_tool_calls?, max_calls_per_turn?}, ...]
-    - top-level `parallel_tool_calls` / `max_calls_per_turn` on `step_1_tool_use`
+    - `prompt_turn_modes`: map of prompt name -> turn/Arabic guard options
+    - `turn_modes`: [{parallel_tool_calls?, max_calls_per_turn?, strict_arabic?}, ...]
+    - top-level `parallel_tool_calls` / `max_calls_per_turn` / `strict_arabic` on `step_1_tool_use`
     """
     by_prompt = step_cfg.get("prompt_turn_modes") or {}
     if prompt in by_prompt:
@@ -117,6 +123,7 @@ def _turn_modes_for(step_cfg: dict[str, Any], prompt: str) -> list[dict[str, Any
         {
             "parallel_tool_calls": step_cfg.get("parallel_tool_calls"),
             "max_calls_per_turn": step_cfg.get("max_calls_per_turn"),
+            "strict_arabic": step_cfg.get("strict_arabic", False),
         }
     ]
 
@@ -158,6 +165,7 @@ def step_1(suite: dict[str, Any]) -> None:
                     checklist=_checklist(suite),
                     parallel_tool_calls=mode.get("parallel_tool_calls"),
                     max_calls_per_turn=mode.get("max_calls_per_turn"),
+                    strict_arabic=bool(mode.get("strict_arabic", s.get("strict_arabic", False))),
                 )
                 print(f"[step 1] {v.key()}")
                 _run(v, suite, 1)
@@ -169,6 +177,7 @@ def step_2(suite: dict[str, Any]) -> None:
     pattern = suite["step_1_tool_use"].get("pattern", "tools")
     parallel: bool | None = s.get("parallel_tool_calls")
     max_per_turn: int | None = s.get("max_calls_per_turn")
+    strict_ar: bool | None = s.get("strict_arabic")
     if "auto" in (model, prompt):  # only then does step 2 depend on step 1
         winner_key = _winner(suite, 1)["variant"]
         w_pattern, w_model, w_prompt, _ = _parse_stage_a(winner_key)
@@ -180,6 +189,8 @@ def step_2(suite: dict[str, Any]) -> None:
             parallel = w_parallel
         if max_per_turn is None:
             max_per_turn = w_max_turn
+        if strict_ar is None:
+            strict_ar = _parse_strict_arabic(winner_key)
     print(f"[step 2] model {model}, prompt {prompt}")
     for limit in s["call_limits"]:
         v = Variant(
@@ -193,6 +204,7 @@ def step_2(suite: dict[str, Any]) -> None:
             checklist=_checklist(suite),
             parallel_tool_calls=parallel,
             max_calls_per_turn=max_per_turn,
+            strict_arabic=bool(strict_ar),
         )
         print(f"[step 2] {v.key()}")
         _run(v, suite, 2)

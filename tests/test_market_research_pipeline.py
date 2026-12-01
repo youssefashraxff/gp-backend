@@ -777,3 +777,42 @@ def test_judge_verdicts_and_spot_check_export_score(tmp_path: Path) -> None:
     assert res["binary_matches"] == 2 and res["binary_agreement"] == 1.0
     assert len(res["disagreements"]) == 1
     assert "Confusion Matrix" in format_score_report(res)
+
+
+def test_strict_arabic_guard_rejects_mixed_query_without_burning_budget_or_serper(layer) -> None:
+    from experiments.market_research import run_all
+
+    lay, calls = layer
+    mixed = {
+        "group": "prices",
+        "en": "New Obour City shop prices",
+        "ar": "مدينة obour الجديدة أسعار المحلات",
+    }
+    agent = FakeToolLLM([call(mixed, "bad")], [call(PRICES, "good")], [])
+    out = run_pipeline(
+        SITE,
+        variant(
+            pattern="tools",
+            query_prompt="agent_v4_waves",
+            call_limit=1,
+            stop_after="search",
+            max_calls_per_turn=3,
+            strict_arabic=True,
+        ),
+        FakeLLM(),
+        lay,
+        tool_llm=agent,
+    )
+    m = compute({"site_id": "site_01", "output": out})
+    assert m["gate_ok"] is True and m["arabic_ok"] is True
+    assert m["questions"] == 1 and m["invalid_tool_calls"] == 1
+    assert len(calls) == 3  # Serper ran ONLY for the clean rewrite, never for the mixed query
+    assert out["variant"]["key"].startswith(
+        "A[tools|fake/cheap|agent_v4_waves|limit1|turn3|strictar]"
+    )
+    assert run_all._parse_strict_arabic(out["variant"]["key"]) is True
+    assert run_all._parse_strict_arabic("A[tools|m|agent_v3|limit6] B[-]") is False
+
+    # Clean prompt must not contain the Latin "obour" negative example (avoids priming)
+    v4_text = pipeline.fill_prompt("agent_v4_waves", variant(query_prompt="agent_v4_waves"))
+    assert "obour" not in v4_text.lower() and "MD1" in v4_text

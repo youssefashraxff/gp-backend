@@ -31,6 +31,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
 
+from experiments.market_research.metrics import is_arabic_query
 from experiments.market_research.search import GROUPS, Question, SearchLayer
 from experiments.shared.llm import (
     LLM,
@@ -65,6 +66,7 @@ class Variant:
     max_tokens: int = 8000  # synthesis model's output limit (thinking + answer)
     parallel_tool_calls: bool | None = None  # False asks the provider for one tool call per turn
     max_calls_per_turn: int | None = None  # cap tool calls executed in a single turn (1 or 3)
+    strict_arabic: bool = False  # reject `ar` with Latin letters before calling Serper
     # shortcut: key() leaves the checklist out (it's in notes and the run file); add it
     # there once two checklist versions are compared in one suite.
 
@@ -75,6 +77,8 @@ class Variant:
             turn_tag += "|noparallel"
         if self.max_calls_per_turn is not None:
             turn_tag += f"|turn{self.max_calls_per_turn}"
+        if self.strict_arabic:
+            turn_tag += "|strictar"
         a = (
             "frozen"
             if self.evidence_from
@@ -371,15 +375,31 @@ async def stage_a_tools(
                     log["error"] = "invalid arguments"
                 else:
                     q = qs[0]
-                    if (q.group, q.en.lower()) in asked:
-                        duplicates += 1
-                    asked.add((q.group, q.en.lower()))
-                    entry = await layer.ask(q)
-                    found.append(entry)
-                    content = _tool_result(entry)
-                    log["valid"] = True
-                    log["n_results"] = content["n_results"]
-                    log["from_citable_sites"] = content["from_citable_sites"]
+                    if v.strict_arabic and not is_arabic_query(q.ar):
+                        # Don't spend a Serper call or consume the call limit on a mixed-script
+                        # Arabic query: count it as invalid and let the model rewrite it.
+                        calls -= 1
+                        turn_calls -= 1
+                        invalid += 1
+                        content = {
+                            "error": (
+                                "Invalid ar query: use Arabic script only with zero English "
+                                "or Latin letters (digits like 2026 are fine). Rewrite ar in "
+                                "pure Arabic and call web_search again."
+                            )
+                        }
+                        log["valid"] = False
+                        log["error"] = "non-arabic ar query"
+                    else:
+                        if (q.group, q.en.lower()) in asked:
+                            duplicates += 1
+                        asked.add((q.group, q.en.lower()))
+                        entry = await layer.ask(q)
+                        found.append(entry)
+                        content = _tool_result(entry)
+                        log["valid"] = True
+                        log["n_results"] = content["n_results"]
+                        log["from_citable_sites"] = content["from_citable_sites"]
             trace.append(log)
             messages.append(
                 {
