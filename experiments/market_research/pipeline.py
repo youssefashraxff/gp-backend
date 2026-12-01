@@ -38,6 +38,7 @@ from experiments.shared.llm import (
     LLMReply,
     ToolCallRejected,
     ToolLLM,
+    ToolTurn,
     chat_tools,
     parse_json,
 )
@@ -62,15 +63,25 @@ class Variant:
     checklist: str = "checklist_v1"  # fills {{CHECKLIST}}; prompts without it ignore it
     reasoning_max_tokens: int | None = None  # synthesis model's thinking budget (OpenRouter)
     max_tokens: int = 8000  # synthesis model's output limit (thinking + answer)
+    parallel_tool_calls: bool | None = None  # False asks the provider for one tool call per turn
+    max_calls_per_turn: int | None = None  # cap tool calls executed in a single turn (1 or 3)
     # shortcut: key() leaves the checklist out (it's in notes and the run file); add it
     # there once two checklist versions are compared in one suite.
 
     def key(self) -> str:
         """A short id that groups repeats of the same variant in metrics.csv."""
+        turn_tag = ""
+        if self.parallel_tool_calls is False:
+            turn_tag += "|noparallel"
+        if self.max_calls_per_turn is not None:
+            turn_tag += f"|turn{self.max_calls_per_turn}"
         a = (
             "frozen"
             if self.evidence_from
-            else (f"{self.pattern}|{self.query_model}|{self.query_prompt}|limit{self.call_limit}")
+            else (
+                f"{self.pattern}|{self.query_model}|{self.query_prompt}"
+                f"|limit{self.call_limit}{turn_tag}"
+            )
         )
         b = (
             "-"
@@ -232,7 +243,10 @@ WEB_SEARCH_TOOL = {
                 },
                 "ar": {
                     "type": "string",
-                    "description": "The same question as a natural Arabic Google search",
+                    "description": (
+                        "The same question as a natural Arabic Google search "
+                        "(Arabic script only, no English or Latin words)"
+                    ),
                 },
             },
             "required": ["group", "en", "ar"],
@@ -315,6 +329,7 @@ async def stage_a_tools(
             trace.append({"step": "agent_final", "text": turn.reply.text[:1000]})
             break
         parallel_turns += len(turn.tool_calls) > 1
+        turn_calls = 0
         for c in turn.tool_calls:
             log: dict[str, Any] = {
                 "step": "tool_call",
@@ -329,8 +344,19 @@ async def stage_a_tools(
                 }
                 log["valid"] = False
                 log["error"] = "over limit"
+            elif v.max_calls_per_turn is not None and turn_calls >= v.max_calls_per_turn:
+                over_limit += 1
+                content = {
+                    "error": (
+                        f"Per-turn limit ({v.max_calls_per_turn}) reached; nothing was searched "
+                        "for this call. Read the results above before making your next search."
+                    )
+                }
+                log["valid"] = False
+                log["error"] = "over turn limit"
             else:
                 calls += 1
+                turn_calls += 1
                 try:
                     args = json.loads(c["arguments"] or "{}")
                     qs = _questions({"questions": [args]}) if c["name"] == "web_search" else []
@@ -494,7 +520,26 @@ def run_pipeline(
     else:
         try:
             if v.pattern == "tools":
-                found = asyncio.run(stage_a_tools(site, v, tool_llm or chat_tools, layer, trace))
+                if tool_llm is None:
+
+                    def _default_tool_llm(
+                        model: str,
+                        messages: list[dict[str, Any]],
+                        tools: list[dict[str, Any]],
+                        tool_choice: str,
+                    ) -> ToolTurn:
+                        return chat_tools(
+                            model,
+                            messages,
+                            tools,
+                            tool_choice,
+                            parallel_tool_calls=v.parallel_tool_calls,
+                        )
+
+                    active_tool_llm: ToolLLM = _default_tool_llm
+                else:
+                    active_tool_llm = tool_llm
+                found = asyncio.run(stage_a_tools(site, v, active_tool_llm, layer, trace))
             else:
                 found = asyncio.run(stage_a(site, v, llm, layer, trace))
         except LLMError as exc:

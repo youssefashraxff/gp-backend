@@ -18,9 +18,16 @@ RELEVANCE = load_relevance()
 # Test site -> keyword set in tools/web_search/relevance.json ("place"). Add new sites here.
 PLACE_KEYS = {"site_01": "new_obour", "site_02": "new_obour"}
 _ARABIC = re.compile("[؀-ۿ]")
+_LATIN = re.compile(r"[A-Za-z]")
 _NUMBER = re.compile(r"\d[\d,.]*")
 # Arabic-Indic digits and separators -> ASCII, so "٤٥٬٠٠٠" matches "45,000"
 _AR_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩٬٫", "0123456789,.")
+
+
+def is_arabic_query(text: str) -> bool:
+    """True when `text` uses Arabic script with no Latin letters (catches mixed-script
+    queries such as 'مدينة obour الجديدة'). Digits and punctuation are allowed."""
+    return bool(_ARABIC.search(text or "")) and not bool(_LATIN.search(text or ""))
 
 METRIC_COLUMNS = [
     # gates
@@ -172,7 +179,7 @@ def compute(run: dict[str, Any]) -> dict[str, Any]:
         "serper_requests": out.get("serper_requests", ""),
         "groups_covered": len({q["question"]["group"] for q in questions} & set(GROUPS)),
         "duplicate_questions": summary.get("duplicates", ""),
-        "arabic_ok": all(_ARABIC.search(q["question"]["ar"]) for q in questions)
+        "arabic_ok": all(is_arabic_query(q["question"]["ar"]) for q in questions)
         if questions
         else "",
         "sources": len(pack),

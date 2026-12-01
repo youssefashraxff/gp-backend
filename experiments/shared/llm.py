@@ -251,6 +251,8 @@ def chat_tools(
     tools: list[dict[str, Any]],
     tool_choice: str = "auto",
     max_tokens: int = 4000,
+    *,
+    parallel_tool_calls: bool | None = None,
 ) -> ToolTurn:
     """One turn of native tool calling (OpenAI `tools` format, which every provider here
     accepts). The model decides whether to call a tool, which one, and with what."""
@@ -262,6 +264,8 @@ def chat_tools(
         "tools": tools,
         "tool_choice": tool_choice,
     }
+    if parallel_tool_calls is not None:
+        body["parallel_tool_calls"] = parallel_tool_calls
     data, seconds, provider = _post(model, body)
     message = data["choices"][0]["message"]
     calls = [

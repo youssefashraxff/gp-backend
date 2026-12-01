@@ -26,6 +26,7 @@ from experiments.shared.runner import load_site
 
 HERE = Path(__file__).resolve().parent
 JUDGE_FILE = HERE / "judge.csv"
+VERDICTS_FILE = HERE / "judge_verdicts.jsonl"
 COLUMNS = [
     "output_file",
     "variant",
@@ -54,12 +55,30 @@ rounded). Return JSON:
 {"found": [{"expected": "<text>", "found": true|false, "fact_id": "<id or null>"}]}"""
 
 
-def judge_run(run: dict[str, Any], judge_model: str, llm: LLM = chat) -> dict[str, Any]:
+def append_verdicts(
+    verdicts: list[dict[str, Any]], verdicts_file: Path = VERDICTS_FILE
+) -> None:
+    """Append per-fact judge verdicts as JSONL so an expert can spot-check them later."""
+    if not verdicts:
+        return
+    with verdicts_file.open("a", encoding="utf-8") as f:
+        for item in verdicts:
+            f.write(json.dumps(item, ensure_ascii=False) + "\n")
+
+
+def judge_run_detailed(
+    run: dict[str, Any],
+    judge_model: str,
+    llm: LLM = chat,
+    output_file: str = "",
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Judge one run and return both the aggregate judge.csv row and per-fact verdicts."""
     out = run["output"]
     by_id = {s["id"]: s for s in out.get("evidence_pack") or []}
     facts = out.get("facts") or []
     cost = 0.0
     counts = {"supported": 0, "partial": 0, "unsupported": 0}
+    fact_verdicts: list[dict[str, Any]] = []
     if facts:
         items = [
             {
@@ -75,9 +94,43 @@ def judge_run(run: dict[str, Any], judge_model: str, llm: LLM = chat) -> dict[st
         ]
         reply = llm(judge_model, SUPPORT_PROMPT, json.dumps(items, ensure_ascii=False))
         cost += reply.cost_usd or 0
+        verdict_by_id: dict[str, dict[str, Any]] = {}
         for verdict in parse_json(reply.text).get("verdicts") or []:
-            if verdict.get("verdict") in counts:
-                counts[verdict["verdict"]] += 1
+            v_label = verdict.get("verdict")
+            if v_label in counts:
+                counts[v_label] += 1
+                verdict_by_id[str(verdict.get("id") or "")] = verdict
+        for f in facts:
+            fid = str(f.get("id") or "")
+            verdict = verdict_by_id.get(fid)
+            if not verdict:
+                continue
+            srcs = [by_id[i] for i in f.get("valid_source_ids") or [] if i in by_id]
+            fact_verdicts.append(
+                {
+                    "output_file": output_file,
+                    "variant": out["variant"]["key"],
+                    "site_id": run["site_id"],
+                    "judge_model": judge_model,
+                    "fact_id": fid,
+                    "group": f.get("group") or "",
+                    "claim": f.get("claim") or "",
+                    "value": f.get("value") if f.get("value") is not None else "",
+                    "unit": f.get("unit") or "",
+                    "sources": [
+                        {
+                            "id": s.get("id") or "",
+                            "title": s.get("title") or "",
+                            "date": s.get("date") or "",
+                            "snippet": s.get("snippet") or "",
+                            "url": s.get("url") or "",
+                        }
+                        for s in srcs
+                    ],
+                    "judge_verdict": verdict["verdict"],
+                    "judge_why": verdict.get("why") or "",
+                }
+            )
 
     expected = load_site(run["site_id"]).get("expected", {}).get("market_research") or []
     found = 0
@@ -94,7 +147,7 @@ def judge_run(run: dict[str, Any], judge_model: str, llm: LLM = chat) -> dict[st
         found = sum(bool(x.get("found")) for x in parse_json(reply.text).get("found") or [])
 
     judged = sum(counts.values())
-    return {
+    row = {
         "variant": out["variant"]["key"],
         "site_id": run["site_id"],
         "judge_model": judge_model,
@@ -106,6 +159,11 @@ def judge_run(run: dict[str, Any], judge_model: str, llm: LLM = chat) -> dict[st
         "expected_recall": round(found / len(expected), 3) if expected else "",
         "judge_cost_usd": round(cost, 6),
     }
+    return row, fact_verdicts
+
+
+def judge_run(run: dict[str, Any], judge_model: str, llm: LLM = chat) -> dict[str, Any]:
+    return judge_run_detailed(run, judge_model, llm=llm)[0]
 
 
 def main() -> None:
@@ -131,8 +189,10 @@ def main() -> None:
             run = json.loads(path.read_text(encoding="utf-8"))
             if not run["output"].get("facts"):
                 continue
-            row = {"output_file": path.name, **judge_run(run, a.judge_model)}
+            summary, verdicts = judge_run_detailed(run, a.judge_model, output_file=path.name)
+            row = {"output_file": path.name, **summary}
             w.writerow(row)
+            append_verdicts(verdicts)
             print(f"{path.name}: support={row['support_rate']} recall={row['expected_recall']}")
 
 
