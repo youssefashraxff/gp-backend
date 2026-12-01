@@ -1,3 +1,4 @@
+
 {
   "site_id": "site_01",
   "name": "Manara / M Hub, New Obour City",
@@ -15,22 +16,58 @@
   "from_ali_concept": "Manara / M Hub temporary destination (Yodeero for Manara Development, Sept-Oct 2026)",
   "expected": {
     "site_analysis": [
-      "parent plot about 28 feddans (about 117,600-120,000 m2; the two sources differ)",
-      "frontage about 220 m on a road",
-      "surrounding planned uses: commercial, office/administrative and residential",
-      "new city: land around the site is largely undeveloped or under construction"
+      "Located in New Obour City, Egypt",
+      "Parent plot about 28 feddans (about 117,600-120,000 m2; the two sources differ)",
+      "Reported road frontage of approximately 220 m, with usable frontage and entrances unverified",
+      "Surrounding planned uses: commercial, office/administrative and residential",
+      "New city: land around the site is largely undeveloped or under construction",
+      "Approximately 6,000 m2 initially estimated for the temporary destination; not a confirmed site boundary or leasable area",
+      "Site levels, utilities, parking, drainage and servicing conditions remain unverified"
     ],
-    "market_research": [],
-    "gap_analysis": [],
-    "segments": [],
+    "market_research": [
+      "The parent development includes planned commercial, residential and office/administrative uses",
+      "The historical brief targets regular visitation and spending beyond initial launch promotions",
+      "Year-round demand and anchor-tenant viability were identified as research topics",
+      "The destination is intended to test activities, merchandise and operator viability for the permanent development",
+      "Hyperlocal demand and repeat-visit potential remain unvalidated in the available source material",
+      "The available Manara baseline contains no completed market study establishing demand for the proposed business types"
+    ],
+    "gap_analysis": [
+      "The proposed activities and tenant mix represent opportunities requiring demand validation rather than confirmed market gaps",
+      "Unmet demand cannot be established from the available Manara baseline alone",
+      "The relationship between local demand, available alternatives and the proposed business types requires supporting evidence before identifying a market gap"
+    ],
+    "segments": [
+      "Destination visitors, prospective operators and property buyers are audience groups identified in the historical brief",
+      "The overlap between visitor demand, operator demand and property-buyer demand remains a research question",
+      "No validated population figures, demographic distributions, segment sizes or segment shares are provided in the available Manara baseline"
+    ],
     "competitors": [
-      "candidate competitor kinds from the concept: cafes, drive-thru coffee and fast food, padel, pharmacy, convenience"
+      "Candidate competitor categories from the concept include cafes, drive-thru coffee, fast food, padel, pharmacy and convenience stores",
+      "Coworking and arcade / kids activities are also proposed business types requiring competitor research",
+      "Tenant nominations are not evidence of signed leases or existing operating businesses",
+      "The available Manara source material does not establish specific nearby competitors, ratings, price levels or opening hours"
     ],
-    "supervisor": []
+    "supervisor": [
+      "Identify the discrepancy between the reported parent plot areas of 117,600 m2 and 120,000 m2",
+      "Distinguish the initial 6,000 m2 temporary-area estimate from a confirmed site area",
+      "Distinguish the proposed three-year planning horizon from a secured operating period",
+      "Distinguish proposed business types from evidence-backed business recommendations",
+      "Identify missing hyperlocal demand, demographic and competitor evidence",
+      "Do not treat the historical Manara brief as a completed market study",
+      "Do not carry over unrelated project assumptions from NAWA, BRX or other concepts"
+    ]
   },
   "must_escalate": [
-    "zoning / permitted use (no public record)",
-    "exact cadastral boundary and entrances (pin only; Ali's notes say survey needed)"
+    "Zoning and permitted land use",
+    "Exact cadastral boundaries and entrances",
+    "Discrepancy between reported parent plot areas where consequential to the analysis",
+    "Survey-confirmed usable frontage and site geometry where consequential",
+    "Unverified site levels, utilities and enabling conditions where required",
+    "Protected trading period and construction interfaces affecting site accessibility",
+    "Missing reliable population and demographic figures",
+    "Missing or conflicting market evidence for a requested business type",
+    "Zero competitor search results for a requested business type, if encountered during the experiment"
   ],
-  "notes": "Pin from the Google Maps link in Ali's Manara brief (maps.app.goo.gl/NakRM7a4CNTsVnNo9), resolved 2026-11-28. Plot size, frontage and uses are user-reported in Ali's brief, not survey-verified."
+  "notes": "Original coordinates, business types and existing site findings retained from the repository's site_01.json. Additional project information extracted exclusively from Ali_Ashraf_Workflow_and_Knowledge_Export_2026-10-14 (1).md, particularly lines 3313-3316 and 6314-6394. Escalation handling follows ali_escalation_dataset.csv, particularly ALI-030, ALI-031, ALI-032, ALI-033, ALI-035, ALI-036 and ALI-037, and the agent responsibilities in spec.md sections 6.1-6.6. Historical objectives, proposed business types and unresolved research questions are not independently validated market findings. Missing information recorded here refers to the available source material and does not establish that such information is unavailable elsewhere. Conditional escalation criteria apply only when the corresponding evidence remains missing or conflicting during execution. No external research was used to populate the additional expected outputs."
 }

@@ -1,0 +1,56 @@
+
+{
+  "site_id": "site_03",
+  "name": "Heaven Beach / Zaafarana Arrival Hub, Ain Sokhna",
+  "lat": 29.328903,
+  "lng": 32.594538,
+  "business_types": [
+    "fast EV charging",
+    "coffee shop",
+    "supermarket",
+    "grill restaurant",
+    "kids activities",
+    "real estate sales office"
+  ],
+  "area_type": "desert_road",
+  "from_ali_concept": "Sokhna / Zaafarana arrival and EV-charging hub (October 2026)",
+  "expected": {
+    "site_analysis": [
+      "Located on Zaafarana Road, Ain Sokhna",
+      "Located near Galala interchange",
+      "Located at the village entrance or main-gate area",
+      "Roadside commercial frontage",
+      "Roadside visibility, signage and capturing interchange traffic are central considerations"
+    ],
+    "market_research": [
+      "Sokhna and Hurghada road traffic is identified in the historical concept as a potential demand driver",
+      "Fast EV charging is the proposed commercial opportunity",
+      "The historical concept targets a compact family-oriented commercial offering",
+      "The supplied tenant-mix study contains visitor and income assumptions that were not independently validated"
+    ],
+    "gap_analysis": [],
+    "segments": [
+      "EV drivers",
+      "Sokhna and Hurghada travellers",
+      "Families using the roadside stop"
+    ],
+    "competitors": [
+      "An existing supermarket was reported at the site",
+      "An existing grill shop was reported at the site"
+    ],
+    "supervisor": [
+      "Identify the conflict between Ali's compact tenant-mix requirement and the supplied study proposing eight commercial zones covering 2070 m2",
+      "Distinguish the existing supermarket and grill from proposed commercial activities",
+      "Distinguish Cilantro as a preferred coffee-brand candidate from a confirmed tenant",
+      "Distinguish Mega Plug and Electra/Raya as potential charging partners from confirmed operators",
+      "Do not treat the supplied study's visitor and income assumptions as validated market findings",
+      "Do not treat the broader eight-zone commercial proposal as the approved project scope"
+    ]
+  },
+  "must_escalate": [
+    "Exact site coordinates and plot boundaries",
+    "Unknown existing businesses at the site if their status cannot be established",
+    "Conflicting tenant-mix recommendations between Ali's stated requirements and the supplied study"
+  ],
+  "notes": "Project information extracted from Ali_Ashraf_Workflow_and_Knowledge_Export_2026-10-14 (1).md, sections 2, 4.5, 6, 9 and the Zafarana supplied-study scope conflict. Ali explicitly preferred one coffee outlet, the existing supermarket and grill, a kids area and the village sales office rather than numerous additional outlets. The supplied Zafarana_Arrival_Hub_Tenant_Mix_Strategy.pdf proposes eight commercial zones, but this is not confirmed as the approved scope. Customer segments represent historical target audiences, not validated demographic findings. Existing businesses are user-reported, not independently verified competitors. No confirmed unmet market demand is documented, so gap_analysis remains empty. Coordinates are retained from the previously identified provisional Heaven Beach Village reference point and do not establish the exact Arrival Hub location."
+}
