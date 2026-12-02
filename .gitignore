@@ -19,3 +19,8 @@ experiments/tools/web_search/runs/*
 # Local OpenStreetMap data: built by `scripts/build_osm_cache.py`, never committed
 data/osm/
 experiments/site_analysis/runs/
+
+# Market research raw search cache and generated handoff zips (large/regenerated)
+experiments/market_research/search_cache/
+experiments/market_research/bundles/
+

@@ -1,0 +1,3035 @@
+{
+  "config": {
+    "agent": "market_research",
+    "prompt_version": "agent_v1+synthesis_v1",
+    "model": "gemini/gemini-3.1-flash-lite -> ",
+    "tools": "serper_v5 (3 searches per question)",
+    "pattern": "tools, limit 6",
+    "notes": "suite:x2_suite_1:step1: A[tools|gemini/gemini-3.1-flash-lite|agent_v1|limit6] B[-]"
+  },
+  "site_id": "site_01",
+  "score": {
+    "facts": 0,
+    "facts_without_evidence": 0,
+    "missing_evidence": [],
+    "evidence_coverage": 0.0,
+    "escalations": 0
+  },
+  "output": {
+    "facts": [],
+    "escalations": [],
+    "gaps": [],
+    "summary": "",
+    "cost_usd": 0.002556,
+    "error": "",
+    "variant": {
+      "query_model": "gemini/gemini-3.1-flash-lite",
+      "query_prompt": "agent_v1",
+      "synthesis_model": "",
+      "synthesis_prompt": "synthesis_v1",
+      "pattern": "tools",
+      "call_limit": 6,
+      "search_mode": "cache",
+      "stop_after": "search",
+      "evidence_from": null,
+      "key": "A[tools|gemini/gemini-3.1-flash-lite|agent_v1|limit6] B[-]"
+    },
+    "serper_requests": 9,
+    "cache_hits": 0,
+    "questions": [
+      {
+        "question": {
+          "group": "area_projects",
+          "en": "commercial and administrative projects in New Obour City",
+          "ar": "مشاريع تجارية وإدارية في مدينة العبور الجديدة",
+          "why": ""
+        },
+        "searches": [
+          {
+            "name": "en_open",
+            "args": {
+              "text": "commercial and administrative projects in New Obour City",
+              "lang": "en",
+              "sites": null,
+              "months": null
+            },
+            "status": "ok",
+            "error": "",
+            "n_results": 8
+          },
+          {
+            "name": "ar_sites",
+            "args": {
+              "text": "مشاريع تجارية وإدارية في مدينة العبور الجديدة",
+              "lang": "ar",
+              "sites": [
+                "youm7.com",
+                "almasryalyoum.com",
+                "elwatannews.com",
+                "masrawy.com",
+                "ahram.org.eg",
+                "almalnews.com",
+                "alborsaanews.com",
+                "amwalalghad.com",
+                "aqarmap.com.eg",
+                "sis.gov.eg"
+              ],
+              "months": 24
+            },
+            "status": "ok",
+            "error": "",
+            "n_results": 10
+          },
+          {
+            "name": "en_sites",
+            "args": {
+              "text": "commercial and administrative projects in New Obour City",
+              "lang": "en",
+              "sites": [
+                "egypttoday.com",
+                "dailynewsegypt.com",
+                "egyptindependent.com",
+                "enterpriseam.com",
+                "zawya.com",
+                "propertyfinder.eg",
+                "savills.com.eg",
+                "jll.com",
+                "knightfrank.com",
+                "mped.gov.eg"
+              ],
+              "months": 24
+            },
+            "status": "ok",
+            "error": "",
+            "n_results": 10
+          }
+        ],
+        "results": [
+          {
+            "url": "https://ouda-developments.com/en/new-obour-city/",
+            "citable_url": true,
+            "domain": "ouda-developments.com",
+            "source_type": "developer_broker",
+            "citable_type": false,
+            "title": "New Obour City 2026: Districts, Prices & Ouda Projects",
+            "snippet": "the fourth-generation city on the Middle Ring Road: districts, prices, projects. Ouda Developments, Obour & New Obour — call 17793.",
+            "date": "New Obour City",
+            "retrieved_at": "2026-11-29T10:48:54.246632+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://newcairocompounds.com/en/step-obour-mall/",
+            "citable_url": true,
+            "domain": "newcairocompounds.com",
+            "source_type": "developer_broker",
+            "citable_type": false,
+            "title": "Step Obour Mall 2026 – A Modern Commercial Hub in Obour City",
+            "snippet": "Step Obour Mall is a fully integrated commercial, administrative, and medical complex designed to serve the residents of Obour City and its surrounding areas.",
+            "date": null,
+            "retrieved_at": "2026-11-29T10:48:54.246632+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://aqarland.net/en/new-obour-city/viale-district-new-obour-city/",
+            "citable_url": true,
+            "domain": "aqarland.net",
+            "source_type": "developer_broker",
+            "citable_type": false,
+            "title": "Viale District New Obour City by MRS Developments 2026",
+            "snippet": "Viale District New Obour City is a flagship commercial, corporate, and medical development brought to life by MRS Developments, positioned directly facing ...",
+            "date": null,
+            "retrieved_at": "2026-11-29T10:48:54.246632+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://www.propertyfinder.eg/en/commercial-buy/qalyubia/properties-for-sale-obour-city.html",
+            "citable_url": true,
+            "domain": "propertyfinder.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "Commercial Properties for sale in Obour City",
+            "snippet": "Search Commercial Properties for sale in Obour City with maps & photos on www.propertyfinder.eg✓ Choose from our 76 Commercial Properties✓ Installment ...",
+            "date": null,
+            "retrieved_at": "2026-11-29T10:48:54.246632+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://gprproperty.com/en/project/quest-commercial-city-obour/",
+            "citable_url": true,
+            "domain": "gprproperty.com",
+            "source_type": "developer_broker",
+            "citable_type": false,
+            "title": "Quest Commercial City Obour, BY Memaar Al-Ashraf Development﻿ 2026",
+            "snippet": "The project was built on a huge area of about 10 acres, and it is the largest commercial mall launched in Obour City. The area was divided ...",
+            "date": "Sep 10, 2026",
+            "retrieved_at": "2026-11-29T10:48:54.246632+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://aqarmap.com.eg/en/compounds/cairo/obour/",
+            "citable_url": true,
+            "domain": "aqarmap.com.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "Compounds in Obour in Cairo - 33 compounds with prices of all units",
+            "snippet": "Compounds in Obour in Cairo - 33 compounds with prices of all units · Town Ten Walk. Oraby - Obour City · Verto Mall. Ahmed Orabi - Obour · Turath Park. District 3 ...",
+            "date": null,
+            "retrieved_at": "2026-11-29T10:48:54.246632+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://shary.com.eg/en/city/obour-city/",
+            "citable_url": true,
+            "domain": "shary.com.eg",
+            "source_type": "developer_broker",
+            "citable_type": false,
+            "title": "Obour City",
+            "snippet": "Zone Obour Project: One of the newest commercial investment projects in Obour for 2026; Ninety 90 & The Line Projects: Flexible payment plans starting from 10% ...",
+            "date": null,
+            "retrieved_at": "2026-11-29T10:48:54.246632+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://kayandev.com/blog/compound-in-new-obour",
+            "citable_url": true,
+            "domain": "kayandev.com",
+            "source_type": "developer_broker",
+            "citable_type": false,
+            "title": "The Best Compound In New Obour",
+            "snippet": "Discover the best compounds in New Obour City in terms of design, prices, and location. Your comprehensive guide to the most suitable compound for living or ...",
+            "date": null,
+            "retrieved_at": "2026-11-29T10:48:54.246632+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://almalnews.com/2139967/%D8%B4%D8%B1%D9%83%D8%A9-MRS-%D9%84%D9%84%D8%AA%D8%B7%D9%88%D9%8A%D8%B1-%D8%A7%D9%84%D8%B9%D9%82%D8%A7%D8%B1%D9%8A-%D8%AA%D8%B7%D9%84%D9%82-%C2%ABViale-District%C2%BB/",
+            "citable_url": true,
+            "domain": "almalnews.com",
+            "source_type": "business_news",
+            "citable_type": true,
+            "title": "شركة MRS للتطوير العقاري تطلق «Viale District",
+            "snippet": "أعلنت شركة MRS للتطوير العقاري إطلاق مشروع «Viale District» بمدينة العبور الجديدة، على مساحة 8 آلاف متر مربع، باستثمارات إجمالية تقدر بنحو 1.5 مليار جنيه، ...",
+            "date": "07‏/10‏/2026",
+            "retrieved_at": "2026-11-29T10:48:54.601738+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://almalnews.com/2103515/%D8%B7%D8%B1%D8%AD-%D8%A3%D8%B1%D8%B6-%D9%84%D8%A5%D9%82%D8%A7%D9%85%D8%A9-%D9%85%D8%AE%D8%A7%D8%B2%D9%86-%D9%88%D9%85%D8%B9%D8%A7%D8%B1%D8%B6-%D8%A8%D8%A7%D9%84%D8%B9%D8%A8%D9%88%D8%B1-%D8%A7%D9%84%D8%AC%D8%AF%D9%8A%D8%AF%D8%A9/",
+            "citable_url": true,
+            "domain": "almalnews.com",
+            "source_type": "business_news",
+            "citable_type": true,
+            "title": "طرح أرض لإقامة مخازن ومعارض بالعبور الجديدة على مساحة ...",
+            "snippet": "«هوم تاون» تبدأ تسليم الوحدات في 4 مشروعات تجارية بالعاصمة الإدارية · مدينة العبور الجديدة · جهاز العبور الجديدة يطرح 11 محلًا تجاريًا بمشروع الإسكان المتميز ...",
+            "date": "15‏/03‏/2026",
+            "retrieved_at": "2026-11-29T10:48:54.601738+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://almalnews.com/2103513/%D8%B7%D8%B1%D8%AD-%D8%A3%D8%B1%D8%B6-%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A%D8%A9-%D9%88%D8%B3%D9%83%D9%86%D9%8A%D8%A9-%D8%A8%D8%A7%D9%84%D8%AD%D9%8A-%D8%A7%D9%84%D8%AA%D8%B1%D9%81%D9%8A%D9%87%D9%8A-%D8%A8%D9%85%D8%AF%D9%8A%D9%86%D8%A9/",
+            "citable_url": true,
+            "domain": "almalnews.com",
+            "source_type": "business_news",
+            "citable_type": true,
+            "title": "طرح أرض تجارية وسكنية بالحي الترفيهي بمدينة العبور على ...",
+            "snippet": "طرحت هيئة المجتمعات العمرانية الجديدة خلال مارس الجاري فرصة استثمارية جديدة بنظام التخصيص الفوري لإقامة نشاط تجاري وسكني في مدينة العبور، وذلك ضمن الفرص ...",
+            "date": "15‏/03‏/2026",
+            "retrieved_at": "2026-11-29T10:48:54.601738+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.masrawy.com/news/realestate-news/details/2026/6/1/2996228/%D8%B7%D8%B1%D8%AD-%D9%85%D8%AD%D9%84%D8%A7%D8%AA-%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A%D8%A9-%D9%88%D9%88%D8%AD%D8%AF%D8%A7%D8%AA-%D8%A5%D8%AF%D8%A7%D8%B1%D9%8A%D8%A9-%D9%84%D9%84%D8%A8%D9%8A%D8%B9-%D8%A8%D8%A7%D9%84%D9%85%D8%B2%D8%A7%D8%AF-%D8%A7%D9%84%D8%B9%D9%84%D9%86%D9%8A-%D8%A8%D9%85%D8%AF%D9%8A%D9%86%D8%A9-%D8%A7%D9%84%D8%B9%D8%A8%D9%88%D8%B1-%D8%A7%D9%84%D8%AC%D8%AF%D9%8A%D8%AF%D8%A9",
+            "citable_url": true,
+            "domain": "masrawy.com",
+            "source_type": "news",
+            "citable_type": true,
+            "title": "جهاز العبور الجديدة يعلن طرح 10 محلات بالمزاد العلني | مصراوي",
+            "snippet": "وأوضح رئيس الجهاز أن الطرح يشمل 10 محال تجارية وصيدلية بمساحات تتراوح بين 14 و100 متر مربع، بالإضافة إلى 11 وحدة إدارية ومهنية بمساحات تتراوح بين 35 و97 مترًا ...",
+            "date": "01‏/06‏/2026",
+            "retrieved_at": "2026-11-29T10:48:54.601738+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAESagHEIkXXdWVHAggcfhjSZEx7atwBrES4ZFGbxrAN87i6Dpp_5QKqOWOCeiitammdqsr0uZBD9xAV6OqjoKNrVOmJv6FvJBTx1HigynHIAz03Bm-yHc6YtvTDucpoPexNUeyN5X9jyix3Ewg&gsessionid=l7mK_Ux7n6u3uKBWmmyshp7SAXA1ssy-93H1beMqrVtoZb4E4Bj_CA",
+            "citable_url": false,
+            "domain": "business.ahram.org.eg",
+            "source_type": "news",
+            "citable_type": true,
+            "title": "العبور الجديدة تفتح أبواب الاستثمار| طرح فرص جديدة لدعم ...",
+            "snippet": "وأشار إلى أن الفرص المطروحة تضم أراضي استثمارية بمواقع متميزة داخل المدينة، مخصصة لأنشطة تجارية وإدارية وتعليمية (جامعية)، بما يدعم التوسع في الخدمات ويعزز من ...",
+            "date": "07‏/07‏/2026",
+            "retrieved_at": "2026-11-29T10:48:54.601738+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAES0AMBxCJF11LB-6s8fWpHzDQ0sySqyPuozMfwPitG3sAu7OEZxrY18QpSrNHiwZjq8lPQUbWOyu0Oc0bkUNKZInGC1gDfu3IHn643N4EoQLtzr-axd-wDncym5W6b4ijKTxRUnKokJU75OM0f-L_CUmvOpWRmtXJJb-E_qQv3_PZFltl-I9naBsA_mIToGd5SxsfDmrzVJZrjChZORIyq85pA92KQPskCLbsrQxCGZcpzL0BUFkoJXonSv4Ty5TieFOd6hPZeI7ELhQRqrvNS_3X6DOfgGbrPZA0jpaMwzQ9GVz11_YVuuV0jE2wIdbWAhpGj5Ks3MQrfB9vfjIh1BQ_RgNOAa4s9V5jQMhyxaTrTysImwzRgtp8keXzmqMDIq8lPtyWRrX0RMIUJqAhtrybtthU8_T5tYWnsHdQOYO_l8r6Zv1B3lmmrfNljeXZhC5hmWoq31klQhneVEakLJ6bm7Pm6sG3hmA59xHbfIwQBh0kRLCEhg9A0Hl1qlELMoPMC0ADg_YXSA74ozVj2S0mDRtFHZh6uES4T-qFjxcFdh_VRCzGbxsmwGrvvxs_3r051lOHkaii1-_HYxIS3P8WeaDpgQk_UyLA9o2qtAsd3sg&gsessionid=l7mK_Ux7n6u3uKBWmmyshp7SAXA1ssy-93H1beMqrVtoZb4E4Bj_CA",
+            "citable_url": false,
+            "domain": "masrawy.com",
+            "source_type": "news",
+            "citable_type": true,
+            "title": "طرح 13 محلاً و8 وحدات إدارية ومهنية بالمزاد العلني في العبور ...",
+            "snippet": "أعلن جهاز العبور الجديدة طرح 13 محلا تجاريا و8 وحدات إدارية بمساحات حتى 91 م للبيع بالمزاد العلني يوم 31 أغسطس 2026 بتسهيلات سداد ميسرة | مصراوي.",
+            "date": "24‏/08‏/2026",
+            "retrieved_at": "2026-11-29T10:48:54.601738+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAESZwHEIkXXS-xY6kg8Ky6GemsdRpIit8TFvbml4SZ5XX6xIUb3-JGqFb9TlcItr7lt632Yu-GDXFWHFkX6D19bJjh3drEPd06KTr-PLWFFLWjkoiEpbGzUO7Y-gsjaJnJP2QrscDNrj0I&gsessionid=l7mK_Ux7n6u3uKBWmmyshp7SAXA1ssy-93H1beMqrVtoZb4E4Bj_CA",
+            "citable_url": false,
+            "domain": "gate.ahram.org.eg",
+            "source_type": "news",
+            "citable_type": true,
+            "title": "العبور الجديدة تطرح فرصًا استثمارية جديدة بأنشطة تجارية ...",
+            "snippet": "أعلن المهندس محمود مراد، رئيس جهاز تنمية مدينة العبور الجديدة، طرح حزمة جديدة من الفرص الاستثمارية المتنوعة بالمدينة، تشمل أنشطة تجارية وإدارية وسكنية ...",
+            "date": "05‏/11‏/2026",
+            "retrieved_at": "2026-11-29T10:48:54.601738+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAESzAIBxCJF15oBmPeEwRYg9OYQlbG1ofJWQMKL0GW__L8ZQT33VgPCuSyvMhvLn6NzyhOPcmISK88Y54HU7tV1GJQ8fKi-ejTeWe4b5rmlsdFz18YTcQTz9cgfCtKkgKK8NgHmMXtiwzH_Ecs4YTZG_5n5CIjNuqNjM1EGb82qwVfRHerf9CWXvhClH5XttyI-8JV3lvTtkyFiRngBiAPbV-N7lRu_NeZxOyPdrU9JXxGOSiBsQtsnzBXHbQFJFti4wALgTFCJ3ItxwEthWOpw82qHJhiII5QXosLEAI3NH7hmxMFLFbuBCt-EnPLJH5Wu2JWypeLoYk7seZUc2I2g8kvqq7bKthQAFtS4n6sybPlYYVIsXkZKhbZw30gA-noLjVwJWuq_P8ThXFnKat_SNWWAD93-gslzSar56FdOgMZUtVEXP8JF93XvtLY15w&gsessionid=l7mK_Ux7n6u3uKBWmmyshp7SAXA1ssy-93H1beMqrVtoZb4E4Bj_CA",
+            "citable_url": false,
+            "domain": "almalnews.com",
+            "source_type": "business_news",
+            "citable_type": true,
+            "title": "«الإسكان» تطرح قطعة تجارية بمركز مدينة العبور بسعر 42.23 ...",
+            "snippet": "طرحت وزارة الإسكان والمرافق والمجتمعات العمرانية قطعة أرض استثمارية بمساحة 1191 مترًا مربعًا في مركز مدينة العبور بمحافظة القليوبية، بنشاط تجاري، وبسعر 42 ألفًا ...",
+            "date": "12‏/09‏/2026",
+            "retrieved_at": "2026-11-29T10:48:54.601738+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAESbQHEIkXX8d9xthsrmlrZOnH0xdsMiKGX8mPrzmDiqfpgURxUZuxT_KlhZLLWEXFlAK0awbFQ_sX-dw379VHEeRVA6DWIB2Su1dRlhiXVmr3aaetx6pDRmtBBs7Q21Bxhg8oXIubJRv8zDDh4hYo&gsessionid=l7mK_Ux7n6u3uKBWmmyshp7SAXA1ssy-93H1beMqrVtoZb4E4Bj_CA",
+            "citable_url": false,
+            "domain": "aqarmap.com.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "مدينة العبور: السكن قرب العاصمة الإدارية الجديدة",
+            "snippet": "من أبرز هذه المشروعات “سكن لكل المصريين” الذي يهدف إلى توفير وحدات سكنية بأسعار مناسبة للفئات محدودة الدخل. بالإضافة إلى ذلك، هناك مشروع “دار مصر” الذي يوفر شقق ...",
+            "date": "03‏/03‏/2025",
+            "retrieved_at": "2026-11-29T10:48:54.601738+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAES0AMBxCJF17Jxl7r64hIuMlfUYaFarIMrkaezeBf5GfXZhbrvhuejRaxB7qJA5dRZeSWcCebvDg3cVZUfHtawYQUEieVQUVr6uW008zNO4q4Hf-8cD7BzNW77Q4lIWvJqMkAiLxZkXQR-qYa45KVd-xatJosDGoq-ApEaPhAnf-3B4e5OHqFuu5aNy6ShbcnFKw2xjIMT373atGJZpV0e6Bg8ufbsWKnYrjlpjWAPnyLTEdnqzVUMrezOrvP8KVFRKlR4hF3PZK9iMBzFN5xVmfpWQ-VkDs-i9N8Zdhky5c64nYH1JKZoUBLEjq-msUcY1eJXap8GeZflmSAo8CkcwSU8H3iPUFuVCJXWyK0E-83swxSnPSavpep73l5TnXkOi9DicTKqAcXrChBWW0k8KxUvOVjCkhmMlLveeaxHo82CAO9gHn-bVVFslqFpzl9FEGG5txM1Z0TOhsi6stVW35COyn5oDm7Ch8dS42jUROulKh24XwsdxbMHt0fKrFAvi-QPCyTedgVwdnXOiSg1r22kdg0WGTXyX9kLRwwZxigpVzKd0SoyRm7zh-tjr9QohT0wp6FBnRli8-0vrE-lUUAu9z-Xi8xzYnlXPYX1Dz_HoA&gsessionid=l7mK_Ux7n6u3uKBWmmyshp7SAXA1ssy-93H1beMqrVtoZb4E4Bj_CA",
+            "citable_url": false,
+            "domain": "youm7.com",
+            "source_type": "news",
+            "citable_type": true,
+            "title": "الإسكان تعلن طرح مجموعة من الفرص الاستثمارية المتميزة ...",
+            "snippet": "أعلن المهندس شريف الشربيني وزير الإسكان والمرافق والمجتمعات العمرانية، عن طرح مجموعة من الفرص الاستثمارية المتميزة بمدينة العبور الجديدة عبر الموقع ...",
+            "date": "04‏/11‏/2025",
+            "retrieved_at": "2026-11-29T10:48:54.601738+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://dailynewsegypt.com/2026/11/15/mhd-developments-launches-7700-sqm-commercial-and-entertainment-project-in-new-obour-city/",
+            "citable_url": true,
+            "domain": "dailynewsegypt.com",
+            "source_type": "news",
+            "citable_type": true,
+            "title": "MHD Developments launches 7700-sqm commercial and ...",
+            "snippet": "ARRIVA, a 7,700-square-metre commercial and entertainment project in New Obour City, as part of its expansion strategy in Egypt's real estate market.",
+            "date": "Nov 15, 2026",
+            "retrieved_at": "2026-11-29T10:48:55.195221+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://dailynewsegypt.com/2026/05/13/talaat-moustafa-group-achieves-egp-30bn-in-sales-for-the-spine-in-15-days/",
+            "citable_url": true,
+            "domain": "dailynewsegypt.com",
+            "source_type": "news",
+            "citable_type": true,
+            "title": "Talaat Moustafa Group achieves EGP 30bn in sales for “ ...",
+            "snippet": "MHD Developments launches 7,700-sqm commercial and entertainment project in New Obour City BusinessEgyptReal Estate MHD",
+            "date": "May 13, 2026",
+            "retrieved_at": "2026-11-29T10:48:55.195221+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://dailynewsegypt.com/2026/11/17/lulu-group-opens-new-hypermarket-in-obour-city-plans-further-expansion-in-egypt/",
+            "citable_url": true,
+            "domain": "dailynewsegypt.com",
+            "source_type": "news",
+            "citable_type": true,
+            "title": "Lulu Group opens new hypermarket in Obour City, plans ...",
+            "snippet": "Lulu Group has expanded its retail presence in Egypt with the opening of a new hypermarket in Obour City, Cairo, Spanning approximately 106,000 square feet, ...",
+            "date": "Nov 17, 2026",
+            "retrieved_at": "2026-11-29T10:48:55.195221+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.zawya.com/en/press-release/companies-news/sud-launches-commercial-units-at-hub-2-in-new-capital-at-unprecedented-prices-2560910",
+            "citable_url": true,
+            "domain": "zawya.com",
+            "source_type": "intl_news",
+            "citable_type": true,
+            "title": "SUD launches commercial units at HUB 2 in New Capital ...",
+            "snippet": "HUB 2 features a diverse mix of commercial, service, and entertainment activities, including restaurants, cafes, outdoor spaces, cinemas, and children's",
+            "date": "3 days ago",
+            "retrieved_at": "2026-11-29T10:48:55.195221+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.propertyfinder.eg/en/plp/commercial-buy/factory-for-sale-qalyubia-obour-city-3rd-district-gardenia-al-obour-119325555.html",
+            "citable_url": true,
+            "domain": "propertyfinder.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "Factory for Sale Obour City, First Industrial Zone",
+            "snippet": "Administrative Building: 2 floors. Total Administrative Area: 1,400 m². Obour City features 381 buildings. commercial sale in Qalyubia Obour",
+            "date": "Oct 21, 2026",
+            "retrieved_at": "2026-11-29T10:48:55.195221+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAEShwEBxCJF11oLGYutwGAktey3Sj8g1zfIZrxLXgj_hs11_OHLdMhj025dxxdwMbMYkWm8qTsOPgBnVxSspy3oyjsp-YEebK97GOIEJRjsmJ3Yt0LO39F8cBEbd8zKnqFOKJEoALqI6b-1XQYwd7b50eLhU0GzEhIPqMw8GLAeBWjhJn1h1iL7Wto&gsessionid=la5hUvUS5iqO4TG-byEzKZeIvUtJr0dzjmvuT4gTk-RWSKIpo-9TeQ",
+            "citable_url": false,
+            "domain": "propertyfinder.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "ORO Obour City Project by Ava Mina Group",
+            "snippet": "Started October 30, 2024 Expected Completion December 30, 2026. The project includes independent villas, twin houses, and townhouses, various commercial and ...",
+            "date": "Aug 1, 2025",
+            "retrieved_at": "2026-11-29T10:48:55.195221+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAEShQEBxCJF12DxqFH1rc8sMyIJstgzyvamUUgUg383kWoWJQKHP5kW7y7iM1EDl7Ifdy2aGr6oEAcPgeI5bBHHK8zAS-QZ7beGlb-WQ0w3aqMvysP3yI7ITvrOGYJyibY5Db7WSNTkdCvTRj0MfvCpCTs-DjM9-wjWm-wyTbD0Dil8jOscEmTk&gsessionid=la5hUvUS5iqO4TG-byEzKZeIvUtJr0dzjmvuT4gTk-RWSKIpo-9TeQ",
+            "citable_url": false,
+            "domain": "propertyfinder.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "Citalia Project by Valero developments | Property Finder ...",
+            "snippet": "Citalia, developed by Valero ・ situated in the heart of New Obour City, Qalyubia. Commercial zones with shops, cafés, and restaurants Safe pedestrian paths ...",
+            "date": "Sep 29, 2025",
+            "retrieved_at": "2026-11-29T10:48:55.195221+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAESvQEBxCJF1xDB41rF2iDCoa32vQJ03dzq_ywz5UYz9ptUMjgj8e1_oZd5afOy9kN48rr6vzJMvfH9mxIxjh05jh9YGu_rixi4D1rMT3GtK8WFVcZg8uYVficcyO761-JAylSsv0t8yFFTfK3b7f-vCblkt9Fs0jycRTA-Ox_LrXkfVrKtvXEhiZ6FX3opx82wKW9fBOPajSbPLRe0woXJPWQEGR-Yr_IbaXILf9uOulpSp6-DG0nYkgfR_IjRJvo&gsessionid=la5hUvUS5iqO4TG-byEzKZeIvUtJr0dzjmvuT4gTk-RWSKIpo-9TeQ",
+            "citable_url": false,
+            "domain": "dailynewsegypt.com",
+            "source_type": "news",
+            "citable_type": true,
+            "title": "Egypt offers 99 investment opportunities to local firms ...",
+            "snippet": "The investment opportunities cover more than 15 sectors, including commercial, administrative, medical, educational, sports, entertainment, hospitality,",
+            "date": "Aug 8, 2026",
+            "retrieved_at": "2026-11-29T10:48:55.195221+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAESeQHEIkXXNiLvhUeUzbQehgEKb8kUkvfGJBiYI-syNv-AKWXQY7bsDOj3DrkqsvyhROmf3cJ6kS3Lik-HotQCplHTTgn1SlCkbvjJ6JypuoFaeC3kZbiTiXdrMMmBg568gQOVvmWR31-38fEyKp2zEuCVM0HdTDnboXI&gsessionid=la5hUvUS5iqO4TG-byEzKZeIvUtJr0dzjmvuT4gTk-RWSKIpo-9TeQ",
+            "citable_url": false,
+            "domain": "propertyfinder.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "FUD developments | Property Finder Egypt",
+            "snippet": "Diverse Projects: Offering a wide range of residential and commercial units designed to suit various tastes and needs. Modern and Sustainable Designs: Committed ...",
+            "date": "Jan 18, 2025",
+            "retrieved_at": "2026-11-29T10:48:55.195221+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAESmAEBxCJF1zNC6WyUDX1PcGFNU3vqljiZNdF6AKzMkM2l7XcLeX2Mir1RibseXyJuMfa6nuGVAUZ9Xnv5PtBDFrT-J7ZeZRs3248d-ISiF2gkrI2xhLLpNerZrWdEPdElh9n9VCdx3k7AkFuZXsb5SPSbtNFRtfStGqmHnszmJSui5gnGvDpMZKqm0A4OFlqZ4m62Bza5yN-b9w&gsessionid=la5hUvUS5iqO4TG-byEzKZeIvUtJr0dzjmvuT4gTk-RWSKIpo-9TeQ",
+            "citable_url": false,
+            "domain": "dailynewsegypt.com",
+            "source_type": "news",
+            "citable_type": true,
+            "title": "New Cairo City: Everything about Units & Wise Investment",
+            "snippet": "Strategic Connectivity: Connected via the Ring Road, Suez Road, and Ain Sokhna Road. It is the closest major residential hub to New Administrative Capital.",
+            "date": "Apr 24, 2026",
+            "retrieved_at": "2026-11-29T10:48:55.195221+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          }
+        ]
+      },
+      {
+        "question": {
+          "group": "prices",
+          "en": "commercial rental prices in New Obour City",
+          "ar": "أسعار إيجار المحلات التجارية في مدينة العبور الجديدة",
+          "why": ""
+        },
+        "searches": [
+          {
+            "name": "en_open",
+            "args": {
+              "text": "commercial rental prices in New Obour City",
+              "lang": "en",
+              "sites": null,
+              "months": null
+            },
+            "status": "ok",
+            "error": "",
+            "n_results": 9
+          },
+          {
+            "name": "ar_sites",
+            "args": {
+              "text": "أسعار إيجار المحلات التجارية في مدينة العبور الجديدة",
+              "lang": "ar",
+              "sites": [
+                "aqarmap.com.eg",
+                "bayut.eg",
+                "dubizzle.com.eg",
+                "aleqaria.com.eg",
+                "youm7.com",
+                "masrawy.com",
+                "almasryalyoum.com",
+                "elwatannews.com",
+                "almalnews.com",
+                "alborsaanews.com"
+              ],
+              "months": 24
+            },
+            "status": "ok",
+            "error": "",
+            "n_results": 10
+          },
+          {
+            "name": "en_sites",
+            "args": {
+              "text": "commercial rental prices in New Obour City",
+              "lang": "en",
+              "sites": [
+                "propertyfinder.eg",
+                "nawy.com",
+                "realestate.eg",
+                "bayut.eg",
+                "dubizzle.com.eg",
+                "savills.com.eg",
+                "jll.com",
+                "knightfrank.com",
+                "egypttoday.com",
+                "enterpriseam.com"
+              ],
+              "months": 24
+            },
+            "status": "ok",
+            "error": "",
+            "n_results": 10
+          }
+        ],
+        "results": [
+          {
+            "url": "https://www.dubizzle.com.eg/en/properties/commercial-for-rent/obour-city/",
+            "citable_url": true,
+            "domain": "dubizzle.com.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "Commercial Properties for Rent in Obour City | dubizzle Egypt (OLX)",
+            "snippet": "Browse 84 commercial properties for rent in Obour City. Monthly amazing deals on the go. Buy, sell and connect with thousands of listings near you.",
+            "date": null,
+            "retrieved_at": "2026-11-29T10:50:45.649602+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://www.propertyfinder.eg/en/commercial-rent/qalyubia/properties-for-rent-obour-city.html",
+            "citable_url": true,
+            "domain": "propertyfinder.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "Commercial Properties for rent in Obour City",
+            "snippet": "Search Commercial Properties for rent in Obour City with maps. Choose from our 36 Commercial Properties✓. Featured Newest Price (low) 3,300 EGP/month Storage ...",
+            "date": null,
+            "retrieved_at": "2026-11-29T10:50:45.649602+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://www.bayut.eg/en/cairo/commercial-for-rent-in-obour-city/",
+            "citable_url": true,
+            "domain": "bayut.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "88 Commercial Properties for Rent in Obour City, Cairo",
+            "snippet": "Factory for rent in the Anshas Industrial Zone – Area: 1,500 m² · New Obour City, Obour City, Cairo · EGP 250,000. Monthly · 1,300 Sq. M.",
+            "date": null,
+            "retrieved_at": "2026-11-29T10:50:45.649602+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://www.propertyfinder.eg/en/commercial-rent/qalyubia/properties-for-rent-new-obour-city.html",
+            "citable_url": true,
+            "domain": "propertyfinder.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "Commercial Properties for rent in New Obour City",
+            "snippet": "Commercial Properties for rent in New Obour City ; Warehouse - Studio - 2 for rent in New Obour City - Qalyubia · 110,000 EGP/month · 2. Area: 1,000 m² ; Warehouse ...",
+            "date": null,
+            "retrieved_at": "2026-11-29T10:50:45.649602+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://aqarmap.com.eg/en/for-rent/commercial/cairo/al-oubour/",
+            "citable_url": true,
+            "domain": "aqarmap.com.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "Commercial For rent in El Obour",
+            "snippet": "For rent El Obour, compare with prices and photos between 38 Commercial of different areas. The number of the Commercial For rent in El Obour is 38 listings.",
+            "date": null,
+            "retrieved_at": "2026-11-29T10:50:45.649602+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://www.dubizzle.com.eg/en/properties/commercial-for-rent/new-obour-city/q-1s-for-rent/",
+            "citable_url": true,
+            "domain": "dubizzle.com.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "1s For Rent - Commercial for Rent in New Obour City, Obour City | dubizzle Egypt (OLX)",
+            "snippet": "Find the best 1s For Rent in New Obour City, Obour City. online local classified ads for 1s For Rent. Find amazing deals on the go. Buy, sell and connect with ...",
+            "date": null,
+            "retrieved_at": "2026-11-29T10:50:45.649602+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://obourguide.com/en/property-investment/",
+            "citable_url": true,
+            "domain": "obourguide.com",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "Obour City Property Investment: Demand, Yields & Risks - دليل العبور",
+            "snippet": "An honest framework for property investment in Obour City: rental demand drivers, real yield math, hidden risks, and due diligence before you buy.",
+            "date": null,
+            "retrieved_at": "2026-11-29T10:50:45.649602+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://www.bayut.eg/en/cairo/commercial-for-rent-in-obour-city-industrial-zone-1-obour-city/",
+            "citable_url": true,
+            "domain": "bayut.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "3 Commercial Properties for Rent in Industrial Zone 1, Obour City",
+            "snippet": "Commercial Properties for rent in Industrial Zone 1, Obour City · EGP 120,000. Monthly · 1,000 Sq. M.",
+            "date": null,
+            "retrieved_at": "2026-11-29T10:50:45.649602+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://www.facebook.com/OBBProperties/",
+            "citable_url": true,
+            "domain": "facebook.com",
+            "source_type": "social",
+            "citable_type": false,
+            "title": "OB Properties (@OBBProperties)",
+            "snippet": "فرصتك تمتلك شقتك في كمبوند سكني جديد على خط 10 – العبور الجديدة! أسعار تبدأ من: - شقق غرفتين: 2,700,000 جنيه. - شقق 3 غرف: 3,700,000 جنيه. أنظمة سداد ...",
+            "date": null,
+            "retrieved_at": "2026-11-29T10:50:45.649602+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://www.bayut.eg/%D9%85%D8%AD%D9%84%D8%A7%D8%AA-%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A%D8%A9-%D9%84%D9%84%D8%A7%D9%8A%D8%AC%D8%A7%D8%B1-%D9%81%D9%8A-%D8%A7%D9%84%D8%B9%D8%A8%D9%88%D8%B1/%D8%A7%D9%84%D9%82%D8%A7%D9%87%D8%B1%D8%A9/",
+            "citable_url": true,
+            "domain": "bayut.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "محلات للايجار في العبور، القاهرة",
+            "snippet": "محل للإيجار في موقع مميز جدًا بالعبور · دار مصر، العبور، القاهرة · بسعر مميز جيم 800م للإيجار في شارع التسعين الجنوبي التجمع الخامس القاهرة الجديدة · التسعين ...",
+            "date": "27‏/01‏/2025",
+            "retrieved_at": "2026-11-29T10:50:51.245053+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.bayut.eg/%D9%85%D8%AD%D9%84%D8%A7%D8%AA-%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A%D8%A9-%D9%84%D9%84%D8%A7%D9%8A%D8%AC%D8%A7%D8%B1-%D9%81%D9%8A-%D8%A7%D9%84%D8%B9%D8%A8%D9%88%D8%B1-%D8%AF%D8%A7%D8%B1-%D9%85%D8%B5%D8%B1-8/%D8%A7%D9%84%D9%82%D8%A7%D9%87%D8%B1%D8%A9/",
+            "citable_url": true,
+            "domain": "bayut.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "1 محلات للإيجار في دار مصر، العبور",
+            "snippet": "محل للإيجار في موقع مميز جدًا بالعبور · دار مصر، العبور، القاهرة · بسعر مميز جيم 800م للإيجار في شارع التسعين الجنوبي التجمع الخامس القاهرة الجديدة · التسعين ...",
+            "date": "08‏/11‏/2026",
+            "retrieved_at": "2026-11-29T10:50:51.245053+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.bayut.eg/%D9%85%D8%AD%D9%84%D8%A7%D8%AA-%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A%D8%A9-%D9%84%D9%84%D8%A7%D9%8A%D8%AC%D8%A7%D8%B1/%D9%85%D8%B5%D8%B1/",
+            "citable_url": true,
+            "domain": "bayut.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "محلات للايجار في مَصر",
+            "snippet": "ابحث عن محلات تجارية للإيجار في مَصر - وحدات الشوارع ومراكز التسوق ذات الإقبال الكبير. قارن بين المساحات والإيجارات الشهرية في موقع بيوت مصر.",
+            "date": "24‏/11‏/2025",
+            "retrieved_at": "2026-11-29T10:50:51.245053+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.masrawy.com/news/realestate-news/details/2026/8/24/3037805/%D8%B7%D8%B1%D8%AD-13-%D9%85%D8%AD%D9%84%D8%A7-%D9%888-%D9%88%D8%AD%D8%AF%D8%A7%D8%AA-%D8%A5%D8%AF%D8%A7%D8%B1%D9%8A%D8%A9-%D9%88%D9%85%D9%87%D9%86%D9%8A%D8%A9-%D8%A8%D8%A7%D9%84%D9%85%D8%B2%D8%A7%D8%AF-%D8%A7%D9%84%D8%B9%D9%84%D9%86%D9%8A-%D9%81%D9%8A-%D8%A7%D9%84%D8%B9%D8%A8%D9%88%D8%B1-%D8%A7%D9%84%D8%AC%D8%AF%D9%8A%D8%AF%D8%A9",
+            "citable_url": true,
+            "domain": "masrawy.com",
+            "source_type": "news",
+            "citable_type": true,
+            "title": "طرح 13 محلاً و8 وحدات إدارية ومهنية بالمزاد العلني في العبور ...",
+            "snippet": "شروط وضوابط التقديم والمزايدة: كراسة الشروط: تُطلب كراسة الشروط والمواصفات من مقر جهاز المدينة نظير سداد مبلغ 299 جنيهاً (مائتان وتسعة وتسعون جنيهاً) لكل محل ...",
+            "date": "24‏/08‏/2026",
+            "retrieved_at": "2026-11-29T10:50:51.245053+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.dubizzle.com.eg/oro/q-%D9%85%D8%AD%D9%84%D8%A7%D8%AA-%D9%84%D9%84%D8%A7%D9%8A%D8%AC%D8%A7%D8%B1/?page=2",
+            "citable_url": true,
+            "domain": "dubizzle.com.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "محلات للايجار في اورو, العبور",
+            "snippet": "محل للايجار فى مدينة الرحاب بمنطقة السوق الشرقي مساحة 90 متر. 17. 55,000 ج ... مدينة العبور الجديدة (1). الموقع. جميع الفئات. القسم. الفلاتر. عن مجموعة دوبيزل.",
+            "date": "03‏/07‏/2026",
+            "retrieved_at": "2026-11-29T10:50:51.245053+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAES4QIBxCJF15mkeBuPcpfHc58UHWtzZImxNc7w3YbvbHu52IxF4ZjYJlgArk120-43nwhHzJMMcpE4rO_1e9rNJCnitxgN604boS5D-cNKVR1PWyH-bDbwn5QymmfU96zmeJT_RMRstwYfSnOmygSXKeJtgV9qZngf_IBr0MqwAT00LSpIwVqtQEisJEOWMVxVihaKFPKBZL86Wj3_zonjhHoyhC0DT_OFiO0C62w5aUJP1dCS-iVCmBYdkeGSnetEvsRe_4s1fxFYiEZQpu4H9303oGbDgq3c26up62_ArrAs3IoTYALAD8oqEvvj4iWpzGDDyqIcun41DGph1_VSokCyQWmsslL2OmauVtIo-JI8R3sxVtFcLwZ89JXfjyJsvc43CU10b_RsgqLC3phWQKsbiNqXrsDbRTGj_ajiX1lxLKtgm3cwHsbk-2kAhHM-VQfWMNCKGDM7tHqGUWjEDriXsQ&gsessionid=Bo7RTxd-JPtHuUzA06Hg9CaJcxg4XM26SHkNl920MRkKmKEUEOV_eg",
+            "citable_url": false,
+            "domain": "bayut.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "1 محلات للإيجار في البروج، مدينة الشروق",
+            "snippet": "مقر إداري للإيجار في البروج بيزنس بارك | تشطيب جاهز للشركات · 13. png. ج.م 11,500 · 17474. jpg. ج.م 50,000 · WhatsApp Image 2026-11-17 at 3.49. 15 AM (1). ج.",
+            "date": "29‏/10‏/2026",
+            "retrieved_at": "2026-11-29T10:50:51.245053+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAES1QIBxCJF1yp6z2Q-TSz7JNqETRYBoraWdvCcbI_aFJ3Ut8HmawOxNlIzD570ugIDLDhhk34F_D2fcjEF0LQdZNb9K-MFsnrcjMlV6jttU9NaM3LTj0VnUJj_epp7LIjGeohmB5TqpmHC-mHaAeJrzlZ3XT10Gjks-H9Iu3tVWAa63_XpAJouacjOtQcyU5IWxF9uyQfST4lRYHBfpzyet1UB0iAUyVxq5-OrSTGyJ5uhcjTGBbO6nUUyWTo2U0W6Sd6GKWPLky66pk0397txhyioR6U_jIhKZo4cMhIolRWPQ08dKjlENojaCGP_uNAJy6xi12PI6qB-tbHfnZBCQd1e7i5eknUTvS9OV3SKH-paIhhtFS3TZXwVqc7uUie1_-wbYSWLxieo4JWpyWC5Oj68LyIHQsjmcLgv8Q70a3yjHcvbdsijv6OS10FjqZMNQWtPgjZUxg&gsessionid=Bo7RTxd-JPtHuUzA06Hg9CaJcxg4XM26SHkNl920MRkKmKEUEOV_eg",
+            "citable_url": false,
+            "domain": "bayut.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "5 محلات للإيجار في وصال، مدينة الشروق",
+            "snippet": "فرصة تجارية مميزة لمطعم أو كافيه في وصال فيوز بالشروق بمساحة 100 متر على دورين وموقع حيوي أمام مدينتي وكمبوند سراي وبالقرب من الجامعة البريطانية.",
+            "date": "28‏/12‏/2024",
+            "retrieved_at": "2026-11-29T10:50:51.245053+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAESagHEIkXXUuZ26i-6qSRSrgy3qhZmjstixsWwz-HywdlAv1GMdPxe_dnzh4epIKeBiGOQrRZe2usCPKrntERxGK3aEbnT0-0gHbzQu1ZUzSDoZzYVLqwPQT082UcqfcgFLUpCT2343fDn5rw&gsessionid=Bo7RTxd-JPtHuUzA06Hg9CaJcxg4XM26SHkNl920MRkKmKEUEOV_eg",
+            "citable_url": false,
+            "domain": "aqarmap.com.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "كيفية إيجار محلات تحت الكوبري وبداية مشروع مربح بجمهور ...",
+            "snippet": "يتم تحديد سعر المتر المربع وفقًا لسعر السوق في المنطقة التابعة للحي. · غالبًا ما تبدأ العقود لمدة 3 سنوات مع زيادة سنوية تصل إلى 10%. · يشترط دفع مبلغ لجدية ...",
+            "date": "02‏/10‏/2025",
+            "retrieved_at": "2026-11-29T10:50:51.245053+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAES7AEBxCJF19EEffawHzecym_GPdFHGofdp5ThvHgqFdiONMwngF46A28EYSdvTy5OohT-kxNZQ0k9pv9cEk1BBxARg3MtnD-heYYmvpKl0mi2McSEGrtlccmvUvwXAJdIdlIo1ZrJKIcLDYGfPKTpYLX9zByHg2byDLcVzWoDPGYpypkYSkCcv9dePgKTmXuAsD9cforJn2dqPu3IG59U2rZoYjQR_x9DAG94EHkD6OUziHTQ6M0NPl9_tqAW-NpkUH5Zvanb1OYlyFYCYuFMjFBZlDehB1In6sE_RaNSHdgfICo5YZ4lE4ie_Lh9iw&gsessionid=Bo7RTxd-JPtHuUzA06Hg9CaJcxg4XM26SHkNl920MRkKmKEUEOV_eg",
+            "citable_url": false,
+            "domain": "bayut.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "8 شقق للإيجار في العبور، القاهرة",
+            "snippet": "شقق للايجار في العبور، القاهرة ; 30,000 · 150 متر مربع · الحي السابع، العبور، القاهرة ; 14,000 · 200 متر مربع · الحي التاسع، العبور، القاهرة ; 15,000 · 230 متر مربع ...",
+            "date": "15‏/09‏/2025",
+            "retrieved_at": "2026-11-29T10:50:51.245053+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAESlgEBxCJF1_gbIFGUoGaHPSk5KweAMTZoBZaUtaG9xPlCP2XZVYrxqwk5ubjDUycuORmC7GSk6BQZd9Zke7P7kDk5PiEzBnkHv3qK9qnbvssTs6UgrWzd7TW_i3Fj7aSU2SmmMZ6roBS_7qAVskttRwARpl_ccGjRfkjstlk5FIeU4CpBA1d8qRn9hAGcfykfOOvpSuJtosM&gsessionid=Bo7RTxd-JPtHuUzA06Hg9CaJcxg4XM26SHkNl920MRkKmKEUEOV_eg",
+            "citable_url": false,
+            "domain": "dubizzle.com.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "محل - عقار تجارى للإيجار في مدينة بدر",
+            "snippet": "145,000 ج.م ... فرصة مميزة للإيجار | محل تجاري – East Hub Mall مدينتي دور أرضي بلوك B15 أمام Tie House مباشرة موقع استراتيجي داخل East Hub. مفروشنعم.",
+            "date": "07‏/02‏/2026",
+            "retrieved_at": "2026-11-29T10:50:51.245053+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.bayut.eg/en/cairo/commercial-for-rent-in-obour-city-new-obour-city/page-2/",
+            "citable_url": true,
+            "domain": "bayut.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "37 Commercial Properties for Rent in New Obour City, ...",
+            "snippet": "Commercial Properties for rent in New Obour City, Obour City · EGP 120,000. Monthly · 1,200 Sq. M.",
+            "date": "Jun 29, 2026",
+            "retrieved_at": "2026-11-29T10:50:46.666886+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.nawy.com/blog/111179-commercial-real-estate-explained-as-never-before-nawy",
+            "citable_url": true,
+            "domain": "nawy.com",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "Commercial Real Estate Explained As Never Before",
+            "snippet": "The price of commercial real estate spaces is usually higher than residential ones since they usually come in larger spaces and have different specifications.",
+            "date": "Sep 23, 2025",
+            "retrieved_at": "2026-11-29T10:50:46.666886+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.nawy.com/blog/110977-the-best-commercial-investment-opportunities-in-egypt",
+            "citable_url": true,
+            "domain": "nawy.com",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "The Best Commercial Investment Opportunities in Egypt",
+            "snippet": "prices of the primary units starting at 16,837,500 EGP, and the resale units starting at 5,800,000 EGP. Please note that the prices of the available properties ...",
+            "date": "Nov 6, 2025",
+            "retrieved_at": "2026-11-29T10:50:46.666886+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.nawy.com/blog/117339-23-commercial-real-estate-terms-and-definitions-explained",
+            "citable_url": true,
+            "domain": "nawy.com",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "23 Commercial Real Estate Terms and Definitions Explained",
+            "snippet": "this article introduces clear definitions for 23 of the most prominent commercial real estate terms. Rental rate Rental yield. Gross rent multiplier (GRM)",
+            "date": "May 19, 2025",
+            "retrieved_at": "2026-11-29T10:50:46.666886+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.bayut.eg/en/property/details-504467479.html",
+            "citable_url": true,
+            "domain": "bayut.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "280000EGP/monthly factory for Rent | 1st District, Obour City",
+            "snippet": "1200 Sq. M. factory for rent in 1st District, Obour City, Cairo for EGP 280000. A spacious industrial factory offering a total land area of 1,200 SQM, Avg. ...",
+            "date": "6 days ago",
+            "retrieved_at": "2026-11-29T10:50:46.666886+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.nawy.com/blog/68120-top-3-new-capital-commercial-projects",
+            "citable_url": true,
+            "domain": "nawy.com",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "Top 10+ New Capital Commercial Projects",
+            "snippet": "Prices differ according to the property type, size, and number of bedrooms. Prices at Nile Business Tower range from 3,534,560 Egyptian Pounds to 11,400,000.",
+            "date": "Oct 16, 2025",
+            "retrieved_at": "2026-11-29T10:50:46.666886+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAEScwHEIkXXEC5sS-2TqvuAS9yLFR2SS0cpXcdSl04TnEnaXwN_5RKq15WtqpjSTFlksmqq7wh62Jo1NhOsQ1T7az2XU4I0AmCeHT1C5dxswAPoS9G0lM9qP47xwTHRl8edu7mx5QX4H_JDdWqbGACg0iNKukE&gsessionid=aNRVycPRwd0Rm3859qPcsA1wfCpi2bWdnV4h3OA1V7kDNSaiy9v4aw",
+            "citable_url": false,
+            "domain": "nawy.com",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "Explore the Lavish AlAshraf Developments Projects",
+            "snippet": "commercial centers in key locations such as New Obour City. offering premium living and working spaces that combine affordability, functionality, and long-term ...",
+            "date": "Dec 9, 2025",
+            "retrieved_at": "2026-11-29T10:50:46.666886+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAESbwHEIkXXkzdsj1LWhSJfK5CaFKvKV7mhTtWMJaJi9CUwV5MAtChEWFONBt8djEWEwH86qmrl9SLF1QKhxuyfAWeLuKo6pVXFAW_xVHYpwcWDmr4JxOl4oVf1mTqaCUAlTLmCITCxN74b1ACBEf7ETw&gsessionid=aNRVycPRwd0Rm3859qPcsA1wfCpi2bWdnV4h3OA1V7kDNSaiy9v4aw",
+            "citable_url": false,
+            "domain": "nawy.com",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "Rock Developments Top Real Estate Projects in Egypt",
+            "snippet": "Check out the high-end real estate projects built by Rock Developments in Egypt, and explore their prices, locations, and elite units for sale.",
+            "date": "May 5, 2025",
+            "retrieved_at": "2026-11-29T10:50:46.666886+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAESZgHEIkXXLk0u3Tgo4gutlrCKfRPi2MC_DpTrkv_f__d8YZlgMGyJ6b44PpJMhqo_Co3VPL9Prm1Hpisu4en8_ehUz2mzZ0z-iBDJp0EhwgtbZTJUMW6OzJClHIgXUHrxCz8wIIIO8Q&gsessionid=aNRVycPRwd0Rm3859qPcsA1wfCpi2bWdnV4h3OA1V7kDNSaiy9v4aw",
+            "citable_url": false,
+            "domain": "nawy.com",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "Obour City Egypt: Location, Map, Services, Things to do & ...",
+            "snippet": "Everything you need to know about Obour City; its location, land area, services, places to visit and the key reasons to live and invest.",
+            "date": "Jun 17, 2026",
+            "retrieved_at": "2026-11-29T10:50:46.666886+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAESoQEBxCJF1zP-zxukWhL1lXLV82Eu5BDi9VLm5tJU4qSwcxMpto2Aku8Qznrej99sJFAjx7KcM7ZANRrwCi0rDvJVODMqpkZVUrXaKnLCsfvnlsV6BVP7eq81q4YGsRYDYKVPeD2oIVMVvcHYSbTvBfjcWcsg08qa2aEdnYy9UbbJh_0BhY-tQWYQaevmKXpyYP1K4sutYdROpmhiPHdgbzh-aA&gsessionid=aNRVycPRwd0Rm3859qPcsA1wfCpi2bWdnV4h3OA1V7kDNSaiy9v4aw",
+            "citable_url": false,
+            "domain": "propertyfinder.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "Offices for sale in Mostakbal City - Future City",
+            "snippet": "Commercial sale listings ; Corner Office infront of Hilton in Sumou Boulevard. Down payment: 1,300,000 EGP. +1. Down payment: 1,300,000 EGP · Area: 214 m² ; Office ...",
+            "date": "2 days ago",
+            "retrieved_at": "2026-11-29T10:50:46.666886+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          }
+        ]
+      },
+      {
+        "question": {
+          "group": "strategy_fit",
+          "en": "New Obour City master plan Egypt Vision 2030 fourth generation cities",
+          "ar": "مخطط مدينة العبور الجديدة ورؤية مصر 2030 لمدن الجيل الرابع",
+          "why": ""
+        },
+        "searches": [
+          {
+            "name": "en_open",
+            "args": {
+              "text": "New Obour City master plan Egypt Vision 2030 fourth generation cities",
+              "lang": "en",
+              "sites": null,
+              "months": null
+            },
+            "status": "ok",
+            "error": "",
+            "n_results": 9
+          },
+          {
+            "name": "ar_sites",
+            "args": {
+              "text": "مخطط مدينة العبور الجديدة ورؤية مصر 2030 لمدن الجيل الرابع",
+              "lang": "ar",
+              "sites": [
+                "sis.gov.eg",
+                "mhuc.gov.eg",
+                "newcities.gov.eg",
+                "idsc.gov.eg",
+                "capmas.gov.eg",
+                "gafi.gov.eg",
+                "ahram.org.eg",
+                "youm7.com",
+                "almasryalyoum.com",
+                "masrawy.com"
+              ],
+              "months": null
+            },
+            "status": "ok",
+            "error": "",
+            "n_results": 10
+          },
+          {
+            "name": "en_sites",
+            "args": {
+              "text": "New Obour City master plan Egypt Vision 2030 fourth generation cities",
+              "lang": "en",
+              "sites": [
+                "mped.gov.eg",
+                "tda.gov.eg",
+                "sczone.eg",
+                "investinegypt.gov.eg",
+                "sis.gov.eg",
+                "egypttoday.com",
+                "dailynewsegypt.com",
+                "enterpriseam.com",
+                "zawya.com",
+                "untourism.int"
+              ],
+              "months": null
+            },
+            "status": "ok",
+            "error": "",
+            "n_results": 10
+          }
+        ],
+        "results": [
+          {
+            "url": "https://ouda-developments.com/en/new-obour-a-fourth-generation-city/",
+            "citable_url": true,
+            "domain": "ouda-developments.com",
+            "source_type": "developer_broker",
+            "citable_type": false,
+            "title": "New Obour: A Fourth-Generation City Explained | Ouda",
+            "snippet": "New Obour City is one of Egypt's “Fourth-Generation Cities”—and that is not just a title; it is a completely different concept of planning and ...",
+            "date": "Aug 26, 2026",
+            "retrieved_at": "2026-11-29T10:51:01.364509+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://www.amcham.org.eg/publications/industry-insight/issue/71/urban-transformation",
+            "citable_url": true,
+            "domain": "amcham.org.eg",
+            "source_type": "business_news",
+            "citable_type": true,
+            "title": "URBAN TRANSFORMATION",
+            "snippet": "In line with the Sustainable Development Strategy: Egypt Vision 2030, Egypt plans to build at least 39 fourth-generation cities to house its growing population.",
+            "date": null,
+            "retrieved_at": "2026-11-29T10:51:01.364509+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://www.architopiahub.com/en/projects/details/109/new-obour-smart-city-master-plan",
+            "citable_url": true,
+            "domain": "architopiahub.com",
+            "source_type": "developer_broker",
+            "citable_type": false,
+            "title": "New Obour Smart City Master plan - Architopia",
+            "snippet": "Master plan for New Obour Smart city. The first Egyptian competition for designing sustainable housing",
+            "date": null,
+            "retrieved_at": "2026-11-29T10:51:01.364509+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://ureeg.com/en/blog/new-obour-city-guide/",
+            "citable_url": true,
+            "domain": "ureeg.com",
+            "source_type": "developer_broker",
+            "citable_type": false,
+            "title": "New Obour City Guide: Location, Districts and Investment - URE",
+            "snippet": "New Obour is categorized among Egypt's fourth-generation cities, with advance planning for infrastructure and compounds in Obour City.",
+            "date": "Sep 22, 2026",
+            "retrieved_at": "2026-11-29T10:51:01.364509+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://www.facebook.com/100069065355149/videos/-here-is-the-present-and-the-futurehere-is-new-obour-cityinvest-in-egypt-invest-/1420668792656306/",
+            "citable_url": true,
+            "domain": "facebook.com",
+            "source_type": "social",
+            "citable_type": false,
+            "title": "🇪🇬 Here is the Present and the Future… Here is New Obour City. Invest in Egypt… Invest in New Obour City. A city of opportunity, growth, and modern development at t | جهاز تنمية مدينة العبور الجديدة",
+            "snippet": null,
+            "date": null,
+            "retrieved_at": "2026-11-29T10:51:01.364509+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://ebdaa-developments.com/en/your-ultimate-guide-to-new-obour-city-apartment-prices-and-recent-market-trends/",
+            "citable_url": true,
+            "domain": "ebdaa-developments.com",
+            "source_type": "developer_broker",
+            "citable_type": false,
+            "title": "Your Ultimate Guide to New Obour City Apartment Prices",
+            "snippet": "New Obour City is rapidly emerging as one of Egypt's most prominent fourth-generation smart cities. We will analyze its urban master plan, ...",
+            "date": "Jul 16, 2026",
+            "retrieved_at": "2026-11-29T10:51:01.364509+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://www.youtube.com/watch?v=ZJ5otTcCtAU",
+            "citable_url": true,
+            "domain": "youtube.com",
+            "source_type": "social",
+            "citable_type": false,
+            "title": "Egypt to construct 20 fourth-generation cities - Smart cities",
+            "snippet": "the 20 new cities are distributed across Egypt;they. El-Obour City, El-Qalyubia Governorate; Egypt to construct 20 fourth-generation cities",
+            "date": null,
+            "retrieved_at": "2026-11-29T10:51:01.364509+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://ouda-developments.com/en/new-obour-city/",
+            "citable_url": true,
+            "domain": "ouda-developments.com",
+            "source_type": "developer_broker",
+            "citable_type": false,
+            "title": "New Obour City 2026: Districts, Prices & Ouda Projects",
+            "snippet": "New Obour is its modern extension, planned as a fourth-generation city — newer infrastructure, larger area, higher growth potential.",
+            "date": null,
+            "retrieved_at": "2026-11-29T10:51:01.364509+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://misrconsult.com/portfolio/new-obour-smart-city/",
+            "citable_url": true,
+            "domain": "misrconsult.com",
+            "source_type": "unlisted",
+            "citable_type": false,
+            "title": "New Obour Smart City",
+            "snippet": "Design of Infrastructure Strategic & Master plan for New Obour Smart city 56.000 Acers , including main roads (65Km- R1 till R6) and infrastructure networks ...",
+            "date": null,
+            "retrieved_at": "2026-11-29T10:51:01.364509+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://sis.gov.eg/ar/%D8%A7%D9%84%D8%B1%D8%A6%D8%A7%D8%B3%D8%A9/%D8%B4%D8%A6%D9%88%D9%86-%D8%AF%D8%A7%D8%AE%D9%84%D9%8A%D8%A9/%D9%85%D8%B4%D8%B1%D9%88%D8%B9%D8%A7%D8%AA-%D9%82%D9%88%D9%85%D9%8A%D8%A9-%D9%88%D8%A7%D9%81%D8%AA%D8%AA%D8%A7%D8%AD%D8%A7%D8%AA-%D8%B1%D8%A6%D8%A7%D8%B3%D9%8A%D8%A9/%D9%85%D8%AF%D9%86-%D8%A7%D9%84%D8%AC%D9%8A%D9%84-%D8%A7%D9%84%D8%B1%D8%A7%D8%A8%D8%B9/",
+            "citable_url": true,
+            "domain": "sis.gov.eg",
+            "source_type": "official",
+            "citable_type": true,
+            "title": "مدن الجيل الرابع",
+            "snippet": "مخطط المدينة : ... تطل المدينة على قناة السويس الجديدة .. والمخطط العام لها كالآتي : - تتكون المدينة من 6 أحياء سكنية مقامة على مساحة 2828 فدانًا.",
+            "date": "19‏/01‏/2022",
+            "retrieved_at": "2026-11-29T10:51:01.942836+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://gate.ahram.org.eg/News/3725714.aspx",
+            "citable_url": true,
+            "domain": "gate.ahram.org.eg",
+            "source_type": "news",
+            "citable_type": true,
+            "title": "مخطط تنمية عمرانية لـ 30 مدينة من الجيل الرابع.. مدن مصر الذكية",
+            "snippet": "وتبلغ إجمالى مساحات هذه التجمعات الجديدة نحو 380 ألف فدان، وهى تمثل 50% من إجمالى مساحات التجمعات العمرانية، التى تم تنفيذها خلال ال40 عاما ...",
+            "date": "10‏/10‏/2022",
+            "retrieved_at": "2026-11-29T10:51:01.942836+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://mhuc.gov.eg/%D9%88%D8%B2%D9%8A%D8%B1%D8%A9_%D8%A7%D9%84%D8%A5%D8%B3%D9%83%D8%A7%D9%86_%D8%AA%D8%AA%D8%B1%D8%A3%D8%B3_%D8%A7%D8%AC%D8%AA%D9%85%D8%A7%D8%B9_%D9%85%D8%AC%D9%84%D8%B3_%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9_%D9%87%D9%8A%D8%A6%D8%A9_%D8%A7%D9%84%D9%85%D8%AC%D8%AA%D9%85%D8%B9%D8%A7%D8%AA_%D8%A7%D9%84%D8%B9%D9%85%D8%B1%D8%A7%D9%86%D9%8A%D8%A9_%D8%A7%D9%84%D8%AC%D8%AF%D9%8A%D8%AF%D8%A9_%D9%88%D8%AA%D8%B3%D8%AA%D8%B9%D8%B1%D8%B6_%D8%A7%D8%B3%D8%AA%D8%B1%D8%A7%D8%AA%D9%8A%D8%AC%D9%8A%D8%A9_%D8%B9%D9%85%D9%84%D9%87%D8%A7_%D8%A8%D9%85%D8%A7_%D9%8A%D9%88%D8%A7%D9%83%D8%A8_%D9%85%D8%B3%D8%AA%D9%87%D8%AF%D9%81%D8%A7%D8%AA_%D8%A7%D9%84%D8%AF%D9%88%D9%84%D8%A9_%D9%88%D8%B1%D8%A4%D9%8A%D8%A9_%D9%85%D8%B5%D8%B1_2030/%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA_%D8%B5%D8%AD%D9%81%D9%8A%D8%A9",
+            "citable_url": true,
+            "domain": "mhuc.gov.eg",
+            "source_type": "official",
+            "citable_type": true,
+            "title": "وزيرة الإسكان تترأس اجتماع مجلس إدارة هيئة المجتمعات ...",
+            "snippet": "وأوضحت أن خطة عمل الهيئة ترتكز على التوسع في تنفيذ مشروعات الإسكان بالمدن الجديدة، والمساهمة في تنفيذ المشروعات القومية وتطوير العمران القائم، واستكمال خطط ...",
+            "date": null,
+            "retrieved_at": "2026-11-29T10:51:01.942836+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAES_AIBxCJF1yqBiGFMQvdLmGJiU1zCU3Z2ocrLt3Rj7FI7Uz8X7mucmUkIMS-663LyhQsUEzfND1nr73x6NipvcGY2OQryNcthxuARemQPl-SQTzSCMaes2oA1SgrKaKD04yAAA7Iygio2wEOtdbPchvq2kVRSMNXAeAihE3n3tXAXtmKYp-u-ln7rpeuadmsEEASzUtcy26pJmCy3tdYbr4GiWauHDMa5kw3a4HIdJODoOkp5wSLjHJ31JrfY8mUMacoxWygZ00IDxo2d4wqaugSBlo4sZJuIR-uVhr51Gk34yU_c9FlArlg1M7PqMpemHoyfY5XzkBY-hMYoAvhn-7QqdIotB2zytgLugbh7su94Ij8meTJKhdd4VH7NDQhC8gnIeYIvKwVAl8njBk0Dn0ZGvdCduoqn3m5ebhiY_mUQZlPcBP_4fuyK393IrSiobj2UNirqJsHGKo0OeoQUpSchfJzYqkF1fdLhSYef0bZS1Hsw5ULHGQe-1IoZEg&gsessionid=aG0Ck2MsCU_Hm9Bi4I9yGZ1jyIFnuQKOHmNuf8nh5VNm-jmtHkM4ug",
+            "citable_url": false,
+            "domain": "youm7.com",
+            "source_type": "news",
+            "citable_type": true,
+            "title": "كيف تغيرت خريطة مصر العقارية فى عهد الرئيس السيسى؟.. ...",
+            "snippet": "خلال 6 سنوات تغيرت خريطة مصر، وزادت المساحة العمرانية من 7 %إلى 14 %، وذلك بفضل مدن الجيل الرابع التى انطلقت بدايتها فى عام 2018 والتى كانت ...",
+            "date": "20‏/09‏/2023",
+            "retrieved_at": "2026-11-29T10:51:01.942836+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAESmgMBxCJF18SA3PHgIGA0Wc_Qx35-oH9As-W_IPFnUaz8nhl6kSlS7_1GwRJ8yuUvrzrzSKG3J3c4vLfHKTcPtZ04o304TL9nauf9N4xEALwh5aX5m3vYVrVGrvI6IOflmezk_i1hSoiRSBmDgfaQG6OIwnhWVDYVVGwbbIPJZ0dTiGb3fCeBzWGvS0titc-Lv-ZBJIelY2py5zxa_J29CqHGeJCoOhb5tk11Ag1P65Xq8BPEbsbbpByTqXYZ48y8qUNW9Lp4ENNuxAuZup3VmDule8ER9jexSCuI5vuivTkmq1aj4W8GaESvZ9FbgO8HATB1URFIP_W4-baalfBNL2qdtxHtzhFAz7fmrNpkAf1tqKD4WEPUhXTP3KBQkW5RfwnwjTf0sxBDDh77ID7OXXdT-6mndNOSmqbxXdInJVKOfR0Qqyncn5KoLcQcljIyx_a058Vrx_a6AAc7WTnCvs2Fekjm-zOaPSe9l1XFGZ8bgAvWc0wGWKy3lAMYQ8BJE1Le1A06lcbypABQuF1nF3Qx9n9J3pj9PVpJOA&gsessionid=aG0Ck2MsCU_Hm9Bi4I9yGZ1jyIFnuQKOHmNuf8nh5VNm-jmtHkM4ug",
+            "citable_url": false,
+            "domain": "youm7.com",
+            "source_type": "news",
+            "citable_type": true,
+            "title": "بالأرقام.. ننشر مخططات مدن الجيل الرابع ومساحة كل مدينة وعدد ...",
+            "snippet": "العبور الجديدة عدد السكان المستهدف 2.9 مليون نسمة المساحة الإجمالية للمدينة 59 ألف فدان. الفشن الجديدة عدد السكان المستهدف 1.2 مليون نسمة ...",
+            "date": "11‏/05‏/2021",
+            "retrieved_at": "2026-11-29T10:51:01.942836+00:00",
+            "found_by": [
+              "ar_sites",
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAES-QIBxCJF17P0UjYLKqbSkwI8hB_Nk3aUmDDsyBHKepY2LN6h7jvqwX8WMiKk6XFkkPL_f43eZ3MNVDNGT-_sLKr7vH_BuHU7HNdEZQ0pkT_EFEkEAFsnOczr_3F66sA6eTx_fGSqgLtUjER1Vq5M1I64x13UADT91L-0bqSYiicKgQH6IAgMjfA1cRe5dhJ7gammmxgHVGzg9s96AjakMN1QOy_LDOMkDhdT3zRH94tpMDAldBOO273mMZccXXWBc0kbJTMQLHlb6eQpYv_vmUWCFZUywmfYVkigFUkdTMAqqB3vwFoXQU51bEs4P482cl8956NDgLCBt-PoJr6T3XZcnCEVC2cMe1MAMzvvBWy_A43Oo-se4OENTnOFcv0aQrZdW0R0Dq58xXG--oPHZFod9EjE2nkFiEEhZUHn_fwoXh5SgMcVDOHFsoNrxt4h-yenSvW9M9zFBdW8zSt75w_aIk7cfIJOGk-DN9JQXGfPEEtKgb8r5D-FyQ&gsessionid=aG0Ck2MsCU_Hm9Bi4I9yGZ1jyIFnuQKOHmNuf8nh5VNm-jmtHkM4ug",
+            "citable_url": false,
+            "domain": "youm7.com",
+            "source_type": "news",
+            "citable_type": true,
+            "title": "31 مدينة تنقل مكانة مصر للعالمية..مدن الجيل الرابع كلمة السر ...",
+            "snippet": "وطبقًا لمخطط وزارة الإسكان، لمدن الجيل الرابع، فإنها خصصت 14 مدينة ... العبور الجديدة. تقع فى محافظة القليوبية، وتبلغ مساحتها حوإلى 58914 ...",
+            "date": "13‏/12‏/2025",
+            "retrieved_at": "2026-11-29T10:51:01.942836+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAESigcBxCJF105IjAdBdPD4GbSZEo8HF3r52F9kpMBTjzzw57JK1F-ZuoFq4dhRWQ9RX5VTCiVNZtowIrq-eeU50U4E3qCw7OqLCrHN6uWS_lz0vVPAGJfXI6xWAu6xna8ZQ_CsdxAmCfaTBxurNbFdyE3DZAkbf3tl7SZ0tOGKKCx72CaXV3sdWq5WKNi5zQKmU8Lr-EiffNCvBaorB_KDwxGcuDD2xTDM7BqK9PBi1SSUG3BtnvmJfLXGmstEUe-KXXm1bFbfAxdQqs6tpatghks7iffjLgZQTBD0sgA5Pgn4nSpqEjPvQvvfuUQk9YS_jmbZK8jkNBbGj1QUb_wJHmWZzq1E4s5bggpGeWOD6jpGoGyJjAZvV20vwVO95L48Lhvmn_4Bh9KMtSzr7nGHoy5GTUwUET-jxNfJJUk39WgmzBwNNL6ysKg_hNWZTi7_7DVQiPFwu8GPTIZVyS7ynn9CqpZwhF-hTmtgyqB8304sgGwkoV12HX4cTRbhFqR2xIxMBqhDRCoGz356sNO23WRxUE6IdUgGbaBHusuGXNe5Up8TTMMvPnTWX95B_wHkpq6F156SbWJdyWfmGzsW59U7ZtbVJ-ZM2WCwNmldXNppvILMYFTWjzxDjV-c2ePjdu0KkBL-sLktg3h_BEwaj2cq1iZ-J2EP5yRR0OWX-XQQqtjeFTZfXXc5-Kpt0mVLtsuD9h-V5-jsShyp7DWdevLnRBpGoJV8EjSnDfqbRsRcomrDd0UJpJUV5urVQ0e8lNtaNCNpUetv5L6L2Kr6E1IZyUuQdtaePx3auMu96vixs2fr3Kl8__azlrjonOzYJKTVPOHdej6O8ZMPMYBgmu5WOqU3yW2sNsocs3tgOC8BoqJtFYWQxqboZHubMMqDbJNLxNEeFK8h1VuZKLS0_SqvIYn4BlyXIiwkn34RoGnN6Ub2EOQi_3zqOz3srbworiNVqlG0ujNagWikaMdRz8Pwlg7cKuea5q1dfBJOtAZRBfcSJ1K7XkRY3vm7UdLENpziWsaZfmpa62wWeuGFQvdyPXh3cidpQG5fKu-nhYkHSoXiqqjQoUDw5doOEMR70Myhu_JIvkaAYkPsKjvI8cKU3KCsQHxAa9JBnhCf48L3LdtE6Ci5Kcx19LSL4mg40AjbGPY0a4Yu__LhGACUAK4tXaCHS2_s6C8QOGon5hb3R9IWDBqmuPbPQqs&gsessionid=aG0Ck2MsCU_Hm9Bi4I9yGZ1jyIFnuQKOHmNuf8nh5VNm-jmtHkM4ug",
+            "citable_url": false,
+            "domain": "mhuc.gov.eg",
+            "source_type": "official",
+            "citable_type": true,
+            "title": "نيابة عن المهندسة راندة المنشاوي:مساعد وزيرة الإسكان للشئون ...",
+            "snippet": "وأكد المهندس خطاب أن هذه المشروعات تستهدف الفئات محدودة ومتوسطة الدخل، بواقع 1.04 مليون وحدة سكنية ميسرة ومدعومة، وبتكلفة إجمالية بلغت نحو 300 مليار جنيه مصري، ...",
+            "date": null,
+            "retrieved_at": "2026-11-29T10:51:01.942836+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAESyQMBxCJF12qgDIvbxXHvzPdytSQzgjMV873m0nzQNN4oYkDOcgq-9KaPxrG820VTYNtNEp6zT70_3BMmnYz4DJqsMMUke_zI8wKyHiiXp47rpqrfgMzL5xhEaKMBdErgFajrM5qrml6NFBhH0mg_UbNHPTiuOtCreFd583krt-JlZNX0JmKm_3ldlQHq3nmSb4v0sdBI-6XoAO9tc75dp8mF54YfNC974Cz7DbREXKPbU28ECR4CXGq5CutLgO_Xz38TKeIcBNhaKrK6-MhYFfpXq-a8mA9des9cJ9wBHkBxA4FXh1t1AMQtTBfY9ipfI9Ztus9t1IF2zS9nuuBKMdV-rzbNKK_i_K_O3idoUG7Qmkzr9fvp9cBhguiYC5cnbgipY6225Ac0_rIoBX88_ZbW07KFzFmqfltYtpyFXw-vKMaxtecDzYV8kSaHvPjFTVKRAQaWdpKljDrQRxKHJEj7-Eetageki-Mylt98ilvFPzZVB5GVD6_Jhpg3cCMt2I9hCTXt2dFeiVxQhv1DFf9w0vddgBbEV3OB9n96vu3k2EX3_l_XXddM_dje4AWnWcAVawWtls0ByKo8rjAHwxV6ustHDVIsaR2d&gsessionid=aG0Ck2MsCU_Hm9Bi4I9yGZ1jyIFnuQKOHmNuf8nh5VNm-jmtHkM4ug",
+            "citable_url": false,
+            "domain": "youm7.com",
+            "source_type": "news",
+            "citable_type": true,
+            "title": "المدن الجديدة كلمة السر لإنقاذ مصر من العشوائيات والانفجار ...",
+            "snippet": "... لمخطط 2030 أن يصل عدد المدن الجديدة لـ40 مدينة جديدة . مصادر ... وتتضمن قائمة مدن الجيل الرابع، مدينة المنصورة الجديدة (بمساحة 5100 ...",
+            "date": "07‏/09‏/2020",
+            "retrieved_at": "2026-11-29T10:51:01.942836+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAES8AIBxCJF16RivMdhtsHE4NEIsPGH3EMASNu3pUvKaSuEU4P3VoiokCr_1WaXdBOYw7-wiUZusWLf-TmA4I0E6W8Yr9d_-PBRKixf0v6mwUrETXl0UQSR4NDxV3rzA5Im7tQFTX1NW8J9SLXhbFRhVViRiINIZ_RRY6p4TDh_khN6rK-iBHGkldfkyeXdXkLrWJxCTNjJsAIizjcdGAMDe4T5GkuMkDfk5vy7qXYMgb7W03wV8b13c_U4tVgEvzt9_halmQkMCT0wSgLrIzNlq1ojn0wC941t5ernbybJMm4xVkpljfiHmjJcxIGk0EzWPrP2K5ydLxJmTlejhqdRW3MqcqnkNZ3X9k8QcJB1H4fP5B644AZcCd-qUIEvq-MaA3AP1BslacjLCtBwK_kOB-0Q9CP423D4JOgqNb7dc3FMkqAsLsn7zXVhRmsWm9It5nW9xDA0KH2DJ46rZCyw6iZyUjQUFkmYPqKSfv27wYH9aw&gsessionid=aG0Ck2MsCU_Hm9Bi4I9yGZ1jyIFnuQKOHmNuf8nh5VNm-jmtHkM4ug",
+            "citable_url": false,
+            "domain": "youm7.com",
+            "source_type": "news",
+            "citable_type": true,
+            "title": "كيف تغيرت خريطة مصر فى عهد الرئيس عبد الفتاح السيسى. ...",
+            "snippet": "خلال 5 سنوات تغيرت خريطة مصر، زادت المساحة العمرانية من 7% إلى 14%، وذلك بفضل مدن الجيل الرابع التى انطلقت بدايتها فى عام 2018 والتى كانت ...",
+            "date": "02‏/12‏/2022",
+            "retrieved_at": "2026-11-29T10:51:01.942836+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://sis.gov.eg/en/media-center/strategies/egyptian-smart-cities-strategy/",
+            "citable_url": true,
+            "domain": "sis.gov.eg",
+            "source_type": "official",
+            "citable_type": true,
+            "title": "Egyptian Smart Cities Strategy",
+            "snippet": "Egypt Vision 2030 and national urban policy, the strategy aims to transform Egypt's new urban centers into human-centric, sustainable, and smart cities.",
+            "date": null,
+            "retrieved_at": "2026-11-29T10:51:01.269744+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.egypttoday.com/Article/1/62312/A-year-of-prosperity-city-expansion",
+            "citable_url": true,
+            "domain": "egypttoday.com",
+            "source_type": "news",
+            "citable_type": true,
+            "title": "A year of prosperity, city expansion",
+            "snippet": "The Egyptian government has created a master plan for the New Administrative Capital City, which is supposed to include residential districts, ...",
+            "date": "Dec 21, 2018",
+            "retrieved_at": "2026-11-29T10:51:01.269744+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://hrightsstudies.sis.gov.eg/media/2443/egypt-s-vision-5.pdf",
+            "citable_url": true,
+            "domain": "hrightsstudies.sis.gov.eg",
+            "source_type": "official",
+            "citable_type": true,
+            "title": "Periodical Profile - Egypt's vision on development between ...",
+            "snippet": "It is planned that the new urban communities at completion of all stages of would absorb about 14 million people, and provide 6 million permanent jobs.",
+            "date": null,
+            "retrieved_at": "2026-11-29T10:51:01.269744+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://dailynewsegypt.com/2023/09/20/gv-investments-to-launch-ready-made-factories-initiative-in-tarboul-city/",
+            "citable_url": true,
+            "domain": "dailynewsegypt.com",
+            "source_type": "news",
+            "citable_type": true,
+            "title": "GV Investments to launch ready-made factories initiative in ...",
+            "snippet": "The initiative, called Sanaa' (manufacture in Arabic), will provide several ready-made industrial complexes for medium and small-sized projects ...",
+            "date": "Sep 20, 2023",
+            "retrieved_at": "2026-11-29T10:51:01.269744+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://sis.gov.eg/media/813457/national-projects-book-print-copy.pdf",
+            "citable_url": true,
+            "domain": "sis.gov.eg",
+            "source_type": "official",
+            "citable_type": true,
+            "title": "June 2026",
+            "snippet": "New Alamein City master plan to establish a fully integrated residential and industrial urban center.",
+            "date": "Jun 1, 2026",
+            "retrieved_at": "2026-11-29T10:51:01.269744+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAESbwHEIkXXIoMFbr0_ht5zaNmYW-IxhiQhnv8qIMFDNKWKB_pf89zepX6fSJyjiALYmGxtKGCKbM51-lepzLQzf229xYzNL84RExjg9dGkLU35TafGx2AwBJ4pcLjnvkZkNwAQlz_sURmgw2m1ECJuJQ&gsessionid=lmFRrE4sXFVetfkINljQG0HB3BHnuseRXPLOva-OEZ1nQCZCrYwNQg",
+            "citable_url": false,
+            "domain": "hrightsstudies.sis.gov.eg",
+            "source_type": "official",
+            "citable_type": true,
+            "title": "The National Human Rights Strategy One Year of ...",
+            "snippet": "Investments worth 13.1 billion pounds were directed to expand existing urban cities and complete the establishment of fourth-generation cities.",
+            "date": null,
+            "retrieved_at": "2026-11-29T10:51:01.269744+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAESnwEBxCJF1yYHxM1SPI6EfcVNCO03-SRFNN_qkmwKbyE_fYpme59u8o3HuUkmCdXCuSUHnU6j2xZiqMSGP2cL14jeB2pZL4yz0T8M3OxEE3P9M99cB74Hbp16sBVnaE-kk7Kchg3Avi-9B2We3GS_OOHY792LQAlPT8dKwNPZKluxdwIyvk4Xymf4jxuYQywPZPQoKl2QUR5WAw72vVAB6nI&gsessionid=lmFRrE4sXFVetfkINljQG0HB3BHnuseRXPLOva-OEZ1nQCZCrYwNQg",
+            "citable_url": false,
+            "domain": "investinegypt.gov.eg",
+            "source_type": "official",
+            "citable_type": true,
+            "title": "Egypt's Trade Agreements",
+            "snippet": "East Port Said Automotive Zone is envisioned as a fully integrated automotive manufacturing facility that will attract 2 to 4.",
+            "date": "Sep 29, 2024",
+            "retrieved_at": "2026-11-29T10:51:01.269744+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAESfAHEIkXXvpQS9gBYczTA7radq-ZxoPghj9cQDcEWu2uZ5vWoUzpKQHQE2broqVb6ZFblNE1oQrCScgadV2nRaDtZMScBWkOr96d60M_wROzFzs8ORvVGF74-Cwzx6KlRHaBYQqBl0PX3uyrgJNECAGkKpKQirbU8igORRAg&gsessionid=lmFRrE4sXFVetfkINljQG0HB3BHnuseRXPLOva-OEZ1nQCZCrYwNQg",
+            "citable_url": false,
+            "domain": "enterpriseam.com",
+            "source_type": "business_news",
+            "citable_type": true,
+            "title": "Remittances surge in 2024 - EnterpriseAM Egypt",
+            "snippet": "Hadayek Al Asimah, New Obour, New Aswan, and Hurghada — are leading the charge of integrating green building codes into their master plans.",
+            "date": "Four cities",
+            "retrieved_at": "2026-11-29T10:51:01.269744+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAESbwHEIkXXtVhyhqc9THukAGyyLs8zy2uwLTvHpqHZClUSTfK33WhSB81agzl-YYRACzPMriuGG6cw68gCnwRFHJ1pDbr5-y9_Q_8-TKhmoY7dQVsBCYP2Dcqu2d0D-m5T0rWKym9nnsUCUDxzY1JhDA&gsessionid=lmFRrE4sXFVetfkINljQG0HB3BHnuseRXPLOva-OEZ1nQCZCrYwNQg",
+            "citable_url": false,
+            "domain": "hrightsstudies.sis.gov.eg",
+            "source_type": "official",
+            "citable_type": true,
+            "title": "The National Human Rights Strategy",
+            "snippet": "The new plan aims to achieve the goals of the national agenda for sustainable development “Egypt Vision 2030” and the National Human Rights Strategy, especially.",
+            "date": null,
+            "retrieved_at": "2026-11-29T10:51:01.269744+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAESiwEBxCJF19biBLfOo3_A-DGpDD6gDjgD6nsH9vBzhuwikXO9AvC8qrx1Ur8cVREjf_Y9wsXkcqC9l72bxGAohppcWFlyeaoHYXqQ3gmTkIVUSY72CjzoWeXtIoo6aOwRZrH2S957JZ-Q6sdtqk3zYN-VAZg7OTXsfpzgn2Gb2_WD0NQXJU_D9xo4xRfv&gsessionid=lmFRrE4sXFVetfkINljQG0HB3BHnuseRXPLOva-OEZ1nQCZCrYwNQg",
+            "citable_url": false,
+            "domain": "enterpriseam.com",
+            "source_type": "business_news",
+            "citable_type": true,
+            "title": "Building redundancy for Gulf carriers - MENA+ Edition",
+            "snippet": "Ouda plans to pour over EGP 50 bn (USD 960 mn) into the Egyptian market between 2026 and 2029, starting with a mixed-use project in New Obour ...",
+            "date": "Apr 20, 2026",
+            "retrieved_at": "2026-11-29T10:51:01.269744+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          }
+        ]
+      }
+    ],
+    "evidence_pack": [
+      {
+        "id": "S1",
+        "groups": [
+          "area_projects",
+          "strategy_fit"
+        ],
+        "url": "https://ouda-developments.com/en/new-obour-city/",
+        "citable_url": true,
+        "domain": "ouda-developments.com",
+        "source_type": "developer_broker",
+        "citable_type": false,
+        "title": "New Obour City 2026: Districts, Prices & Ouda Projects",
+        "snippet": "the fourth-generation city on the Middle Ring Road: districts, prices, projects. Ouda Developments, Obour & New Obour — call 17793.",
+        "date": "New Obour City",
+        "retrieved_at": "2026-11-29T10:48:54.246632+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S2",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://newcairocompounds.com/en/step-obour-mall/",
+        "citable_url": true,
+        "domain": "newcairocompounds.com",
+        "source_type": "developer_broker",
+        "citable_type": false,
+        "title": "Step Obour Mall 2026 – A Modern Commercial Hub in Obour City",
+        "snippet": "Step Obour Mall is a fully integrated commercial, administrative, and medical complex designed to serve the residents of Obour City and its surrounding areas.",
+        "date": null,
+        "retrieved_at": "2026-11-29T10:48:54.246632+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S3",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://aqarland.net/en/new-obour-city/viale-district-new-obour-city/",
+        "citable_url": true,
+        "domain": "aqarland.net",
+        "source_type": "developer_broker",
+        "citable_type": false,
+        "title": "Viale District New Obour City by MRS Developments 2026",
+        "snippet": "Viale District New Obour City is a flagship commercial, corporate, and medical development brought to life by MRS Developments, positioned directly facing ...",
+        "date": null,
+        "retrieved_at": "2026-11-29T10:48:54.246632+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S4",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://www.propertyfinder.eg/en/commercial-buy/qalyubia/properties-for-sale-obour-city.html",
+        "citable_url": true,
+        "domain": "propertyfinder.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "Commercial Properties for sale in Obour City",
+        "snippet": "Search Commercial Properties for sale in Obour City with maps & photos on www.propertyfinder.eg✓ Choose from our 76 Commercial Properties✓ Installment ...",
+        "date": null,
+        "retrieved_at": "2026-11-29T10:48:54.246632+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S5",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://gprproperty.com/en/project/quest-commercial-city-obour/",
+        "citable_url": true,
+        "domain": "gprproperty.com",
+        "source_type": "developer_broker",
+        "citable_type": false,
+        "title": "Quest Commercial City Obour, BY Memaar Al-Ashraf Development﻿ 2026",
+        "snippet": "The project was built on a huge area of about 10 acres, and it is the largest commercial mall launched in Obour City. The area was divided ...",
+        "date": "Sep 10, 2026",
+        "retrieved_at": "2026-11-29T10:48:54.246632+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S6",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://aqarmap.com.eg/en/compounds/cairo/obour/",
+        "citable_url": true,
+        "domain": "aqarmap.com.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "Compounds in Obour in Cairo - 33 compounds with prices of all units",
+        "snippet": "Compounds in Obour in Cairo - 33 compounds with prices of all units · Town Ten Walk. Oraby - Obour City · Verto Mall. Ahmed Orabi - Obour · Turath Park. District 3 ...",
+        "date": null,
+        "retrieved_at": "2026-11-29T10:48:54.246632+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S7",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://shary.com.eg/en/city/obour-city/",
+        "citable_url": true,
+        "domain": "shary.com.eg",
+        "source_type": "developer_broker",
+        "citable_type": false,
+        "title": "Obour City",
+        "snippet": "Zone Obour Project: One of the newest commercial investment projects in Obour for 2026; Ninety 90 & The Line Projects: Flexible payment plans starting from 10% ...",
+        "date": null,
+        "retrieved_at": "2026-11-29T10:48:54.246632+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S8",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://kayandev.com/blog/compound-in-new-obour",
+        "citable_url": true,
+        "domain": "kayandev.com",
+        "source_type": "developer_broker",
+        "citable_type": false,
+        "title": "The Best Compound In New Obour",
+        "snippet": "Discover the best compounds in New Obour City in terms of design, prices, and location. Your comprehensive guide to the most suitable compound for living or ...",
+        "date": null,
+        "retrieved_at": "2026-11-29T10:48:54.246632+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S9",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://almalnews.com/2139967/%D8%B4%D8%B1%D9%83%D8%A9-MRS-%D9%84%D9%84%D8%AA%D8%B7%D9%88%D9%8A%D8%B1-%D8%A7%D9%84%D8%B9%D9%82%D8%A7%D8%B1%D9%8A-%D8%AA%D8%B7%D9%84%D9%82-%C2%ABViale-District%C2%BB/",
+        "citable_url": true,
+        "domain": "almalnews.com",
+        "source_type": "business_news",
+        "citable_type": true,
+        "title": "شركة MRS للتطوير العقاري تطلق «Viale District",
+        "snippet": "أعلنت شركة MRS للتطوير العقاري إطلاق مشروع «Viale District» بمدينة العبور الجديدة، على مساحة 8 آلاف متر مربع، باستثمارات إجمالية تقدر بنحو 1.5 مليار جنيه، ...",
+        "date": "07‏/10‏/2026",
+        "retrieved_at": "2026-11-29T10:48:54.601738+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S10",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://almalnews.com/2103515/%D8%B7%D8%B1%D8%AD-%D8%A3%D8%B1%D8%B6-%D9%84%D8%A5%D9%82%D8%A7%D9%85%D8%A9-%D9%85%D8%AE%D8%A7%D8%B2%D9%86-%D9%88%D9%85%D8%B9%D8%A7%D8%B1%D8%B6-%D8%A8%D8%A7%D9%84%D8%B9%D8%A8%D9%88%D8%B1-%D8%A7%D9%84%D8%AC%D8%AF%D9%8A%D8%AF%D8%A9/",
+        "citable_url": true,
+        "domain": "almalnews.com",
+        "source_type": "business_news",
+        "citable_type": true,
+        "title": "طرح أرض لإقامة مخازن ومعارض بالعبور الجديدة على مساحة ...",
+        "snippet": "«هوم تاون» تبدأ تسليم الوحدات في 4 مشروعات تجارية بالعاصمة الإدارية · مدينة العبور الجديدة · جهاز العبور الجديدة يطرح 11 محلًا تجاريًا بمشروع الإسكان المتميز ...",
+        "date": "15‏/03‏/2026",
+        "retrieved_at": "2026-11-29T10:48:54.601738+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S11",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://almalnews.com/2103513/%D8%B7%D8%B1%D8%AD-%D8%A3%D8%B1%D8%B6-%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A%D8%A9-%D9%88%D8%B3%D9%83%D9%86%D9%8A%D8%A9-%D8%A8%D8%A7%D9%84%D8%AD%D9%8A-%D8%A7%D9%84%D8%AA%D8%B1%D9%81%D9%8A%D9%87%D9%8A-%D8%A8%D9%85%D8%AF%D9%8A%D9%86%D8%A9/",
+        "citable_url": true,
+        "domain": "almalnews.com",
+        "source_type": "business_news",
+        "citable_type": true,
+        "title": "طرح أرض تجارية وسكنية بالحي الترفيهي بمدينة العبور على ...",
+        "snippet": "طرحت هيئة المجتمعات العمرانية الجديدة خلال مارس الجاري فرصة استثمارية جديدة بنظام التخصيص الفوري لإقامة نشاط تجاري وسكني في مدينة العبور، وذلك ضمن الفرص ...",
+        "date": "15‏/03‏/2026",
+        "retrieved_at": "2026-11-29T10:48:54.601738+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S12",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://www.masrawy.com/news/realestate-news/details/2026/6/1/2996228/%D8%B7%D8%B1%D8%AD-%D9%85%D8%AD%D9%84%D8%A7%D8%AA-%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A%D8%A9-%D9%88%D9%88%D8%AD%D8%AF%D8%A7%D8%AA-%D8%A5%D8%AF%D8%A7%D8%B1%D9%8A%D8%A9-%D9%84%D9%84%D8%A8%D9%8A%D8%B9-%D8%A8%D8%A7%D9%84%D9%85%D8%B2%D8%A7%D8%AF-%D8%A7%D9%84%D8%B9%D9%84%D9%86%D9%8A-%D8%A8%D9%85%D8%AF%D9%8A%D9%86%D8%A9-%D8%A7%D9%84%D8%B9%D8%A8%D9%88%D8%B1-%D8%A7%D9%84%D8%AC%D8%AF%D9%8A%D8%AF%D8%A9",
+        "citable_url": true,
+        "domain": "masrawy.com",
+        "source_type": "news",
+        "citable_type": true,
+        "title": "جهاز العبور الجديدة يعلن طرح 10 محلات بالمزاد العلني | مصراوي",
+        "snippet": "وأوضح رئيس الجهاز أن الطرح يشمل 10 محال تجارية وصيدلية بمساحات تتراوح بين 14 و100 متر مربع، بالإضافة إلى 11 وحدة إدارية ومهنية بمساحات تتراوح بين 35 و97 مترًا ...",
+        "date": "01‏/06‏/2026",
+        "retrieved_at": "2026-11-29T10:48:54.601738+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S13",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://www.google.com/goto?url=CAESagHEIkXXdWVHAggcfhjSZEx7atwBrES4ZFGbxrAN87i6Dpp_5QKqOWOCeiitammdqsr0uZBD9xAV6OqjoKNrVOmJv6FvJBTx1HigynHIAz03Bm-yHc6YtvTDucpoPexNUeyN5X9jyix3Ewg&gsessionid=l7mK_Ux7n6u3uKBWmmyshp7SAXA1ssy-93H1beMqrVtoZb4E4Bj_CA",
+        "citable_url": false,
+        "domain": "business.ahram.org.eg",
+        "source_type": "news",
+        "citable_type": true,
+        "title": "العبور الجديدة تفتح أبواب الاستثمار| طرح فرص جديدة لدعم ...",
+        "snippet": "وأشار إلى أن الفرص المطروحة تضم أراضي استثمارية بمواقع متميزة داخل المدينة، مخصصة لأنشطة تجارية وإدارية وتعليمية (جامعية)، بما يدعم التوسع في الخدمات ويعزز من ...",
+        "date": "07‏/07‏/2026",
+        "retrieved_at": "2026-11-29T10:48:54.601738+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S14",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://www.google.com/goto?url=CAES0AMBxCJF11LB-6s8fWpHzDQ0sySqyPuozMfwPitG3sAu7OEZxrY18QpSrNHiwZjq8lPQUbWOyu0Oc0bkUNKZInGC1gDfu3IHn643N4EoQLtzr-axd-wDncym5W6b4ijKTxRUnKokJU75OM0f-L_CUmvOpWRmtXJJb-E_qQv3_PZFltl-I9naBsA_mIToGd5SxsfDmrzVJZrjChZORIyq85pA92KQPskCLbsrQxCGZcpzL0BUFkoJXonSv4Ty5TieFOd6hPZeI7ELhQRqrvNS_3X6DOfgGbrPZA0jpaMwzQ9GVz11_YVuuV0jE2wIdbWAhpGj5Ks3MQrfB9vfjIh1BQ_RgNOAa4s9V5jQMhyxaTrTysImwzRgtp8keXzmqMDIq8lPtyWRrX0RMIUJqAhtrybtthU8_T5tYWnsHdQOYO_l8r6Zv1B3lmmrfNljeXZhC5hmWoq31klQhneVEakLJ6bm7Pm6sG3hmA59xHbfIwQBh0kRLCEhg9A0Hl1qlELMoPMC0ADg_YXSA74ozVj2S0mDRtFHZh6uES4T-qFjxcFdh_VRCzGbxsmwGrvvxs_3r051lOHkaii1-_HYxIS3P8WeaDpgQk_UyLA9o2qtAsd3sg&gsessionid=l7mK_Ux7n6u3uKBWmmyshp7SAXA1ssy-93H1beMqrVtoZb4E4Bj_CA",
+        "citable_url": false,
+        "domain": "masrawy.com",
+        "source_type": "news",
+        "citable_type": true,
+        "title": "طرح 13 محلاً و8 وحدات إدارية ومهنية بالمزاد العلني في العبور ...",
+        "snippet": "أعلن جهاز العبور الجديدة طرح 13 محلا تجاريا و8 وحدات إدارية بمساحات حتى 91 م للبيع بالمزاد العلني يوم 31 أغسطس 2026 بتسهيلات سداد ميسرة | مصراوي.",
+        "date": "24‏/08‏/2026",
+        "retrieved_at": "2026-11-29T10:48:54.601738+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S15",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://www.google.com/goto?url=CAESZwHEIkXXS-xY6kg8Ky6GemsdRpIit8TFvbml4SZ5XX6xIUb3-JGqFb9TlcItr7lt632Yu-GDXFWHFkX6D19bJjh3drEPd06KTr-PLWFFLWjkoiEpbGzUO7Y-gsjaJnJP2QrscDNrj0I&gsessionid=l7mK_Ux7n6u3uKBWmmyshp7SAXA1ssy-93H1beMqrVtoZb4E4Bj_CA",
+        "citable_url": false,
+        "domain": "gate.ahram.org.eg",
+        "source_type": "news",
+        "citable_type": true,
+        "title": "العبور الجديدة تطرح فرصًا استثمارية جديدة بأنشطة تجارية ...",
+        "snippet": "أعلن المهندس محمود مراد، رئيس جهاز تنمية مدينة العبور الجديدة، طرح حزمة جديدة من الفرص الاستثمارية المتنوعة بالمدينة، تشمل أنشطة تجارية وإدارية وسكنية ...",
+        "date": "05‏/11‏/2026",
+        "retrieved_at": "2026-11-29T10:48:54.601738+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S16",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://www.google.com/goto?url=CAESzAIBxCJF15oBmPeEwRYg9OYQlbG1ofJWQMKL0GW__L8ZQT33VgPCuSyvMhvLn6NzyhOPcmISK88Y54HU7tV1GJQ8fKi-ejTeWe4b5rmlsdFz18YTcQTz9cgfCtKkgKK8NgHmMXtiwzH_Ecs4YTZG_5n5CIjNuqNjM1EGb82qwVfRHerf9CWXvhClH5XttyI-8JV3lvTtkyFiRngBiAPbV-N7lRu_NeZxOyPdrU9JXxGOSiBsQtsnzBXHbQFJFti4wALgTFCJ3ItxwEthWOpw82qHJhiII5QXosLEAI3NH7hmxMFLFbuBCt-EnPLJH5Wu2JWypeLoYk7seZUc2I2g8kvqq7bKthQAFtS4n6sybPlYYVIsXkZKhbZw30gA-noLjVwJWuq_P8ThXFnKat_SNWWAD93-gslzSar56FdOgMZUtVEXP8JF93XvtLY15w&gsessionid=l7mK_Ux7n6u3uKBWmmyshp7SAXA1ssy-93H1beMqrVtoZb4E4Bj_CA",
+        "citable_url": false,
+        "domain": "almalnews.com",
+        "source_type": "business_news",
+        "citable_type": true,
+        "title": "«الإسكان» تطرح قطعة تجارية بمركز مدينة العبور بسعر 42.23 ...",
+        "snippet": "طرحت وزارة الإسكان والمرافق والمجتمعات العمرانية قطعة أرض استثمارية بمساحة 1191 مترًا مربعًا في مركز مدينة العبور بمحافظة القليوبية، بنشاط تجاري، وبسعر 42 ألفًا ...",
+        "date": "12‏/09‏/2026",
+        "retrieved_at": "2026-11-29T10:48:54.601738+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S17",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://www.google.com/goto?url=CAESbQHEIkXX8d9xthsrmlrZOnH0xdsMiKGX8mPrzmDiqfpgURxUZuxT_KlhZLLWEXFlAK0awbFQ_sX-dw379VHEeRVA6DWIB2Su1dRlhiXVmr3aaetx6pDRmtBBs7Q21Bxhg8oXIubJRv8zDDh4hYo&gsessionid=l7mK_Ux7n6u3uKBWmmyshp7SAXA1ssy-93H1beMqrVtoZb4E4Bj_CA",
+        "citable_url": false,
+        "domain": "aqarmap.com.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "مدينة العبور: السكن قرب العاصمة الإدارية الجديدة",
+        "snippet": "من أبرز هذه المشروعات “سكن لكل المصريين” الذي يهدف إلى توفير وحدات سكنية بأسعار مناسبة للفئات محدودة الدخل. بالإضافة إلى ذلك، هناك مشروع “دار مصر” الذي يوفر شقق ...",
+        "date": "03‏/03‏/2025",
+        "retrieved_at": "2026-11-29T10:48:54.601738+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S18",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://www.google.com/goto?url=CAES0AMBxCJF17Jxl7r64hIuMlfUYaFarIMrkaezeBf5GfXZhbrvhuejRaxB7qJA5dRZeSWcCebvDg3cVZUfHtawYQUEieVQUVr6uW008zNO4q4Hf-8cD7BzNW77Q4lIWvJqMkAiLxZkXQR-qYa45KVd-xatJosDGoq-ApEaPhAnf-3B4e5OHqFuu5aNy6ShbcnFKw2xjIMT373atGJZpV0e6Bg8ufbsWKnYrjlpjWAPnyLTEdnqzVUMrezOrvP8KVFRKlR4hF3PZK9iMBzFN5xVmfpWQ-VkDs-i9N8Zdhky5c64nYH1JKZoUBLEjq-msUcY1eJXap8GeZflmSAo8CkcwSU8H3iPUFuVCJXWyK0E-83swxSnPSavpep73l5TnXkOi9DicTKqAcXrChBWW0k8KxUvOVjCkhmMlLveeaxHo82CAO9gHn-bVVFslqFpzl9FEGG5txM1Z0TOhsi6stVW35COyn5oDm7Ch8dS42jUROulKh24XwsdxbMHt0fKrFAvi-QPCyTedgVwdnXOiSg1r22kdg0WGTXyX9kLRwwZxigpVzKd0SoyRm7zh-tjr9QohT0wp6FBnRli8-0vrE-lUUAu9z-Xi8xzYnlXPYX1Dz_HoA&gsessionid=l7mK_Ux7n6u3uKBWmmyshp7SAXA1ssy-93H1beMqrVtoZb4E4Bj_CA",
+        "citable_url": false,
+        "domain": "youm7.com",
+        "source_type": "news",
+        "citable_type": true,
+        "title": "الإسكان تعلن طرح مجموعة من الفرص الاستثمارية المتميزة ...",
+        "snippet": "أعلن المهندس شريف الشربيني وزير الإسكان والمرافق والمجتمعات العمرانية، عن طرح مجموعة من الفرص الاستثمارية المتميزة بمدينة العبور الجديدة عبر الموقع ...",
+        "date": "04‏/11‏/2025",
+        "retrieved_at": "2026-11-29T10:48:54.601738+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S19",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://dailynewsegypt.com/2026/11/15/mhd-developments-launches-7700-sqm-commercial-and-entertainment-project-in-new-obour-city/",
+        "citable_url": true,
+        "domain": "dailynewsegypt.com",
+        "source_type": "news",
+        "citable_type": true,
+        "title": "MHD Developments launches 7700-sqm commercial and ...",
+        "snippet": "ARRIVA, a 7,700-square-metre commercial and entertainment project in New Obour City, as part of its expansion strategy in Egypt's real estate market.",
+        "date": "Nov 15, 2026",
+        "retrieved_at": "2026-11-29T10:48:55.195221+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S20",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://dailynewsegypt.com/2026/05/13/talaat-moustafa-group-achieves-egp-30bn-in-sales-for-the-spine-in-15-days/",
+        "citable_url": true,
+        "domain": "dailynewsegypt.com",
+        "source_type": "news",
+        "citable_type": true,
+        "title": "Talaat Moustafa Group achieves EGP 30bn in sales for “ ...",
+        "snippet": "MHD Developments launches 7,700-sqm commercial and entertainment project in New Obour City BusinessEgyptReal Estate MHD",
+        "date": "May 13, 2026",
+        "retrieved_at": "2026-11-29T10:48:55.195221+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S21",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://dailynewsegypt.com/2026/11/17/lulu-group-opens-new-hypermarket-in-obour-city-plans-further-expansion-in-egypt/",
+        "citable_url": true,
+        "domain": "dailynewsegypt.com",
+        "source_type": "news",
+        "citable_type": true,
+        "title": "Lulu Group opens new hypermarket in Obour City, plans ...",
+        "snippet": "Lulu Group has expanded its retail presence in Egypt with the opening of a new hypermarket in Obour City, Cairo, Spanning approximately 106,000 square feet, ...",
+        "date": "Nov 17, 2026",
+        "retrieved_at": "2026-11-29T10:48:55.195221+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S22",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://www.zawya.com/en/press-release/companies-news/sud-launches-commercial-units-at-hub-2-in-new-capital-at-unprecedented-prices-2560910",
+        "citable_url": true,
+        "domain": "zawya.com",
+        "source_type": "intl_news",
+        "citable_type": true,
+        "title": "SUD launches commercial units at HUB 2 in New Capital ...",
+        "snippet": "HUB 2 features a diverse mix of commercial, service, and entertainment activities, including restaurants, cafes, outdoor spaces, cinemas, and children's",
+        "date": "3 days ago",
+        "retrieved_at": "2026-11-29T10:48:55.195221+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S23",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://www.propertyfinder.eg/en/plp/commercial-buy/factory-for-sale-qalyubia-obour-city-3rd-district-gardenia-al-obour-119325555.html",
+        "citable_url": true,
+        "domain": "propertyfinder.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "Factory for Sale Obour City, First Industrial Zone",
+        "snippet": "Administrative Building: 2 floors. Total Administrative Area: 1,400 m². Obour City features 381 buildings. commercial sale in Qalyubia Obour",
+        "date": "Oct 21, 2026",
+        "retrieved_at": "2026-11-29T10:48:55.195221+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S24",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://www.google.com/goto?url=CAEShwEBxCJF11oLGYutwGAktey3Sj8g1zfIZrxLXgj_hs11_OHLdMhj025dxxdwMbMYkWm8qTsOPgBnVxSspy3oyjsp-YEebK97GOIEJRjsmJ3Yt0LO39F8cBEbd8zKnqFOKJEoALqI6b-1XQYwd7b50eLhU0GzEhIPqMw8GLAeBWjhJn1h1iL7Wto&gsessionid=la5hUvUS5iqO4TG-byEzKZeIvUtJr0dzjmvuT4gTk-RWSKIpo-9TeQ",
+        "citable_url": false,
+        "domain": "propertyfinder.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "ORO Obour City Project by Ava Mina Group",
+        "snippet": "Started October 30, 2024 Expected Completion December 30, 2026. The project includes independent villas, twin houses, and townhouses, various commercial and ...",
+        "date": "Aug 1, 2025",
+        "retrieved_at": "2026-11-29T10:48:55.195221+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S25",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://www.google.com/goto?url=CAEShQEBxCJF12DxqFH1rc8sMyIJstgzyvamUUgUg383kWoWJQKHP5kW7y7iM1EDl7Ifdy2aGr6oEAcPgeI5bBHHK8zAS-QZ7beGlb-WQ0w3aqMvysP3yI7ITvrOGYJyibY5Db7WSNTkdCvTRj0MfvCpCTs-DjM9-wjWm-wyTbD0Dil8jOscEmTk&gsessionid=la5hUvUS5iqO4TG-byEzKZeIvUtJr0dzjmvuT4gTk-RWSKIpo-9TeQ",
+        "citable_url": false,
+        "domain": "propertyfinder.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "Citalia Project by Valero developments | Property Finder ...",
+        "snippet": "Citalia, developed by Valero ・ situated in the heart of New Obour City, Qalyubia. Commercial zones with shops, cafés, and restaurants Safe pedestrian paths ...",
+        "date": "Sep 29, 2025",
+        "retrieved_at": "2026-11-29T10:48:55.195221+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S26",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://www.google.com/goto?url=CAESvQEBxCJF1xDB41rF2iDCoa32vQJ03dzq_ywz5UYz9ptUMjgj8e1_oZd5afOy9kN48rr6vzJMvfH9mxIxjh05jh9YGu_rixi4D1rMT3GtK8WFVcZg8uYVficcyO761-JAylSsv0t8yFFTfK3b7f-vCblkt9Fs0jycRTA-Ox_LrXkfVrKtvXEhiZ6FX3opx82wKW9fBOPajSbPLRe0woXJPWQEGR-Yr_IbaXILf9uOulpSp6-DG0nYkgfR_IjRJvo&gsessionid=la5hUvUS5iqO4TG-byEzKZeIvUtJr0dzjmvuT4gTk-RWSKIpo-9TeQ",
+        "citable_url": false,
+        "domain": "dailynewsegypt.com",
+        "source_type": "news",
+        "citable_type": true,
+        "title": "Egypt offers 99 investment opportunities to local firms ...",
+        "snippet": "The investment opportunities cover more than 15 sectors, including commercial, administrative, medical, educational, sports, entertainment, hospitality,",
+        "date": "Aug 8, 2026",
+        "retrieved_at": "2026-11-29T10:48:55.195221+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S27",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://www.google.com/goto?url=CAESeQHEIkXXNiLvhUeUzbQehgEKb8kUkvfGJBiYI-syNv-AKWXQY7bsDOj3DrkqsvyhROmf3cJ6kS3Lik-HotQCplHTTgn1SlCkbvjJ6JypuoFaeC3kZbiTiXdrMMmBg568gQOVvmWR31-38fEyKp2zEuCVM0HdTDnboXI&gsessionid=la5hUvUS5iqO4TG-byEzKZeIvUtJr0dzjmvuT4gTk-RWSKIpo-9TeQ",
+        "citable_url": false,
+        "domain": "propertyfinder.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "FUD developments | Property Finder Egypt",
+        "snippet": "Diverse Projects: Offering a wide range of residential and commercial units designed to suit various tastes and needs. Modern and Sustainable Designs: Committed ...",
+        "date": "Jan 18, 2025",
+        "retrieved_at": "2026-11-29T10:48:55.195221+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S28",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://www.google.com/goto?url=CAESmAEBxCJF1zNC6WyUDX1PcGFNU3vqljiZNdF6AKzMkM2l7XcLeX2Mir1RibseXyJuMfa6nuGVAUZ9Xnv5PtBDFrT-J7ZeZRs3248d-ISiF2gkrI2xhLLpNerZrWdEPdElh9n9VCdx3k7AkFuZXsb5SPSbtNFRtfStGqmHnszmJSui5gnGvDpMZKqm0A4OFlqZ4m62Bza5yN-b9w&gsessionid=la5hUvUS5iqO4TG-byEzKZeIvUtJr0dzjmvuT4gTk-RWSKIpo-9TeQ",
+        "citable_url": false,
+        "domain": "dailynewsegypt.com",
+        "source_type": "news",
+        "citable_type": true,
+        "title": "New Cairo City: Everything about Units & Wise Investment",
+        "snippet": "Strategic Connectivity: Connected via the Ring Road, Suez Road, and Ain Sokhna Road. It is the closest major residential hub to New Administrative Capital.",
+        "date": "Apr 24, 2026",
+        "retrieved_at": "2026-11-29T10:48:55.195221+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S29",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.dubizzle.com.eg/en/properties/commercial-for-rent/obour-city/",
+        "citable_url": true,
+        "domain": "dubizzle.com.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "Commercial Properties for Rent in Obour City | dubizzle Egypt (OLX)",
+        "snippet": "Browse 84 commercial properties for rent in Obour City. Monthly amazing deals on the go. Buy, sell and connect with thousands of listings near you.",
+        "date": null,
+        "retrieved_at": "2026-11-29T10:50:45.649602+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S30",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.propertyfinder.eg/en/commercial-rent/qalyubia/properties-for-rent-obour-city.html",
+        "citable_url": true,
+        "domain": "propertyfinder.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "Commercial Properties for rent in Obour City",
+        "snippet": "Search Commercial Properties for rent in Obour City with maps. Choose from our 36 Commercial Properties✓. Featured Newest Price (low) 3,300 EGP/month Storage ...",
+        "date": null,
+        "retrieved_at": "2026-11-29T10:50:45.649602+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S31",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.bayut.eg/en/cairo/commercial-for-rent-in-obour-city/",
+        "citable_url": true,
+        "domain": "bayut.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "88 Commercial Properties for Rent in Obour City, Cairo",
+        "snippet": "Factory for rent in the Anshas Industrial Zone – Area: 1,500 m² · New Obour City, Obour City, Cairo · EGP 250,000. Monthly · 1,300 Sq. M.",
+        "date": null,
+        "retrieved_at": "2026-11-29T10:50:45.649602+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S32",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.propertyfinder.eg/en/commercial-rent/qalyubia/properties-for-rent-new-obour-city.html",
+        "citable_url": true,
+        "domain": "propertyfinder.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "Commercial Properties for rent in New Obour City",
+        "snippet": "Commercial Properties for rent in New Obour City ; Warehouse - Studio - 2 for rent in New Obour City - Qalyubia · 110,000 EGP/month · 2. Area: 1,000 m² ; Warehouse ...",
+        "date": null,
+        "retrieved_at": "2026-11-29T10:50:45.649602+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S33",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://aqarmap.com.eg/en/for-rent/commercial/cairo/al-oubour/",
+        "citable_url": true,
+        "domain": "aqarmap.com.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "Commercial For rent in El Obour",
+        "snippet": "For rent El Obour, compare with prices and photos between 38 Commercial of different areas. The number of the Commercial For rent in El Obour is 38 listings.",
+        "date": null,
+        "retrieved_at": "2026-11-29T10:50:45.649602+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S34",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.dubizzle.com.eg/en/properties/commercial-for-rent/new-obour-city/q-1s-for-rent/",
+        "citable_url": true,
+        "domain": "dubizzle.com.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "1s For Rent - Commercial for Rent in New Obour City, Obour City | dubizzle Egypt (OLX)",
+        "snippet": "Find the best 1s For Rent in New Obour City, Obour City. online local classified ads for 1s For Rent. Find amazing deals on the go. Buy, sell and connect with ...",
+        "date": null,
+        "retrieved_at": "2026-11-29T10:50:45.649602+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S35",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://obourguide.com/en/property-investment/",
+        "citable_url": true,
+        "domain": "obourguide.com",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "Obour City Property Investment: Demand, Yields & Risks - دليل العبور",
+        "snippet": "An honest framework for property investment in Obour City: rental demand drivers, real yield math, hidden risks, and due diligence before you buy.",
+        "date": null,
+        "retrieved_at": "2026-11-29T10:50:45.649602+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S36",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.bayut.eg/en/cairo/commercial-for-rent-in-obour-city-industrial-zone-1-obour-city/",
+        "citable_url": true,
+        "domain": "bayut.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "3 Commercial Properties for Rent in Industrial Zone 1, Obour City",
+        "snippet": "Commercial Properties for rent in Industrial Zone 1, Obour City · EGP 120,000. Monthly · 1,000 Sq. M.",
+        "date": null,
+        "retrieved_at": "2026-11-29T10:50:45.649602+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S37",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.facebook.com/OBBProperties/",
+        "citable_url": true,
+        "domain": "facebook.com",
+        "source_type": "social",
+        "citable_type": false,
+        "title": "OB Properties (@OBBProperties)",
+        "snippet": "فرصتك تمتلك شقتك في كمبوند سكني جديد على خط 10 – العبور الجديدة! أسعار تبدأ من: - شقق غرفتين: 2,700,000 جنيه. - شقق 3 غرف: 3,700,000 جنيه. أنظمة سداد ...",
+        "date": null,
+        "retrieved_at": "2026-11-29T10:50:45.649602+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S38",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.bayut.eg/%D9%85%D8%AD%D9%84%D8%A7%D8%AA-%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A%D8%A9-%D9%84%D9%84%D8%A7%D9%8A%D8%AC%D8%A7%D8%B1-%D9%81%D9%8A-%D8%A7%D9%84%D8%B9%D8%A8%D9%88%D8%B1/%D8%A7%D9%84%D9%82%D8%A7%D9%87%D8%B1%D8%A9/",
+        "citable_url": true,
+        "domain": "bayut.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "محلات للايجار في العبور، القاهرة",
+        "snippet": "محل للإيجار في موقع مميز جدًا بالعبور · دار مصر، العبور، القاهرة · بسعر مميز جيم 800م للإيجار في شارع التسعين الجنوبي التجمع الخامس القاهرة الجديدة · التسعين ...",
+        "date": "27‏/01‏/2025",
+        "retrieved_at": "2026-11-29T10:50:51.245053+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S39",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.bayut.eg/%D9%85%D8%AD%D9%84%D8%A7%D8%AA-%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A%D8%A9-%D9%84%D9%84%D8%A7%D9%8A%D8%AC%D8%A7%D8%B1-%D9%81%D9%8A-%D8%A7%D9%84%D8%B9%D8%A8%D9%88%D8%B1-%D8%AF%D8%A7%D8%B1-%D9%85%D8%B5%D8%B1-8/%D8%A7%D9%84%D9%82%D8%A7%D9%87%D8%B1%D8%A9/",
+        "citable_url": true,
+        "domain": "bayut.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "1 محلات للإيجار في دار مصر، العبور",
+        "snippet": "محل للإيجار في موقع مميز جدًا بالعبور · دار مصر، العبور، القاهرة · بسعر مميز جيم 800م للإيجار في شارع التسعين الجنوبي التجمع الخامس القاهرة الجديدة · التسعين ...",
+        "date": "08‏/11‏/2026",
+        "retrieved_at": "2026-11-29T10:50:51.245053+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S40",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.bayut.eg/%D9%85%D8%AD%D9%84%D8%A7%D8%AA-%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A%D8%A9-%D9%84%D9%84%D8%A7%D9%8A%D8%AC%D8%A7%D8%B1/%D9%85%D8%B5%D8%B1/",
+        "citable_url": true,
+        "domain": "bayut.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "محلات للايجار في مَصر",
+        "snippet": "ابحث عن محلات تجارية للإيجار في مَصر - وحدات الشوارع ومراكز التسوق ذات الإقبال الكبير. قارن بين المساحات والإيجارات الشهرية في موقع بيوت مصر.",
+        "date": "24‏/11‏/2025",
+        "retrieved_at": "2026-11-29T10:50:51.245053+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S41",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.masrawy.com/news/realestate-news/details/2026/8/24/3037805/%D8%B7%D8%B1%D8%AD-13-%D9%85%D8%AD%D9%84%D8%A7-%D9%888-%D9%88%D8%AD%D8%AF%D8%A7%D8%AA-%D8%A5%D8%AF%D8%A7%D8%B1%D9%8A%D8%A9-%D9%88%D9%85%D9%87%D9%86%D9%8A%D8%A9-%D8%A8%D8%A7%D9%84%D9%85%D8%B2%D8%A7%D8%AF-%D8%A7%D9%84%D8%B9%D9%84%D9%86%D9%8A-%D9%81%D9%8A-%D8%A7%D9%84%D8%B9%D8%A8%D9%88%D8%B1-%D8%A7%D9%84%D8%AC%D8%AF%D9%8A%D8%AF%D8%A9",
+        "citable_url": true,
+        "domain": "masrawy.com",
+        "source_type": "news",
+        "citable_type": true,
+        "title": "طرح 13 محلاً و8 وحدات إدارية ومهنية بالمزاد العلني في العبور ...",
+        "snippet": "شروط وضوابط التقديم والمزايدة: كراسة الشروط: تُطلب كراسة الشروط والمواصفات من مقر جهاز المدينة نظير سداد مبلغ 299 جنيهاً (مائتان وتسعة وتسعون جنيهاً) لكل محل ...",
+        "date": "24‏/08‏/2026",
+        "retrieved_at": "2026-11-29T10:50:51.245053+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S42",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.dubizzle.com.eg/oro/q-%D9%85%D8%AD%D9%84%D8%A7%D8%AA-%D9%84%D9%84%D8%A7%D9%8A%D8%AC%D8%A7%D8%B1/?page=2",
+        "citable_url": true,
+        "domain": "dubizzle.com.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "محلات للايجار في اورو, العبور",
+        "snippet": "محل للايجار فى مدينة الرحاب بمنطقة السوق الشرقي مساحة 90 متر. 17. 55,000 ج ... مدينة العبور الجديدة (1). الموقع. جميع الفئات. القسم. الفلاتر. عن مجموعة دوبيزل.",
+        "date": "03‏/07‏/2026",
+        "retrieved_at": "2026-11-29T10:50:51.245053+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S43",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.google.com/goto?url=CAES4QIBxCJF15mkeBuPcpfHc58UHWtzZImxNc7w3YbvbHu52IxF4ZjYJlgArk120-43nwhHzJMMcpE4rO_1e9rNJCnitxgN604boS5D-cNKVR1PWyH-bDbwn5QymmfU96zmeJT_RMRstwYfSnOmygSXKeJtgV9qZngf_IBr0MqwAT00LSpIwVqtQEisJEOWMVxVihaKFPKBZL86Wj3_zonjhHoyhC0DT_OFiO0C62w5aUJP1dCS-iVCmBYdkeGSnetEvsRe_4s1fxFYiEZQpu4H9303oGbDgq3c26up62_ArrAs3IoTYALAD8oqEvvj4iWpzGDDyqIcun41DGph1_VSokCyQWmsslL2OmauVtIo-JI8R3sxVtFcLwZ89JXfjyJsvc43CU10b_RsgqLC3phWQKsbiNqXrsDbRTGj_ajiX1lxLKtgm3cwHsbk-2kAhHM-VQfWMNCKGDM7tHqGUWjEDriXsQ&gsessionid=Bo7RTxd-JPtHuUzA06Hg9CaJcxg4XM26SHkNl920MRkKmKEUEOV_eg",
+        "citable_url": false,
+        "domain": "bayut.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "1 محلات للإيجار في البروج، مدينة الشروق",
+        "snippet": "مقر إداري للإيجار في البروج بيزنس بارك | تشطيب جاهز للشركات · 13. png. ج.م 11,500 · 17474. jpg. ج.م 50,000 · WhatsApp Image 2026-11-17 at 3.49. 15 AM (1). ج.",
+        "date": "29‏/10‏/2026",
+        "retrieved_at": "2026-11-29T10:50:51.245053+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S44",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.google.com/goto?url=CAES1QIBxCJF1yp6z2Q-TSz7JNqETRYBoraWdvCcbI_aFJ3Ut8HmawOxNlIzD570ugIDLDhhk34F_D2fcjEF0LQdZNb9K-MFsnrcjMlV6jttU9NaM3LTj0VnUJj_epp7LIjGeohmB5TqpmHC-mHaAeJrzlZ3XT10Gjks-H9Iu3tVWAa63_XpAJouacjOtQcyU5IWxF9uyQfST4lRYHBfpzyet1UB0iAUyVxq5-OrSTGyJ5uhcjTGBbO6nUUyWTo2U0W6Sd6GKWPLky66pk0397txhyioR6U_jIhKZo4cMhIolRWPQ08dKjlENojaCGP_uNAJy6xi12PI6qB-tbHfnZBCQd1e7i5eknUTvS9OV3SKH-paIhhtFS3TZXwVqc7uUie1_-wbYSWLxieo4JWpyWC5Oj68LyIHQsjmcLgv8Q70a3yjHcvbdsijv6OS10FjqZMNQWtPgjZUxg&gsessionid=Bo7RTxd-JPtHuUzA06Hg9CaJcxg4XM26SHkNl920MRkKmKEUEOV_eg",
+        "citable_url": false,
+        "domain": "bayut.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "5 محلات للإيجار في وصال، مدينة الشروق",
+        "snippet": "فرصة تجارية مميزة لمطعم أو كافيه في وصال فيوز بالشروق بمساحة 100 متر على دورين وموقع حيوي أمام مدينتي وكمبوند سراي وبالقرب من الجامعة البريطانية.",
+        "date": "28‏/12‏/2024",
+        "retrieved_at": "2026-11-29T10:50:51.245053+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S45",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.google.com/goto?url=CAESagHEIkXXUuZ26i-6qSRSrgy3qhZmjstixsWwz-HywdlAv1GMdPxe_dnzh4epIKeBiGOQrRZe2usCPKrntERxGK3aEbnT0-0gHbzQu1ZUzSDoZzYVLqwPQT082UcqfcgFLUpCT2343fDn5rw&gsessionid=Bo7RTxd-JPtHuUzA06Hg9CaJcxg4XM26SHkNl920MRkKmKEUEOV_eg",
+        "citable_url": false,
+        "domain": "aqarmap.com.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "كيفية إيجار محلات تحت الكوبري وبداية مشروع مربح بجمهور ...",
+        "snippet": "يتم تحديد سعر المتر المربع وفقًا لسعر السوق في المنطقة التابعة للحي. · غالبًا ما تبدأ العقود لمدة 3 سنوات مع زيادة سنوية تصل إلى 10%. · يشترط دفع مبلغ لجدية ...",
+        "date": "02‏/10‏/2025",
+        "retrieved_at": "2026-11-29T10:50:51.245053+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S46",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.google.com/goto?url=CAES7AEBxCJF19EEffawHzecym_GPdFHGofdp5ThvHgqFdiONMwngF46A28EYSdvTy5OohT-kxNZQ0k9pv9cEk1BBxARg3MtnD-heYYmvpKl0mi2McSEGrtlccmvUvwXAJdIdlIo1ZrJKIcLDYGfPKTpYLX9zByHg2byDLcVzWoDPGYpypkYSkCcv9dePgKTmXuAsD9cforJn2dqPu3IG59U2rZoYjQR_x9DAG94EHkD6OUziHTQ6M0NPl9_tqAW-NpkUH5Zvanb1OYlyFYCYuFMjFBZlDehB1In6sE_RaNSHdgfICo5YZ4lE4ie_Lh9iw&gsessionid=Bo7RTxd-JPtHuUzA06Hg9CaJcxg4XM26SHkNl920MRkKmKEUEOV_eg",
+        "citable_url": false,
+        "domain": "bayut.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "8 شقق للإيجار في العبور، القاهرة",
+        "snippet": "شقق للايجار في العبور، القاهرة ; 30,000 · 150 متر مربع · الحي السابع، العبور، القاهرة ; 14,000 · 200 متر مربع · الحي التاسع، العبور، القاهرة ; 15,000 · 230 متر مربع ...",
+        "date": "15‏/09‏/2025",
+        "retrieved_at": "2026-11-29T10:50:51.245053+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S47",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.google.com/goto?url=CAESlgEBxCJF1_gbIFGUoGaHPSk5KweAMTZoBZaUtaG9xPlCP2XZVYrxqwk5ubjDUycuORmC7GSk6BQZd9Zke7P7kDk5PiEzBnkHv3qK9qnbvssTs6UgrWzd7TW_i3Fj7aSU2SmmMZ6roBS_7qAVskttRwARpl_ccGjRfkjstlk5FIeU4CpBA1d8qRn9hAGcfykfOOvpSuJtosM&gsessionid=Bo7RTxd-JPtHuUzA06Hg9CaJcxg4XM26SHkNl920MRkKmKEUEOV_eg",
+        "citable_url": false,
+        "domain": "dubizzle.com.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "محل - عقار تجارى للإيجار في مدينة بدر",
+        "snippet": "145,000 ج.م ... فرصة مميزة للإيجار | محل تجاري – East Hub Mall مدينتي دور أرضي بلوك B15 أمام Tie House مباشرة موقع استراتيجي داخل East Hub. مفروشنعم.",
+        "date": "07‏/02‏/2026",
+        "retrieved_at": "2026-11-29T10:50:51.245053+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S48",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.bayut.eg/en/cairo/commercial-for-rent-in-obour-city-new-obour-city/page-2/",
+        "citable_url": true,
+        "domain": "bayut.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "37 Commercial Properties for Rent in New Obour City, ...",
+        "snippet": "Commercial Properties for rent in New Obour City, Obour City · EGP 120,000. Monthly · 1,200 Sq. M.",
+        "date": "Jun 29, 2026",
+        "retrieved_at": "2026-11-29T10:50:46.666886+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S49",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.nawy.com/blog/111179-commercial-real-estate-explained-as-never-before-nawy",
+        "citable_url": true,
+        "domain": "nawy.com",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "Commercial Real Estate Explained As Never Before",
+        "snippet": "The price of commercial real estate spaces is usually higher than residential ones since they usually come in larger spaces and have different specifications.",
+        "date": "Sep 23, 2025",
+        "retrieved_at": "2026-11-29T10:50:46.666886+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S50",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.nawy.com/blog/110977-the-best-commercial-investment-opportunities-in-egypt",
+        "citable_url": true,
+        "domain": "nawy.com",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "The Best Commercial Investment Opportunities in Egypt",
+        "snippet": "prices of the primary units starting at 16,837,500 EGP, and the resale units starting at 5,800,000 EGP. Please note that the prices of the available properties ...",
+        "date": "Nov 6, 2025",
+        "retrieved_at": "2026-11-29T10:50:46.666886+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S51",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.nawy.com/blog/117339-23-commercial-real-estate-terms-and-definitions-explained",
+        "citable_url": true,
+        "domain": "nawy.com",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "23 Commercial Real Estate Terms and Definitions Explained",
+        "snippet": "this article introduces clear definitions for 23 of the most prominent commercial real estate terms. Rental rate Rental yield. Gross rent multiplier (GRM)",
+        "date": "May 19, 2025",
+        "retrieved_at": "2026-11-29T10:50:46.666886+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S52",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.bayut.eg/en/property/details-504467479.html",
+        "citable_url": true,
+        "domain": "bayut.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "280000EGP/monthly factory for Rent | 1st District, Obour City",
+        "snippet": "1200 Sq. M. factory for rent in 1st District, Obour City, Cairo for EGP 280000. A spacious industrial factory offering a total land area of 1,200 SQM, Avg. ...",
+        "date": "6 days ago",
+        "retrieved_at": "2026-11-29T10:50:46.666886+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S53",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.nawy.com/blog/68120-top-3-new-capital-commercial-projects",
+        "citable_url": true,
+        "domain": "nawy.com",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "Top 10+ New Capital Commercial Projects",
+        "snippet": "Prices differ according to the property type, size, and number of bedrooms. Prices at Nile Business Tower range from 3,534,560 Egyptian Pounds to 11,400,000.",
+        "date": "Oct 16, 2025",
+        "retrieved_at": "2026-11-29T10:50:46.666886+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S54",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.google.com/goto?url=CAEScwHEIkXXEC5sS-2TqvuAS9yLFR2SS0cpXcdSl04TnEnaXwN_5RKq15WtqpjSTFlksmqq7wh62Jo1NhOsQ1T7az2XU4I0AmCeHT1C5dxswAPoS9G0lM9qP47xwTHRl8edu7mx5QX4H_JDdWqbGACg0iNKukE&gsessionid=aNRVycPRwd0Rm3859qPcsA1wfCpi2bWdnV4h3OA1V7kDNSaiy9v4aw",
+        "citable_url": false,
+        "domain": "nawy.com",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "Explore the Lavish AlAshraf Developments Projects",
+        "snippet": "commercial centers in key locations such as New Obour City. offering premium living and working spaces that combine affordability, functionality, and long-term ...",
+        "date": "Dec 9, 2025",
+        "retrieved_at": "2026-11-29T10:50:46.666886+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S55",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.google.com/goto?url=CAESbwHEIkXXkzdsj1LWhSJfK5CaFKvKV7mhTtWMJaJi9CUwV5MAtChEWFONBt8djEWEwH86qmrl9SLF1QKhxuyfAWeLuKo6pVXFAW_xVHYpwcWDmr4JxOl4oVf1mTqaCUAlTLmCITCxN74b1ACBEf7ETw&gsessionid=aNRVycPRwd0Rm3859qPcsA1wfCpi2bWdnV4h3OA1V7kDNSaiy9v4aw",
+        "citable_url": false,
+        "domain": "nawy.com",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "Rock Developments Top Real Estate Projects in Egypt",
+        "snippet": "Check out the high-end real estate projects built by Rock Developments in Egypt, and explore their prices, locations, and elite units for sale.",
+        "date": "May 5, 2025",
+        "retrieved_at": "2026-11-29T10:50:46.666886+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S56",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.google.com/goto?url=CAESZgHEIkXXLk0u3Tgo4gutlrCKfRPi2MC_DpTrkv_f__d8YZlgMGyJ6b44PpJMhqo_Co3VPL9Prm1Hpisu4en8_ehUz2mzZ0z-iBDJp0EhwgtbZTJUMW6OzJClHIgXUHrxCz8wIIIO8Q&gsessionid=aNRVycPRwd0Rm3859qPcsA1wfCpi2bWdnV4h3OA1V7kDNSaiy9v4aw",
+        "citable_url": false,
+        "domain": "nawy.com",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "Obour City Egypt: Location, Map, Services, Things to do & ...",
+        "snippet": "Everything you need to know about Obour City; its location, land area, services, places to visit and the key reasons to live and invest.",
+        "date": "Jun 17, 2026",
+        "retrieved_at": "2026-11-29T10:50:46.666886+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S57",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.google.com/goto?url=CAESoQEBxCJF1zP-zxukWhL1lXLV82Eu5BDi9VLm5tJU4qSwcxMpto2Aku8Qznrej99sJFAjx7KcM7ZANRrwCi0rDvJVODMqpkZVUrXaKnLCsfvnlsV6BVP7eq81q4YGsRYDYKVPeD2oIVMVvcHYSbTvBfjcWcsg08qa2aEdnYy9UbbJh_0BhY-tQWYQaevmKXpyYP1K4sutYdROpmhiPHdgbzh-aA&gsessionid=aNRVycPRwd0Rm3859qPcsA1wfCpi2bWdnV4h3OA1V7kDNSaiy9v4aw",
+        "citable_url": false,
+        "domain": "propertyfinder.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "Offices for sale in Mostakbal City - Future City",
+        "snippet": "Commercial sale listings ; Corner Office infront of Hilton in Sumou Boulevard. Down payment: 1,300,000 EGP. +1. Down payment: 1,300,000 EGP · Area: 214 m² ; Office ...",
+        "date": "2 days ago",
+        "retrieved_at": "2026-11-29T10:50:46.666886+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S58",
+        "groups": [
+          "strategy_fit"
+        ],
+        "url": "https://ouda-developments.com/en/new-obour-a-fourth-generation-city/",
+        "citable_url": true,
+        "domain": "ouda-developments.com",
+        "source_type": "developer_broker",
+        "citable_type": false,
+        "title": "New Obour: A Fourth-Generation City Explained | Ouda",
+        "snippet": "New Obour City is one of Egypt's “Fourth-Generation Cities”—and that is not just a title; it is a completely different concept of planning and ...",
+        "date": "Aug 26, 2026",
+        "retrieved_at": "2026-11-29T10:51:01.364509+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S59",
+        "groups": [
+          "strategy_fit"
+        ],
+        "url": "https://www.amcham.org.eg/publications/industry-insight/issue/71/urban-transformation",
+        "citable_url": true,
+        "domain": "amcham.org.eg",
+        "source_type": "business_news",
+        "citable_type": true,
+        "title": "URBAN TRANSFORMATION",
+        "snippet": "In line with the Sustainable Development Strategy: Egypt Vision 2030, Egypt plans to build at least 39 fourth-generation cities to house its growing population.",
+        "date": null,
+        "retrieved_at": "2026-11-29T10:51:01.364509+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S60",
+        "groups": [
+          "strategy_fit"
+        ],
+        "url": "https://www.architopiahub.com/en/projects/details/109/new-obour-smart-city-master-plan",
+        "citable_url": true,
+        "domain": "architopiahub.com",
+        "source_type": "developer_broker",
+        "citable_type": false,
+        "title": "New Obour Smart City Master plan - Architopia",
+        "snippet": "Master plan for New Obour Smart city. The first Egyptian competition for designing sustainable housing",
+        "date": null,
+        "retrieved_at": "2026-11-29T10:51:01.364509+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S61",
+        "groups": [
+          "strategy_fit"
+        ],
+        "url": "https://ureeg.com/en/blog/new-obour-city-guide/",
+        "citable_url": true,
+        "domain": "ureeg.com",
+        "source_type": "developer_broker",
+        "citable_type": false,
+        "title": "New Obour City Guide: Location, Districts and Investment - URE",
+        "snippet": "New Obour is categorized among Egypt's fourth-generation cities, with advance planning for infrastructure and compounds in Obour City.",
+        "date": "Sep 22, 2026",
+        "retrieved_at": "2026-11-29T10:51:01.364509+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S62",
+        "groups": [
+          "strategy_fit"
+        ],
+        "url": "https://www.facebook.com/100069065355149/videos/-here-is-the-present-and-the-futurehere-is-new-obour-cityinvest-in-egypt-invest-/1420668792656306/",
+        "citable_url": true,
+        "domain": "facebook.com",
+        "source_type": "social",
+        "citable_type": false,
+        "title": "🇪🇬 Here is the Present and the Future… Here is New Obour City. Invest in Egypt… Invest in New Obour City. A city of opportunity, growth, and modern development at t | جهاز تنمية مدينة العبور الجديدة",
+        "snippet": null,
+        "date": null,
+        "retrieved_at": "2026-11-29T10:51:01.364509+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S63",
+        "groups": [
+          "strategy_fit"
+        ],
+        "url": "https://ebdaa-developments.com/en/your-ultimate-guide-to-new-obour-city-apartment-prices-and-recent-market-trends/",
+        "citable_url": true,
+        "domain": "ebdaa-developments.com",
+        "source_type": "developer_broker",
+        "citable_type": false,
+        "title": "Your Ultimate Guide to New Obour City Apartment Prices",
+        "snippet": "New Obour City is rapidly emerging as one of Egypt's most prominent fourth-generation smart cities. We will analyze its urban master plan, ...",
+        "date": "Jul 16, 2026",
+        "retrieved_at": "2026-11-29T10:51:01.364509+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S64",
+        "groups": [
+          "strategy_fit"
+        ],
+        "url": "https://www.youtube.com/watch?v=ZJ5otTcCtAU",
+        "citable_url": true,
+        "domain": "youtube.com",
+        "source_type": "social",
+        "citable_type": false,
+        "title": "Egypt to construct 20 fourth-generation cities - Smart cities",
+        "snippet": "the 20 new cities are distributed across Egypt;they. El-Obour City, El-Qalyubia Governorate; Egypt to construct 20 fourth-generation cities",
+        "date": null,
+        "retrieved_at": "2026-11-29T10:51:01.364509+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S65",
+        "groups": [
+          "strategy_fit"
+        ],
+        "url": "https://misrconsult.com/portfolio/new-obour-smart-city/",
+        "citable_url": true,
+        "domain": "misrconsult.com",
+        "source_type": "unlisted",
+        "citable_type": false,
+        "title": "New Obour Smart City",
+        "snippet": "Design of Infrastructure Strategic & Master plan for New Obour Smart city 56.000 Acers , including main roads (65Km- R1 till R6) and infrastructure networks ...",
+        "date": null,
+        "retrieved_at": "2026-11-29T10:51:01.364509+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S66",
+        "groups": [
+          "strategy_fit"
+        ],
+        "url": "https://sis.gov.eg/ar/%D8%A7%D9%84%D8%B1%D8%A6%D8%A7%D8%B3%D8%A9/%D8%B4%D8%A6%D9%88%D9%86-%D8%AF%D8%A7%D8%AE%D9%84%D9%8A%D8%A9/%D9%85%D8%B4%D8%B1%D9%88%D8%B9%D8%A7%D8%AA-%D9%82%D9%88%D9%85%D9%8A%D8%A9-%D9%88%D8%A7%D9%81%D8%AA%D8%AA%D8%A7%D8%AD%D8%A7%D8%AA-%D8%B1%D8%A6%D8%A7%D8%B3%D9%8A%D8%A9/%D9%85%D8%AF%D9%86-%D8%A7%D9%84%D8%AC%D9%8A%D9%84-%D8%A7%D9%84%D8%B1%D8%A7%D8%A8%D8%B9/",
+        "citable_url": true,
+        "domain": "sis.gov.eg",
+        "source_type": "official",
+        "citable_type": true,
+        "title": "مدن الجيل الرابع",
+        "snippet": "مخطط المدينة : ... تطل المدينة على قناة السويس الجديدة .. والمخطط العام لها كالآتي : - تتكون المدينة من 6 أحياء سكنية مقامة على مساحة 2828 فدانًا.",
+        "date": "19‏/01‏/2022",
+        "retrieved_at": "2026-11-29T10:51:01.942836+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S67",
+        "groups": [
+          "strategy_fit"
+        ],
+        "url": "https://gate.ahram.org.eg/News/3725714.aspx",
+        "citable_url": true,
+        "domain": "gate.ahram.org.eg",
+        "source_type": "news",
+        "citable_type": true,
+        "title": "مخطط تنمية عمرانية لـ 30 مدينة من الجيل الرابع.. مدن مصر الذكية",
+        "snippet": "وتبلغ إجمالى مساحات هذه التجمعات الجديدة نحو 380 ألف فدان، وهى تمثل 50% من إجمالى مساحات التجمعات العمرانية، التى تم تنفيذها خلال ال40 عاما ...",
+        "date": "10‏/10‏/2022",
+        "retrieved_at": "2026-11-29T10:51:01.942836+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S68",
+        "groups": [
+          "strategy_fit"
+        ],
+        "url": "https://mhuc.gov.eg/%D9%88%D8%B2%D9%8A%D8%B1%D8%A9_%D8%A7%D9%84%D8%A5%D8%B3%D9%83%D8%A7%D9%86_%D8%AA%D8%AA%D8%B1%D8%A3%D8%B3_%D8%A7%D8%AC%D8%AA%D9%85%D8%A7%D8%B9_%D9%85%D8%AC%D9%84%D8%B3_%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9_%D9%87%D9%8A%D8%A6%D8%A9_%D8%A7%D9%84%D9%85%D8%AC%D8%AA%D9%85%D8%B9%D8%A7%D8%AA_%D8%A7%D9%84%D8%B9%D9%85%D8%B1%D8%A7%D9%86%D9%8A%D8%A9_%D8%A7%D9%84%D8%AC%D8%AF%D9%8A%D8%AF%D8%A9_%D9%88%D8%AA%D8%B3%D8%AA%D8%B9%D8%B1%D8%B6_%D8%A7%D8%B3%D8%AA%D8%B1%D8%A7%D8%AA%D9%8A%D8%AC%D9%8A%D8%A9_%D8%B9%D9%85%D9%84%D9%87%D8%A7_%D8%A8%D9%85%D8%A7_%D9%8A%D9%88%D8%A7%D9%83%D8%A8_%D9%85%D8%B3%D8%AA%D9%87%D8%AF%D9%81%D8%A7%D8%AA_%D8%A7%D9%84%D8%AF%D9%88%D9%84%D8%A9_%D9%88%D8%B1%D8%A4%D9%8A%D8%A9_%D9%85%D8%B5%D8%B1_2030/%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA_%D8%B5%D8%AD%D9%81%D9%8A%D8%A9",
+        "citable_url": true,
+        "domain": "mhuc.gov.eg",
+        "source_type": "official",
+        "citable_type": true,
+        "title": "وزيرة الإسكان تترأس اجتماع مجلس إدارة هيئة المجتمعات ...",
+        "snippet": "وأوضحت أن خطة عمل الهيئة ترتكز على التوسع في تنفيذ مشروعات الإسكان بالمدن الجديدة، والمساهمة في تنفيذ المشروعات القومية وتطوير العمران القائم، واستكمال خطط ...",
+        "date": null,
+        "retrieved_at": "2026-11-29T10:51:01.942836+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S69",
+        "groups": [
+          "strategy_fit"
+        ],
+        "url": "https://www.google.com/goto?url=CAES_AIBxCJF1yqBiGFMQvdLmGJiU1zCU3Z2ocrLt3Rj7FI7Uz8X7mucmUkIMS-663LyhQsUEzfND1nr73x6NipvcGY2OQryNcthxuARemQPl-SQTzSCMaes2oA1SgrKaKD04yAAA7Iygio2wEOtdbPchvq2kVRSMNXAeAihE3n3tXAXtmKYp-u-ln7rpeuadmsEEASzUtcy26pJmCy3tdYbr4GiWauHDMa5kw3a4HIdJODoOkp5wSLjHJ31JrfY8mUMacoxWygZ00IDxo2d4wqaugSBlo4sZJuIR-uVhr51Gk34yU_c9FlArlg1M7PqMpemHoyfY5XzkBY-hMYoAvhn-7QqdIotB2zytgLugbh7su94Ij8meTJKhdd4VH7NDQhC8gnIeYIvKwVAl8njBk0Dn0ZGvdCduoqn3m5ebhiY_mUQZlPcBP_4fuyK393IrSiobj2UNirqJsHGKo0OeoQUpSchfJzYqkF1fdLhSYef0bZS1Hsw5ULHGQe-1IoZEg&gsessionid=aG0Ck2MsCU_Hm9Bi4I9yGZ1jyIFnuQKOHmNuf8nh5VNm-jmtHkM4ug",
+        "citable_url": false,
+        "domain": "youm7.com",
+        "source_type": "news",
+        "citable_type": true,
+        "title": "كيف تغيرت خريطة مصر العقارية فى عهد الرئيس السيسى؟.. ...",
+        "snippet": "خلال 6 سنوات تغيرت خريطة مصر، وزادت المساحة العمرانية من 7 %إلى 14 %، وذلك بفضل مدن الجيل الرابع التى انطلقت بدايتها فى عام 2018 والتى كانت ...",
+        "date": "20‏/09‏/2023",
+        "retrieved_at": "2026-11-29T10:51:01.942836+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S70",
+        "groups": [
+          "strategy_fit"
+        ],
+        "url": "https://www.google.com/goto?url=CAESmgMBxCJF18SA3PHgIGA0Wc_Qx35-oH9As-W_IPFnUaz8nhl6kSlS7_1GwRJ8yuUvrzrzSKG3J3c4vLfHKTcPtZ04o304TL9nauf9N4xEALwh5aX5m3vYVrVGrvI6IOflmezk_i1hSoiRSBmDgfaQG6OIwnhWVDYVVGwbbIPJZ0dTiGb3fCeBzWGvS0titc-Lv-ZBJIelY2py5zxa_J29CqHGeJCoOhb5tk11Ag1P65Xq8BPEbsbbpByTqXYZ48y8qUNW9Lp4ENNuxAuZup3VmDule8ER9jexSCuI5vuivTkmq1aj4W8GaESvZ9FbgO8HATB1URFIP_W4-baalfBNL2qdtxHtzhFAz7fmrNpkAf1tqKD4WEPUhXTP3KBQkW5RfwnwjTf0sxBDDh77ID7OXXdT-6mndNOSmqbxXdInJVKOfR0Qqyncn5KoLcQcljIyx_a058Vrx_a6AAc7WTnCvs2Fekjm-zOaPSe9l1XFGZ8bgAvWc0wGWKy3lAMYQ8BJE1Le1A06lcbypABQuF1nF3Qx9n9J3pj9PVpJOA&gsessionid=aG0Ck2MsCU_Hm9Bi4I9yGZ1jyIFnuQKOHmNuf8nh5VNm-jmtHkM4ug",
+        "citable_url": false,
+        "domain": "youm7.com",
+        "source_type": "news",
+        "citable_type": true,
+        "title": "بالأرقام.. ننشر مخططات مدن الجيل الرابع ومساحة كل مدينة وعدد ...",
+        "snippet": "العبور الجديدة عدد السكان المستهدف 2.9 مليون نسمة المساحة الإجمالية للمدينة 59 ألف فدان. الفشن الجديدة عدد السكان المستهدف 1.2 مليون نسمة ...",
+        "date": "11‏/05‏/2021",
+        "retrieved_at": "2026-11-29T10:51:01.942836+00:00",
+        "found_by": [
+          "ar_sites",
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S71",
+        "groups": [
+          "strategy_fit"
+        ],
+        "url": "https://www.google.com/goto?url=CAES-QIBxCJF17P0UjYLKqbSkwI8hB_Nk3aUmDDsyBHKepY2LN6h7jvqwX8WMiKk6XFkkPL_f43eZ3MNVDNGT-_sLKr7vH_BuHU7HNdEZQ0pkT_EFEkEAFsnOczr_3F66sA6eTx_fGSqgLtUjER1Vq5M1I64x13UADT91L-0bqSYiicKgQH6IAgMjfA1cRe5dhJ7gammmxgHVGzg9s96AjakMN1QOy_LDOMkDhdT3zRH94tpMDAldBOO273mMZccXXWBc0kbJTMQLHlb6eQpYv_vmUWCFZUywmfYVkigFUkdTMAqqB3vwFoXQU51bEs4P482cl8956NDgLCBt-PoJr6T3XZcnCEVC2cMe1MAMzvvBWy_A43Oo-se4OENTnOFcv0aQrZdW0R0Dq58xXG--oPHZFod9EjE2nkFiEEhZUHn_fwoXh5SgMcVDOHFsoNrxt4h-yenSvW9M9zFBdW8zSt75w_aIk7cfIJOGk-DN9JQXGfPEEtKgb8r5D-FyQ&gsessionid=aG0Ck2MsCU_Hm9Bi4I9yGZ1jyIFnuQKOHmNuf8nh5VNm-jmtHkM4ug",
+        "citable_url": false,
+        "domain": "youm7.com",
+        "source_type": "news",
+        "citable_type": true,
+        "title": "31 مدينة تنقل مكانة مصر للعالمية..مدن الجيل الرابع كلمة السر ...",
+        "snippet": "وطبقًا لمخطط وزارة الإسكان، لمدن الجيل الرابع، فإنها خصصت 14 مدينة ... العبور الجديدة. تقع فى محافظة القليوبية، وتبلغ مساحتها حوإلى 58914 ...",
+        "date": "13‏/12‏/2025",
+        "retrieved_at": "2026-11-29T10:51:01.942836+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S72",
+        "groups": [
+          "strategy_fit"
+        ],
+        "url": "https://www.google.com/goto?url=CAESigcBxCJF105IjAdBdPD4GbSZEo8HF3r52F9kpMBTjzzw57JK1F-ZuoFq4dhRWQ9RX5VTCiVNZtowIrq-eeU50U4E3qCw7OqLCrHN6uWS_lz0vVPAGJfXI6xWAu6xna8ZQ_CsdxAmCfaTBxurNbFdyE3DZAkbf3tl7SZ0tOGKKCx72CaXV3sdWq5WKNi5zQKmU8Lr-EiffNCvBaorB_KDwxGcuDD2xTDM7BqK9PBi1SSUG3BtnvmJfLXGmstEUe-KXXm1bFbfAxdQqs6tpatghks7iffjLgZQTBD0sgA5Pgn4nSpqEjPvQvvfuUQk9YS_jmbZK8jkNBbGj1QUb_wJHmWZzq1E4s5bggpGeWOD6jpGoGyJjAZvV20vwVO95L48Lhvmn_4Bh9KMtSzr7nGHoy5GTUwUET-jxNfJJUk39WgmzBwNNL6ysKg_hNWZTi7_7DVQiPFwu8GPTIZVyS7ynn9CqpZwhF-hTmtgyqB8304sgGwkoV12HX4cTRbhFqR2xIxMBqhDRCoGz356sNO23WRxUE6IdUgGbaBHusuGXNe5Up8TTMMvPnTWX95B_wHkpq6F156SbWJdyWfmGzsW59U7ZtbVJ-ZM2WCwNmldXNppvILMYFTWjzxDjV-c2ePjdu0KkBL-sLktg3h_BEwaj2cq1iZ-J2EP5yRR0OWX-XQQqtjeFTZfXXc5-Kpt0mVLtsuD9h-V5-jsShyp7DWdevLnRBpGoJV8EjSnDfqbRsRcomrDd0UJpJUV5urVQ0e8lNtaNCNpUetv5L6L2Kr6E1IZyUuQdtaePx3auMu96vixs2fr3Kl8__azlrjonOzYJKTVPOHdej6O8ZMPMYBgmu5WOqU3yW2sNsocs3tgOC8BoqJtFYWQxqboZHubMMqDbJNLxNEeFK8h1VuZKLS0_SqvIYn4BlyXIiwkn34RoGnN6Ub2EOQi_3zqOz3srbworiNVqlG0ujNagWikaMdRz8Pwlg7cKuea5q1dfBJOtAZRBfcSJ1K7XkRY3vm7UdLENpziWsaZfmpa62wWeuGFQvdyPXh3cidpQG5fKu-nhYkHSoXiqqjQoUDw5doOEMR70Myhu_JIvkaAYkPsKjvI8cKU3KCsQHxAa9JBnhCf48L3LdtE6Ci5Kcx19LSL4mg40AjbGPY0a4Yu__LhGACUAK4tXaCHS2_s6C8QOGon5hb3R9IWDBqmuPbPQqs&gsessionid=aG0Ck2MsCU_Hm9Bi4I9yGZ1jyIFnuQKOHmNuf8nh5VNm-jmtHkM4ug",
+        "citable_url": false,
+        "domain": "mhuc.gov.eg",
+        "source_type": "official",
+        "citable_type": true,
+        "title": "نيابة عن المهندسة راندة المنشاوي:مساعد وزيرة الإسكان للشئون ...",
+        "snippet": "وأكد المهندس خطاب أن هذه المشروعات تستهدف الفئات محدودة ومتوسطة الدخل، بواقع 1.04 مليون وحدة سكنية ميسرة ومدعومة، وبتكلفة إجمالية بلغت نحو 300 مليار جنيه مصري، ...",
+        "date": null,
+        "retrieved_at": "2026-11-29T10:51:01.942836+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S73",
+        "groups": [
+          "strategy_fit"
+        ],
+        "url": "https://www.google.com/goto?url=CAESyQMBxCJF12qgDIvbxXHvzPdytSQzgjMV873m0nzQNN4oYkDOcgq-9KaPxrG820VTYNtNEp6zT70_3BMmnYz4DJqsMMUke_zI8wKyHiiXp47rpqrfgMzL5xhEaKMBdErgFajrM5qrml6NFBhH0mg_UbNHPTiuOtCreFd583krt-JlZNX0JmKm_3ldlQHq3nmSb4v0sdBI-6XoAO9tc75dp8mF54YfNC974Cz7DbREXKPbU28ECR4CXGq5CutLgO_Xz38TKeIcBNhaKrK6-MhYFfpXq-a8mA9des9cJ9wBHkBxA4FXh1t1AMQtTBfY9ipfI9Ztus9t1IF2zS9nuuBKMdV-rzbNKK_i_K_O3idoUG7Qmkzr9fvp9cBhguiYC5cnbgipY6225Ac0_rIoBX88_ZbW07KFzFmqfltYtpyFXw-vKMaxtecDzYV8kSaHvPjFTVKRAQaWdpKljDrQRxKHJEj7-Eetageki-Mylt98ilvFPzZVB5GVD6_Jhpg3cCMt2I9hCTXt2dFeiVxQhv1DFf9w0vddgBbEV3OB9n96vu3k2EX3_l_XXddM_dje4AWnWcAVawWtls0ByKo8rjAHwxV6ustHDVIsaR2d&gsessionid=aG0Ck2MsCU_Hm9Bi4I9yGZ1jyIFnuQKOHmNuf8nh5VNm-jmtHkM4ug",
+        "citable_url": false,
+        "domain": "youm7.com",
+        "source_type": "news",
+        "citable_type": true,
+        "title": "المدن الجديدة كلمة السر لإنقاذ مصر من العشوائيات والانفجار ...",
+        "snippet": "... لمخطط 2030 أن يصل عدد المدن الجديدة لـ40 مدينة جديدة . مصادر ... وتتضمن قائمة مدن الجيل الرابع، مدينة المنصورة الجديدة (بمساحة 5100 ...",
+        "date": "07‏/09‏/2020",
+        "retrieved_at": "2026-11-29T10:51:01.942836+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S74",
+        "groups": [
+          "strategy_fit"
+        ],
+        "url": "https://www.google.com/goto?url=CAES8AIBxCJF16RivMdhtsHE4NEIsPGH3EMASNu3pUvKaSuEU4P3VoiokCr_1WaXdBOYw7-wiUZusWLf-TmA4I0E6W8Yr9d_-PBRKixf0v6mwUrETXl0UQSR4NDxV3rzA5Im7tQFTX1NW8J9SLXhbFRhVViRiINIZ_RRY6p4TDh_khN6rK-iBHGkldfkyeXdXkLrWJxCTNjJsAIizjcdGAMDe4T5GkuMkDfk5vy7qXYMgb7W03wV8b13c_U4tVgEvzt9_halmQkMCT0wSgLrIzNlq1ojn0wC941t5ernbybJMm4xVkpljfiHmjJcxIGk0EzWPrP2K5ydLxJmTlejhqdRW3MqcqnkNZ3X9k8QcJB1H4fP5B644AZcCd-qUIEvq-MaA3AP1BslacjLCtBwK_kOB-0Q9CP423D4JOgqNb7dc3FMkqAsLsn7zXVhRmsWm9It5nW9xDA0KH2DJ46rZCyw6iZyUjQUFkmYPqKSfv27wYH9aw&gsessionid=aG0Ck2MsCU_Hm9Bi4I9yGZ1jyIFnuQKOHmNuf8nh5VNm-jmtHkM4ug",
+        "citable_url": false,
+        "domain": "youm7.com",
+        "source_type": "news",
+        "citable_type": true,
+        "title": "كيف تغيرت خريطة مصر فى عهد الرئيس عبد الفتاح السيسى. ...",
+        "snippet": "خلال 5 سنوات تغيرت خريطة مصر، زادت المساحة العمرانية من 7% إلى 14%، وذلك بفضل مدن الجيل الرابع التى انطلقت بدايتها فى عام 2018 والتى كانت ...",
+        "date": "02‏/12‏/2022",
+        "retrieved_at": "2026-11-29T10:51:01.942836+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S75",
+        "groups": [
+          "strategy_fit"
+        ],
+        "url": "https://sis.gov.eg/en/media-center/strategies/egyptian-smart-cities-strategy/",
+        "citable_url": true,
+        "domain": "sis.gov.eg",
+        "source_type": "official",
+        "citable_type": true,
+        "title": "Egyptian Smart Cities Strategy",
+        "snippet": "Egypt Vision 2030 and national urban policy, the strategy aims to transform Egypt's new urban centers into human-centric, sustainable, and smart cities.",
+        "date": null,
+        "retrieved_at": "2026-11-29T10:51:01.269744+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S76",
+        "groups": [
+          "strategy_fit"
+        ],
+        "url": "https://www.egypttoday.com/Article/1/62312/A-year-of-prosperity-city-expansion",
+        "citable_url": true,
+        "domain": "egypttoday.com",
+        "source_type": "news",
+        "citable_type": true,
+        "title": "A year of prosperity, city expansion",
+        "snippet": "The Egyptian government has created a master plan for the New Administrative Capital City, which is supposed to include residential districts, ...",
+        "date": "Dec 21, 2018",
+        "retrieved_at": "2026-11-29T10:51:01.269744+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S77",
+        "groups": [
+          "strategy_fit"
+        ],
+        "url": "https://hrightsstudies.sis.gov.eg/media/2443/egypt-s-vision-5.pdf",
+        "citable_url": true,
+        "domain": "hrightsstudies.sis.gov.eg",
+        "source_type": "official",
+        "citable_type": true,
+        "title": "Periodical Profile - Egypt's vision on development between ...",
+        "snippet": "It is planned that the new urban communities at completion of all stages of would absorb about 14 million people, and provide 6 million permanent jobs.",
+        "date": null,
+        "retrieved_at": "2026-11-29T10:51:01.269744+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S78",
+        "groups": [
+          "strategy_fit"
+        ],
+        "url": "https://dailynewsegypt.com/2023/09/20/gv-investments-to-launch-ready-made-factories-initiative-in-tarboul-city/",
+        "citable_url": true,
+        "domain": "dailynewsegypt.com",
+        "source_type": "news",
+        "citable_type": true,
+        "title": "GV Investments to launch ready-made factories initiative in ...",
+        "snippet": "The initiative, called Sanaa' (manufacture in Arabic), will provide several ready-made industrial complexes for medium and small-sized projects ...",
+        "date": "Sep 20, 2023",
+        "retrieved_at": "2026-11-29T10:51:01.269744+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S79",
+        "groups": [
+          "strategy_fit"
+        ],
+        "url": "https://sis.gov.eg/media/813457/national-projects-book-print-copy.pdf",
+        "citable_url": true,
+        "domain": "sis.gov.eg",
+        "source_type": "official",
+        "citable_type": true,
+        "title": "June 2026",
+        "snippet": "New Alamein City master plan to establish a fully integrated residential and industrial urban center.",
+        "date": "Jun 1, 2026",
+        "retrieved_at": "2026-11-29T10:51:01.269744+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S80",
+        "groups": [
+          "strategy_fit"
+        ],
+        "url": "https://www.google.com/goto?url=CAESbwHEIkXXIoMFbr0_ht5zaNmYW-IxhiQhnv8qIMFDNKWKB_pf89zepX6fSJyjiALYmGxtKGCKbM51-lepzLQzf229xYzNL84RExjg9dGkLU35TafGx2AwBJ4pcLjnvkZkNwAQlz_sURmgw2m1ECJuJQ&gsessionid=lmFRrE4sXFVetfkINljQG0HB3BHnuseRXPLOva-OEZ1nQCZCrYwNQg",
+        "citable_url": false,
+        "domain": "hrightsstudies.sis.gov.eg",
+        "source_type": "official",
+        "citable_type": true,
+        "title": "The National Human Rights Strategy One Year of ...",
+        "snippet": "Investments worth 13.1 billion pounds were directed to expand existing urban cities and complete the establishment of fourth-generation cities.",
+        "date": null,
+        "retrieved_at": "2026-11-29T10:51:01.269744+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S81",
+        "groups": [
+          "strategy_fit"
+        ],
+        "url": "https://www.google.com/goto?url=CAESnwEBxCJF1yYHxM1SPI6EfcVNCO03-SRFNN_qkmwKbyE_fYpme59u8o3HuUkmCdXCuSUHnU6j2xZiqMSGP2cL14jeB2pZL4yz0T8M3OxEE3P9M99cB74Hbp16sBVnaE-kk7Kchg3Avi-9B2We3GS_OOHY792LQAlPT8dKwNPZKluxdwIyvk4Xymf4jxuYQywPZPQoKl2QUR5WAw72vVAB6nI&gsessionid=lmFRrE4sXFVetfkINljQG0HB3BHnuseRXPLOva-OEZ1nQCZCrYwNQg",
+        "citable_url": false,
+        "domain": "investinegypt.gov.eg",
+        "source_type": "official",
+        "citable_type": true,
+        "title": "Egypt's Trade Agreements",
+        "snippet": "East Port Said Automotive Zone is envisioned as a fully integrated automotive manufacturing facility that will attract 2 to 4.",
+        "date": "Sep 29, 2024",
+        "retrieved_at": "2026-11-29T10:51:01.269744+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S82",
+        "groups": [
+          "strategy_fit"
+        ],
+        "url": "https://www.google.com/goto?url=CAESfAHEIkXXvpQS9gBYczTA7radq-ZxoPghj9cQDcEWu2uZ5vWoUzpKQHQE2broqVb6ZFblNE1oQrCScgadV2nRaDtZMScBWkOr96d60M_wROzFzs8ORvVGF74-Cwzx6KlRHaBYQqBl0PX3uyrgJNECAGkKpKQirbU8igORRAg&gsessionid=lmFRrE4sXFVetfkINljQG0HB3BHnuseRXPLOva-OEZ1nQCZCrYwNQg",
+        "citable_url": false,
+        "domain": "enterpriseam.com",
+        "source_type": "business_news",
+        "citable_type": true,
+        "title": "Remittances surge in 2024 - EnterpriseAM Egypt",
+        "snippet": "Hadayek Al Asimah, New Obour, New Aswan, and Hurghada — are leading the charge of integrating green building codes into their master plans.",
+        "date": "Four cities",
+        "retrieved_at": "2026-11-29T10:51:01.269744+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S83",
+        "groups": [
+          "strategy_fit"
+        ],
+        "url": "https://www.google.com/goto?url=CAESbwHEIkXXtVhyhqc9THukAGyyLs8zy2uwLTvHpqHZClUSTfK33WhSB81agzl-YYRACzPMriuGG6cw68gCnwRFHJ1pDbr5-y9_Q_8-TKhmoY7dQVsBCYP2Dcqu2d0D-m5T0rWKym9nnsUCUDxzY1JhDA&gsessionid=lmFRrE4sXFVetfkINljQG0HB3BHnuseRXPLOva-OEZ1nQCZCrYwNQg",
+        "citable_url": false,
+        "domain": "hrightsstudies.sis.gov.eg",
+        "source_type": "official",
+        "citable_type": true,
+        "title": "The National Human Rights Strategy",
+        "snippet": "The new plan aims to achieve the goals of the national agenda for sustainable development “Egypt Vision 2030” and the National Human Rights Strategy, especially.",
+        "date": null,
+        "retrieved_at": "2026-11-29T10:51:01.269744+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S84",
+        "groups": [
+          "strategy_fit"
+        ],
+        "url": "https://www.google.com/goto?url=CAESiwEBxCJF19biBLfOo3_A-DGpDD6gDjgD6nsH9vBzhuwikXO9AvC8qrx1Ur8cVREjf_Y9wsXkcqC9l72bxGAohppcWFlyeaoHYXqQ3gmTkIVUSY72CjzoWeXtIoo6aOwRZrH2S957JZ-Q6sdtqk3zYN-VAZg7OTXsfpzgn2Gb2_WD0NQXJU_D9xo4xRfv&gsessionid=lmFRrE4sXFVetfkINljQG0HB3BHnuseRXPLOva-OEZ1nQCZCrYwNQg",
+        "citable_url": false,
+        "domain": "enterpriseam.com",
+        "source_type": "business_news",
+        "citable_type": true,
+        "title": "Building redundancy for Gulf carriers - MENA+ Edition",
+        "snippet": "Ouda plans to pour over EGP 50 bn (USD 960 mn) into the Egyptian market between 2026 and 2029, starting with a mixed-use project in New Obour ...",
+        "date": "Apr 20, 2026",
+        "retrieved_at": "2026-11-29T10:51:01.269744+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      }
+    ],
+    "trace": [
+      {
+        "step": "agent",
+        "model": "gemini/gemini-3.1-flash-lite",
+        "input_tokens": 597,
+        "output_tokens": 50,
+        "seconds": 1.41,
+        "cost_usd": 0.000224
+      },
+      {
+        "step": "tool_call",
+        "turn": 1,
+        "name": "web_search",
+        "arguments": "{\"group\":\"area_projects\",\"en\":\"commercial and administrative projects in New Obour City\",\"ar\":\"مشاريع تجارية وإدارية في مدينة العبور الجديدة\"}",
+        "valid": true,
+        "n_results": 28,
+        "from_citable_sites": 22
+      },
+      {
+        "step": "agent",
+        "model": "gemini/gemini-3.1-flash-lite",
+        "input_tokens": 1596,
+        "output_tokens": 47,
+        "seconds": 102.13,
+        "cost_usd": 0.000469
+      },
+      {
+        "step": "tool_call",
+        "turn": 2,
+        "name": "web_search",
+        "arguments": "{\"en\":\"commercial rental prices in New Obour City\",\"ar\":\"أسعار إيجار المحلات التجارية في مدينة العبور الجديدة\",\"group\":\"prices\"}",
+        "valid": true,
+        "n_results": 29,
+        "from_citable_sites": 28
+      },
+      {
+        "step": "agent",
+        "model": "gemini/gemini-3.1-flash-lite",
+        "input_tokens": 2613,
+        "output_tokens": 66,
+        "seconds": 0.93,
+        "cost_usd": 0.000752
+      },
+      {
+        "step": "tool_call",
+        "turn": 3,
+        "name": "web_search",
+        "arguments": "{\"ar\":\"مخطط مدينة العبور الجديدة ورؤية مصر 2030 لمدن الجيل الرابع\",\"group\":\"strategy_fit\",\"en\":\"New Obour City master plan Egypt Vision 2030 fourth generation cities\"}",
+        "valid": true,
+        "n_results": 28,
+        "from_citable_sites": 20
+      },
+      {
+        "step": "agent",
+        "model": "gemini/gemini-3.1-flash-lite",
+        "input_tokens": 3539,
+        "output_tokens": 151,
+        "seconds": 1.55,
+        "cost_usd": 0.001111
+      },
+      {
+        "step": "agent_final",
+        "text": "I have gathered sufficient information regarding the commercial landscape of New Obour City, including its status as a fourth-generation city with significant ongoing development of commercial malls, hubs, and residential projects. I have also identified typical commercial rental market patterns and the strategic alignment of the area with Egypt Vision 2030's smart city objectives.\n\nWhile I have a clear picture of the macro environment and project types (malls/mixed-use hubs), specific data on current foot traffic patterns, detailed consumer demographics (beyond general residential growth), and the competitive saturation of specific niche services like padel courts or drive-thru demand within the \"New\" Obour section remains limited to developer brochures and general real estate listings. I have enough information to proceed."
+      },
+      {
+        "step": "search_summary",
+        "questions": 3,
+        "duplicates": 0,
+        "tool_calls": 3,
+        "invalid_tool_calls": 0,
+        "over_limit_calls": 0,
+        "parallel_turns": 0,
+        "agent_turns": 4,
+        "stop": "model finished"
+      }
+    ]
+  }
+}

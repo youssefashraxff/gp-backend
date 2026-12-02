@@ -1,0 +1,78 @@
+{
+  "config": {
+    "agent": "market_research",
+    "prompt_version": "agent_v1+synthesis_v1",
+    "model": "groq/openai/gpt-oss-120b -> ",
+    "tools": "serper_v5 (3 searches per question)",
+    "pattern": "tools, limit 6",
+    "notes": "suite:x2_suite_3:step2: A[tools|groq/openai/gpt-oss-120b|agent_v1|limit6] B[-]"
+  },
+  "site_id": "site_01",
+  "score": {
+    "facts": 0,
+    "facts_without_evidence": 0,
+    "missing_evidence": [],
+    "evidence_coverage": 0.0,
+    "escalations": 0
+  },
+  "output": {
+    "facts": [],
+    "escalations": [],
+    "gaps": [],
+    "summary": "",
+    "cost_usd": 0.000477,
+    "error": "stage A: groq: HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m46jsxzae7xanbheaebwpcpj` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198063, Requested 2574. Please try again in 4m35.183999999s. Need more tokens? Upgrade to Dev Tier today at ht",
+    "variant": {
+      "query_model": "groq/openai/gpt-oss-120b",
+      "query_prompt": "agent_v1",
+      "synthesis_model": "",
+      "synthesis_prompt": "synthesis_v1",
+      "pattern": "tools",
+      "call_limit": 6,
+      "search_mode": "cache",
+      "stop_after": "search",
+      "evidence_from": null,
+      "key": "A[tools|groq/openai/gpt-oss-120b|agent_v1|limit6] B[-]"
+    },
+    "serper_requests": 4,
+    "cache_hits": 2,
+    "questions": [],
+    "evidence_pack": [],
+    "trace": [
+      {
+        "step": "agent",
+        "model": "groq/openai/gpt-oss-120b",
+        "input_tokens": 591,
+        "output_tokens": 215,
+        "seconds": 1.12,
+        "cost_usd": 0.000218
+      },
+      {
+        "step": "tool_call",
+        "turn": 1,
+        "name": "web_search",
+        "arguments": "{\"ar\":\"ديموغرافيا مدينة نيو اوبور\",\"en\":\"New Obour City demographics\",\"group\":\"market_division\"}",
+        "valid": true,
+        "n_results": 9,
+        "from_citable_sites": 4
+      },
+      {
+        "step": "agent",
+        "model": "groq/openai/gpt-oss-120b",
+        "input_tokens": 1365,
+        "output_tokens": 90,
+        "seconds": 21.7,
+        "cost_usd": 0.000259
+      },
+      {
+        "step": "tool_call",
+        "turn": 2,
+        "name": "web_search",
+        "arguments": "{\"ar\":\"مشروعات تجارية في نيو أوبور\",\"en\":\"New Obour City commercial projects\",\"group\":\"area_projects\"}",
+        "valid": true,
+        "n_results": 18,
+        "from_citable_sites": 13
+      }
+    ]
+  }
+}

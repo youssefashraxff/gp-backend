@@ -1,0 +1,2856 @@
+{
+  "config": {
+    "agent": "market_research",
+    "prompt_version": "agent_v1+synthesis_v1",
+    "model": "gemini/gemini-3.1-flash-lite -> ",
+    "tools": "serper_v5 (3 searches per question)",
+    "pattern": "tools, limit 4",
+    "notes": "suite:x2_suite_1:step2: A[tools|gemini/gemini-3.1-flash-lite|agent_v1|limit4] B[-]"
+  },
+  "site_id": "site_02",
+  "score": {
+    "facts": 0,
+    "facts_without_evidence": 0,
+    "missing_evidence": [],
+    "evidence_coverage": 0.0,
+    "escalations": 0
+  },
+  "output": {
+    "facts": [],
+    "escalations": [],
+    "gaps": [],
+    "summary": "",
+    "cost_usd": 0.0025,
+    "error": "",
+    "variant": {
+      "query_model": "gemini/gemini-3.1-flash-lite",
+      "query_prompt": "agent_v1",
+      "synthesis_model": "",
+      "synthesis_prompt": "synthesis_v1",
+      "pattern": "tools",
+      "call_limit": 4,
+      "search_mode": "cache",
+      "stop_after": "search",
+      "evidence_from": null,
+      "key": "A[tools|gemini/gemini-3.1-flash-lite|agent_v1|limit4] B[-]"
+    },
+    "serper_requests": 8,
+    "cache_hits": 1,
+    "questions": [
+      {
+        "question": {
+          "group": "area_projects",
+          "en": "El Obour City investment projects and development 2024",
+          "ar": "تطورات مدينة العبور والمشاريع الاستثمارية الحالية 2024",
+          "why": ""
+        },
+        "searches": [
+          {
+            "name": "en_open",
+            "args": {
+              "text": "El Obour City investment projects and development 2024",
+              "lang": "en",
+              "sites": null,
+              "months": null
+            },
+            "status": "ok",
+            "error": "",
+            "n_results": 9
+          },
+          {
+            "name": "ar_sites",
+            "args": {
+              "text": "تطورات مدينة العبور والمشاريع الاستثمارية الحالية 2024",
+              "lang": "ar",
+              "sites": [
+                "youm7.com",
+                "almasryalyoum.com",
+                "elwatannews.com",
+                "masrawy.com",
+                "ahram.org.eg",
+                "almalnews.com",
+                "alborsaanews.com",
+                "amwalalghad.com",
+                "aqarmap.com.eg",
+                "sis.gov.eg"
+              ],
+              "months": 24
+            },
+            "status": "ok",
+            "error": "",
+            "n_results": 10
+          },
+          {
+            "name": "en_sites",
+            "args": {
+              "text": "El Obour City investment projects and development 2024",
+              "lang": "en",
+              "sites": [
+                "egypttoday.com",
+                "dailynewsegypt.com",
+                "egyptindependent.com",
+                "enterpriseam.com",
+                "zawya.com",
+                "propertyfinder.eg",
+                "savills.com.eg",
+                "jll.com",
+                "knightfrank.com",
+                "mped.gov.eg"
+              ],
+              "months": 24
+            },
+            "status": "ok",
+            "error": "",
+            "n_results": 10
+          }
+        ],
+        "results": [
+          {
+            "url": "https://www.arabfinance.com/en/news/newdetails/13743",
+            "citable_url": true,
+            "domain": "arabfinance.com",
+            "source_type": "business_news",
+            "citable_type": true,
+            "title": "Arab Finance - El Obour for Real Estate Investment's rights issue 88.26% subscribed",
+            "snippet": "EGP 101.096 million, Established in 1994, El Obour operates within the real estate sector, focusing on diversified real estate activities.",
+            "date": "Apr 8, 2024",
+            "retrieved_at": "2026-11-29T11:57:23.276106+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://sis.gov.eg/en/media-center/news/egypt-set-to-be-one-of-the-best-places-for-real-estate-investments-over-next-decade-eba/",
+            "citable_url": true,
+            "domain": "sis.gov.eg",
+            "source_type": "official",
+            "citable_type": true,
+            "title": "Egypt set to be one of the best places for real estate investments over next decade: EBA",
+            "snippet": "The state pays great attention to real estate investment and urban development as the largest contributor to economic growth,",
+            "date": null,
+            "retrieved_at": "2026-11-29T11:57:23.276106+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://www.facebook.com/AvaMinaGroup/videos/step-into-the-golden-side-in-the-heart-of-obour-city-where-value-finds-its-true/1227121589170505/",
+            "citable_url": true,
+            "domain": "facebook.com",
+            "source_type": "social",
+            "citable_type": false,
+            "title": "Step into the Golden Side  In the heart of Obour City, where value finds its true destination. خطوتك للجانب الدهبي  في قلب العبور.. استثمار يفضل معاك | Ava Mina Group",
+            "snippet": null,
+            "date": null,
+            "retrieved_at": "2026-11-29T11:57:23.276106+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://www.facebook.com/BoscoConferenceGroup/posts/-if-you-want-to-be-part-of-egypts-booming-real-estate-market-you-dont-have-to-st/1598146682327856/",
+            "citable_url": true,
+            "domain": "facebook.com",
+            "source_type": "social",
+            "citable_type": false,
+            "title": "🇪🇬 If you want to be part of Egypt's booming real estate market, you don't have to start by searching through hundreds of property listings. Our speaker at InvestPro Egypt New Cairo 2026, Ahmed El",
+            "snippet": "Government projects like the New Administrative Capital, smart cities, and improved road networks are driving real estate value higher.",
+            "date": null,
+            "retrieved_at": "2026-11-29T11:57:23.276106+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://www.investinegypt.gov.eg/english//pages/project.aspx?projectid=181",
+            "citable_url": true,
+            "domain": "investinegypt.gov.eg",
+            "source_type": "official",
+            "citable_type": true,
+            "title": "Project",
+            "snippet": "Invest In Egypt is the official investments map for Egypt, including all the Egyptian investments opportunities.",
+            "date": null,
+            "retrieved_at": "2026-11-29T11:57:23.276106+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "http://www.arabfinance.com/en/news/newdetails/el-obour-for-real-estate-investment-logs-profit-surge-in-q1-2026",
+            "citable_url": true,
+            "domain": "arabfinance.com",
+            "source_type": "business_news",
+            "citable_type": true,
+            "title": "El Obour for Real Estate Investment logs 237% YoY profit surge in Q1 2026",
+            "snippet": "The company recorded net profits of EGP 18.433 million in Q1 2026, compared to EGP 5.470 million in Q1 2025. Net revenue totaled EGP 465.625 ...",
+            "date": "Jun 15, 2026",
+            "retrieved_at": "2026-11-29T11:57:23.276106+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://library.idsc.gov.eg/bib/83580",
+            "citable_url": true,
+            "domain": "library.idsc.gov.eg",
+            "source_type": "official",
+            "citable_type": true,
+            "title": "El-Obour master plan study: Phase C/D urban development plan appendices، No. 8",
+            "snippet": "El-Obour master plan study: Phase C/D urban development plan. NEW TOWNS CONSTRUCTION ENGINEERING URBAN DEVELOPMENT. El-Obour master plan study: Phase C/D urban ...",
+            "date": null,
+            "retrieved_at": "2026-11-29T11:57:23.276106+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://elbayt.com/en/projects/cairo/obour-city/5th-district2/high-city",
+            "citable_url": true,
+            "domain": "elbayt.com",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "High City | Apartments, Duplexs in Obour City, Egypt | Safwa Urban Dev. (SUD)",
+            "snippet": "This comprehensive guide unveils the latest amenities, prime location, and project highlights that make High City a compelling investment opportunity.",
+            "date": null,
+            "retrieved_at": "2026-11-29T11:57:23.276106+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=270681",
+            "citable_url": true,
+            "domain": "egx.com.eg",
+            "source_type": "official",
+            "citable_type": true,
+            "title": "The Egyptian Exchange",
+            "snippet": "Company Name : El Obour Real Estate Investment ISIN Code : EGS65551C011 Currency ... 2024 To 31/03/2024. Net Comparative Profit : 3,280,304. Audit Status ...",
+            "date": null,
+            "retrieved_at": "2026-11-29T11:57:23.276106+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://gate.ahram.org.eg/News/5993585.aspx",
+            "citable_url": true,
+            "domain": "gate.ahram.org.eg",
+            "source_type": "news",
+            "citable_type": true,
+            "title": "«أنابيا للتطوير العقاري» تعزز توسعاتها بالعبور الجديدة.. ...",
+            "snippet": "واختتمت قيادات أنابيا بالتأكيد على أن ما تحقق حتى الآن يمثل بداية لخطة توسعية مدروسة، ستشهد الإعلان عن مشروعات عقارية جديدة بمدينة العبور الجديدة خلال الفترة ...",
+            "date": "قبل ساعتين",
+            "retrieved_at": "2026-11-29T11:57:24.734774+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://almalnews.com/2142987/%D9%88%D8%B2%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D8%A5%D8%B3%D9%83%D8%A7%D9%86-%D8%AA%D8%B3%D8%AA%D8%B9%D8%B1%D8%B6-%D8%A3%D8%A8%D8%B1%D8%B2-%D8%A3%D9%86%D8%B4%D8%B7%D8%AA%D9%87%D8%A7-%D8%AE%D9%84%D8%A7%D9%84-%D8%A7%D9%84%D9%81%D8%AA%D8%B1%D8%A9/",
+            "citable_url": true,
+            "domain": "almalnews.com",
+            "source_type": "business_news",
+            "citable_type": true,
+            "title": "وزارة الإسكان تستعرض أبرز أنشطتها خلال الفترة من 17 إلى ...",
+            "snippet": "كذلك أعلنت الوزيرة بدء تسليم 842 قطعة أرض للمواطنين الذين تم توفيق أوضاعهم بمنطقتي القادسية وجمعية الطلائع \"سابقًا\" بمدينة العبور الجديدة، والذين تم تسكينهم ...",
+            "date": "23‏/10‏/2026",
+            "retrieved_at": "2026-11-29T11:57:24.734774+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://business.ahram.org.eg/News/130575.aspx",
+            "citable_url": true,
+            "domain": "business.ahram.org.eg",
+            "source_type": "news",
+            "citable_type": true,
+            "title": "من عبور القناة إلى اقتصاد التنمية | كيف تغيرت خريطة سيناء ...",
+            "snippet": "وتضم منظومة التنمية كذلك مشروعات التجمعات التنموية؛ إذ جرى تنفيذ 18 تجمعًا تنمويًا في المرحلة الأولى بتكلفة 1.9 مليار جنيه، تضم 1145 منزلًا بدويًا، إلى جانب ...",
+            "date": "01‏/10‏/2026",
+            "retrieved_at": "2026-11-29T11:57:24.734774+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.masrawy.com/news/realestate-news/details/2026/10/24/3067704/%D8%AD%D8%B5%D8%A7%D8%AF-%D8%A3%D8%B3%D8%A8%D9%88%D8%B9-%D8%A7%D9%84%D8%A5%D8%B3%D9%83%D8%A7%D9%86-%D8%B7%D8%B1%D8%AD-%D9%81%D8%B1%D8%B5-%D8%A7%D8%B3%D8%AA%D8%AB%D9%85%D8%A7%D8%B1%D9%8A%D8%A9-%D9%88%D8%A5%D8%B2%D8%A7%D9%84%D8%A9-%D9%85%D8%AE%D8%A7%D9%84%D9%81%D8%A7%D8%AA-%D8%A8%D9%86%D8%A7%D8%A1-%D9%88%D8%AA%D8%B7%D9%88%D9%8A%D8%B1-%D8%A7%D9%84%D9%85%D8%B1%D8%A7%D9%81%D9%82",
+            "citable_url": true,
+            "domain": "masrawy.com",
+            "source_type": "news",
+            "citable_type": true,
+            "title": "الإسكان: 129 محطة لتحلية المياه بطاقة 1.4 مليون متر مكعب يوميًا",
+            "snippet": "كما أعلنت بدء تسليم 842 قطعة أرض للمواطنين الذين جرى توفيق أوضاعهم بمنطقتي القادسية وجمعية الطلائع سابقًا بمدينة العبور الجديدة، وتم تسكينهم طبقًا للقرعة ...",
+            "date": "24‏/10‏/2026",
+            "retrieved_at": "2026-11-29T11:57:24.734774+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAES2AIBxCJF1wTvx9hmO17_1D5G-f6GdtZNA57rd8elL_JbuAlv-SKaav-irq-6BxAb5w0Ynk0Rlr2Z4Cy-qa7okdiiAvNF5CtLnuUU9Fk_zfO2yIActwaN52W4axbWyYTrdz8j0pFEi_uRCrn9ueLqY-xbXSpRbth8wflWXivgMuxQcA8AlpC9xvw5bD-5XFUvhUf2PbO1QZRBcPXookeb0GS2AXibUhzG4g0hfVICjCty1hQLUtSvTKy4xIu8m-8ChtYjqvgunUxgY1gY6oUcUTkssS4yS8ydKaKuH9GLMs1usUD8oJVkofqOeWRFXFNk9o34C3b_L2ZMSeNsfYIIo6YE2n3wWbotVB0a-_ooZM5_0OVmuOZaajnSvtPvhqCrCkRfR-_hiYqBK5cNRYEBh2b49oth584BThdrN47MOcRzhKWWgo2ogDfoFVqgP2v1u6AibpD4Zy5UnA&gsessionid=WJxgFjXjx1hjNYnwUkkKF9sdHuqGaEbdW9VYAoquOkwLXiLjR9Bsww",
+            "citable_url": false,
+            "domain": "almalnews.com",
+            "source_type": "business_news",
+            "citable_type": true,
+            "title": "إعفاء الوحدات المملوكة للأجانب من الضريبة.. مقترح لتعزيز ...",
+            "snippet": "بدء تسليم 435 قطعة أرض للمواطنين بمدينة العبور الجديدة · وزيرة الإسكان تتابع تنفيذ خطة إنشاء مليون وحدة سكنية ضمن برنامج قومي حتى 2030. وزيرة الإسكان تتابع ...",
+            "date": "قبل يومين",
+            "retrieved_at": "2026-11-29T11:57:24.734774+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAES0gIBxCJF11afOUebgCcqkwJ58KKgC6NcEHhtgZEn9sTw-K-Y30cntvPwGv9u7JxzHS1YvxG8Ls93mqGvKfU8uD2wvszWwB87hr3XwoSSq-FmDYzlFulIIMiWiPQXWlZnq88DncvLZ_eONkVTqXMLQjp_uI72ixI2cnqGD-HkdK2QxpN5WTPVaVLzyQg0SZikQjmpC2aj-TraD3hRNmKPEUsG0Y1j5JgkD9DiYTd-pn5gnOy7HhlVP6m1TaCftxS3WBfD0OsA9lDOAPRThYyBSKwbdyrhMwA6uV8RztSXIQEYesvgy_0z4KXHk0oK9Vj8nstHJjE21qmYB19fXUzSfJVKp2Rhavqy7FFb9yv_HGx9ziDnlwi7jvPKMWAlmHDxwCyqFULI9HDDIcG5Bw8ZyxyVIn9a9yRYFEjxuGjjzehTIA6DPwaJe5HHpVQvf5r5WSxeOQ&gsessionid=WJxgFjXjx1hjNYnwUkkKF9sdHuqGaEbdW9VYAoquOkwLXiLjR9Bsww",
+            "citable_url": false,
+            "domain": "almalnews.com",
+            "source_type": "business_news",
+            "citable_type": true,
+            "title": "وكيل لجنة الطاقة: المنظومة العقارية تحتاج إعادة نظر شاملة ...",
+            "snippet": "D Developments تبدأ نشاطها في السوق المصرية بمحفظة تضم 4 مشروعات في العبور واستثمارات مبدئية 15 مليار جنيه · شركة «تطوير مصر» شراكة استراتيجية مع شركة «نيشنز ...",
+            "date": "02‏/02‏/2026",
+            "retrieved_at": "2026-11-29T11:57:24.734774+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAES0gIBxCJF118rkLo0UaF4NnjdOYvZZY9FOE0wWR59ZEW-EUuuQfi-wciTWPGbqfZcq2hfYxzNOeGQEt9sUpqZjmBC8xvTc_ONTM2W2E6AbUuoe4VQC4yLIXOeeH02eqbHvUAnVaKKdse1GLjoufw4HC5hvIAKPqH-WELlX1LhFYcGJqLQq1larW1WOJGE8O_ED1UHNzqrv2mDNwe3hmPMC05j-ZAvZ-52OAMLBgIoPw9h4Pga7EwGw7nVvqhXtPZh-1G0-thB82t00PBD7re3N9qSkGEMs6IwAqrbuetZ0tbdCh2FheX3griruvt3g6KJAMLaaElHKlJWOzPQAJ9a9NgObpOikE34iZV70zG40Z518FmSg8T2IYHkQrCnSSWxQ7wzUMJK0ArYbyvj2HaaglIw2xFBmyQRZSxwLLbrZhQ9gOlh3rk690bbm7Xx74ad8Qu1qA&gsessionid=WJxgFjXjx1hjNYnwUkkKF9sdHuqGaEbdW9VYAoquOkwLXiLjR9Bsww",
+            "citable_url": false,
+            "domain": "almalnews.com",
+            "source_type": "business_news",
+            "citable_type": true,
+            "title": "«مينا للاستثمار السياحي» تترقب بدء إنشاء مشروع أكتوبر ...",
+            "snippet": "وأكدت المصادر زيادة مساحة أرض المشروع من 55 فدانًا إلى 110 أفدنة، وهو ما يعزز الفرص الاستثمارية المتاحة، ويزيد من العوائد المتوقعة. وكشفت القوائم المالية لشركة ...",
+            "date": "01‏/04‏/2026",
+            "retrieved_at": "2026-11-29T11:57:24.734774+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAES0gIBxCJF11Nt694zazQ81Ojgk3Ic6x6e_PUkMGnzHES68AD2embOpV8piCLX_OipVFz5L6C8fe9M26szVbeKHCwCL40awCfgxwLBbWwdE352dpBUbgduubnUcyLfaA8z9nJYuBZoEaK4XAezIg0TlmXX40Gn6lcdZJNgg290s8oipMO8eT22bEcFjMzELpIFIkhvmXGOn74Jb7qotiY3Q95nTmqKqaKhiNh9jvX6pTDx9NBJwRL7C_vAgAIzEfA1EPdTccHldb4F0cp6bhwqABjThOxCww4lti8CngskH58m_eyU5pfz5Y-pOx9H4PrHsxT6lQBJBebiPOVXRcPu_iu08OGVK8g8mdgU-B0kI857Vd4gN3r_3wlWueHSZ0nAMSLJae2fUABlQ_HC20KHcBF41xRwYqG1z5GyNdJh3mISi4VlcK5BSUOyIY9NsPH9_EsAAw&gsessionid=WJxgFjXjx1hjNYnwUkkKF9sdHuqGaEbdW9VYAoquOkwLXiLjR9Bsww",
+            "citable_url": false,
+            "domain": "almalnews.com",
+            "source_type": "business_news",
+            "citable_type": true,
+            "title": "راندة المنشاوي: قمة مستقبل الضيافة تستهدف تعزيز ...",
+            "snippet": "بدء تسليم 435 قطعة أرض للمواطنين بمدينة العبور الجديدة · وزيرة الإسكان تتابع تنفيذ خطة إنشاء مليون وحدة سكنية ضمن برنامج قومي حتى 2030. وزيرة الإسكان تتابع ...",
+            "date": "19‏/10‏/2026",
+            "retrieved_at": "2026-11-29T11:57:24.734774+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAES3gIBxCJF1_o-mTmgwDJxms_nY1f_mbk3LOUyuoU2AtAJ5-BdGJuehAPbDTBKaBbgO5Gbu51nIR-9KTRAIh9EJrQNIrPLDoJ1vdNtdaCGR_wabX9RshR47GLyPfa_BJQUoYMwiY3e3Ue4QglUSlcqoZTSInSAr74cxxOLEbE4SwiS1kcNnr3iKHc7vMCUzyENQ9NHIaHGpjB_FxigkerQDEzCMOL3IBuWfcJhK1ivto3_-sPcbEjTgNucbGYYfm9BmmwblV4XkZ-ePfNHWzBDIomXjtg0Wje9vhMxfeudVN8dmymjPIh6sztxyJHrmtSOta5d1Mn_DE29EUqhwA4giHjR2weqlXLKCRBM62x5B3ooKEjz5k9uJ3QBUrmigA805dbjwUOfFrcnz2miozjy0_B0UwC_C1LC3maf-vbZ1nxq9WbevmSA8KlxTByXb7MgFO18mUEiOMDw36skNc0hcw&gsessionid=WJxgFjXjx1hjNYnwUkkKF9sdHuqGaEbdW9VYAoquOkwLXiLjR9Bsww",
+            "citable_url": false,
+            "domain": "almalnews.com",
+            "source_type": "business_news",
+            "citable_type": true,
+            "title": "إسكان النواب تناقش اتفاقيات تمويلية مع الاستثمار الأوروبي ...",
+            "snippet": "شراكة بين ريل مارك وڤيزيتا لتقديم مشروع طبي في West Mark غرب القاهرة · الإسكان · تخصيص 15 محلا تجاريا وصيدلية بمزاد علني بمدينة 6 أكتوبر والعبور الجديدة · جهاز ...",
+            "date": "29‏/10‏/2026",
+            "retrieved_at": "2026-11-29T11:57:24.734774+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAESZwHEIkXX8CwPfn9bTmXF9EUT1C7am6EfCMam-zj6Z6CUbDSCYKV4ltXrEAnwxsPssptQkOxGGg4z8T--JSYFBEeOuWU-viuR8SiDGw5sLXJgMfG8uUtDvtgsAVv_aQ0dTWwVHpQShpc&gsessionid=WJxgFjXjx1hjNYnwUkkKF9sdHuqGaEbdW9VYAoquOkwLXiLjR9Bsww",
+            "citable_url": false,
+            "domain": "gate.ahram.org.eg",
+            "source_type": "news",
+            "citable_type": true,
+            "title": "العبور الجديدة تطلق فرصا استثمارية جديدة على طريق (القاهرة",
+            "snippet": "أعلن جهاز تنمية مدينة العبور الجديدة، برئاسة المهندس محمود مراد، عن طرح حزمة جديدة ومتنوعة من الفرص الاستثمارية الواعدة عبر البوابة الإلكترونية لخدمات ...",
+            "date": "05‏/02‏/2026",
+            "retrieved_at": "2026-11-29T11:57:24.734774+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.propertyfinder.eg/en/new-projects/ava-mina-group/oro-obour-city",
+            "citable_url": true,
+            "domain": "propertyfinder.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "ORO Obour City Project by Ava Mina Group",
+            "snippet": "Construction Started October 30, 2024 Expected Completion December 30, 2026. The project includes independent villas, twin houses, and townhouses,",
+            "date": "Aug 1, 2025",
+            "retrieved_at": "2026-11-29T11:57:24.558676+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://dailynewsegypt.com/2026/08/08/egypt-offers-99-investment-opportunities-to-local-firms-receives-204-foreign-applications/",
+            "citable_url": true,
+            "domain": "dailynewsegypt.com",
+            "source_type": "news",
+            "citable_type": true,
+            "title": "Egypt offers 99 investment opportunities to local firms ...",
+            "snippet": "NUCA is offering nearly 99 investment opportunities to Egyptian companies. The sites are distributed across several new cities, including. Obour, New Obour, ...",
+            "date": "Aug 8, 2026",
+            "retrieved_at": "2026-11-29T11:57:24.558676+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://dailynewsegypt.com/2026/04/24/new-cairo-city-everything-about-units-wise-investment/",
+            "citable_url": true,
+            "domain": "dailynewsegypt.com",
+            "source_type": "news",
+            "citable_type": true,
+            "title": "New Cairo City: Everything about Units & Wise Investment",
+            "snippet": "Group aims to deliver 1,700 units in 2024 City Edge launches Phase 2 of Mazarine Islands. November 19, 2024 Real Estate Obour City Authority invests EGP 1.2bn ...",
+            "date": "Apr 24, 2026",
+            "retrieved_at": "2026-11-29T11:57:24.558676+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://dailynewsegypt.com/2026/09/12/hisham-talaat-moustafa-egypts-real-estate-market-returning-to-normal-after-exceptional-2023-2024/",
+            "citable_url": true,
+            "domain": "dailynewsegypt.com",
+            "source_type": "news",
+            "citable_type": true,
+            "title": "Hisham Talaat Moustafa: Egypt's real estate market ...",
+            "snippet": "Mazaya Developments launches 25-feddan Town Ten in New Obour · El Asreya Developments rebranded as Atric Developments · Maqam Misr launches EAST TOWER 5 project ...",
+            "date": "Sep 12, 2026",
+            "retrieved_at": "2026-11-29T11:57:24.558676+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://dailynewsegypt.com/2026/09/22/cairo-water-week-to-feature-11-special-envoys-114-sessions-from-oct-25/",
+            "citable_url": true,
+            "domain": "dailynewsegypt.com",
+            "source_type": "news",
+            "citable_type": true,
+            "title": "Cairo Water Week to feature 11 special envoys, 114 ...",
+            "snippet": "Brevan Developments launches Lake House project in Obour City with EGP 1.5bn investment · Business · Brevan Developments launches Lake House project in Obour ...",
+            "date": "Sep 22, 2026",
+            "retrieved_at": "2026-11-29T11:57:24.558676+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAESvQEBxCJF14IFfuteqjARBoSscXsY-YgyJ0TvaNEKX46vSzkmRPyxiYi8kO_3FuX8tk1gSs8QxiGlRz-guqTJMnL0_54z4gmD-Yp1oDazRhHnEn8xEJltPCRHr-cIz2chpQltRpYBekY1IhN8ltwWqchRYHdqWO65q60mpLijEuDjFd9oeRZmv47BYrOGZFocHn6BmoXygogdcdiAway66G5NovLcKNxCeM68o_hoOHSDo6Yehtguxw1DWtJC5qI&gsessionid=OLQ-Fio65b1Jgd5QteyMVu0oZpDEQZhvu9WsLnE8bVzafWD_SDrRMg",
+            "citable_url": false,
+            "domain": "enterpriseam.com",
+            "source_type": "business_news",
+            "citable_type": true,
+            "title": "Turkey's Polaris Parks to develop an EGP 2.5 bn industrial ...",
+            "snippet": "Polaris Parks is set … set up five industrial complexes in Obour, New Cairo, and Sadat City, New October City back in September 2024.",
+            "date": "Jul 15, 2025",
+            "retrieved_at": "2026-11-29T11:57:24.558676+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAESngEBxCJF10QdDw75nnW_qE5WGKEzfAM6eK7Ym-Bq0qBcgZdMOLfLsbdpg6JL76NwqtcYQY054GdW2U4P0EtMt8bhFRyFSDMKBNcRdMTyaPXmwrsL5q7YgzZkDJKl8058zAUJ1BcOeBOoZUeRs_B3nleOFUEhbP38IRlXVvlF5NNfq9uUtQ1GFvMH_ea_C1FwR3U9tFOaBrPpe89zTSa3lQ&gsessionid=OLQ-Fio65b1Jgd5QteyMVu0oZpDEQZhvu9WsLnE8bVzafWD_SDrRMg",
+            "citable_url": false,
+            "domain": "dailynewsegypt.com",
+            "source_type": "news",
+            "citable_type": true,
+            "title": "Egypt's residential property prices soar up to 30% in H1 ...",
+            "snippet": "Emerging areas such as El Obour City have also witnessed notable increases, with prices rising from around EGP 7,000 per square metre in 2023 to roughly EGP 35 ...",
+            "date": "Jul 20, 2025",
+            "retrieved_at": "2026-11-29T11:57:24.558676+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAESqQEBxCJF14pMujzfsPw88TwJ2wSW-anV91f2zynQgoywOfYp_DsUhkIA4Jq8t2S_DFUyooZlgTv_dCWlvb1r4XKNvTL3OS2xYjMX3NgS2SOGXg5Z5CaAQTlbIVVZIrPdeGq5rMtsV7gQgJF1vABABIaODfZYnbznczCtKSS9vgir7WjHefYa3fshlHM1HaR14rrL_xrgu2jKymBfHNNvgpaYixsttlK-iLv0&gsessionid=OLQ-Fio65b1Jgd5QteyMVu0oZpDEQZhvu9WsLnE8bVzafWD_SDrRMg",
+            "citable_url": false,
+            "domain": "enterpriseam.com",
+            "source_type": "business_news",
+            "citable_type": true,
+            "title": "AD Ports take over management of Angola's Luanda ...",
+            "snippet": "The initiative comes to accommodate population growth, bolster mega development projects in the city, and future-proof Riyadh's road network. ... Obour City ...",
+            "date": "Feb 3, 2025",
+            "retrieved_at": "2026-11-29T11:57:24.558676+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAEStgEBxCJF1zroQ-x1c3bh9oW7LVEu9-58W6rAB2KIQxNAoKFaWgTwONi1BUMw5ZGQytx5-oLvHpJQWFnG9mtak7WkRstWPuG2g-DQHEdxVqkYm_W4bkKIb4d7NFnjvoJ1enP3PPfKRc-NhrjNOD90GyLWSOnVvwi4eluH5fF_V42lu9ggsU2P6_oUo0PZv3vwqG0JZ_16gw1T7FHEotji8isyGCXQZpaCKhlU5NB5m0FFnU579HB8TA&gsessionid=OLQ-Fio65b1Jgd5QteyMVu0oZpDEQZhvu9WsLnE8bVzafWD_SDrRMg",
+            "citable_url": false,
+            "domain": "dailynewsegypt.com",
+            "source_type": "news",
+            "citable_type": true,
+            "title": "CBE extends inflation target horizon to Q4 2026 at 7% (± 2 ...",
+            "snippet": "Domestically, preliminary data for Q3 and Q4 of 2024 indicate continued economic recovery, with real GDP growth accelerating compared to Q2 of 2024. However ...",
+            "date": "Dec 28, 2024",
+            "retrieved_at": "2026-11-29T11:57:24.558676+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAESrAEBxCJF1xfLX3a4XKm0W4ryQn1WteNTJ3mvaScLnH26q_ewZy5fcLgn47DXfOr0IfK1zMzcbHDP_d6LLfC5VydeeX8A70Zq2xaHJY9bPiS6BDKojstrSMBEmez12t68yf6rXQJV0FKi2IMO7ZhtIMZK-pvpFCDowcY1Ruu9ICYOkoWOiPXeJqVpBhGRadFDyBuMr_ZWEUu-0Ruc7JRRZ_gtp13przYBw8qPzz9w&gsessionid=OLQ-Fio65b1Jgd5QteyMVu0oZpDEQZhvu9WsLnE8bVzafWD_SDrRMg",
+            "citable_url": false,
+            "domain": "dailynewsegypt.com",
+            "source_type": "news",
+            "citable_type": true,
+            "title": "Kuwait Finance House expands into Egypt with Ahli United ...",
+            "snippet": "Kuwait Finance House (KFH) has officially launched its operations in Egypt following the successful acquisition of Ahli United Bank Bahrain in 2022.",
+            "date": "Feb 1, 2025",
+            "retrieved_at": "2026-11-29T11:57:24.558676+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          }
+        ]
+      },
+      {
+        "question": {
+          "group": "prices",
+          "en": "El Obour City commercial property market prices and rental rates 2024 2025",
+          "ar": "أسعار العقارات والمحلات التجارية في مدينة العبور 2024 2025",
+          "why": ""
+        },
+        "searches": [
+          {
+            "name": "en_open",
+            "args": {
+              "text": "El Obour City commercial property market prices and rental rates 2024 2025",
+              "lang": "en",
+              "sites": null,
+              "months": null
+            },
+            "status": "ok",
+            "error": "",
+            "n_results": 9
+          },
+          {
+            "name": "ar_sites",
+            "args": {
+              "text": "أسعار العقارات والمحلات التجارية في مدينة العبور 2024 2025",
+              "lang": "ar",
+              "sites": [
+                "aqarmap.com.eg",
+                "bayut.eg",
+                "dubizzle.com.eg",
+                "aleqaria.com.eg",
+                "youm7.com",
+                "masrawy.com",
+                "almasryalyoum.com",
+                "elwatannews.com",
+                "almalnews.com",
+                "alborsaanews.com"
+              ],
+              "months": 24
+            },
+            "status": "ok",
+            "error": "",
+            "n_results": 10
+          },
+          {
+            "name": "en_sites",
+            "args": {
+              "text": "El Obour City commercial property market prices and rental rates 2024 2025",
+              "lang": "en",
+              "sites": [
+                "propertyfinder.eg",
+                "nawy.com",
+                "realestate.eg",
+                "bayut.eg",
+                "dubizzle.com.eg",
+                "savills.com.eg",
+                "jll.com",
+                "knightfrank.com",
+                "egypttoday.com",
+                "enterpriseam.com"
+              ],
+              "months": 24
+            },
+            "status": "ok",
+            "error": "",
+            "n_results": 10
+          }
+        ],
+        "results": [
+          {
+            "url": "https://www.bayut.eg/en/cairo/commercial-for-rent-in-obour-city/",
+            "citable_url": true,
+            "domain": "bayut.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "88 Commercial Properties for Rent in Obour City, Cairo",
+            "snippet": "Find commercial properties for rent in Obour City, Cairo. Explore offices, retail spaces, & warehouses. Compare prices & contact agents on Bayut Egypt.",
+            "date": null,
+            "retrieved_at": "2026-11-29T11:58:01.123611+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://www.propertyfinder.eg/en/commercial-rent/qalyubia/properties-for-rent-obour-city.html",
+            "citable_url": true,
+            "domain": "propertyfinder.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "Commercial Properties for rent in Obour City",
+            "snippet": "Search Commercial Properties for rent in Obour City with maps. Choose from our 36 Commercial Properties✓ … 3,300 EGP/month. The Lowest Price Per Meter a ...",
+            "date": null,
+            "retrieved_at": "2026-11-29T11:58:01.123611+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://www.dubizzle.com.eg/en/properties/commercial-for-rent/obour-city/",
+            "citable_url": true,
+            "domain": "dubizzle.com.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "Commercial Properties for Rent in Obour City | dubizzle Egypt (OLX)",
+            "snippet": "EGP 280,000 · 1,200 m². Ready to move Factory 1200 meter for Rent Ready for Food Industry in Obour City ; EGP 120,000 · 1,000 m². Food warehouse for rent in Al ...",
+            "date": null,
+            "retrieved_at": "2026-11-29T11:58:01.123611+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://aqarmap.com.eg/en/for-rent/commercial/cairo/al-oubour/",
+            "citable_url": true,
+            "domain": "aqarmap.com.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "Commercial For rent in El Obour",
+            "snippet": "Best Commercial For rent El Obour, compare with prices and photos between 38 Commercial of different areas. Search El Obour using the map and contact the ...",
+            "date": null,
+            "retrieved_at": "2026-11-29T11:58:01.123611+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://www.bayut.eg/en/cairo/commercial-for-sale-in-obour-city/",
+            "citable_url": true,
+            "domain": "bayut.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "94 Commercial Properties for Sale in Obour City, Cairo | Bayut Egypt",
+            "snippet": "Commercial Properties for sale in Obour City, Cairo ; 4,776,000. Down payment: EGP 2,388,000. 24 Sq. M. ; 1,840,000. Down payment: EGP 184,000. 23 Sq. M.",
+            "date": null,
+            "retrieved_at": "2026-11-29T11:58:01.123611+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://www.dubizzle.com.eg/en/properties/commercial-for-sale/obour-city/",
+            "citable_url": true,
+            "domain": "dubizzle.com.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "Commercial Properties for Sale in Obour City | dubizzle Egypt (OLX)",
+            "snippet": "Browse 188 commercial properties for sale in Obour City … attractive price and monthly. Market Price, on Main Obour Road, City Commercial for Rent in Obour City",
+            "date": null,
+            "retrieved_at": "2026-11-29T11:58:01.123611+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://www.propertyfinder.eg/en/commercial-buy/qalyubia/properties-for-sale-obour-city.html",
+            "citable_url": true,
+            "domain": "propertyfinder.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "Commercial Properties for sale in Obour City",
+            "snippet": "Search Commercial Properties for sale in Obour City. Choose from our 76 Commercial Properties✓. Launch price: 18,800,000 EGP. Launch price: 1,650,000 EGP. ...",
+            "date": null,
+            "retrieved_at": "2026-11-29T11:58:01.123611+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://realestate-capsule.com/en/city/obour-city/",
+            "citable_url": true,
+            "domain": "realestate-capsule.com",
+            "source_type": "developer_broker",
+            "citable_type": false,
+            "title": "Obour City - Real Estate Capsule",
+            "snippet": "Apartments in the new compounds start from EGP 1,380,000 with down payments from 5% and installments of up to 8 years, while prices climb through commercial, ...",
+            "date": null,
+            "retrieved_at": "2026-11-29T11:58:01.123611+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://ebdaa-developments.com/en/roi-in-residential-vs-commercial-units-in-obour-city-which-yields-higher-profits-in-2026/",
+            "citable_url": true,
+            "domain": "ebdaa-developments.com",
+            "source_type": "developer_broker",
+            "citable_type": false,
+            "title": "Residential vs Commercial ROI in Obour City 2026",
+            "snippet": "Annual Rental Yield:8% to 11% of total property value. Capital Appreciation: Property values grow at an average rate of 25% to 35% annually.",
+            "date": "Aug 15, 2026",
+            "retrieved_at": "2026-11-29T11:58:01.123611+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://aqarmap.com.eg/ar/advice/building-problems-egypt/",
+            "citable_url": true,
+            "domain": "aqarmap.com.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "دليلك الشامل لقانون التصالح في مخالفات البناء 2024",
+            "snippet": "... ومحلات تجارية وشركات إدارية مختلفة تخلص فرص عمل عديدة للشباب. اختر شقة بسعر تنافسي في مدينة العبور! اختر من بين آلاف العقارات المتنوعة على عقارماب · المدن ...",
+            "date": "15‏/02‏/2025",
+            "retrieved_at": "2026-11-29T11:56:49.020133+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://aqarmap.com.eg/ar/advice/category/real-estate-advice/legal/",
+            "citable_url": true,
+            "domain": "aqarmap.com.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "قوانين العقارات | مدونة عقارماب",
+            "snippet": "عقود الإيجار! عدم دفع الإيجار في القانون الجديد واجد من قضايا الإيجارات وخاصة مع الارتفاع الملحوظ لأسعار الإيجار خلال عامي 2023 و2024 تمثل مشكلة عدم دفع الإيجار ...",
+            "date": "23‏/03‏/2026",
+            "retrieved_at": "2026-11-29T11:56:49.020133+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://aqarmap.com.eg/ar/advice/monorail-effect-realestate-pricing/",
+            "citable_url": true,
+            "domain": "aqarmap.com.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "القاهرة الجديدة: تأثير المونوريل على أسعار العقارات",
+            "snippet": "المحطات التي يتم إنشاؤها في المناطق الحيوية تلعب دورًا في تحويل هذه الأماكن إلى مراكز جذب تجارية وسكنية، مما يرفع من قيمة شقق للبيع في القاهرة الجديدة السوقية.",
+            "date": "28‏/12‏/2024",
+            "retrieved_at": "2026-11-29T11:56:49.020133+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.dubizzle.com.eg/properties/apartments-duplex-for-sale/",
+            "citable_url": true,
+            "domain": "dubizzle.com.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "شقق للبيع في مصر",
+            "snippet": "وحده سكنية للبيع بادر الحجز الآن ; 4,290,000 ج.م. الدفعة المقدمة 2,145,000 ج.م · 180 م٢ ; 4,100,000 ج.م. الدفعة المقدمة 410,000 ج.م · 105 م٢ ; 4,400,000 ج.م · 105 م٢.",
+            "date": "قبل يوم واحد",
+            "retrieved_at": "2026-11-29T11:56:49.020133+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://aqarmap.com.eg/ar/advice/shorouk-real-estate-market-2025/",
+            "citable_url": true,
+            "domain": "aqarmap.com.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "السوق العقاري في مدينة الشروق 2025",
+            "snippet": "في هذا المقال نلقي نظرة على المشهد العقاري والسوق العقاري في مدينة الشروق والتي انتعشت بشدة منذ البدء في بناء العاصمة الجديدة وكذلك مع توافد الأشقاء العرب ...",
+            "date": "10‏/03‏/2025",
+            "retrieved_at": "2026-11-29T11:56:49.020133+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://aqarmap.com.eg/ar/for-sale/apartment/cairo/heliopolis/",
+            "citable_url": true,
+            "domain": "aqarmap.com.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "شقق للبيع في مصر الجديدة",
+            "snippet": "أفضل شقق للبيع مصر الجديدة، قارن بالصور والأسعار بين 605 اعلان بمساحات مختلفة شقق للبيع، شقق تمليك، شقق بالتقسيط في كمبوند مصر الجديدة، ابحث بالخريطة في كل ...",
+            "date": "18‏/12‏/2024",
+            "retrieved_at": "2026-11-29T11:56:49.020133+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://aqarmap.com.eg/ar/advice/changing-unit-purpose-to-commercial/",
+            "citable_url": true,
+            "domain": "aqarmap.com.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "تفاصيل تحويل شقة سكنية إلى وحدة تجارية",
+            "snippet": "رسوم تحويل الشقة السكنية إلى تجارية. يتطلب تحويل أي شقة سكنية إلى نشاط تجاري تقديم طلب رسمي للجهات الإدارية المختصة، والتي تقوم بدورها بمعاينة موقع العقار ...",
+            "date": "02‏/12‏/2025",
+            "retrieved_at": "2026-11-29T11:56:49.020133+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://aqarmap.com.eg/ar/advice/realestate-gold-banking-the-stock-market-investment/",
+            "citable_url": true,
+            "domain": "aqarmap.com.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "افضل استثمار للمال: العقار، أم الذهب، أم البنوك، أم سوق الأسهم؟",
+            "snippet": "تعرف على متوسط أسعار العقارات في القاهرة الكبرى! قوة العقار أمام التضخم ... كيفية إيجار محلات تحت الكوبري وأسعارها في المحافظات المصرية المحل الناجح هو ...",
+            "date": "14‏/04‏/2025",
+            "retrieved_at": "2026-11-29T11:56:49.020133+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://aqarmap.com.eg/ar/advice/maskan-6-housing/",
+            "citable_url": true,
+            "domain": "aqarmap.com.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "أراضي الإسكان | طرح مسكن 6 في سبتمبر 2025",
+            "snippet": "تفاصيل الحجز والوحدات لمشروع روضة العبور 2024 · تفاصيل طرح وزارة الإسكان لنوفمبر 2024.. أكثر من70 ألف شقة بالتقسيط · تخصيص 5% من شقق إعلان الإسكان الاجتماعي ...",
+            "date": "20‏/01‏/2026",
+            "retrieved_at": "2026-11-29T11:56:49.020133+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://aqarmap.com.eg/ar/advice/electric-train-monorail/",
+            "citable_url": true,
+            "domain": "aqarmap.com.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "محطات المونوريل … أسرع وسائل النقل بالعاصمة الإدارية",
+            "snippet": "في أكتوبر 2024 أعلن وزير النقل عن بدء تجارب تشغيل محطات المونوريل وافتتاحه للجماهير أي يكون افتتاح خط المونوريل في نوفمبر 2025، كانت وزارة المواصلات قد اجرت ...",
+            "date": "20‏/06‏/2026",
+            "retrieved_at": "2026-11-29T11:56:49.020133+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.nawy.com/blog/117339-23-commercial-real-estate-terms-and-definitions-explained",
+            "citable_url": true,
+            "domain": "nawy.com",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "23 Commercial Real Estate Terms and Definitions Explained",
+            "snippet": "The rental rate is the cost that the tenant of a commercial property pays to the property owner. It is typically based on many factors,",
+            "date": "May 19, 2025",
+            "retrieved_at": "2026-11-29T11:58:04.137757+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.nawy.com/blog/133997-egypt-real-estate-market-2026",
+            "citable_url": true,
+            "domain": "nawy.com",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "Egypt Real Estate Market 2026: Sales, Top Developers, & ...",
+            "snippet": "Total Sales: 1.065 trillion EGP, achieving a 2% increase. Number of Units Sold: 52,000 properties, with a 4% increase compared to the same period in 2025.",
+            "date": "Nov 15, 2026",
+            "retrieved_at": "2026-11-29T11:58:04.137757+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.bayut.eg/mybayut/en/gold-real-estate-or-dollars-the-best-ways-to-invest-in-egypt-this-year/",
+            "citable_url": true,
+            "domain": "bayut.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "Gold, Real Estate, or Dollars: The Best Ways to Invest in ...",
+            "snippet": "This guide is divided into three parts, starting with the economic context and gold, followed by property, then dollars, and a practical comparison.",
+            "date": "Nov 17, 2026",
+            "retrieved_at": "2026-11-29T11:58:04.137757+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.nawy.com/blog/21489-cityscape-egypt-offers-deals-you-shouldnt-miss",
+            "citable_url": true,
+            "domain": "nawy.com",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "Cityscape Egypt 2025: Deals & Offers You Shouldn't Miss",
+            "snippet": "Fully finished apartments within a price range of 4,317,000 EGP – 6,896,000 EGP; Fully finished townhouses for 21,206,000 EGP. With a 5% down payment and 10 ...",
+            "date": "Sep 23, 2025",
+            "retrieved_at": "2026-11-29T11:58:04.137757+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.nawy.com/blog/99712-top-real-estate-developers-sales-achievers",
+            "citable_url": true,
+            "domain": "nawy.com",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "Top 10 Real Estate Developers in Egypt (2026)",
+            "snippet": "Check out the top 10 real estate developers in Egypt (Q1 - Q3 2026 highest sales achievers) and learn about their groundbreaking projects.",
+            "date": "Nov 15, 2026",
+            "retrieved_at": "2026-11-29T11:58:04.137757+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAEShgEBxCJF10UnccxupZyKtMGFoOF9AT3KjWCMq2YDseidp5LZmd8d_VwaVZLt4Ot9YpXLekL8Xjs8aH2pPEI3O3kmV1qxa29M_QJlgQDx1qPnQM7cQ2PAY_9ry2XchUbhhVz5ChqBYrQ-9QKbmiNNJDgEAZ9nPSujzwDtVh_7v4illHd77aPHeQ&gsessionid=Sv2JhQXoC9lzElae3S_HT3T5OneFI4E4Hw8CT1JhJR2FBeoWTtXfJQ",
+            "citable_url": false,
+            "domain": "nawy.com",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "Nawy raises a $52M Series A to take on MENA",
+            "snippet": "Nawy, the largest proptech in Africa, raises a $52M Series A in a round led by Partech to take on MENA and reshape the industry.",
+            "date": "May 15, 2025",
+            "retrieved_at": "2026-11-29T11:58:04.137757+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAESgAEBxCJF12MT4dlRq_DX-CTG-kuPKEHAEdpfTACbVQzz0evix5LdsqcWFWtu0m-8-XhzydtB6N6AaLml4hocXY1txtAa5vnXdTLnP_sa1O4rv6H9TPEmM_2DuHOOAdcml31e1PXhWXzDt8z34A-q7Yf25SyH911XE8feYVwoNNolAA&gsessionid=Sv2JhQXoC9lzElae3S_HT3T5OneFI4E4Hw8CT1JhJR2FBeoWTtXfJQ",
+            "citable_url": false,
+            "domain": "nawy.com",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "New Projects in Egypt in 2026: Full Guide",
+            "snippet": "Check out our full guide to the new real estate projects in Egypt in 2026, from New Cairo to Sheikh Zayed, 6 October, Red Sea, & North Coast.",
+            "date": "Nov 12, 2026",
+            "retrieved_at": "2026-11-29T11:58:04.137757+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAESiAEBxCJF1ydAoUsCJBWIE9q-nQo2yKuX_b3u_0lTkJNlRbvrMiH2doG4vBchgXBN-uchOSmbSfZYnKw9Yh5A_AfiuKlertMfGbvzMOxr7GqTbJD1ZUVoFtZNQQ-zNufBTU7TsFbv16qWTl9Y9bgrBtsUbfWj6zcJ7lH7grRjPodnAB8xrQ1akqzN&gsessionid=Sv2JhQXoC9lzElae3S_HT3T5OneFI4E4Hw8CT1JhJR2FBeoWTtXfJQ",
+            "citable_url": false,
+            "domain": "nawy.com",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "Get To Know Who is Amr Soliman Mountain View!",
+            "snippet": "Amr Soliman, Founder & Executive Chairman of Mountain View, is one of the prominent real estate figures. This article lists his achievements.",
+            "date": "Aug 30, 2026",
+            "retrieved_at": "2026-11-29T11:58:04.137757+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAESjAEBxCJF19gc_SFdX0QwISJSDLqwavfxZQDslurjgs9aENEo62mIn-P7I2YgiVdUEasiTAii_qWgWrd0sFYWxTTSJR4t_ejL_Oin59fz2CfVpjCAKNBSAQdmIe-FaGaX-KYNI05oGNnQU6tvXKxMLtzi8Gh-yd09ycdn5MsNaiVwRYLsWyGytll9cdBpeg&gsessionid=Sv2JhQXoC9lzElae3S_HT3T5OneFI4E4Hw8CT1JhJR2FBeoWTtXfJQ",
+            "citable_url": false,
+            "domain": "nawy.com",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "Duplex Homes in Cairo, North Coast, & Ain Sokhna",
+            "snippet": "You can also find your unit in La Mirada Mostakbal City with prices starting at 12.2M EGP. ... Golf City EL Obour, Golf Vistas Uptown Cairo, Golf Views, June, J ...",
+            "date": "Oct 28, 2025",
+            "retrieved_at": "2026-11-29T11:58:04.137757+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAESkQEBxCJF14WItanPQ9hpY_7XDrowgL2b53P-6DB0VldUS4OCbI8wunI6xf5AAqTa1zMqzMTLxTbliHCqJ7ngjZY-zZGEkZTkh9OX2egbf-ifJc3Y77wytjEihzq4817uCE0i3GxxJGo1b1KplnZ3xURi9o8CUhgvjhPbuoZLSBw6W6uXMdcNv7jSpo3g_dKMVm3C&gsessionid=Sv2JhQXoC9lzElae3S_HT3T5OneFI4E4Hw8CT1JhJR2FBeoWTtXfJQ",
+            "citable_url": false,
+            "domain": "nawy.com",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "Nawy x Modon : Building An Innovative Digital Sales Kit",
+            "snippet": "2025 witnessed one of the top-tier partnerships between two of the real estate market giants, Nawy and Modon Properties.",
+            "date": "Aug 27, 2025",
+            "retrieved_at": "2026-11-29T11:58:04.137757+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          }
+        ]
+      },
+      {
+        "question": {
+          "group": "market_division",
+          "en": "El Obour City demographic profile and retail market demand",
+          "ar": "طبيعة سكان مدينة العبور والطلب على الخدمات التجارية والمولات",
+          "why": ""
+        },
+        "searches": [
+          {
+            "name": "en_open",
+            "args": {
+              "text": "El Obour City demographic profile and retail market demand",
+              "lang": "en",
+              "sites": null,
+              "months": null
+            },
+            "status": "ok",
+            "error": "",
+            "n_results": 9
+          },
+          {
+            "name": "ar_sites",
+            "args": {
+              "text": "طبيعة سكان مدينة العبور والطلب على الخدمات التجارية والمولات",
+              "lang": "ar",
+              "sites": [
+                "youm7.com",
+                "almasryalyoum.com",
+                "elwatannews.com",
+                "masrawy.com",
+                "ahram.org.eg",
+                "almalnews.com",
+                "alborsaanews.com",
+                "amwalalghad.com",
+                "aqarmap.com.eg",
+                "sis.gov.eg"
+              ],
+              "months": 24
+            },
+            "status": "ok",
+            "error": "",
+            "n_results": 9
+          },
+          {
+            "name": "en_sites",
+            "args": {
+              "text": "El Obour City demographic profile and retail market demand",
+              "lang": "en",
+              "sites": [
+                "egypttoday.com",
+                "dailynewsegypt.com",
+                "egyptindependent.com",
+                "enterpriseam.com",
+                "zawya.com",
+                "propertyfinder.eg",
+                "savills.com.eg",
+                "jll.com",
+                "knightfrank.com",
+                "mped.gov.eg"
+              ],
+              "months": 24
+            },
+            "status": "ok",
+            "error": "",
+            "n_results": 4
+          }
+        ],
+        "results": [
+          {
+            "url": "https://getoccupi.com/cities/el-obour-city",
+            "citable_url": true,
+            "domain": "getoccupi.com",
+            "source_type": "unlisted",
+            "citable_type": false,
+            "title": "Retail Destinations in El Obour City — 1 Properties & Stores | Occupi",
+            "snippet": "Population size 200 K People Age distribution 31.2% under 15 39.9% 15-39 23% 40-64 5.9% over 65 % Household size 3.5. Retail sales per capita 5,000",
+            "date": null,
+            "retrieved_at": "2026-11-29T11:58:12.316238+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://ouda-developments.com/en/obour-city-egypt-guide/",
+            "citable_url": true,
+            "domain": "ouda-developments.com",
+            "source_type": "developer_broker",
+            "citable_type": false,
+            "title": "Obour City, Egypt (El Obour): Location, Map & Guide 2026",
+            "snippet": "Size and people: 16,000 feddans of urban mass plus 16,400 feddans of expansion; 91,806 housing units; ~550,000 residents per the city authority (the 2023 census ...",
+            "date": null,
+            "retrieved_at": "2026-11-29T11:58:12.316238+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://getoccupi.com/cities/obour-city",
+            "citable_url": true,
+            "domain": "getoccupi.com",
+            "source_type": "unlisted",
+            "citable_type": false,
+            "title": "Retail Destinations in Obour City — 3 Properties & Stores | Occupi",
+            "snippet": "Obour City Insightsas of Nov 2026. Market Demographics3 metrics. Population size. 150 K People. Age distribution. 31.2% under 15; 39.9% 15-39; 23% 40-64; 5.9 ...",
+            "date": null,
+            "retrieved_at": "2026-11-29T11:58:12.316238+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://www.propertyfinder.eg/en/area-insights/qalyubia/obour-city",
+            "citable_url": true,
+            "domain": "propertyfinder.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "Obour City, Qalyubia Area Guide | Property Finder",
+            "snippet": "Obour City range from EGP 1.1M to EGP 300M, with a median of EGP 3.54M. A total of 776 listings are available.",
+            "date": null,
+            "retrieved_at": "2026-11-29T11:58:12.316238+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://ebdaa-developments.com/en/why-obour-city-has-become-a-high-demand-investment-destination-in-2026-reasons-in-numbers-and-analysis/",
+            "citable_url": true,
+            "domain": "ebdaa-developments.com",
+            "source_type": "developer_broker",
+            "citable_type": false,
+            "title": "Why Obour City Is a Top Investment Destination in 2026",
+            "snippet": "The demand for Obour is neither a coincidence nor merely the result of standard urban expansion; it is backed by real numbers and economic ...",
+            "date": "Aug 11, 2026",
+            "retrieved_at": "2026-11-29T11:58:12.316238+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://realestate-capsule.com/en/city/obour-city/",
+            "citable_url": true,
+            "domain": "realestate-capsule.com",
+            "source_type": "developer_broker",
+            "citable_type": false,
+            "title": "Obour City - Real Estate Capsule",
+            "snippet": "Obour City combines a location minutes from the airport and Heliopolis, an industrial economy that provides jobs within its own borders, and a property market ...",
+            "date": null,
+            "retrieved_at": "2026-11-29T11:58:12.316238+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://estate-view.com/en/areas/obour-city",
+            "citable_url": true,
+            "domain": "estate-view.com",
+            "source_type": "unlisted",
+            "citable_type": false,
+            "title": "Properties in Obour City | Prices & Compounds | Estate View",
+            "snippet": "Obour City is an established second-generation urban community northeast of Cairo in Qalyubia Governorate. It combines residential districts, villa ...",
+            "date": null,
+            "retrieved_at": "2026-11-29T11:58:12.316238+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://ureeg.com/en/blog/new-obour-city-guide/",
+            "citable_url": true,
+            "domain": "ureeg.com",
+            "source_type": "developer_broker",
+            "citable_type": false,
+            "title": "New Obour City Guide: Location, Districts and Investment - URE",
+            "snippet": "New Obour City is one of Egypt's expanding new urban communities. It extends development east of Greater Cairo with planning intended to ...",
+            "date": "Sep 22, 2026",
+            "retrieved_at": "2026-11-29T11:58:12.316238+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://perfect-developments.com/2025/03/18/real-estate-investment-basics/",
+            "citable_url": true,
+            "domain": "perfect-developments.com",
+            "source_type": "unlisted",
+            "citable_type": false,
+            "title": "Investment in Obour City - Perfect",
+            "snippet": "Population Growth: Rising residential density increases demand for retail, offices, and services. 3. Urban Expansion: Government urban ...",
+            "date": "Mar 18, 2025",
+            "retrieved_at": "2026-11-29T11:58:12.316238+00:00",
+            "found_by": [
+              "en_open"
+            ]
+          },
+          {
+            "url": "https://aqarmap.com.eg/ar/advice/building-problems-egypt/",
+            "citable_url": true,
+            "domain": "aqarmap.com.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "دليلك الشامل لقانون التصالح في مخالفات البناء 2024",
+            "snippet": "... في المدينة، مع افتتتاح مطاعم وكافيهات ومولات ومحلات تجارية وشركات إدارية مختلفة تخلص فرص عمل عديدة للشباب. اختر شقة بسعر تنافسي في مدينة العبور! اختر من بين ...",
+            "date": "15‏/02‏/2025",
+            "retrieved_at": "2026-11-29T11:58:16.817749+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://aqarmap.com.eg/ar/advice/new-sphinx-city-2/",
+            "citable_url": true,
+            "domain": "aqarmap.com.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "مدينة سفنكس الجديدة | دليل شامل للسكن والاستثمار",
+            "snippet": "هذا الموقع يضعها في قلب مثلث حيوي يربط بين القاهرة الكبرى، الدلتا، ومدن غرب القاهرة. المدينة قريبة من المتحف المصري الكبير ومنطقة الأهرامات، ولا يفصلها عن مطار ...",
+            "date": "19‏/01‏/2026",
+            "retrieved_at": "2026-11-29T11:58:16.817749+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://aqarmap.com.eg/ar/advice/market-october-real-estate-2025/",
+            "citable_url": true,
+            "domain": "aqarmap.com.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "سوق عقارات مدينة 6 أكتوبر في 2025",
+            "snippet": "تضم المدينة مراكز تسوق شهيرة مثل مول العرب ومول مصر، كذلك هي قريبة من مول ووك أوف كايرو بالشيخ زايد، التي توفر تجربة تسوق وترفيه متكاملة لسكان المدينة وزوارها.",
+            "date": "03‏/03‏/2025",
+            "retrieved_at": "2026-11-29T11:58:16.817749+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAESeQHEIkXXx9UT68vnSBEr8-qE48x9smhGe6AwhvLYlX6bgyEoB8iSpB_FCif-0gibbB6s5-6ObApgDFZMf_hSEbSkgLsx6uu_Z3_eejBRQOgpTFq-t5qe5fN38tsHu6V4vdJn9OtqJQIg83gd2Xkd1BwVjZGrA4cLuZ8&gsessionid=cMvhSQuAciOY-bH98TbV4TPecj9349yd19mMKhs9RnjramcaoB4HvA",
+            "citable_url": false,
+            "domain": "aqarmap.com.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "من يربح أكثر: الاستثمار في الشقق المفروشة أم الشقق الفارغة؟",
+            "snippet": "الاستثمار في موقع حيوي: اختر موقعًا قريبًا من الخدمات أو المرافق المهمة، مثل الجامعات أو المولات التجارية. 2. دراسة السوق المحلي: افهم احتياجات السوق في ...",
+            "date": "10‏/02‏/2025",
+            "retrieved_at": "2026-11-29T11:58:16.817749+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAESaQHEIkXXkQ9e7wpBaG3syxwFlS7ThJQZdRk8jl2Qxchn5nPE2Jsv8vsp2t_a5-wJ1mEM408hLcEBmA6L3yf1CEIMnf9FxZLLgsv2Rr2KnLwiomjiNihcRdiRcuDpG5_47r9SAPO1qHL0Sg&gsessionid=cMvhSQuAciOY-bH98TbV4TPecj9349yd19mMKhs9RnjramcaoB4HvA",
+            "citable_url": false,
+            "domain": "business.ahram.org.eg",
+            "source_type": "news",
+            "citable_type": true,
+            "title": "«مجموعة السالم» تستهدف زيادة حجم استثماراتها ل 50 مليار جنيه ...",
+            "snippet": "... خدمات متكاملة للسكان، كنادٍ صحي واجتماعي، وممشى رياضي، وعدد من العلامات التجارية الكبرى لأول مرة ببنها، ليكون بذلك أكبر مول تجاري بالمنطقة. كلمات البحث.",
+            "date": "13‏/08‏/2026",
+            "retrieved_at": "2026-11-29T11:58:16.817749+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAESZgHEIkXX3wpI_fteF4NvxA5RA7UBIWhI9S4xZZXVlVp5IfF3UfuN_htDwiUX7LmmeHRtqYx_0z1g85FLHp1m8JClVxfnz_fizDjLOiwdth3D82Od_I29c12Jy4o1XUXmoNwPP_zsuw&gsessionid=cMvhSQuAciOY-bH98TbV4TPecj9349yd19mMKhs9RnjramcaoB4HvA",
+            "citable_url": false,
+            "domain": "gate.ahram.org.eg",
+            "source_type": "news",
+            "citable_type": true,
+            "title": "هدوء في شوارع كفر الشيخ مع بدء تطبيق مواعيد الغلق الجديدة",
+            "snippet": "شهدت محافظة كفرالشيخ، في العاشرة من مساء اليوم الجمعة، تنفيذ قرار رئيس مجلس الوزراء بشأن تنظيم مواعيد غلق المحلات والمولات التجارية والأنشطة المختلفة؛ حيث ...",
+            "date": "03‏/04‏/2026",
+            "retrieved_at": "2026-11-29T11:58:16.817749+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAESZgHEIkXXkm4wVxxqzPwBc_-__of1xLHWv4_svgIs1-U6eUZIuyfIah9rzdIEsVwags5KrrDGoLI7i0gIGnhXAIhVyx60SD0yXIgOlbNgQuDFSvKdBKHJllJhcWVsP1d_u5EXc6hxgw&gsessionid=cMvhSQuAciOY-bH98TbV4TPecj9349yd19mMKhs9RnjramcaoB4HvA",
+            "citable_url": false,
+            "domain": "gate.ahram.org.eg",
+            "source_type": "news",
+            "citable_type": true,
+            "title": "دليل شامل بالأسعار لقضاء إجازة عيد لا تنسى في الغردقة",
+            "snippet": "وتضم المنطقة جنوب الجونة وحتى مبنى محافظة البحر الأحمر، مجموعة من الفنادق السياحية والشواطئ الخاصة، يسير موازيا لها ممشى سياحي يضم خدمات متكاملة، ثم تمتد ...",
+            "date": "02‏/04‏/2025",
+            "retrieved_at": "2026-11-29T11:58:16.817749+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAESiwIBxCJF1-H7IY5mz0Q7TuCgZXjqt3pyTXnaefMkOWcyi48720d-BCrcdHhjbZQYUhZUhZhNPXpo_2aynZglSRo3LDXo70ib8lkZKeFXKMBtwLkTNJflcbAZm0Wue6RNwjlb6Rwbzxd7gm2AtTsgwWUWTGpqDbh5QzhwInL9PRGou0IxC2c2qQc6rRvH1hHES0f6EUsQJRkQXEgPhMNjBcskFct69DNJVaRsEN40rNeJgcf3MYS0Jd47RxEbFtYpRiK4LS6gf2yQwrSj8XiXC3eLBi4Tb5H6GaAl0gjpxw3NQYgHMb12qc2FPTraQT7Bfi1dphKY3c9sLie0wN_la7JUZ5wLWsVdxDIhQBA&gsessionid=cMvhSQuAciOY-bH98TbV4TPecj9349yd19mMKhs9RnjramcaoB4HvA",
+            "citable_url": false,
+            "domain": "sis.gov.eg",
+            "source_type": "official",
+            "citable_type": true,
+            "title": "ايطاليا",
+            "snippet": "الموقع تقع إيطاليا شبه الجزيرة في جنوب القارّة الأوروبيّة ليصِل امتدادُها إلى وسط البحر الأبيض المُتوسّط، وتقع في الشمال الشرقيّ من تونس، وتفصِل بينهما مياه ...",
+            "date": "23‏/09‏/2025",
+            "retrieved_at": "2026-11-29T11:58:16.817749+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.google.com/goto?url=CAESbwHEIkXXQQP0aoarTyRqFBxTfUDwX1u8etJIQDTzspm24cH7BiQ60uegsYbfMWKGhbOoh_8AK50tbpTnDvjIbj7fvQg_tiRjPMdzXFA2_c2XVdewdAOts_TalaBAK296BBDCSh8I7VSPFDKObaUJdw&gsessionid=cMvhSQuAciOY-bH98TbV4TPecj9349yd19mMKhs9RnjramcaoB4HvA",
+            "citable_url": false,
+            "domain": "aqarmap.com.eg",
+            "source_type": "listing_portal",
+            "citable_type": true,
+            "title": "دليلك الكامل لأرخص قرى وشاليهات العين السخنة",
+            "snippet": "... الخدمات التي تجعلها صالحة للحياة والاستمتاع على مدار العام، وليس فقط خلال العطلات: خدمات التسوق والاحتياجات اليومية: تضم المدينة مجموعة من المولات التجارية ...",
+            "date": "07‏/08‏/2025",
+            "retrieved_at": "2026-11-29T11:58:16.817749+00:00",
+            "found_by": [
+              "ar_sites"
+            ]
+          },
+          {
+            "url": "https://www.zawya.com/en/capital-markets/mideast-stocks-gulf-bourses-advance-as-investors-weigh-us-midterms-and-iran-standoff-1945527",
+            "citable_url": true,
+            "domain": "zawya.com",
+            "source_type": "intl_news",
+            "citable_type": true,
+            "title": "Mideast Stocks: Gulf bourses advance as investors weigh ...",
+            "snippet": "Gulf bourses advanced in early trade on Wednesday as investors weighed the fallout from the US midterms and waited to see how Washington would respond in ...",
+            "date": "Nov 4, 2026",
+            "retrieved_at": "2026-11-29T11:58:13.565184+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.zawya.com/en/press-release/companies-news/sud-launches-commercial-units-at-hub-2-in-new-capital-at-unprecedented-prices-2560910",
+            "citable_url": true,
+            "domain": "zawya.com",
+            "source_type": "intl_news",
+            "citable_type": true,
+            "title": "SUD launches commercial units at HUB 2 in New Capital ...",
+            "snippet": "HUB 2 features a diverse mix of commercial, service, and entertainment activities, including restaurants, cafes, outdoor spaces, cinemas, and children's ...",
+            "date": "3 days ago",
+            "retrieved_at": "2026-11-29T11:58:13.565184+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://www.zawya.com/en/press-release/companies-news/dubai-gold-designers-business-group-unveils-strategy-to-expand-global-market-access-for-dubai-based-jewellery-designers-1470569",
+            "citable_url": true,
+            "domain": "zawya.com",
+            "source_type": "intl_news",
+            "citable_type": true,
+            "title": "Dubai Gold Designers Business Group unveils strategy to ...",
+            "snippet": "The Group said its international activities will focus on measurable commercial outcomes, including introductions to qualified buyers, retailers and ...",
+            "date": "Oct 1, 2026",
+            "retrieved_at": "2026-11-29T11:58:13.565184+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          },
+          {
+            "url": "https://enterpriseam.com/infrastructure/issues/ad-ports-take-over-management-of-angolas-luanda-port-terminal/",
+            "citable_url": true,
+            "domain": "enterpriseam.com",
+            "source_type": "business_news",
+            "citable_type": true,
+            "title": "AD Ports take over management of Angola's Luanda ...",
+            "snippet": "By the numbers: By the end of December, SMEs in the Omani transport and logistics sector numbered 31k, and 6.3k SMEs were operating in the information and ...",
+            "date": "Feb 3, 2025",
+            "retrieved_at": "2026-11-29T11:58:13.565184+00:00",
+            "found_by": [
+              "en_sites"
+            ]
+          }
+        ]
+      }
+    ],
+    "evidence_pack": [
+      {
+        "id": "S1",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://www.arabfinance.com/en/news/newdetails/13743",
+        "citable_url": true,
+        "domain": "arabfinance.com",
+        "source_type": "business_news",
+        "citable_type": true,
+        "title": "Arab Finance - El Obour for Real Estate Investment's rights issue 88.26% subscribed",
+        "snippet": "EGP 101.096 million, Established in 1994, El Obour operates within the real estate sector, focusing on diversified real estate activities.",
+        "date": "Apr 8, 2024",
+        "retrieved_at": "2026-11-29T11:57:23.276106+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S2",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://sis.gov.eg/en/media-center/news/egypt-set-to-be-one-of-the-best-places-for-real-estate-investments-over-next-decade-eba/",
+        "citable_url": true,
+        "domain": "sis.gov.eg",
+        "source_type": "official",
+        "citable_type": true,
+        "title": "Egypt set to be one of the best places for real estate investments over next decade: EBA",
+        "snippet": "The state pays great attention to real estate investment and urban development as the largest contributor to economic growth,",
+        "date": null,
+        "retrieved_at": "2026-11-29T11:57:23.276106+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S3",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://www.facebook.com/AvaMinaGroup/videos/step-into-the-golden-side-in-the-heart-of-obour-city-where-value-finds-its-true/1227121589170505/",
+        "citable_url": true,
+        "domain": "facebook.com",
+        "source_type": "social",
+        "citable_type": false,
+        "title": "Step into the Golden Side  In the heart of Obour City, where value finds its true destination. خطوتك للجانب الدهبي  في قلب العبور.. استثمار يفضل معاك | Ava Mina Group",
+        "snippet": null,
+        "date": null,
+        "retrieved_at": "2026-11-29T11:57:23.276106+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S4",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://www.facebook.com/BoscoConferenceGroup/posts/-if-you-want-to-be-part-of-egypts-booming-real-estate-market-you-dont-have-to-st/1598146682327856/",
+        "citable_url": true,
+        "domain": "facebook.com",
+        "source_type": "social",
+        "citable_type": false,
+        "title": "🇪🇬 If you want to be part of Egypt's booming real estate market, you don't have to start by searching through hundreds of property listings. Our speaker at InvestPro Egypt New Cairo 2026, Ahmed El",
+        "snippet": "Government projects like the New Administrative Capital, smart cities, and improved road networks are driving real estate value higher.",
+        "date": null,
+        "retrieved_at": "2026-11-29T11:57:23.276106+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S5",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://www.investinegypt.gov.eg/english//pages/project.aspx?projectid=181",
+        "citable_url": true,
+        "domain": "investinegypt.gov.eg",
+        "source_type": "official",
+        "citable_type": true,
+        "title": "Project",
+        "snippet": "Invest In Egypt is the official investments map for Egypt, including all the Egyptian investments opportunities.",
+        "date": null,
+        "retrieved_at": "2026-11-29T11:57:23.276106+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S6",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "http://www.arabfinance.com/en/news/newdetails/el-obour-for-real-estate-investment-logs-profit-surge-in-q1-2026",
+        "citable_url": true,
+        "domain": "arabfinance.com",
+        "source_type": "business_news",
+        "citable_type": true,
+        "title": "El Obour for Real Estate Investment logs 237% YoY profit surge in Q1 2026",
+        "snippet": "The company recorded net profits of EGP 18.433 million in Q1 2026, compared to EGP 5.470 million in Q1 2025. Net revenue totaled EGP 465.625 ...",
+        "date": "Jun 15, 2026",
+        "retrieved_at": "2026-11-29T11:57:23.276106+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S7",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://library.idsc.gov.eg/bib/83580",
+        "citable_url": true,
+        "domain": "library.idsc.gov.eg",
+        "source_type": "official",
+        "citable_type": true,
+        "title": "El-Obour master plan study: Phase C/D urban development plan appendices، No. 8",
+        "snippet": "El-Obour master plan study: Phase C/D urban development plan. NEW TOWNS CONSTRUCTION ENGINEERING URBAN DEVELOPMENT. El-Obour master plan study: Phase C/D urban ...",
+        "date": null,
+        "retrieved_at": "2026-11-29T11:57:23.276106+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S8",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://elbayt.com/en/projects/cairo/obour-city/5th-district2/high-city",
+        "citable_url": true,
+        "domain": "elbayt.com",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "High City | Apartments, Duplexs in Obour City, Egypt | Safwa Urban Dev. (SUD)",
+        "snippet": "This comprehensive guide unveils the latest amenities, prime location, and project highlights that make High City a compelling investment opportunity.",
+        "date": null,
+        "retrieved_at": "2026-11-29T11:57:23.276106+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S9",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://www.egx.com.eg/en/NewsDetails.aspx?NewsID=270681",
+        "citable_url": true,
+        "domain": "egx.com.eg",
+        "source_type": "official",
+        "citable_type": true,
+        "title": "The Egyptian Exchange",
+        "snippet": "Company Name : El Obour Real Estate Investment ISIN Code : EGS65551C011 Currency ... 2024 To 31/03/2024. Net Comparative Profit : 3,280,304. Audit Status ...",
+        "date": null,
+        "retrieved_at": "2026-11-29T11:57:23.276106+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S10",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://gate.ahram.org.eg/News/5993585.aspx",
+        "citable_url": true,
+        "domain": "gate.ahram.org.eg",
+        "source_type": "news",
+        "citable_type": true,
+        "title": "«أنابيا للتطوير العقاري» تعزز توسعاتها بالعبور الجديدة.. ...",
+        "snippet": "واختتمت قيادات أنابيا بالتأكيد على أن ما تحقق حتى الآن يمثل بداية لخطة توسعية مدروسة، ستشهد الإعلان عن مشروعات عقارية جديدة بمدينة العبور الجديدة خلال الفترة ...",
+        "date": "قبل ساعتين",
+        "retrieved_at": "2026-11-29T11:57:24.734774+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S11",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://almalnews.com/2142987/%D9%88%D8%B2%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D8%A5%D8%B3%D9%83%D8%A7%D9%86-%D8%AA%D8%B3%D8%AA%D8%B9%D8%B1%D8%B6-%D8%A3%D8%A8%D8%B1%D8%B2-%D8%A3%D9%86%D8%B4%D8%B7%D8%AA%D9%87%D8%A7-%D8%AE%D9%84%D8%A7%D9%84-%D8%A7%D9%84%D9%81%D8%AA%D8%B1%D8%A9/",
+        "citable_url": true,
+        "domain": "almalnews.com",
+        "source_type": "business_news",
+        "citable_type": true,
+        "title": "وزارة الإسكان تستعرض أبرز أنشطتها خلال الفترة من 17 إلى ...",
+        "snippet": "كذلك أعلنت الوزيرة بدء تسليم 842 قطعة أرض للمواطنين الذين تم توفيق أوضاعهم بمنطقتي القادسية وجمعية الطلائع \"سابقًا\" بمدينة العبور الجديدة، والذين تم تسكينهم ...",
+        "date": "23‏/10‏/2026",
+        "retrieved_at": "2026-11-29T11:57:24.734774+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S12",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://business.ahram.org.eg/News/130575.aspx",
+        "citable_url": true,
+        "domain": "business.ahram.org.eg",
+        "source_type": "news",
+        "citable_type": true,
+        "title": "من عبور القناة إلى اقتصاد التنمية | كيف تغيرت خريطة سيناء ...",
+        "snippet": "وتضم منظومة التنمية كذلك مشروعات التجمعات التنموية؛ إذ جرى تنفيذ 18 تجمعًا تنمويًا في المرحلة الأولى بتكلفة 1.9 مليار جنيه، تضم 1145 منزلًا بدويًا، إلى جانب ...",
+        "date": "01‏/10‏/2026",
+        "retrieved_at": "2026-11-29T11:57:24.734774+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S13",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://www.masrawy.com/news/realestate-news/details/2026/10/24/3067704/%D8%AD%D8%B5%D8%A7%D8%AF-%D8%A3%D8%B3%D8%A8%D9%88%D8%B9-%D8%A7%D9%84%D8%A5%D8%B3%D9%83%D8%A7%D9%86-%D8%B7%D8%B1%D8%AD-%D9%81%D8%B1%D8%B5-%D8%A7%D8%B3%D8%AA%D8%AB%D9%85%D8%A7%D8%B1%D9%8A%D8%A9-%D9%88%D8%A5%D8%B2%D8%A7%D9%84%D8%A9-%D9%85%D8%AE%D8%A7%D9%84%D9%81%D8%A7%D8%AA-%D8%A8%D9%86%D8%A7%D8%A1-%D9%88%D8%AA%D8%B7%D9%88%D9%8A%D8%B1-%D8%A7%D9%84%D9%85%D8%B1%D8%A7%D9%81%D9%82",
+        "citable_url": true,
+        "domain": "masrawy.com",
+        "source_type": "news",
+        "citable_type": true,
+        "title": "الإسكان: 129 محطة لتحلية المياه بطاقة 1.4 مليون متر مكعب يوميًا",
+        "snippet": "كما أعلنت بدء تسليم 842 قطعة أرض للمواطنين الذين جرى توفيق أوضاعهم بمنطقتي القادسية وجمعية الطلائع سابقًا بمدينة العبور الجديدة، وتم تسكينهم طبقًا للقرعة ...",
+        "date": "24‏/10‏/2026",
+        "retrieved_at": "2026-11-29T11:57:24.734774+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S14",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://www.google.com/goto?url=CAES2AIBxCJF1wTvx9hmO17_1D5G-f6GdtZNA57rd8elL_JbuAlv-SKaav-irq-6BxAb5w0Ynk0Rlr2Z4Cy-qa7okdiiAvNF5CtLnuUU9Fk_zfO2yIActwaN52W4axbWyYTrdz8j0pFEi_uRCrn9ueLqY-xbXSpRbth8wflWXivgMuxQcA8AlpC9xvw5bD-5XFUvhUf2PbO1QZRBcPXookeb0GS2AXibUhzG4g0hfVICjCty1hQLUtSvTKy4xIu8m-8ChtYjqvgunUxgY1gY6oUcUTkssS4yS8ydKaKuH9GLMs1usUD8oJVkofqOeWRFXFNk9o34C3b_L2ZMSeNsfYIIo6YE2n3wWbotVB0a-_ooZM5_0OVmuOZaajnSvtPvhqCrCkRfR-_hiYqBK5cNRYEBh2b49oth584BThdrN47MOcRzhKWWgo2ogDfoFVqgP2v1u6AibpD4Zy5UnA&gsessionid=WJxgFjXjx1hjNYnwUkkKF9sdHuqGaEbdW9VYAoquOkwLXiLjR9Bsww",
+        "citable_url": false,
+        "domain": "almalnews.com",
+        "source_type": "business_news",
+        "citable_type": true,
+        "title": "إعفاء الوحدات المملوكة للأجانب من الضريبة.. مقترح لتعزيز ...",
+        "snippet": "بدء تسليم 435 قطعة أرض للمواطنين بمدينة العبور الجديدة · وزيرة الإسكان تتابع تنفيذ خطة إنشاء مليون وحدة سكنية ضمن برنامج قومي حتى 2030. وزيرة الإسكان تتابع ...",
+        "date": "قبل يومين",
+        "retrieved_at": "2026-11-29T11:57:24.734774+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S15",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://www.google.com/goto?url=CAES0gIBxCJF11afOUebgCcqkwJ58KKgC6NcEHhtgZEn9sTw-K-Y30cntvPwGv9u7JxzHS1YvxG8Ls93mqGvKfU8uD2wvszWwB87hr3XwoSSq-FmDYzlFulIIMiWiPQXWlZnq88DncvLZ_eONkVTqXMLQjp_uI72ixI2cnqGD-HkdK2QxpN5WTPVaVLzyQg0SZikQjmpC2aj-TraD3hRNmKPEUsG0Y1j5JgkD9DiYTd-pn5gnOy7HhlVP6m1TaCftxS3WBfD0OsA9lDOAPRThYyBSKwbdyrhMwA6uV8RztSXIQEYesvgy_0z4KXHk0oK9Vj8nstHJjE21qmYB19fXUzSfJVKp2Rhavqy7FFb9yv_HGx9ziDnlwi7jvPKMWAlmHDxwCyqFULI9HDDIcG5Bw8ZyxyVIn9a9yRYFEjxuGjjzehTIA6DPwaJe5HHpVQvf5r5WSxeOQ&gsessionid=WJxgFjXjx1hjNYnwUkkKF9sdHuqGaEbdW9VYAoquOkwLXiLjR9Bsww",
+        "citable_url": false,
+        "domain": "almalnews.com",
+        "source_type": "business_news",
+        "citable_type": true,
+        "title": "وكيل لجنة الطاقة: المنظومة العقارية تحتاج إعادة نظر شاملة ...",
+        "snippet": "D Developments تبدأ نشاطها في السوق المصرية بمحفظة تضم 4 مشروعات في العبور واستثمارات مبدئية 15 مليار جنيه · شركة «تطوير مصر» شراكة استراتيجية مع شركة «نيشنز ...",
+        "date": "02‏/02‏/2026",
+        "retrieved_at": "2026-11-29T11:57:24.734774+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S16",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://www.google.com/goto?url=CAES0gIBxCJF118rkLo0UaF4NnjdOYvZZY9FOE0wWR59ZEW-EUuuQfi-wciTWPGbqfZcq2hfYxzNOeGQEt9sUpqZjmBC8xvTc_ONTM2W2E6AbUuoe4VQC4yLIXOeeH02eqbHvUAnVaKKdse1GLjoufw4HC5hvIAKPqH-WELlX1LhFYcGJqLQq1larW1WOJGE8O_ED1UHNzqrv2mDNwe3hmPMC05j-ZAvZ-52OAMLBgIoPw9h4Pga7EwGw7nVvqhXtPZh-1G0-thB82t00PBD7re3N9qSkGEMs6IwAqrbuetZ0tbdCh2FheX3griruvt3g6KJAMLaaElHKlJWOzPQAJ9a9NgObpOikE34iZV70zG40Z518FmSg8T2IYHkQrCnSSWxQ7wzUMJK0ArYbyvj2HaaglIw2xFBmyQRZSxwLLbrZhQ9gOlh3rk690bbm7Xx74ad8Qu1qA&gsessionid=WJxgFjXjx1hjNYnwUkkKF9sdHuqGaEbdW9VYAoquOkwLXiLjR9Bsww",
+        "citable_url": false,
+        "domain": "almalnews.com",
+        "source_type": "business_news",
+        "citable_type": true,
+        "title": "«مينا للاستثمار السياحي» تترقب بدء إنشاء مشروع أكتوبر ...",
+        "snippet": "وأكدت المصادر زيادة مساحة أرض المشروع من 55 فدانًا إلى 110 أفدنة، وهو ما يعزز الفرص الاستثمارية المتاحة، ويزيد من العوائد المتوقعة. وكشفت القوائم المالية لشركة ...",
+        "date": "01‏/04‏/2026",
+        "retrieved_at": "2026-11-29T11:57:24.734774+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S17",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://www.google.com/goto?url=CAES0gIBxCJF11Nt694zazQ81Ojgk3Ic6x6e_PUkMGnzHES68AD2embOpV8piCLX_OipVFz5L6C8fe9M26szVbeKHCwCL40awCfgxwLBbWwdE352dpBUbgduubnUcyLfaA8z9nJYuBZoEaK4XAezIg0TlmXX40Gn6lcdZJNgg290s8oipMO8eT22bEcFjMzELpIFIkhvmXGOn74Jb7qotiY3Q95nTmqKqaKhiNh9jvX6pTDx9NBJwRL7C_vAgAIzEfA1EPdTccHldb4F0cp6bhwqABjThOxCww4lti8CngskH58m_eyU5pfz5Y-pOx9H4PrHsxT6lQBJBebiPOVXRcPu_iu08OGVK8g8mdgU-B0kI857Vd4gN3r_3wlWueHSZ0nAMSLJae2fUABlQ_HC20KHcBF41xRwYqG1z5GyNdJh3mISi4VlcK5BSUOyIY9NsPH9_EsAAw&gsessionid=WJxgFjXjx1hjNYnwUkkKF9sdHuqGaEbdW9VYAoquOkwLXiLjR9Bsww",
+        "citable_url": false,
+        "domain": "almalnews.com",
+        "source_type": "business_news",
+        "citable_type": true,
+        "title": "راندة المنشاوي: قمة مستقبل الضيافة تستهدف تعزيز ...",
+        "snippet": "بدء تسليم 435 قطعة أرض للمواطنين بمدينة العبور الجديدة · وزيرة الإسكان تتابع تنفيذ خطة إنشاء مليون وحدة سكنية ضمن برنامج قومي حتى 2030. وزيرة الإسكان تتابع ...",
+        "date": "19‏/10‏/2026",
+        "retrieved_at": "2026-11-29T11:57:24.734774+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S18",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://www.google.com/goto?url=CAES3gIBxCJF1_o-mTmgwDJxms_nY1f_mbk3LOUyuoU2AtAJ5-BdGJuehAPbDTBKaBbgO5Gbu51nIR-9KTRAIh9EJrQNIrPLDoJ1vdNtdaCGR_wabX9RshR47GLyPfa_BJQUoYMwiY3e3Ue4QglUSlcqoZTSInSAr74cxxOLEbE4SwiS1kcNnr3iKHc7vMCUzyENQ9NHIaHGpjB_FxigkerQDEzCMOL3IBuWfcJhK1ivto3_-sPcbEjTgNucbGYYfm9BmmwblV4XkZ-ePfNHWzBDIomXjtg0Wje9vhMxfeudVN8dmymjPIh6sztxyJHrmtSOta5d1Mn_DE29EUqhwA4giHjR2weqlXLKCRBM62x5B3ooKEjz5k9uJ3QBUrmigA805dbjwUOfFrcnz2miozjy0_B0UwC_C1LC3maf-vbZ1nxq9WbevmSA8KlxTByXb7MgFO18mUEiOMDw36skNc0hcw&gsessionid=WJxgFjXjx1hjNYnwUkkKF9sdHuqGaEbdW9VYAoquOkwLXiLjR9Bsww",
+        "citable_url": false,
+        "domain": "almalnews.com",
+        "source_type": "business_news",
+        "citable_type": true,
+        "title": "إسكان النواب تناقش اتفاقيات تمويلية مع الاستثمار الأوروبي ...",
+        "snippet": "شراكة بين ريل مارك وڤيزيتا لتقديم مشروع طبي في West Mark غرب القاهرة · الإسكان · تخصيص 15 محلا تجاريا وصيدلية بمزاد علني بمدينة 6 أكتوبر والعبور الجديدة · جهاز ...",
+        "date": "29‏/10‏/2026",
+        "retrieved_at": "2026-11-29T11:57:24.734774+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S19",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://www.google.com/goto?url=CAESZwHEIkXX8CwPfn9bTmXF9EUT1C7am6EfCMam-zj6Z6CUbDSCYKV4ltXrEAnwxsPssptQkOxGGg4z8T--JSYFBEeOuWU-viuR8SiDGw5sLXJgMfG8uUtDvtgsAVv_aQ0dTWwVHpQShpc&gsessionid=WJxgFjXjx1hjNYnwUkkKF9sdHuqGaEbdW9VYAoquOkwLXiLjR9Bsww",
+        "citable_url": false,
+        "domain": "gate.ahram.org.eg",
+        "source_type": "news",
+        "citable_type": true,
+        "title": "العبور الجديدة تطلق فرصا استثمارية جديدة على طريق (القاهرة",
+        "snippet": "أعلن جهاز تنمية مدينة العبور الجديدة، برئاسة المهندس محمود مراد، عن طرح حزمة جديدة ومتنوعة من الفرص الاستثمارية الواعدة عبر البوابة الإلكترونية لخدمات ...",
+        "date": "05‏/02‏/2026",
+        "retrieved_at": "2026-11-29T11:57:24.734774+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S20",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://www.propertyfinder.eg/en/new-projects/ava-mina-group/oro-obour-city",
+        "citable_url": true,
+        "domain": "propertyfinder.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "ORO Obour City Project by Ava Mina Group",
+        "snippet": "Construction Started October 30, 2024 Expected Completion December 30, 2026. The project includes independent villas, twin houses, and townhouses,",
+        "date": "Aug 1, 2025",
+        "retrieved_at": "2026-11-29T11:57:24.558676+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S21",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://dailynewsegypt.com/2026/08/08/egypt-offers-99-investment-opportunities-to-local-firms-receives-204-foreign-applications/",
+        "citable_url": true,
+        "domain": "dailynewsegypt.com",
+        "source_type": "news",
+        "citable_type": true,
+        "title": "Egypt offers 99 investment opportunities to local firms ...",
+        "snippet": "NUCA is offering nearly 99 investment opportunities to Egyptian companies. The sites are distributed across several new cities, including. Obour, New Obour, ...",
+        "date": "Aug 8, 2026",
+        "retrieved_at": "2026-11-29T11:57:24.558676+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S22",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://dailynewsegypt.com/2026/04/24/new-cairo-city-everything-about-units-wise-investment/",
+        "citable_url": true,
+        "domain": "dailynewsegypt.com",
+        "source_type": "news",
+        "citable_type": true,
+        "title": "New Cairo City: Everything about Units & Wise Investment",
+        "snippet": "Group aims to deliver 1,700 units in 2024 City Edge launches Phase 2 of Mazarine Islands. November 19, 2024 Real Estate Obour City Authority invests EGP 1.2bn ...",
+        "date": "Apr 24, 2026",
+        "retrieved_at": "2026-11-29T11:57:24.558676+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S23",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://dailynewsegypt.com/2026/09/12/hisham-talaat-moustafa-egypts-real-estate-market-returning-to-normal-after-exceptional-2023-2024/",
+        "citable_url": true,
+        "domain": "dailynewsegypt.com",
+        "source_type": "news",
+        "citable_type": true,
+        "title": "Hisham Talaat Moustafa: Egypt's real estate market ...",
+        "snippet": "Mazaya Developments launches 25-feddan Town Ten in New Obour · El Asreya Developments rebranded as Atric Developments · Maqam Misr launches EAST TOWER 5 project ...",
+        "date": "Sep 12, 2026",
+        "retrieved_at": "2026-11-29T11:57:24.558676+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S24",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://dailynewsegypt.com/2026/09/22/cairo-water-week-to-feature-11-special-envoys-114-sessions-from-oct-25/",
+        "citable_url": true,
+        "domain": "dailynewsegypt.com",
+        "source_type": "news",
+        "citable_type": true,
+        "title": "Cairo Water Week to feature 11 special envoys, 114 ...",
+        "snippet": "Brevan Developments launches Lake House project in Obour City with EGP 1.5bn investment · Business · Brevan Developments launches Lake House project in Obour ...",
+        "date": "Sep 22, 2026",
+        "retrieved_at": "2026-11-29T11:57:24.558676+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S25",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://www.google.com/goto?url=CAESvQEBxCJF14IFfuteqjARBoSscXsY-YgyJ0TvaNEKX46vSzkmRPyxiYi8kO_3FuX8tk1gSs8QxiGlRz-guqTJMnL0_54z4gmD-Yp1oDazRhHnEn8xEJltPCRHr-cIz2chpQltRpYBekY1IhN8ltwWqchRYHdqWO65q60mpLijEuDjFd9oeRZmv47BYrOGZFocHn6BmoXygogdcdiAway66G5NovLcKNxCeM68o_hoOHSDo6Yehtguxw1DWtJC5qI&gsessionid=OLQ-Fio65b1Jgd5QteyMVu0oZpDEQZhvu9WsLnE8bVzafWD_SDrRMg",
+        "citable_url": false,
+        "domain": "enterpriseam.com",
+        "source_type": "business_news",
+        "citable_type": true,
+        "title": "Turkey's Polaris Parks to develop an EGP 2.5 bn industrial ...",
+        "snippet": "Polaris Parks is set … set up five industrial complexes in Obour, New Cairo, and Sadat City, New October City back in September 2024.",
+        "date": "Jul 15, 2025",
+        "retrieved_at": "2026-11-29T11:57:24.558676+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S26",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://www.google.com/goto?url=CAESngEBxCJF10QdDw75nnW_qE5WGKEzfAM6eK7Ym-Bq0qBcgZdMOLfLsbdpg6JL76NwqtcYQY054GdW2U4P0EtMt8bhFRyFSDMKBNcRdMTyaPXmwrsL5q7YgzZkDJKl8058zAUJ1BcOeBOoZUeRs_B3nleOFUEhbP38IRlXVvlF5NNfq9uUtQ1GFvMH_ea_C1FwR3U9tFOaBrPpe89zTSa3lQ&gsessionid=OLQ-Fio65b1Jgd5QteyMVu0oZpDEQZhvu9WsLnE8bVzafWD_SDrRMg",
+        "citable_url": false,
+        "domain": "dailynewsegypt.com",
+        "source_type": "news",
+        "citable_type": true,
+        "title": "Egypt's residential property prices soar up to 30% in H1 ...",
+        "snippet": "Emerging areas such as El Obour City have also witnessed notable increases, with prices rising from around EGP 7,000 per square metre in 2023 to roughly EGP 35 ...",
+        "date": "Jul 20, 2025",
+        "retrieved_at": "2026-11-29T11:57:24.558676+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S27",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://www.google.com/goto?url=CAESqQEBxCJF14pMujzfsPw88TwJ2wSW-anV91f2zynQgoywOfYp_DsUhkIA4Jq8t2S_DFUyooZlgTv_dCWlvb1r4XKNvTL3OS2xYjMX3NgS2SOGXg5Z5CaAQTlbIVVZIrPdeGq5rMtsV7gQgJF1vABABIaODfZYnbznczCtKSS9vgir7WjHefYa3fshlHM1HaR14rrL_xrgu2jKymBfHNNvgpaYixsttlK-iLv0&gsessionid=OLQ-Fio65b1Jgd5QteyMVu0oZpDEQZhvu9WsLnE8bVzafWD_SDrRMg",
+        "citable_url": false,
+        "domain": "enterpriseam.com",
+        "source_type": "business_news",
+        "citable_type": true,
+        "title": "AD Ports take over management of Angola's Luanda ...",
+        "snippet": "The initiative comes to accommodate population growth, bolster mega development projects in the city, and future-proof Riyadh's road network. ... Obour City ...",
+        "date": "Feb 3, 2025",
+        "retrieved_at": "2026-11-29T11:57:24.558676+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S28",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://www.google.com/goto?url=CAEStgEBxCJF1zroQ-x1c3bh9oW7LVEu9-58W6rAB2KIQxNAoKFaWgTwONi1BUMw5ZGQytx5-oLvHpJQWFnG9mtak7WkRstWPuG2g-DQHEdxVqkYm_W4bkKIb4d7NFnjvoJ1enP3PPfKRc-NhrjNOD90GyLWSOnVvwi4eluH5fF_V42lu9ggsU2P6_oUo0PZv3vwqG0JZ_16gw1T7FHEotji8isyGCXQZpaCKhlU5NB5m0FFnU579HB8TA&gsessionid=OLQ-Fio65b1Jgd5QteyMVu0oZpDEQZhvu9WsLnE8bVzafWD_SDrRMg",
+        "citable_url": false,
+        "domain": "dailynewsegypt.com",
+        "source_type": "news",
+        "citable_type": true,
+        "title": "CBE extends inflation target horizon to Q4 2026 at 7% (± 2 ...",
+        "snippet": "Domestically, preliminary data for Q3 and Q4 of 2024 indicate continued economic recovery, with real GDP growth accelerating compared to Q2 of 2024. However ...",
+        "date": "Dec 28, 2024",
+        "retrieved_at": "2026-11-29T11:57:24.558676+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S29",
+        "groups": [
+          "area_projects"
+        ],
+        "url": "https://www.google.com/goto?url=CAESrAEBxCJF1xfLX3a4XKm0W4ryQn1WteNTJ3mvaScLnH26q_ewZy5fcLgn47DXfOr0IfK1zMzcbHDP_d6LLfC5VydeeX8A70Zq2xaHJY9bPiS6BDKojstrSMBEmez12t68yf6rXQJV0FKi2IMO7ZhtIMZK-pvpFCDowcY1Ruu9ICYOkoWOiPXeJqVpBhGRadFDyBuMr_ZWEUu-0Ruc7JRRZ_gtp13przYBw8qPzz9w&gsessionid=OLQ-Fio65b1Jgd5QteyMVu0oZpDEQZhvu9WsLnE8bVzafWD_SDrRMg",
+        "citable_url": false,
+        "domain": "dailynewsegypt.com",
+        "source_type": "news",
+        "citable_type": true,
+        "title": "Kuwait Finance House expands into Egypt with Ahli United ...",
+        "snippet": "Kuwait Finance House (KFH) has officially launched its operations in Egypt following the successful acquisition of Ahli United Bank Bahrain in 2022.",
+        "date": "Feb 1, 2025",
+        "retrieved_at": "2026-11-29T11:57:24.558676+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S30",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.bayut.eg/en/cairo/commercial-for-rent-in-obour-city/",
+        "citable_url": true,
+        "domain": "bayut.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "88 Commercial Properties for Rent in Obour City, Cairo",
+        "snippet": "Find commercial properties for rent in Obour City, Cairo. Explore offices, retail spaces, & warehouses. Compare prices & contact agents on Bayut Egypt.",
+        "date": null,
+        "retrieved_at": "2026-11-29T11:58:01.123611+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S31",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.propertyfinder.eg/en/commercial-rent/qalyubia/properties-for-rent-obour-city.html",
+        "citable_url": true,
+        "domain": "propertyfinder.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "Commercial Properties for rent in Obour City",
+        "snippet": "Search Commercial Properties for rent in Obour City with maps. Choose from our 36 Commercial Properties✓ … 3,300 EGP/month. The Lowest Price Per Meter a ...",
+        "date": null,
+        "retrieved_at": "2026-11-29T11:58:01.123611+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S32",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.dubizzle.com.eg/en/properties/commercial-for-rent/obour-city/",
+        "citable_url": true,
+        "domain": "dubizzle.com.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "Commercial Properties for Rent in Obour City | dubizzle Egypt (OLX)",
+        "snippet": "EGP 280,000 · 1,200 m². Ready to move Factory 1200 meter for Rent Ready for Food Industry in Obour City ; EGP 120,000 · 1,000 m². Food warehouse for rent in Al ...",
+        "date": null,
+        "retrieved_at": "2026-11-29T11:58:01.123611+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S33",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://aqarmap.com.eg/en/for-rent/commercial/cairo/al-oubour/",
+        "citable_url": true,
+        "domain": "aqarmap.com.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "Commercial For rent in El Obour",
+        "snippet": "Best Commercial For rent El Obour, compare with prices and photos between 38 Commercial of different areas. Search El Obour using the map and contact the ...",
+        "date": null,
+        "retrieved_at": "2026-11-29T11:58:01.123611+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S34",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.bayut.eg/en/cairo/commercial-for-sale-in-obour-city/",
+        "citable_url": true,
+        "domain": "bayut.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "94 Commercial Properties for Sale in Obour City, Cairo | Bayut Egypt",
+        "snippet": "Commercial Properties for sale in Obour City, Cairo ; 4,776,000. Down payment: EGP 2,388,000. 24 Sq. M. ; 1,840,000. Down payment: EGP 184,000. 23 Sq. M.",
+        "date": null,
+        "retrieved_at": "2026-11-29T11:58:01.123611+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S35",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.dubizzle.com.eg/en/properties/commercial-for-sale/obour-city/",
+        "citable_url": true,
+        "domain": "dubizzle.com.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "Commercial Properties for Sale in Obour City | dubizzle Egypt (OLX)",
+        "snippet": "Browse 188 commercial properties for sale in Obour City … attractive price and monthly. Market Price, on Main Obour Road, City Commercial for Rent in Obour City",
+        "date": null,
+        "retrieved_at": "2026-11-29T11:58:01.123611+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S36",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.propertyfinder.eg/en/commercial-buy/qalyubia/properties-for-sale-obour-city.html",
+        "citable_url": true,
+        "domain": "propertyfinder.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "Commercial Properties for sale in Obour City",
+        "snippet": "Search Commercial Properties for sale in Obour City. Choose from our 76 Commercial Properties✓. Launch price: 18,800,000 EGP. Launch price: 1,650,000 EGP. ...",
+        "date": null,
+        "retrieved_at": "2026-11-29T11:58:01.123611+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S37",
+        "groups": [
+          "market_division",
+          "prices"
+        ],
+        "url": "https://realestate-capsule.com/en/city/obour-city/",
+        "citable_url": true,
+        "domain": "realestate-capsule.com",
+        "source_type": "developer_broker",
+        "citable_type": false,
+        "title": "Obour City - Real Estate Capsule",
+        "snippet": "Apartments in the new compounds start from EGP 1,380,000 with down payments from 5% and installments of up to 8 years, while prices climb through commercial, ...",
+        "date": null,
+        "retrieved_at": "2026-11-29T11:58:01.123611+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S38",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://ebdaa-developments.com/en/roi-in-residential-vs-commercial-units-in-obour-city-which-yields-higher-profits-in-2026/",
+        "citable_url": true,
+        "domain": "ebdaa-developments.com",
+        "source_type": "developer_broker",
+        "citable_type": false,
+        "title": "Residential vs Commercial ROI in Obour City 2026",
+        "snippet": "Annual Rental Yield:8% to 11% of total property value. Capital Appreciation: Property values grow at an average rate of 25% to 35% annually.",
+        "date": "Aug 15, 2026",
+        "retrieved_at": "2026-11-29T11:58:01.123611+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S39",
+        "groups": [
+          "market_division",
+          "prices"
+        ],
+        "url": "https://aqarmap.com.eg/ar/advice/building-problems-egypt/",
+        "citable_url": true,
+        "domain": "aqarmap.com.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "دليلك الشامل لقانون التصالح في مخالفات البناء 2024",
+        "snippet": "... ومحلات تجارية وشركات إدارية مختلفة تخلص فرص عمل عديدة للشباب. اختر شقة بسعر تنافسي في مدينة العبور! اختر من بين آلاف العقارات المتنوعة على عقارماب · المدن ...",
+        "date": "15‏/02‏/2025",
+        "retrieved_at": "2026-11-29T11:56:49.020133+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S40",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://aqarmap.com.eg/ar/advice/category/real-estate-advice/legal/",
+        "citable_url": true,
+        "domain": "aqarmap.com.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "قوانين العقارات | مدونة عقارماب",
+        "snippet": "عقود الإيجار! عدم دفع الإيجار في القانون الجديد واجد من قضايا الإيجارات وخاصة مع الارتفاع الملحوظ لأسعار الإيجار خلال عامي 2023 و2024 تمثل مشكلة عدم دفع الإيجار ...",
+        "date": "23‏/03‏/2026",
+        "retrieved_at": "2026-11-29T11:56:49.020133+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S41",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://aqarmap.com.eg/ar/advice/monorail-effect-realestate-pricing/",
+        "citable_url": true,
+        "domain": "aqarmap.com.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "القاهرة الجديدة: تأثير المونوريل على أسعار العقارات",
+        "snippet": "المحطات التي يتم إنشاؤها في المناطق الحيوية تلعب دورًا في تحويل هذه الأماكن إلى مراكز جذب تجارية وسكنية، مما يرفع من قيمة شقق للبيع في القاهرة الجديدة السوقية.",
+        "date": "28‏/12‏/2024",
+        "retrieved_at": "2026-11-29T11:56:49.020133+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S42",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.dubizzle.com.eg/properties/apartments-duplex-for-sale/",
+        "citable_url": true,
+        "domain": "dubizzle.com.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "شقق للبيع في مصر",
+        "snippet": "وحده سكنية للبيع بادر الحجز الآن ; 4,290,000 ج.م. الدفعة المقدمة 2,145,000 ج.م · 180 م٢ ; 4,100,000 ج.م. الدفعة المقدمة 410,000 ج.م · 105 م٢ ; 4,400,000 ج.م · 105 م٢.",
+        "date": "قبل يوم واحد",
+        "retrieved_at": "2026-11-29T11:56:49.020133+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S43",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://aqarmap.com.eg/ar/advice/shorouk-real-estate-market-2025/",
+        "citable_url": true,
+        "domain": "aqarmap.com.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "السوق العقاري في مدينة الشروق 2025",
+        "snippet": "في هذا المقال نلقي نظرة على المشهد العقاري والسوق العقاري في مدينة الشروق والتي انتعشت بشدة منذ البدء في بناء العاصمة الجديدة وكذلك مع توافد الأشقاء العرب ...",
+        "date": "10‏/03‏/2025",
+        "retrieved_at": "2026-11-29T11:56:49.020133+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S44",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://aqarmap.com.eg/ar/for-sale/apartment/cairo/heliopolis/",
+        "citable_url": true,
+        "domain": "aqarmap.com.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "شقق للبيع في مصر الجديدة",
+        "snippet": "أفضل شقق للبيع مصر الجديدة، قارن بالصور والأسعار بين 605 اعلان بمساحات مختلفة شقق للبيع، شقق تمليك، شقق بالتقسيط في كمبوند مصر الجديدة، ابحث بالخريطة في كل ...",
+        "date": "18‏/12‏/2024",
+        "retrieved_at": "2026-11-29T11:56:49.020133+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S45",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://aqarmap.com.eg/ar/advice/changing-unit-purpose-to-commercial/",
+        "citable_url": true,
+        "domain": "aqarmap.com.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "تفاصيل تحويل شقة سكنية إلى وحدة تجارية",
+        "snippet": "رسوم تحويل الشقة السكنية إلى تجارية. يتطلب تحويل أي شقة سكنية إلى نشاط تجاري تقديم طلب رسمي للجهات الإدارية المختصة، والتي تقوم بدورها بمعاينة موقع العقار ...",
+        "date": "02‏/12‏/2025",
+        "retrieved_at": "2026-11-29T11:56:49.020133+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S46",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://aqarmap.com.eg/ar/advice/realestate-gold-banking-the-stock-market-investment/",
+        "citable_url": true,
+        "domain": "aqarmap.com.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "افضل استثمار للمال: العقار، أم الذهب، أم البنوك، أم سوق الأسهم؟",
+        "snippet": "تعرف على متوسط أسعار العقارات في القاهرة الكبرى! قوة العقار أمام التضخم ... كيفية إيجار محلات تحت الكوبري وأسعارها في المحافظات المصرية المحل الناجح هو ...",
+        "date": "14‏/04‏/2025",
+        "retrieved_at": "2026-11-29T11:56:49.020133+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S47",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://aqarmap.com.eg/ar/advice/maskan-6-housing/",
+        "citable_url": true,
+        "domain": "aqarmap.com.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "أراضي الإسكان | طرح مسكن 6 في سبتمبر 2025",
+        "snippet": "تفاصيل الحجز والوحدات لمشروع روضة العبور 2024 · تفاصيل طرح وزارة الإسكان لنوفمبر 2024.. أكثر من70 ألف شقة بالتقسيط · تخصيص 5% من شقق إعلان الإسكان الاجتماعي ...",
+        "date": "20‏/01‏/2026",
+        "retrieved_at": "2026-11-29T11:56:49.020133+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S48",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://aqarmap.com.eg/ar/advice/electric-train-monorail/",
+        "citable_url": true,
+        "domain": "aqarmap.com.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "محطات المونوريل … أسرع وسائل النقل بالعاصمة الإدارية",
+        "snippet": "في أكتوبر 2024 أعلن وزير النقل عن بدء تجارب تشغيل محطات المونوريل وافتتاحه للجماهير أي يكون افتتاح خط المونوريل في نوفمبر 2025، كانت وزارة المواصلات قد اجرت ...",
+        "date": "20‏/06‏/2026",
+        "retrieved_at": "2026-11-29T11:56:49.020133+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S49",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.nawy.com/blog/117339-23-commercial-real-estate-terms-and-definitions-explained",
+        "citable_url": true,
+        "domain": "nawy.com",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "23 Commercial Real Estate Terms and Definitions Explained",
+        "snippet": "The rental rate is the cost that the tenant of a commercial property pays to the property owner. It is typically based on many factors,",
+        "date": "May 19, 2025",
+        "retrieved_at": "2026-11-29T11:58:04.137757+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S50",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.nawy.com/blog/133997-egypt-real-estate-market-2026",
+        "citable_url": true,
+        "domain": "nawy.com",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "Egypt Real Estate Market 2026: Sales, Top Developers, & ...",
+        "snippet": "Total Sales: 1.065 trillion EGP, achieving a 2% increase. Number of Units Sold: 52,000 properties, with a 4% increase compared to the same period in 2025.",
+        "date": "Nov 15, 2026",
+        "retrieved_at": "2026-11-29T11:58:04.137757+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S51",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.bayut.eg/mybayut/en/gold-real-estate-or-dollars-the-best-ways-to-invest-in-egypt-this-year/",
+        "citable_url": true,
+        "domain": "bayut.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "Gold, Real Estate, or Dollars: The Best Ways to Invest in ...",
+        "snippet": "This guide is divided into three parts, starting with the economic context and gold, followed by property, then dollars, and a practical comparison.",
+        "date": "Nov 17, 2026",
+        "retrieved_at": "2026-11-29T11:58:04.137757+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S52",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.nawy.com/blog/21489-cityscape-egypt-offers-deals-you-shouldnt-miss",
+        "citable_url": true,
+        "domain": "nawy.com",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "Cityscape Egypt 2025: Deals & Offers You Shouldn't Miss",
+        "snippet": "Fully finished apartments within a price range of 4,317,000 EGP – 6,896,000 EGP; Fully finished townhouses for 21,206,000 EGP. With a 5% down payment and 10 ...",
+        "date": "Sep 23, 2025",
+        "retrieved_at": "2026-11-29T11:58:04.137757+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S53",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.nawy.com/blog/99712-top-real-estate-developers-sales-achievers",
+        "citable_url": true,
+        "domain": "nawy.com",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "Top 10 Real Estate Developers in Egypt (2026)",
+        "snippet": "Check out the top 10 real estate developers in Egypt (Q1 - Q3 2026 highest sales achievers) and learn about their groundbreaking projects.",
+        "date": "Nov 15, 2026",
+        "retrieved_at": "2026-11-29T11:58:04.137757+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S54",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.google.com/goto?url=CAEShgEBxCJF10UnccxupZyKtMGFoOF9AT3KjWCMq2YDseidp5LZmd8d_VwaVZLt4Ot9YpXLekL8Xjs8aH2pPEI3O3kmV1qxa29M_QJlgQDx1qPnQM7cQ2PAY_9ry2XchUbhhVz5ChqBYrQ-9QKbmiNNJDgEAZ9nPSujzwDtVh_7v4illHd77aPHeQ&gsessionid=Sv2JhQXoC9lzElae3S_HT3T5OneFI4E4Hw8CT1JhJR2FBeoWTtXfJQ",
+        "citable_url": false,
+        "domain": "nawy.com",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "Nawy raises a $52M Series A to take on MENA",
+        "snippet": "Nawy, the largest proptech in Africa, raises a $52M Series A in a round led by Partech to take on MENA and reshape the industry.",
+        "date": "May 15, 2025",
+        "retrieved_at": "2026-11-29T11:58:04.137757+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S55",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.google.com/goto?url=CAESgAEBxCJF12MT4dlRq_DX-CTG-kuPKEHAEdpfTACbVQzz0evix5LdsqcWFWtu0m-8-XhzydtB6N6AaLml4hocXY1txtAa5vnXdTLnP_sa1O4rv6H9TPEmM_2DuHOOAdcml31e1PXhWXzDt8z34A-q7Yf25SyH911XE8feYVwoNNolAA&gsessionid=Sv2JhQXoC9lzElae3S_HT3T5OneFI4E4Hw8CT1JhJR2FBeoWTtXfJQ",
+        "citable_url": false,
+        "domain": "nawy.com",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "New Projects in Egypt in 2026: Full Guide",
+        "snippet": "Check out our full guide to the new real estate projects in Egypt in 2026, from New Cairo to Sheikh Zayed, 6 October, Red Sea, & North Coast.",
+        "date": "Nov 12, 2026",
+        "retrieved_at": "2026-11-29T11:58:04.137757+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S56",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.google.com/goto?url=CAESiAEBxCJF1ydAoUsCJBWIE9q-nQo2yKuX_b3u_0lTkJNlRbvrMiH2doG4vBchgXBN-uchOSmbSfZYnKw9Yh5A_AfiuKlertMfGbvzMOxr7GqTbJD1ZUVoFtZNQQ-zNufBTU7TsFbv16qWTl9Y9bgrBtsUbfWj6zcJ7lH7grRjPodnAB8xrQ1akqzN&gsessionid=Sv2JhQXoC9lzElae3S_HT3T5OneFI4E4Hw8CT1JhJR2FBeoWTtXfJQ",
+        "citable_url": false,
+        "domain": "nawy.com",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "Get To Know Who is Amr Soliman Mountain View!",
+        "snippet": "Amr Soliman, Founder & Executive Chairman of Mountain View, is one of the prominent real estate figures. This article lists his achievements.",
+        "date": "Aug 30, 2026",
+        "retrieved_at": "2026-11-29T11:58:04.137757+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S57",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.google.com/goto?url=CAESjAEBxCJF19gc_SFdX0QwISJSDLqwavfxZQDslurjgs9aENEo62mIn-P7I2YgiVdUEasiTAii_qWgWrd0sFYWxTTSJR4t_ejL_Oin59fz2CfVpjCAKNBSAQdmIe-FaGaX-KYNI05oGNnQU6tvXKxMLtzi8Gh-yd09ycdn5MsNaiVwRYLsWyGytll9cdBpeg&gsessionid=Sv2JhQXoC9lzElae3S_HT3T5OneFI4E4Hw8CT1JhJR2FBeoWTtXfJQ",
+        "citable_url": false,
+        "domain": "nawy.com",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "Duplex Homes in Cairo, North Coast, & Ain Sokhna",
+        "snippet": "You can also find your unit in La Mirada Mostakbal City with prices starting at 12.2M EGP. ... Golf City EL Obour, Golf Vistas Uptown Cairo, Golf Views, June, J ...",
+        "date": "Oct 28, 2025",
+        "retrieved_at": "2026-11-29T11:58:04.137757+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S58",
+        "groups": [
+          "prices"
+        ],
+        "url": "https://www.google.com/goto?url=CAESkQEBxCJF14WItanPQ9hpY_7XDrowgL2b53P-6DB0VldUS4OCbI8wunI6xf5AAqTa1zMqzMTLxTbliHCqJ7ngjZY-zZGEkZTkh9OX2egbf-ifJc3Y77wytjEihzq4817uCE0i3GxxJGo1b1KplnZ3xURi9o8CUhgvjhPbuoZLSBw6W6uXMdcNv7jSpo3g_dKMVm3C&gsessionid=Sv2JhQXoC9lzElae3S_HT3T5OneFI4E4Hw8CT1JhJR2FBeoWTtXfJQ",
+        "citable_url": false,
+        "domain": "nawy.com",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "Nawy x Modon : Building An Innovative Digital Sales Kit",
+        "snippet": "2025 witnessed one of the top-tier partnerships between two of the real estate market giants, Nawy and Modon Properties.",
+        "date": "Aug 27, 2025",
+        "retrieved_at": "2026-11-29T11:58:04.137757+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S59",
+        "groups": [
+          "market_division"
+        ],
+        "url": "https://getoccupi.com/cities/el-obour-city",
+        "citable_url": true,
+        "domain": "getoccupi.com",
+        "source_type": "unlisted",
+        "citable_type": false,
+        "title": "Retail Destinations in El Obour City — 1 Properties & Stores | Occupi",
+        "snippet": "Population size 200 K People Age distribution 31.2% under 15 39.9% 15-39 23% 40-64 5.9% over 65 % Household size 3.5. Retail sales per capita 5,000",
+        "date": null,
+        "retrieved_at": "2026-11-29T11:58:12.316238+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S60",
+        "groups": [
+          "market_division"
+        ],
+        "url": "https://ouda-developments.com/en/obour-city-egypt-guide/",
+        "citable_url": true,
+        "domain": "ouda-developments.com",
+        "source_type": "developer_broker",
+        "citable_type": false,
+        "title": "Obour City, Egypt (El Obour): Location, Map & Guide 2026",
+        "snippet": "Size and people: 16,000 feddans of urban mass plus 16,400 feddans of expansion; 91,806 housing units; ~550,000 residents per the city authority (the 2023 census ...",
+        "date": null,
+        "retrieved_at": "2026-11-29T11:58:12.316238+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S61",
+        "groups": [
+          "market_division"
+        ],
+        "url": "https://getoccupi.com/cities/obour-city",
+        "citable_url": true,
+        "domain": "getoccupi.com",
+        "source_type": "unlisted",
+        "citable_type": false,
+        "title": "Retail Destinations in Obour City — 3 Properties & Stores | Occupi",
+        "snippet": "Obour City Insightsas of Nov 2026. Market Demographics3 metrics. Population size. 150 K People. Age distribution. 31.2% under 15; 39.9% 15-39; 23% 40-64; 5.9 ...",
+        "date": null,
+        "retrieved_at": "2026-11-29T11:58:12.316238+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S62",
+        "groups": [
+          "market_division"
+        ],
+        "url": "https://www.propertyfinder.eg/en/area-insights/qalyubia/obour-city",
+        "citable_url": true,
+        "domain": "propertyfinder.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "Obour City, Qalyubia Area Guide | Property Finder",
+        "snippet": "Obour City range from EGP 1.1M to EGP 300M, with a median of EGP 3.54M. A total of 776 listings are available.",
+        "date": null,
+        "retrieved_at": "2026-11-29T11:58:12.316238+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S63",
+        "groups": [
+          "market_division"
+        ],
+        "url": "https://ebdaa-developments.com/en/why-obour-city-has-become-a-high-demand-investment-destination-in-2026-reasons-in-numbers-and-analysis/",
+        "citable_url": true,
+        "domain": "ebdaa-developments.com",
+        "source_type": "developer_broker",
+        "citable_type": false,
+        "title": "Why Obour City Is a Top Investment Destination in 2026",
+        "snippet": "The demand for Obour is neither a coincidence nor merely the result of standard urban expansion; it is backed by real numbers and economic ...",
+        "date": "Aug 11, 2026",
+        "retrieved_at": "2026-11-29T11:58:12.316238+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S64",
+        "groups": [
+          "market_division"
+        ],
+        "url": "https://estate-view.com/en/areas/obour-city",
+        "citable_url": true,
+        "domain": "estate-view.com",
+        "source_type": "unlisted",
+        "citable_type": false,
+        "title": "Properties in Obour City | Prices & Compounds | Estate View",
+        "snippet": "Obour City is an established second-generation urban community northeast of Cairo in Qalyubia Governorate. It combines residential districts, villa ...",
+        "date": null,
+        "retrieved_at": "2026-11-29T11:58:12.316238+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S65",
+        "groups": [
+          "market_division"
+        ],
+        "url": "https://ureeg.com/en/blog/new-obour-city-guide/",
+        "citable_url": true,
+        "domain": "ureeg.com",
+        "source_type": "developer_broker",
+        "citable_type": false,
+        "title": "New Obour City Guide: Location, Districts and Investment - URE",
+        "snippet": "New Obour City is one of Egypt's expanding new urban communities. It extends development east of Greater Cairo with planning intended to ...",
+        "date": "Sep 22, 2026",
+        "retrieved_at": "2026-11-29T11:58:12.316238+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S66",
+        "groups": [
+          "market_division"
+        ],
+        "url": "https://perfect-developments.com/2025/03/18/real-estate-investment-basics/",
+        "citable_url": true,
+        "domain": "perfect-developments.com",
+        "source_type": "unlisted",
+        "citable_type": false,
+        "title": "Investment in Obour City - Perfect",
+        "snippet": "Population Growth: Rising residential density increases demand for retail, offices, and services. 3. Urban Expansion: Government urban ...",
+        "date": "Mar 18, 2025",
+        "retrieved_at": "2026-11-29T11:58:12.316238+00:00",
+        "found_by": [
+          "en_open"
+        ]
+      },
+      {
+        "id": "S67",
+        "groups": [
+          "market_division"
+        ],
+        "url": "https://aqarmap.com.eg/ar/advice/new-sphinx-city-2/",
+        "citable_url": true,
+        "domain": "aqarmap.com.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "مدينة سفنكس الجديدة | دليل شامل للسكن والاستثمار",
+        "snippet": "هذا الموقع يضعها في قلب مثلث حيوي يربط بين القاهرة الكبرى، الدلتا، ومدن غرب القاهرة. المدينة قريبة من المتحف المصري الكبير ومنطقة الأهرامات، ولا يفصلها عن مطار ...",
+        "date": "19‏/01‏/2026",
+        "retrieved_at": "2026-11-29T11:58:16.817749+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S68",
+        "groups": [
+          "market_division"
+        ],
+        "url": "https://aqarmap.com.eg/ar/advice/market-october-real-estate-2025/",
+        "citable_url": true,
+        "domain": "aqarmap.com.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "سوق عقارات مدينة 6 أكتوبر في 2025",
+        "snippet": "تضم المدينة مراكز تسوق شهيرة مثل مول العرب ومول مصر، كذلك هي قريبة من مول ووك أوف كايرو بالشيخ زايد، التي توفر تجربة تسوق وترفيه متكاملة لسكان المدينة وزوارها.",
+        "date": "03‏/03‏/2025",
+        "retrieved_at": "2026-11-29T11:58:16.817749+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S69",
+        "groups": [
+          "market_division"
+        ],
+        "url": "https://www.google.com/goto?url=CAESeQHEIkXXx9UT68vnSBEr8-qE48x9smhGe6AwhvLYlX6bgyEoB8iSpB_FCif-0gibbB6s5-6ObApgDFZMf_hSEbSkgLsx6uu_Z3_eejBRQOgpTFq-t5qe5fN38tsHu6V4vdJn9OtqJQIg83gd2Xkd1BwVjZGrA4cLuZ8&gsessionid=cMvhSQuAciOY-bH98TbV4TPecj9349yd19mMKhs9RnjramcaoB4HvA",
+        "citable_url": false,
+        "domain": "aqarmap.com.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "من يربح أكثر: الاستثمار في الشقق المفروشة أم الشقق الفارغة؟",
+        "snippet": "الاستثمار في موقع حيوي: اختر موقعًا قريبًا من الخدمات أو المرافق المهمة، مثل الجامعات أو المولات التجارية. 2. دراسة السوق المحلي: افهم احتياجات السوق في ...",
+        "date": "10‏/02‏/2025",
+        "retrieved_at": "2026-11-29T11:58:16.817749+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S70",
+        "groups": [
+          "market_division"
+        ],
+        "url": "https://www.google.com/goto?url=CAESaQHEIkXXkQ9e7wpBaG3syxwFlS7ThJQZdRk8jl2Qxchn5nPE2Jsv8vsp2t_a5-wJ1mEM408hLcEBmA6L3yf1CEIMnf9FxZLLgsv2Rr2KnLwiomjiNihcRdiRcuDpG5_47r9SAPO1qHL0Sg&gsessionid=cMvhSQuAciOY-bH98TbV4TPecj9349yd19mMKhs9RnjramcaoB4HvA",
+        "citable_url": false,
+        "domain": "business.ahram.org.eg",
+        "source_type": "news",
+        "citable_type": true,
+        "title": "«مجموعة السالم» تستهدف زيادة حجم استثماراتها ل 50 مليار جنيه ...",
+        "snippet": "... خدمات متكاملة للسكان، كنادٍ صحي واجتماعي، وممشى رياضي، وعدد من العلامات التجارية الكبرى لأول مرة ببنها، ليكون بذلك أكبر مول تجاري بالمنطقة. كلمات البحث.",
+        "date": "13‏/08‏/2026",
+        "retrieved_at": "2026-11-29T11:58:16.817749+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S71",
+        "groups": [
+          "market_division"
+        ],
+        "url": "https://www.google.com/goto?url=CAESZgHEIkXX3wpI_fteF4NvxA5RA7UBIWhI9S4xZZXVlVp5IfF3UfuN_htDwiUX7LmmeHRtqYx_0z1g85FLHp1m8JClVxfnz_fizDjLOiwdth3D82Od_I29c12Jy4o1XUXmoNwPP_zsuw&gsessionid=cMvhSQuAciOY-bH98TbV4TPecj9349yd19mMKhs9RnjramcaoB4HvA",
+        "citable_url": false,
+        "domain": "gate.ahram.org.eg",
+        "source_type": "news",
+        "citable_type": true,
+        "title": "هدوء في شوارع كفر الشيخ مع بدء تطبيق مواعيد الغلق الجديدة",
+        "snippet": "شهدت محافظة كفرالشيخ، في العاشرة من مساء اليوم الجمعة، تنفيذ قرار رئيس مجلس الوزراء بشأن تنظيم مواعيد غلق المحلات والمولات التجارية والأنشطة المختلفة؛ حيث ...",
+        "date": "03‏/04‏/2026",
+        "retrieved_at": "2026-11-29T11:58:16.817749+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S72",
+        "groups": [
+          "market_division"
+        ],
+        "url": "https://www.google.com/goto?url=CAESZgHEIkXXkm4wVxxqzPwBc_-__of1xLHWv4_svgIs1-U6eUZIuyfIah9rzdIEsVwags5KrrDGoLI7i0gIGnhXAIhVyx60SD0yXIgOlbNgQuDFSvKdBKHJllJhcWVsP1d_u5EXc6hxgw&gsessionid=cMvhSQuAciOY-bH98TbV4TPecj9349yd19mMKhs9RnjramcaoB4HvA",
+        "citable_url": false,
+        "domain": "gate.ahram.org.eg",
+        "source_type": "news",
+        "citable_type": true,
+        "title": "دليل شامل بالأسعار لقضاء إجازة عيد لا تنسى في الغردقة",
+        "snippet": "وتضم المنطقة جنوب الجونة وحتى مبنى محافظة البحر الأحمر، مجموعة من الفنادق السياحية والشواطئ الخاصة، يسير موازيا لها ممشى سياحي يضم خدمات متكاملة، ثم تمتد ...",
+        "date": "02‏/04‏/2025",
+        "retrieved_at": "2026-11-29T11:58:16.817749+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S73",
+        "groups": [
+          "market_division"
+        ],
+        "url": "https://www.google.com/goto?url=CAESiwIBxCJF1-H7IY5mz0Q7TuCgZXjqt3pyTXnaefMkOWcyi48720d-BCrcdHhjbZQYUhZUhZhNPXpo_2aynZglSRo3LDXo70ib8lkZKeFXKMBtwLkTNJflcbAZm0Wue6RNwjlb6Rwbzxd7gm2AtTsgwWUWTGpqDbh5QzhwInL9PRGou0IxC2c2qQc6rRvH1hHES0f6EUsQJRkQXEgPhMNjBcskFct69DNJVaRsEN40rNeJgcf3MYS0Jd47RxEbFtYpRiK4LS6gf2yQwrSj8XiXC3eLBi4Tb5H6GaAl0gjpxw3NQYgHMb12qc2FPTraQT7Bfi1dphKY3c9sLie0wN_la7JUZ5wLWsVdxDIhQBA&gsessionid=cMvhSQuAciOY-bH98TbV4TPecj9349yd19mMKhs9RnjramcaoB4HvA",
+        "citable_url": false,
+        "domain": "sis.gov.eg",
+        "source_type": "official",
+        "citable_type": true,
+        "title": "ايطاليا",
+        "snippet": "الموقع تقع إيطاليا شبه الجزيرة في جنوب القارّة الأوروبيّة ليصِل امتدادُها إلى وسط البحر الأبيض المُتوسّط، وتقع في الشمال الشرقيّ من تونس، وتفصِل بينهما مياه ...",
+        "date": "23‏/09‏/2025",
+        "retrieved_at": "2026-11-29T11:58:16.817749+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S74",
+        "groups": [
+          "market_division"
+        ],
+        "url": "https://www.google.com/goto?url=CAESbwHEIkXXQQP0aoarTyRqFBxTfUDwX1u8etJIQDTzspm24cH7BiQ60uegsYbfMWKGhbOoh_8AK50tbpTnDvjIbj7fvQg_tiRjPMdzXFA2_c2XVdewdAOts_TalaBAK296BBDCSh8I7VSPFDKObaUJdw&gsessionid=cMvhSQuAciOY-bH98TbV4TPecj9349yd19mMKhs9RnjramcaoB4HvA",
+        "citable_url": false,
+        "domain": "aqarmap.com.eg",
+        "source_type": "listing_portal",
+        "citable_type": true,
+        "title": "دليلك الكامل لأرخص قرى وشاليهات العين السخنة",
+        "snippet": "... الخدمات التي تجعلها صالحة للحياة والاستمتاع على مدار العام، وليس فقط خلال العطلات: خدمات التسوق والاحتياجات اليومية: تضم المدينة مجموعة من المولات التجارية ...",
+        "date": "07‏/08‏/2025",
+        "retrieved_at": "2026-11-29T11:58:16.817749+00:00",
+        "found_by": [
+          "ar_sites"
+        ]
+      },
+      {
+        "id": "S75",
+        "groups": [
+          "market_division"
+        ],
+        "url": "https://www.zawya.com/en/capital-markets/mideast-stocks-gulf-bourses-advance-as-investors-weigh-us-midterms-and-iran-standoff-1945527",
+        "citable_url": true,
+        "domain": "zawya.com",
+        "source_type": "intl_news",
+        "citable_type": true,
+        "title": "Mideast Stocks: Gulf bourses advance as investors weigh ...",
+        "snippet": "Gulf bourses advanced in early trade on Wednesday as investors weighed the fallout from the US midterms and waited to see how Washington would respond in ...",
+        "date": "Nov 4, 2026",
+        "retrieved_at": "2026-11-29T11:58:13.565184+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S76",
+        "groups": [
+          "market_division"
+        ],
+        "url": "https://www.zawya.com/en/press-release/companies-news/sud-launches-commercial-units-at-hub-2-in-new-capital-at-unprecedented-prices-2560910",
+        "citable_url": true,
+        "domain": "zawya.com",
+        "source_type": "intl_news",
+        "citable_type": true,
+        "title": "SUD launches commercial units at HUB 2 in New Capital ...",
+        "snippet": "HUB 2 features a diverse mix of commercial, service, and entertainment activities, including restaurants, cafes, outdoor spaces, cinemas, and children's ...",
+        "date": "3 days ago",
+        "retrieved_at": "2026-11-29T11:58:13.565184+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S77",
+        "groups": [
+          "market_division"
+        ],
+        "url": "https://www.zawya.com/en/press-release/companies-news/dubai-gold-designers-business-group-unveils-strategy-to-expand-global-market-access-for-dubai-based-jewellery-designers-1470569",
+        "citable_url": true,
+        "domain": "zawya.com",
+        "source_type": "intl_news",
+        "citable_type": true,
+        "title": "Dubai Gold Designers Business Group unveils strategy to ...",
+        "snippet": "The Group said its international activities will focus on measurable commercial outcomes, including introductions to qualified buyers, retailers and ...",
+        "date": "Oct 1, 2026",
+        "retrieved_at": "2026-11-29T11:58:13.565184+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      },
+      {
+        "id": "S78",
+        "groups": [
+          "market_division"
+        ],
+        "url": "https://enterpriseam.com/infrastructure/issues/ad-ports-take-over-management-of-angolas-luanda-port-terminal/",
+        "citable_url": true,
+        "domain": "enterpriseam.com",
+        "source_type": "business_news",
+        "citable_type": true,
+        "title": "AD Ports take over management of Angola's Luanda ...",
+        "snippet": "By the numbers: By the end of December, SMEs in the Omani transport and logistics sector numbered 31k, and 6.3k SMEs were operating in the information and ...",
+        "date": "Feb 3, 2025",
+        "retrieved_at": "2026-11-29T11:58:13.565184+00:00",
+        "found_by": [
+          "en_sites"
+        ]
+      }
+    ],
+    "trace": [
+      {
+        "step": "agent",
+        "model": "gemini/gemini-3.1-flash-lite",
+        "input_tokens": 554,
+        "output_tokens": 60,
+        "seconds": 1.12,
+        "cost_usd": 0.000228
+      },
+      {
+        "step": "tool_call",
+        "turn": 1,
+        "name": "web_search",
+        "arguments": "{\"en\":\"El Obour City investment projects and development 2024\",\"ar\":\"تطورات مدينة العبور والمشاريع الاستثمارية الحالية 2024\",\"group\":\"area_projects\"}",
+        "valid": true,
+        "n_results": 29,
+        "from_citable_sites": 27
+      },
+      {
+        "step": "agent",
+        "model": "gemini/gemini-3.1-flash-lite",
+        "input_tokens": 1564,
+        "output_tokens": 69,
+        "seconds": 28.04,
+        "cost_usd": 0.000495
+      },
+      {
+        "step": "tool_call",
+        "turn": 2,
+        "name": "web_search",
+        "arguments": "{\"ar\":\"أسعار العقارات والمحلات التجارية في مدينة العبور 2024 2025\",\"group\":\"prices\",\"en\":\"El Obour City commercial property market prices and rental rates 2024 2025\"}",
+        "valid": true,
+        "n_results": 29,
+        "from_citable_sites": 27
+      },
+      {
+        "step": "agent",
+        "model": "gemini/gemini-3.1-flash-lite",
+        "input_tokens": 2637,
+        "output_tokens": 52,
+        "seconds": 0.87,
+        "cost_usd": 0.000737
+      },
+      {
+        "step": "tool_call",
+        "turn": 3,
+        "name": "web_search",
+        "arguments": "{\"ar\":\"طبيعة سكان مدينة العبور والطلب على الخدمات التجارية والمولات\",\"group\":\"market_division\",\"en\":\"El Obour City demographic profile and retail market demand\"}",
+        "valid": true,
+        "n_results": 22,
+        "from_citable_sites": 14
+      },
+      {
+        "step": "agent",
+        "model": "gemini/gemini-3.1-flash-lite",
+        "input_tokens": 3696,
+        "output_tokens": 77,
+        "seconds": 12.75,
+        "cost_usd": 0.00104
+      },
+      {
+        "step": "agent_final",
+        "text": "I have gathered information on El Obour City's demographics, population growth, and the thriving commercial real estate market, including rental and sale price indicators. The findings highlight its role as a major second-generation city with a strong industrial-residential mix and significant government investment in urban expansion. I have sufficient data to assess the market context and demand drivers; no further searching is required."
+      },
+      {
+        "step": "search_summary",
+        "questions": 3,
+        "duplicates": 0,
+        "tool_calls": 3,
+        "invalid_tool_calls": 0,
+        "over_limit_calls": 0,
+        "parallel_turns": 0,
+        "agent_turns": 4,
+        "stop": "model finished"
+      }
+    ]
+  }
+}

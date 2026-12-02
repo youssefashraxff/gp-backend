@@ -1,0 +1,43 @@
+{
+  "config": {
+    "agent": "market_research",
+    "prompt_version": "agent_v1+synthesis_v1",
+    "model": "groq/openai/gpt-oss-20b -> ",
+    "tools": "serper_v5 (3 searches per question)",
+    "pattern": "tools, limit 6",
+    "notes": "suite:x2_suite_1:step1: A[tools|groq/openai/gpt-oss-20b|agent_v1|limit6] B[-]"
+  },
+  "site_id": "site_02",
+  "score": {
+    "facts": 0,
+    "facts_without_evidence": 0,
+    "missing_evidence": [],
+    "evidence_coverage": 0.0,
+    "escalations": 0
+  },
+  "output": {
+    "facts": [],
+    "escalations": [],
+    "gaps": [],
+    "summary": "",
+    "cost_usd": null,
+    "error": "stage A: groq: HTTP 400: {\"error\":{\"message\":\"Failed to parse tool call arguments as JSON\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"web_search\\\", \\\"arguments\\\": {\\\"group\\\":\\\"market_division\\\",\\\"en\\\":\\\"El Obour City centre market composition Cairo\\\",\\\"ar\\\":\\\"تشكيلة السوق وسط م",
+    "variant": {
+      "query_model": "groq/openai/gpt-oss-20b",
+      "query_prompt": "agent_v1",
+      "synthesis_model": "",
+      "synthesis_prompt": "synthesis_v1",
+      "pattern": "tools",
+      "call_limit": 6,
+      "search_mode": "cache",
+      "stop_after": "search",
+      "evidence_from": null,
+      "key": "A[tools|groq/openai/gpt-oss-20b|agent_v1|limit6] B[-]"
+    },
+    "serper_requests": 0,
+    "cache_hits": 0,
+    "questions": [],
+    "evidence_pack": [],
+    "trace": []
+  }
+}

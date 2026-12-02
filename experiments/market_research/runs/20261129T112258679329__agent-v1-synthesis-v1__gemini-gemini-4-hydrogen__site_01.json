@@ -1,0 +1,78 @@
+{
+  "config": {
+    "agent": "market_research",
+    "prompt_version": "agent_v1+synthesis_v1",
+    "model": "gemini/gemini-4-hydrogen -> ",
+    "tools": "serper_v5 (3 searches per question)",
+    "pattern": "tools, limit 6",
+    "notes": "suite:x2_suite_1:step1: A[tools|gemini/gemini-4-hydrogen|agent_v1|limit6] B[-]"
+  },
+  "site_id": "site_01",
+  "score": {
+    "facts": 0,
+    "facts_without_evidence": 0,
+    "missing_evidence": [],
+    "evidence_coverage": 0.0,
+    "escalations": 0
+  },
+  "output": {
+    "facts": [],
+    "escalations": [],
+    "gaps": [],
+    "summary": "",
+    "cost_usd": 0.004865,
+    "error": "stage A: gemini: HTTP 429: [{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceed",
+    "variant": {
+      "query_model": "gemini/gemini-4-hydrogen",
+      "query_prompt": "agent_v1",
+      "synthesis_model": "",
+      "synthesis_prompt": "synthesis_v1",
+      "pattern": "tools",
+      "call_limit": 6,
+      "search_mode": "cache",
+      "stop_after": "search",
+      "evidence_from": null,
+      "key": "A[tools|gemini/gemini-4-hydrogen|agent_v1|limit6] B[-]"
+    },
+    "serper_requests": 6,
+    "cache_hits": 0,
+    "questions": [],
+    "evidence_pack": [],
+    "trace": [
+      {
+        "step": "agent",
+        "model": "gemini/gemini-4-hydrogen",
+        "input_tokens": 633,
+        "output_tokens": 68,
+        "seconds": 6.15,
+        "cost_usd": 0.00146
+      },
+      {
+        "step": "tool_call",
+        "turn": 1,
+        "name": "web_search",
+        "arguments": "{\"en\":\"New Obour City residential projects infrastructure population Egypt\",\"group\":\"area_projects\",\"ar\":\"مدينة العبور الجديدة مشروعات سكنية وخدمات وتطورات 2024 2025\"}",
+        "valid": true,
+        "n_results": 24,
+        "from_citable_sites": 15
+      },
+      {
+        "step": "agent",
+        "model": "gemini/gemini-4-hydrogen",
+        "input_tokens": 1950,
+        "output_tokens": 64,
+        "seconds": 2.16,
+        "cost_usd": 0.003405
+      },
+      {
+        "step": "tool_call",
+        "turn": 2,
+        "name": "web_search",
+        "arguments": "{\"group\":\"market_division\",\"ar\":\"السكان والطلب التجاري والمناطق والطلاب مدينة العبور والعبور الجديدة\",\"en\":\"Obour City New Obour demographics retail market students families Egypt\"}",
+        "valid": true,
+        "n_results": 19,
+        "from_citable_sites": 14
+      }
+    ]
+  }
+}

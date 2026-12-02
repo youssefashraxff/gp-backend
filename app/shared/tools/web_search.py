@@ -60,6 +60,9 @@ async def web_search(
             "title": o.get("title"),
             "snippet": o.get("snippet"),
             "date": o.get("date"),
+            # With `site:` Google often returns a google.com/goto redirect as the link;
+            # displayedLink still names the real site (X2 report, "Google redirect links").
+            "displayed_link": o.get("displayedLink"),
         }
         for o in organic
     ]

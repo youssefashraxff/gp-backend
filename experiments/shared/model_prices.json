@@ -1,0 +1,53 @@
+{
+  "description": "USD per 1M tokens as [input, output], keyed by the model string used in --model. Standard paid tier, checked 2026-11-29 on the providers' pricing pages and launch posts; check again before reporting costs. Thinking tokens bill as output. OpenRouter models don't need an entry (OpenRouter reports the real cost); ollama models cost nothing. gemini-3.8-flash is entered at its price from 1 Jan 2027 ($1.50 / $7.50; $0.75 / $3.75 until 31 Dec 2026), since that is what production would pay.",
+  "prices": {
+    "openai/gpt-6-luna": [
+      0.1,
+      0.5
+    ],
+    "openai/gpt-6-sol": [
+      2.0,
+      10.0
+    ],
+    "anthropic/claude-haiku-5-5": [
+      0.1,
+      0.5
+    ],
+    "anthropic/claude-sonnet-5-5": [
+      2.0,
+      10.0
+    ],
+    "anthropic/claude-opus-5-5": [
+      4.0,
+      20.0
+    ],
+    "gemini/gemini-3.1-flash-lite": [
+      0.25,
+      1.5
+    ],
+    "gemini/gemini-4-hydrogen": [
+      1.5,
+      7.5
+    ],
+    "gemini/gemini-4-neon": [
+      3.0,
+      15.0
+    ],
+    "groq/openai/gpt-oss-120b": [
+      0.15,
+      0.6
+    ],
+    "groq/openai/gpt-oss-20b": [
+      0.075,
+      0.3
+    ],
+    "gemini/gemini-2.5-flash": [
+      0.3,
+      2.5
+    ],
+    "gemini/gemini-3.8-flash": [
+      1.5,
+      7.5
+    ]
+  }
+}
