@@ -1,0 +1,44 @@
+{
+  "raw_rows_read": {
+    "may_admin": 34,
+    "may_res_multi": 249,
+    "may_res_single": 108,
+    "nc_june_multi_family": 80,
+    "nc_june_sea_front": 59,
+    "nc_june_single_family": 91,
+    "nc_older_multi_family": 136,
+    "nc_older_single_family": 120,
+    "nc_older_sea_front": 87
+  },
+  "dropped_duplicate_sheet_rows": 2,
+  "dropped_superseded_nc_rows": 255,
+  "dropped_exact_duplicate_rows": 25,
+  "dropped_outlier_rows": [],
+  "flagged_rows": {
+    "starting_price_computed_from_pm2": 35,
+    "swapped_dev_proj_fixed": 34,
+    "dp_range_parsed": 12,
+    "price_missing_starting_pm2_only": 1,
+    "mislabeled_total_price_col_fixed": 108,
+    "project_alias_fixed": 3,
+    "project_forward_filled": 1
+  },
+  "pii_columns_stripped": [
+    "MANAGER",
+    "Brokers Commission"
+  ],
+  "final_clean_rows": 684,
+  "geocoding": {
+    "total_projects": 91,
+    "exact_project_matches": 84,
+    "parent_compound_matches": 5,
+    "unmatched_projects": 2,
+    "unmatched_list": [
+      "Roya Developments | The Big (New Cairo)",
+      "Sky AD | VALLIS (New Cairo)"
+    ],
+    "unit_rows_with_coordinates": 666,
+    "unit_rows_total": 684,
+    "geocode_source": "Google Maps via Serper /places (regional bounding-box validated)"
+  }
+}
