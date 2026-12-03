@@ -1,0 +1,576 @@
+{
+  "site_id": "site_01",
+  "problems": [],
+  "site": {
+    "file": "20261202T204332244945__v2__gemini-3.5-flash-lite__site_01.json",
+    "model": "gemini-3.5-flash-lite",
+    "facts": [
+      {
+        "id": "SITE_F1",
+        "key": "drives",
+        "claim": "Predicted drive from the pin (Sunday morning and evening, Friday midday): El Obour City centre 27 to 29 min (25.5 km); 10th of Ramadan City 34 to 36 min (28.2 km); El Salam City 32 to 33 min (29.7 km); El Shorouk City 28 to 30 min (29.0 km); Badr City 39 to 41 min (44.2 km); Madinaty 33 to 34 min (32.8 km)",
+        "value": {
+          "El Obour City centre": {
+            "min_minutes": 27,
+            "max_minutes": 29,
+            "km": 25.5
+          },
+          "10th of Ramadan City": {
+            "min_minutes": 34,
+            "max_minutes": 36,
+            "km": 28.2
+          },
+          "El Salam City": {
+            "min_minutes": 32,
+            "max_minutes": 33,
+            "km": 29.7
+          },
+          "El Shorouk City": {
+            "min_minutes": 28,
+            "max_minutes": 30,
+            "km": 29.0
+          },
+          "Badr City": {
+            "min_minutes": 39,
+            "max_minutes": 41,
+            "km": 44.2
+          },
+          "Madinaty": {
+            "min_minutes": 33,
+            "max_minutes": 34,
+            "km": 32.8
+          }
+        },
+        "type": "retrieved"
+      },
+      {
+        "id": "SITE_F2",
+        "key": "nearest_road",
+        "claim": "Nearest major road: The Regional Ring Road (trunk), 154 m from the pin",
+        "value": {
+          "name": "The Regional Ring Road",
+          "highway": "trunk",
+          "distance_m": 154
+        },
+        "type": "computable"
+      },
+      {
+        "id": "SITE_F3",
+        "key": "road_classes",
+        "claim": "Road segments mapped within 1 km, by class: 10 x residential, 6 x trunk, 6 x motorway, 2 x motorway_link, 2 x service, 1 x unclassified",
+        "value": {
+          "trunk": 6,
+          "motorway_link": 2,
+          "motorway": 6,
+          "unclassified": 1,
+          "residential": 10,
+          "service": 2
+        },
+        "type": "retrieved"
+      },
+      {
+        "id": "SITE_F4",
+        "key": "closest_road",
+        "claim": "Closest mapped road: The Regional Ring Road (trunk), 154 m from the pin",
+        "value": {
+          "name": "The Regional Ring Road",
+          "highway": "trunk",
+          "distance_m": 154
+        },
+        "type": "computable"
+      },
+      {
+        "id": "SITE_F5",
+        "key": "admin_area",
+        "claim": "The pin lies inside: Al Sharqia Governorate, Egypt",
+        "value": [
+          "Al Sharqia Governorate",
+          "Egypt"
+        ],
+        "type": "retrieved"
+      },
+      {
+        "id": "SITE_F6",
+        "key": "land_use",
+        "claim": "Land use mapped within 1 km: military",
+        "value": {
+          "military": 1
+        },
+        "type": "retrieved"
+      },
+      {
+        "id": "SITE_F7",
+        "key": "elevation",
+        "claim": "Ground height within 300 m of the pin: 85.5 to 97.9 m above sea level",
+        "value": {
+          "min_m": 85.5,
+          "max_m": 97.9
+        },
+        "type": "retrieved"
+      },
+      {
+        "id": "SITE_F8",
+        "key": "relief",
+        "claim": "Height difference 12.4 m, steepest slope 4.5 %",
+        "value": {
+          "relief_m": 12.4,
+          "max_slope_percent": 4.5
+        },
+        "type": "computable"
+      },
+      {
+        "id": "SITE_F9",
+        "key": "sun_june",
+        "claim": "Sun on 21 June: rises 05:52 in the north-east, sets 19:58 in the north-west, midday height 83 degrees",
+        "value": {
+          "midday_height_degrees": 83
+        },
+        "type": "computable"
+      },
+      {
+        "id": "SITE_F10",
+        "key": "sun_december",
+        "claim": "Sun on 21 December: rises 06:46 in the south-east, sets 16:57 in the south-west, midday height 36 degrees",
+        "value": {
+          "midday_height_degrees": 36
+        },
+        "type": "computable"
+      }
+    ],
+    "gaps": [],
+    "escalations": [
+      {
+        "id": "SITE_E1",
+        "question": "What is the zoning / permitted use of this plot?",
+        "reason": "No public record of zoning or building regulations."
+      },
+      {
+        "id": "SITE_E2",
+        "question": "Where are the exact plot boundary and entrances?",
+        "reason": "We only have a map pin, not a cadastral boundary."
+      }
+    ]
+  },
+  "market": {
+    "file": "20261130T115807374700__synthesis-v1__gemini-gemini-4-hydrogen-low__site_01.json",
+    "model": " -> gemini/gemini-4-hydrogen@low",
+    "facts": [
+      {
+        "id": "MKT_F1",
+        "claim": "New Obour is categorized among Egypt's fourth-generation cities with advance planning for infrastructure and compounds.",
+        "value": "fourth-generation city",
+        "unit": null,
+        "group": "market_division",
+        "business_type": null,
+        "source_ids": [
+          "S1"
+        ]
+      },
+      {
+        "id": "MKT_F2",
+        "claim": "Obour City has 16,000 feddans of urban mass, a current population of 550,000 inhabitants, and a target population of 600,000 inhabitants (undated sources; counts without a date are weak).",
+        "value": "550,000",
+        "unit": "inhabitants",
+        "group": "market_division",
+        "business_type": null,
+        "source_ids": [
+          "S2",
+          "S4"
+        ]
+      },
+      {
+        "id": "MKT_F3",
+        "claim": "MHD Developments announced the launch of ARRIVA, a 7,700-sqm commercial and entertainment mall in New Obour City, in November 2026.",
+        "value": "7,700",
+        "unit": "sqm",
+        "group": "market_division",
+        "business_type": null,
+        "source_ids": [
+          "S10",
+          "S20",
+          "S114"
+        ]
+      },
+      {
+        "id": "MKT_F4",
+        "claim": "Reflect Developments partnered with EGYMAP in June 2026 to lease commercial offerings in Obour City, citing population growth and increasing demand for retail and service offerings.",
+        "value": null,
+        "unit": null,
+        "group": "market_division",
+        "business_type": null,
+        "source_ids": [
+          "S22"
+        ]
+      },
+      {
+        "id": "MKT_F5",
+        "claim": "Ouda Developments has residential/compound projects in New Obour City including Morouj, Canary, Rayhana, and Safari as of August 2026.",
+        "value": null,
+        "unit": null,
+        "group": "area_projects",
+        "business_type": null,
+        "source_ids": [
+          "S32"
+        ]
+      },
+      {
+        "id": "MKT_F6",
+        "claim": "Commercial and mixed-use projects in New Obour City include E-Towers El Obour, Layan Mall, and Maalem Mall (undated source).",
+        "value": null,
+        "unit": null,
+        "group": "area_projects",
+        "business_type": null,
+        "source_ids": [
+          "S33"
+        ]
+      },
+      {
+        "id": "MKT_F7",
+        "claim": "Asking prices for properties for sale in New Obour City range from EGP 950K to EGP 30M with a median of EGP 3.14M across 563 listings (undated source; prices without a date are weak).",
+        "value": "3.14M",
+        "unit": "EGP",
+        "group": "prices",
+        "business_type": null,
+        "source_ids": [
+          "S5"
+        ]
+      },
+      {
+        "id": "MKT_F8",
+        "claim": "Bazar Mall Obour by Reflect Developments announced asking/launch prices for shops starting from 19 m² at EGP 1,805,000 with 15% down payment and delivery in 2 years as of November 18, 2026.",
+        "value": "1,805,000",
+        "unit": "EGP",
+        "group": "prices",
+        "business_type": null,
+        "source_ids": [
+          "S66"
+        ]
+      },
+      {
+        "id": "MKT_F9",
+        "claim": "A 27-sqm ground-floor retail unit in Beit Al Watan, New Obour City was listed for sale at an asking price of EGP 3,200,000 on November 17, 2026.",
+        "value": "3,200,000",
+        "unit": "EGP",
+        "group": "prices",
+        "business_type": null,
+        "source_ids": [
+          "S71"
+        ]
+      },
+      {
+        "id": "MKT_F10",
+        "claim": "Commercial shops for rent in Obour City were listed at EGP 190,000/month for 200 m² and EGP 220,000/month for 400 m², while a shop and office in Obour City was listed at EGP 3,500/month (undated sources; prices without a date are weak).",
+        "value": null,
+        "unit": "EGP/month",
+        "group": "prices",
+        "business_type": null,
+        "source_ids": [
+          "S41",
+          "S45"
+        ]
+      },
+      {
+        "id": "MKT_F11",
+        "claim": "Developer and broker sources state that malls in New Obour City benefit from daily foot traffic driven by proximity to residential hubs, schools, university campuses, and main roads (dated August–November 2026 and undated sources).",
+        "value": null,
+        "unit": null,
+        "group": "demand_seasonality",
+        "business_type": null,
+        "source_ids": [
+          "S67",
+          "S68",
+          "S69",
+          "S70"
+        ]
+      },
+      {
+        "id": "MKT_F12",
+        "claim": "A November 2026 guide lists 13 malls in New Obour City by district and developer.",
+        "value": "13",
+        "unit": "malls",
+        "group": "demand_seasonality",
+        "business_type": null,
+        "source_ids": [
+          "S73"
+        ]
+      },
+      {
+        "id": "MKT_F13",
+        "claim": "Fifteen commercial shops and a pharmacy were allocated by public auction in 6th of October and New Obour City in November 2026.",
+        "value": "15",
+        "unit": "shops and 1 pharmacy",
+        "group": "supply",
+        "business_type": "pharmacy",
+        "source_ids": [
+          "S92"
+        ]
+      },
+      {
+        "id": "MKT_F14",
+        "claim": "In Egypt, burgers and coffee are the most popular F&B drive-thru categories according to a June 2022 business report, though no drive-thru coffee outlets are specifically documented in New Obour City.",
+        "value": null,
+        "unit": null,
+        "group": "supply",
+        "business_type": "drive-thru coffee",
+        "source_ids": [
+          "S90"
+        ]
+      },
+      {
+        "id": "MKT_F15",
+        "claim": "Existing F&B outlets in Obour City include La Brezza Restaurant and Cafe, Tseppas, McDonald's at Golf City Mall, Burger King, and Papa Johns Pizza (dated 2014–2018 and undated sources).",
+        "value": null,
+        "unit": null,
+        "group": "supply",
+        "business_type": null,
+        "source_ids": [
+          "S101",
+          "S103",
+          "S105",
+          "S109",
+          "S110"
+        ]
+      },
+      {
+        "id": "MKT_F16",
+        "claim": "New Obour City is located along the Cairo–Belbeis Desert Road (km 15 to 25) and the Cairo–Ismailia Road (km 26 to 48), with a master plan covering 56,000 feddans (undated sources).",
+        "value": "56,000",
+        "unit": "feddans",
+        "group": "strategy_fit",
+        "business_type": null,
+        "source_ids": [
+          "S115",
+          "S118"
+        ]
+      }
+    ],
+    "gaps": [
+      {
+        "id": "MKT_G1",
+        "text": "No sources found for padel courts, coworking, convenience stores, or arcade / kids activities in New Obour City."
+      },
+      {
+        "id": "MKT_G2",
+        "text": "No dated commercial rental prices (asking or achieved) for retail or office spaces in New Obour City."
+      },
+      {
+        "id": "MKT_G3",
+        "text": "No achieved transaction prices (all price data are asking or launch prices)."
+      },
+      {
+        "id": "MKT_G4",
+        "text": "No specific foot-traffic counts or seasonal demand data for New Obour City."
+      }
+    ],
+    "escalations": [
+      {
+        "id": "MKT_E1",
+        "question": "Which of the following business types without any New Obour City sources should be prioritized or dropped from the Manara / M Hub concept?",
+        "reason": "no_source"
+      },
+      {
+        "id": "MKT_E2",
+        "question": "Since no dated commercial rental prices exist for retail or office units in New Obour City, what rental benchmark should be used for financial modeling?",
+        "reason": "missing_key_fact"
+      }
+    ]
+  },
+  "sources": {
+    "S1": {
+      "domain": "ureeg.com",
+      "source_type": "developer_broker",
+      "citable_type": false,
+      "date": "Sep 22, 2026",
+      "retrieved_at": "2026-11-30T09:08:24.833926+00:00"
+    },
+    "S2": {
+      "domain": "ouda-developments.com",
+      "source_type": "developer_broker",
+      "citable_type": false,
+      "date": null,
+      "retrieved_at": "2026-11-30T09:08:24.833926+00:00"
+    },
+    "S4": {
+      "domain": "newcities.gov.eg",
+      "source_type": "official",
+      "citable_type": true,
+      "date": null,
+      "retrieved_at": "2026-11-30T09:08:24.833926+00:00"
+    },
+    "S10": {
+      "domain": "almalnews.com",
+      "source_type": "business_news",
+      "citable_type": true,
+      "date": "14‏/11‏/2026",
+      "retrieved_at": "2026-11-30T09:08:24.478932+00:00"
+    },
+    "S20": {
+      "domain": "dailynewsegypt.com",
+      "source_type": "news",
+      "citable_type": true,
+      "date": "Nov 15, 2026",
+      "retrieved_at": "2026-11-30T09:08:24.958871+00:00"
+    },
+    "S114": {
+      "domain": "invest-gate.me",
+      "source_type": "business_news",
+      "citable_type": true,
+      "date": "Nov 15, 2026",
+      "retrieved_at": "2026-11-30T09:10:16.425876+00:00"
+    },
+    "S22": {
+      "domain": "dailynewsegypt.com",
+      "source_type": "news",
+      "citable_type": true,
+      "date": "Jun 21, 2026",
+      "retrieved_at": "2026-11-30T09:08:24.958871+00:00"
+    },
+    "S32": {
+      "domain": "ouda-developments.com",
+      "source_type": "developer_broker",
+      "citable_type": false,
+      "date": "Aug 26, 2026",
+      "retrieved_at": "2026-11-30T09:08:53.227667+00:00"
+    },
+    "S33": {
+      "domain": "newstart-eg.com",
+      "source_type": "developer_broker",
+      "citable_type": false,
+      "date": null,
+      "retrieved_at": "2026-11-30T09:08:53.227667+00:00"
+    },
+    "S5": {
+      "domain": "propertyfinder.eg",
+      "source_type": "listing_portal",
+      "citable_type": true,
+      "date": null,
+      "retrieved_at": "2026-11-30T09:08:24.833926+00:00"
+    },
+    "S66": {
+      "domain": "realestate-capsule.com",
+      "source_type": "developer_broker",
+      "citable_type": false,
+      "date": "Nov 18, 2026",
+      "retrieved_at": "2026-11-30T09:09:10.842562+00:00"
+    },
+    "S71": {
+      "domain": "bayut.eg",
+      "source_type": "listing_portal",
+      "citable_type": true,
+      "date": "Nov 17, 2026",
+      "retrieved_at": "2026-11-30T09:09:10.842562+00:00"
+    },
+    "S41": {
+      "domain": "dubizzle.com.eg",
+      "source_type": "listing_portal",
+      "citable_type": true,
+      "date": null,
+      "retrieved_at": "2026-11-30T09:08:56.695053+00:00"
+    },
+    "S45": {
+      "domain": "eg.awwadrealestate.com",
+      "source_type": "unlisted",
+      "citable_type": false,
+      "date": null,
+      "retrieved_at": "2026-11-30T09:08:56.695053+00:00"
+    },
+    "S67": {
+      "domain": "newcairocompounds.com",
+      "source_type": "developer_broker",
+      "citable_type": false,
+      "date": "Nov 18, 2025",
+      "retrieved_at": "2026-11-30T09:09:10.842562+00:00"
+    },
+    "S68": {
+      "domain": "aqarland.net",
+      "source_type": "developer_broker",
+      "citable_type": false,
+      "date": null,
+      "retrieved_at": "2026-11-30T09:09:10.842562+00:00"
+    },
+    "S69": {
+      "domain": "egyprop.com",
+      "source_type": "developer_broker",
+      "citable_type": false,
+      "date": null,
+      "retrieved_at": "2026-11-30T09:09:10.842562+00:00"
+    },
+    "S70": {
+      "domain": "sadaninvestment.com.eg",
+      "source_type": "developer_broker",
+      "citable_type": false,
+      "date": "Aug 30, 2026",
+      "retrieved_at": "2026-11-30T09:09:10.842562+00:00"
+    },
+    "S73": {
+      "domain": "subul-realestate.com",
+      "source_type": "developer_broker",
+      "citable_type": false,
+      "date": "5 days ago",
+      "retrieved_at": "2026-11-30T09:09:10.842562+00:00"
+    },
+    "S92": {
+      "domain": "business.ahram.org.eg",
+      "source_type": "news",
+      "citable_type": true,
+      "date": "05‏/11‏/2026",
+      "retrieved_at": "2026-11-30T09:09:45.485045+00:00"
+    },
+    "S90": {
+      "domain": "businessmonthlyeg.com",
+      "source_type": "unlisted",
+      "citable_type": false,
+      "date": "Jun 10, 2022",
+      "retrieved_at": "2026-11-29T11:27:27.352540+00:00"
+    },
+    "S101": {
+      "domain": "tripadvisor.com",
+      "source_type": "travel_booking",
+      "citable_type": true,
+      "date": null,
+      "retrieved_at": "2026-11-29T11:27:27.664782+00:00"
+    },
+    "S103": {
+      "domain": "tripadvisor.com",
+      "source_type": "travel_booking",
+      "citable_type": true,
+      "date": "Sep 19, 2018",
+      "retrieved_at": "2026-11-29T11:27:27.664782+00:00"
+    },
+    "S105": {
+      "domain": "tripadvisor.com",
+      "source_type": "travel_booking",
+      "citable_type": true,
+      "date": "Oct 18, 2014",
+      "retrieved_at": "2026-11-29T11:27:27.664782+00:00"
+    },
+    "S109": {
+      "domain": "tripadvisor.com",
+      "source_type": "travel_booking",
+      "citable_type": true,
+      "date": null,
+      "retrieved_at": "2026-11-29T11:27:27.664782+00:00"
+    },
+    "S110": {
+      "domain": "tripadvisor.com",
+      "source_type": "travel_booking",
+      "citable_type": true,
+      "date": null,
+      "retrieved_at": "2026-11-29T11:27:27.664782+00:00"
+    },
+    "S115": {
+      "domain": "architopiahub.com",
+      "source_type": "developer_broker",
+      "citable_type": false,
+      "date": null,
+      "retrieved_at": "2026-11-30T09:10:16.425876+00:00"
+    },
+    "S118": {
+      "domain": "egy-map.com",
+      "source_type": "unlisted",
+      "citable_type": false,
+      "date": null,
+      "retrieved_at": "2026-11-30T09:10:16.425876+00:00"
+    }
+  }
+}

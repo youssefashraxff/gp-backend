@@ -15,3 +15,5 @@ run_at,site_id,prompt_version,model,tools,pattern,evidence_coverage,facts,facts_
 2026-12-01T16:25:16+00:00,site_02,v2,gemini-3.5-flash-lite,,agent,1.0,11,0,2,0.002049,20261201T162516282098__v2__gemini-3.5-flash-lite__site_02.json,4 tools
 2026-12-01T16:43:27+00:00,site_01,v2,openai/gpt-oss-120b,,agent,1.0,9,0,3,0.00123,20261201T164327857813__v2__openai-gpt-oss-120b__site_01.json,4 tools
 2026-12-01T16:44:40+00:00,site_02,v2,openai/gpt-oss-120b,,agent,1.0,10,0,3,0.001159,20261201T164440244501__v2__openai-gpt-oss-120b__site_02.json,4 tools
+2026-12-02T20:43:32+00:00,site_01,v2,gemini-3.5-flash-lite,,agent,1.0,10,0,2,0.001774,20261202T204332244945__v2__gemini-3.5-flash-lite__site_01.json,
+2026-12-03T00:19:56+00:00,site_02,v2,gemini-3.5-flash-lite,,agent,1.0,11,0,2,0.002049,20261203T001956684983__v2__gemini-3.5-flash-lite__site_02.json,
