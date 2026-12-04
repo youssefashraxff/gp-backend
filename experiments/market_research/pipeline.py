@@ -31,13 +31,21 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
 
+from experiments.market_research.metrics import is_arabic_query
+from experiments.market_research.preprocess import preprocess_evidence_pack
 from experiments.market_research.search import GROUPS, Question, SearchLayer
+from experiments.market_research.semantic_metrics import (
+    Embedder,
+    cosine_similarity,
+    ngram_embedder,
+)
 from experiments.shared.llm import (
     LLM,
     LLMError,
     LLMReply,
     ToolCallRejected,
     ToolLLM,
+    ToolTurn,
     chat_tools,
     parse_json,
 )
@@ -62,15 +70,35 @@ class Variant:
     checklist: str = "checklist_v1"  # fills {{CHECKLIST}}; prompts without it ignore it
     reasoning_max_tokens: int | None = None  # synthesis model's thinking budget (OpenRouter)
     max_tokens: int = 8000  # synthesis model's output limit (thinking + answer)
+    parallel_tool_calls: bool | None = None  # False asks the provider for one tool call per turn
+    max_calls_per_turn: int | None = None  # cap tool calls executed in a single turn (1 or 3)
+    strict_arabic: bool = False  # reject `ar` with Latin letters before calling Serper
+    search_strategy: str = "serper_v5"  # settings/<name>.json (e.g. "serper_v6" adds Eskan/GOPP)
+    preprocess: bool = False  # filter/rank/dedup evidence pack before Stage B
+    dedup_queries: bool = False  # reject near-duplicate Wave-2 queries via cosine (>= 0.88)
     # shortcut: key() leaves the checklist out (it's in notes and the run file); add it
     # there once two checklist versions are compared in one suite.
 
     def key(self) -> str:
         """A short id that groups repeats of the same variant in metrics.csv."""
+        turn_tag = ""
+        if self.parallel_tool_calls is False:
+            turn_tag += "|noparallel"
+        if self.max_calls_per_turn is not None:
+            turn_tag += f"|turn{self.max_calls_per_turn}"
+        if self.strict_arabic:
+            turn_tag += "|strictar"
+        if self.dedup_queries:
+            turn_tag += "|dedupq"
+        if self.search_strategy != "serper_v5":
+            turn_tag += f"|{self.search_strategy}"
         a = (
             "frozen"
             if self.evidence_from
-            else (f"{self.pattern}|{self.query_model}|{self.query_prompt}|limit{self.call_limit}")
+            else (
+                f"{self.pattern}|{self.query_model}|{self.query_prompt}"
+                f"|limit{self.call_limit}{turn_tag}"
+            )
         )
         b = (
             "-"
@@ -78,6 +106,7 @@ class Variant:
             else f"{self.synthesis_model}|{self.synthesis_prompt}"
             + (f"|reason{self.reasoning_max_tokens}" if self.reasoning_max_tokens else "")
             + (f"|max{self.max_tokens}" if self.max_tokens != 8000 else "")
+            + ("|pre" if self.preprocess else "")
         )
         return f"A[{a}] B[{b}]"
 
@@ -232,7 +261,10 @@ WEB_SEARCH_TOOL = {
                 },
                 "ar": {
                     "type": "string",
-                    "description": "The same question as a natural Arabic Google search",
+                    "description": (
+                        "The same question as a natural Arabic Google search "
+                        "(Arabic script only, no English or Latin words)"
+                    ),
                 },
             },
             "required": ["group", "en", "ar"],
@@ -266,6 +298,9 @@ async def stage_a_tools(
     tool_llm: ToolLLM,
     layer: SearchLayer,
     trace: list[dict[str, Any]],
+    *,
+    embedder: Embedder = ngram_embedder,
+    dedup_threshold: float = 0.88,
 ) -> list[dict[str, Any]]:
     system = fill_prompt(v.query_prompt, v)
     messages: list[dict[str, Any]] = [
@@ -274,6 +309,7 @@ async def stage_a_tools(
     ]
     found: list[dict[str, Any]] = []
     asked: set[tuple[str, str]] = set()
+    asked_texts: list[str] = []
     calls = invalid = over_limit = duplicates = parallel_turns = turns = 0
     stop = "max turns"
     while turns < v.call_limit + 3:  # a model that never stops can't loop forever
@@ -315,6 +351,7 @@ async def stage_a_tools(
             trace.append({"step": "agent_final", "text": turn.reply.text[:1000]})
             break
         parallel_turns += len(turn.tool_calls) > 1
+        turn_calls = 0
         for c in turn.tool_calls:
             log: dict[str, Any] = {
                 "step": "tool_call",
@@ -329,8 +366,19 @@ async def stage_a_tools(
                 }
                 log["valid"] = False
                 log["error"] = "over limit"
+            elif v.max_calls_per_turn is not None and turn_calls >= v.max_calls_per_turn:
+                over_limit += 1
+                content = {
+                    "error": (
+                        f"Per-turn limit ({v.max_calls_per_turn}) reached; nothing was searched "
+                        "for this call. Read the results above before making your next search."
+                    )
+                }
+                log["valid"] = False
+                log["error"] = "over turn limit"
             else:
                 calls += 1
+                turn_calls += 1
                 try:
                     args = json.loads(c["arguments"] or "{}")
                     qs = _questions({"questions": [args]}) if c["name"] == "web_search" else []
@@ -345,15 +393,64 @@ async def stage_a_tools(
                     log["error"] = "invalid arguments"
                 else:
                     q = qs[0]
-                    if (q.group, q.en.lower()) in asked:
-                        duplicates += 1
-                    asked.add((q.group, q.en.lower()))
-                    entry = await layer.ask(q)
-                    found.append(entry)
-                    content = _tool_result(entry)
-                    log["valid"] = True
-                    log["n_results"] = content["n_results"]
-                    log["from_citable_sites"] = content["from_citable_sites"]
+                    if v.strict_arabic and not is_arabic_query(q.ar):
+                        # Don't spend a Serper call or consume the call limit on a mixed-script
+                        # Arabic query: count it as invalid and let the model rewrite it.
+                        calls -= 1
+                        turn_calls -= 1
+                        invalid += 1
+                        content = {
+                            "error": (
+                                "Invalid ar query: use Arabic script only with zero English "
+                                "or Latin letters (digits like 2026 are fine). Rewrite ar in "
+                                "pure Arabic and call web_search again."
+                            )
+                        }
+                        log["valid"] = False
+                        log["error"] = "non-arabic ar query"
+                    else:
+                        q_text = f"{q.en} {q.ar}".strip()
+                        sim_max = 0.0
+                        if v.dedup_queries:
+                            if (q.group, q.en.lower()) in asked:
+                                sim_max = 1.0
+                            elif asked_texts:
+                                vecs = embedder([*asked_texts, q_text])
+                                sim_max = max(
+                                    cosine_similarity(vecs[-1], prev) for prev in vecs[:-1]
+                                )
+                        if v.dedup_queries and sim_max >= dedup_threshold:
+                            calls -= 1
+                            turn_calls -= 1
+                            invalid += 1
+                            duplicates += 1
+                            covered = {e["question"]["group"] for e in found}
+                            missing = [g for g in GROUPS if g not in covered]
+                            hint = (
+                                f" Uncovered groups: {', '.join(missing)}."
+                                if missing
+                                else ""
+                            )
+                            content = {
+                                "error": (
+                                    f"Near-duplicate query rejected (cosine={sim_max:.2f} >= "
+                                    f"{dedup_threshold:.2f}). Rephrase for a distinct angle."
+                                    f"{hint}"
+                                )
+                            }
+                            log["valid"] = False
+                            log["error"] = "near-duplicate query"
+                        else:
+                            if (q.group, q.en.lower()) in asked:
+                                duplicates += 1
+                            asked.add((q.group, q.en.lower()))
+                            asked_texts.append(q_text)
+                            entry = await layer.ask(q)
+                            found.append(entry)
+                            content = _tool_result(entry)
+                            log["valid"] = True
+                            log["n_results"] = content["n_results"]
+                            log["from_citable_sites"] = content["from_citable_sites"]
             trace.append(log)
             messages.append(
                 {
@@ -409,11 +506,26 @@ def stage_b(
     v: Variant,
     llm: LLM,
     trace: list[dict[str, Any]],
+    *,
+    embedder: Embedder = ngram_embedder,
 ) -> dict[str, Any]:
     system = fill_prompt(v.synthesis_prompt, v)
-    citable = [s for s in pack if s["citable_url"]]  # unresolved redirects can't be cited
-    user = f"SITE:\n{site_brief(site)}\n\nSOURCES ({len(citable)}):\n" + json.dumps(
-        [_source_for_model(s) for s in citable], ensure_ascii=False, indent=1
+    gate_note = ""
+    if v.preprocess:
+        pre = preprocess_evidence_pack(pack, site["site_id"], embedder=embedder)
+        trace.append(pre.as_trace())
+        citable = pre.kept
+        if pre.missing_groups:
+            gate_note = (
+                "\n\nPRE-STAGE-B GATE NOTE: No relevant citable sources were retrieved for "
+                f"groups: {', '.join(pre.missing_groups)}. Do NOT guess facts for those groups; "
+                "record gaps or expert escalations instead."
+            )
+    else:
+        citable = [s for s in pack if s["citable_url"]]  # unresolved redirects can't be cited
+    user = (
+        f"SITE:\n{site_brief(site)}{gate_note}\n\nSOURCES ({len(citable)}):\n"
+        + json.dumps([_source_for_model(s) for s in citable], ensure_ascii=False, indent=1)
     )
     reply = llm(v.synthesis_model, system, user)
     _llm_step(trace, "synthesis", reply)
@@ -481,8 +593,10 @@ def run_pipeline(
     llm: LLM,
     layer: SearchLayer | None = None,
     tool_llm: ToolLLM | None = None,
+    *,
+    embedder: Embedder = ngram_embedder,
 ) -> dict[str, Any]:
-    layer = layer or SearchLayer(mode=v.search_mode)  # type: ignore[arg-type]
+    layer = layer or SearchLayer(mode=v.search_mode, strategy_name=v.search_strategy)  # type: ignore[arg-type]
     trace: list[dict[str, Any]] = []
     error = ""
 
@@ -494,7 +608,28 @@ def run_pipeline(
     else:
         try:
             if v.pattern == "tools":
-                found = asyncio.run(stage_a_tools(site, v, tool_llm or chat_tools, layer, trace))
+                if tool_llm is None:
+
+                    def _default_tool_llm(
+                        model: str,
+                        messages: list[dict[str, Any]],
+                        tools: list[dict[str, Any]],
+                        tool_choice: str,
+                    ) -> ToolTurn:
+                        return chat_tools(
+                            model,
+                            messages,
+                            tools,
+                            tool_choice,
+                            parallel_tool_calls=v.parallel_tool_calls,
+                        )
+
+                    active_tool_llm: ToolLLM = _default_tool_llm
+                else:
+                    active_tool_llm = tool_llm
+                found = asyncio.run(
+                    stage_a_tools(site, v, active_tool_llm, layer, trace, embedder=embedder)
+                )
             else:
                 found = asyncio.run(stage_a(site, v, llm, layer, trace))
         except LLMError as exc:
@@ -505,7 +640,7 @@ def run_pipeline(
     output: dict[str, Any] = {"facts": [], "escalations": [], "gaps": [], "summary": ""}
     if v.stop_after == "synthesis" and not error:
         try:
-            output = to_output(stage_b(site, pack, v, llm, trace), pack)
+            output = to_output(stage_b(site, pack, v, llm, trace, embedder=embedder), pack)
         except LLMError as exc:
             error = f"synthesis: {exc}"
 

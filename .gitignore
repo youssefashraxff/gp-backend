@@ -20,7 +20,8 @@ experiments/tools/web_search/runs/*
 data/osm/
 experiments/site_analysis/runs/
 
-# Market research raw search cache and generated handoff zips (large/regenerated)
+# Market research raw search cache, embedding cache and generated handoff zips (regenerated)
 experiments/market_research/search_cache/
+experiments/market_research/embedding_cache/
 experiments/market_research/bundles/
 

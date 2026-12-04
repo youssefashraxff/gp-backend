@@ -549,3 +549,270 @@ def test_reasoning_budget_is_sent_only_when_set(monkeypatch) -> None:
     assert variant(reasoning_max_tokens=2000).key().endswith("|synthesis_v1|reason2000]")
     assert variant(max_tokens=16000).key().endswith("|synthesis_v1|max16000]")
     assert "reason" not in variant().key() and "max" not in variant().key()  # keys unchanged
+
+
+# --- round 4 fixes: strict Arabic check, turn controls, agent_v3, judge spot-check ----------
+
+
+def test_arabic_query_check_catches_mixed_script_queries() -> None:
+    from experiments.market_research.metrics import is_arabic_query
+
+    assert is_arabic_query("أسعار المحلات العبور الجديدة 2026") is True
+    assert is_arabic_query("مدينة obour الجديدة") is False  # round 4 Haiku failure case
+    assert is_arabic_query("New Obour City shop prices") is False
+    assert is_arabic_query("2026") is False
+    assert is_arabic_query("") is False
+
+
+def test_metrics_arabic_ok_fails_on_mixed_arabic_english(layer) -> None:
+    lay, _ = layer
+    mixed = {
+        "group": "prices",
+        "en": "New Obour City shop prices",
+        "ar": "أسعار محلات مدينة obour الجديدة",
+    }
+    out = run_pipeline(
+        SITE,
+        variant(pattern="tools", query_prompt="agent_v3", stop_after="search"),
+        FakeLLM(),
+        lay,
+        tool_llm=FakeToolLLM([call(mixed)], []),
+    )
+    m = compute({"site_id": "site_01", "output": out})
+    assert m["arabic_ok"] is False
+
+
+def test_parallel_tool_calls_flag_is_sent_only_when_set(monkeypatch) -> None:
+    from experiments.shared import llm
+
+    bodies: list[dict[str, Any]] = []
+
+    def fake_post(model, body):
+        bodies.append(body)
+        return {"choices": [{"message": {"content": "done"}}], "usage": {}}, 0.1, "openrouter"
+
+    monkeypatch.setattr(llm, "_post", fake_post)
+    llm.chat_tools("openrouter/anthropic/claude-haiku-5.5", [], [], parallel_tool_calls=False)
+    llm.chat_tools("openrouter/anthropic/claude-haiku-5.5", [], [])
+    assert bodies[0]["parallel_tool_calls"] is False
+    assert "parallel_tool_calls" not in bodies[1]
+
+
+def test_max_calls_per_turn_enforces_sequential_and_two_wave_without_burning_budget(layer) -> None:
+    lay, _ = layer
+    q1 = {**PRICES, "en": "q1"}
+    q2 = {**MALLS, "en": "q2"}
+    q3 = {"group": "area_projects", "en": "q3", "ar": "مشروعات العبور الجديدة"}
+    q4 = {"group": "strategy_fit", "en": "q4", "ar": "رؤية مصر 2030 العبور"}
+
+    # 1-per-turn: turn 1 tries 2 calls -> only 1 runs, 2nd is rejected without consuming call_limit
+    seq_agent = FakeToolLLM([call(q1, "a"), call(q2, "b")], [call(q2, "c")], [])
+    out_seq = run_pipeline(
+        SITE,
+        variant(
+            pattern="tools",
+            query_prompt="agent_v3",
+            call_limit=2,
+            stop_after="search",
+            parallel_tool_calls=False,
+            max_calls_per_turn=1,
+        ),
+        FakeLLM(),
+        lay,
+        tool_llm=seq_agent,
+    )
+    m_seq = compute({"site_id": "site_01", "output": out_seq})
+    assert m_seq["questions"] == 2 and m_seq["tool_calls"] == 2
+    assert m_seq["over_limit_calls"] == 1 and m_seq["gate_ok"] is True
+    assert out_seq["variant"]["key"].startswith(
+        "A[tools|fake/cheap|agent_v3|limit2|noparallel|turn1]"
+    )
+
+    # 2-wave (max 2 per turn): turn 1 tries 3 calls -> first 2 run, 3rd rejected; turn 2 runs 2 more
+    wave_agent = FakeToolLLM(
+        [call(q1, "a"), call(q2, "b"), call(q3, "c")],
+        [call(q3, "d"), call(q4, "e")],
+        [],
+    )
+    out_wave = run_pipeline(
+        SITE,
+        variant(
+            pattern="tools",
+            query_prompt="agent_v3_waves",
+            call_limit=4,
+            stop_after="search",
+            max_calls_per_turn=2,
+        ),
+        FakeLLM(),
+        lay,
+        tool_llm=wave_agent,
+    )
+    m_wave = compute({"site_id": "site_01", "output": out_wave})
+    assert m_wave["questions"] == 4 and m_wave["tool_calls"] == 4
+    assert m_wave["over_limit_calls"] == 1 and m_wave["gate_ok"] is True
+    assert out_wave["variant"]["key"].startswith("A[tools|fake/cheap|agent_v3_waves|limit4|turn2]")
+
+
+def test_run_all_parses_turn_controls_and_prompt_turn_modes(monkeypatch) -> None:
+    from experiments.market_research import run_all
+
+    key = "A[tools|openrouter/anthropic/claude-haiku-5.5|agent_v3|limit6|noparallel|turn1] B[-]"
+    assert run_all._parse_stage_a(key) == (
+        "tools",
+        "openrouter/anthropic/claude-haiku-5.5",
+        "agent_v3",
+        6,
+    )
+    assert run_all._parse_turn_controls(key) == (False, 1)
+    assert run_all._parse_turn_controls("A[tools|m|agent_v2|limit6] B[-]") == (None, None)
+
+    seen: list[Variant] = []
+    monkeypatch.setattr(run_all, "_run", lambda v, suite, step: seen.append(v))
+    suite = json.loads(
+        (Path(run_all.HERE) / "suites" / "suite_round5_search.json").read_text(encoding="utf-8")
+    )
+    run_all.step_1(suite)
+    assert len(seen) == 2
+    assert (seen[0].query_prompt, seen[0].parallel_tool_calls, seen[0].max_calls_per_turn) == (
+        "agent_v3",
+        False,
+        1,
+    )
+    assert (seen[1].query_prompt, seen[1].parallel_tool_calls, seen[1].max_calls_per_turn) == (
+        "agent_v3_waves",
+        None,
+        3,
+    )
+
+
+def test_agent_v3_prompts_load_with_checklist_and_limit() -> None:
+    for prompt_name in ("agent_v3", "agent_v3_waves"):
+        text = pipeline.fill_prompt(prompt_name, variant(query_prompt=prompt_name, call_limit=6))
+        assert "{{CALL_LIMIT}}" not in text and "{{CHECKLIST}}" not in text
+        assert "MD1" in text and "6" in text
+
+
+def test_judge_verdicts_and_spot_check_export_score(tmp_path: Path) -> None:
+    import csv
+
+    from experiments.market_research.judge import append_verdicts, judge_run_detailed
+    from experiments.market_research.spot_check import (
+        export_spot_check,
+        format_score_report,
+        score_spot_check,
+    )
+
+    run = {
+        "site_id": "site_01",
+        "output": {
+            "variant": {"key": "A[frozen] B[fake/strong|synthesis_v2]"},
+            "evidence_pack": [
+                {
+                    "id": "S1",
+                    "title": "Obour Prices",
+                    "date": "Nov 2026",
+                    "snippet": "Shop price 145,000 EGP/m2",
+                    "url": "https://example.com/1",
+                }
+            ],
+            "facts": [
+                {
+                    "id": "F1",
+                    "group": "prices",
+                    "claim": "Shop price is 145,000 EGP/m2",
+                    "value": "145,000",
+                    "unit": "EGP/m2",
+                    "valid_source_ids": ["S1"],
+                },
+                {
+                    "id": "F2",
+                    "group": "supply",
+                    "claim": "50 malls exist",
+                    "value": "50",
+                    "unit": "malls",
+                    "valid_source_ids": ["S1"],
+                },
+            ],
+        },
+    }
+    fake_judge = FakeLLM(
+        {
+            "verdicts": [
+                {"id": "F1", "verdict": "supported", "why": "Exact match in snippet"},
+                {"id": "F2", "verdict": "unsupported", "why": "Not mentioned in snippet"},
+            ]
+        }
+    )
+    summary, verdicts = judge_run_detailed(
+        run, "fake/judge", llm=fake_judge, output_file="run1.json"
+    )
+    assert summary["supported"] == 1 and summary["unsupported"] == 1
+    assert len(verdicts) == 2 and verdicts[0]["judge_verdict"] == "supported"
+
+    verdicts_file = tmp_path / "judge_verdicts.jsonl"
+    append_verdicts(verdicts, verdicts_file)
+    csv_p, md_p, key_p = export_spot_check(
+        verdicts_file=verdicts_file, out_dir=tmp_path / "sc", name="test_sc", sample_size=20
+    )
+    assert csv_p.exists() and md_p.exists() and key_p.exists()
+    # Blind CSV must not expose judge verdicts
+    assert "judge_verdict" not in csv_p.read_text(encoding="utf-8")
+
+    # Fill expert verdicts: agree on F1 (supported), disagree on F2 (partial vs unsupported)
+    key = json.loads(key_p.read_text(encoding="utf-8"))
+    with csv_p.open(encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    for r in rows:
+        fid = key[r["sample_id"]]["fact_id"]
+        r["expert_verdict"] = "supported" if fid == "F1" else "partial"
+        r["expert_notes"] = "checked"
+    with csv_p.open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        w.writeheader()
+        w.writerows(rows)
+
+    res = score_spot_check(csv_p, key_p)
+    assert res["reviewed"] == 2
+    assert res["exact_matches"] == 1 and res["exact_agreement"] == 0.5
+    assert res["binary_matches"] == 2 and res["binary_agreement"] == 1.0
+    assert len(res["disagreements"]) == 1
+    assert "Confusion Matrix" in format_score_report(res)
+
+
+def test_strict_arabic_guard_rejects_mixed_query_without_burning_budget_or_serper(layer) -> None:
+    from experiments.market_research import run_all
+
+    lay, calls = layer
+    mixed = {
+        "group": "prices",
+        "en": "New Obour City shop prices",
+        "ar": "مدينة obour الجديدة أسعار المحلات",
+    }
+    agent = FakeToolLLM([call(mixed, "bad")], [call(PRICES, "good")], [])
+    out = run_pipeline(
+        SITE,
+        variant(
+            pattern="tools",
+            query_prompt="agent_v4_waves",
+            call_limit=1,
+            stop_after="search",
+            max_calls_per_turn=3,
+            strict_arabic=True,
+        ),
+        FakeLLM(),
+        lay,
+        tool_llm=agent,
+    )
+    m = compute({"site_id": "site_01", "output": out})
+    assert m["gate_ok"] is True and m["arabic_ok"] is True
+    assert m["questions"] == 1 and m["invalid_tool_calls"] == 1
+    assert len(calls) == 3  # Serper ran ONLY for the clean rewrite, never for the mixed query
+    assert out["variant"]["key"].startswith(
+        "A[tools|fake/cheap|agent_v4_waves|limit1|turn3|strictar]"
+    )
+    assert run_all._parse_strict_arabic(out["variant"]["key"]) is True
+    assert run_all._parse_strict_arabic("A[tools|m|agent_v3|limit6] B[-]") is False
+
+    # Clean prompt must not contain the Latin "obour" negative example (avoids priming)
+    v4_text = pipeline.fill_prompt("agent_v4_waves", variant(query_prompt="agent_v4_waves"))
+    assert "obour" not in v4_text.lower() and "MD1" in v4_text
