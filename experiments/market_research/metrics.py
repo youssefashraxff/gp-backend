@@ -56,6 +56,11 @@ METRIC_COLUMNS = [
     "parallel_turns",
     "agent_turns",
     "stop_reason",
+    # preprocessor (when Variant.preprocess=True)
+    "pre_sources_kept",
+    "pre_dups_removed",
+    "pre_signal_retention",
+    "pre_token_reduction",
     # stage B: what it made of the sources
     "facts",
     "facts_citable_source",
@@ -160,6 +165,7 @@ def compute(run: dict[str, Any]) -> dict[str, Any]:
 
     steps = [t for t in out.get("trace") or [] if "input_tokens" in t]
     summary = next((t for t in out.get("trace") or [] if t.get("step") == "search_summary"), {})
+    pre = next((t for t in out.get("trace") or [] if t.get("step") == "preprocess"), {})
     synthesized = v["stop_after"] == "synthesis"
 
     gate_errors = not out.get("error")
@@ -197,6 +203,10 @@ def compute(run: dict[str, Any]) -> dict[str, Any]:
         "parallel_turns": summary.get("parallel_turns", ""),
         "agent_turns": summary.get("agent_turns", ""),
         "stop_reason": summary.get("stop", ""),
+        "pre_sources_kept": pre.get("kept_count", ""),
+        "pre_dups_removed": pre.get("duplicates_removed", ""),
+        "pre_signal_retention": pre.get("signal_retention", ""),
+        "pre_token_reduction": pre.get("token_reduction", ""),
         "facts": len(facts) if synthesized else "",
         "facts_citable_source": _ratio(
             sum(any(by_id[i]["citable_type"] for i in f["valid_source_ids"]) for f in facts),

@@ -1,0 +1,54 @@
+{
+  "name": "x2_suite_6_preprocess_eskan_ablation",
+  "description": "Round 6 ablation: compare serper_v5 baseline vs serper_v6 (Wezaret El Eskan + NUCA + GOPP + CAPMAS + Colliers) + strict_arabic + query dedup guard in Stage A, then compare raw vs preprocessed evidence packs in Stage B on Hydrogen@low and GPT-6 Luna.",
+  "sites": "all",
+  "repeats": 2,
+  "checklist": "checklist_v1",
+
+  "step_1_tool_use": {
+    "question": "Does serper_v6 (Eskan/NUCA/GOPP/CAPMAS/Colliers) + cosine query-dedup guard improve official source yield and reduce query redundancy vs serper_v5 at 6 calls?",
+    "models": [
+      "openrouter/anthropic/claude-haiku-5.5"
+    ],
+    "prompts": ["agent_v4_waves"],
+    "pattern": "tools",
+    "call_limit": 6,
+    "turn_modes": [
+      {
+        "max_calls_per_turn": 3,
+        "strict_arabic": true,
+        "dedup_queries": false,
+        "search_strategy": "serper_v5"
+      },
+      {
+        "max_calls_per_turn": 3,
+        "strict_arabic": true,
+        "dedup_queries": true,
+        "search_strategy": "serper_v6"
+      }
+    ]
+  },
+
+  "step_2_call_limit": {
+    "question": "Call limit is settled at 6; keep step 2 pinned to 6 if run.",
+    "model": "auto",
+    "prompt": "auto",
+    "call_limits": [6]
+  },
+
+  "step_3_synthesis": {
+    "question": "Does deterministic preprocessing (authority/relevance/freshness ranking + cosine snippet dedup + Pre-Stage-B Gate) reduce input tokens and duplicate facts without hurting citation support or fact count?",
+    "evidence_from": "auto",
+    "models": [
+      "openrouter/google/gemini-4-hydrogen@low",
+      "openrouter/openai/gpt-6-luna"
+    ],
+    "prompts": ["synthesis_v2"],
+    "preprocess_options": [false, true]
+  },
+
+  "step_4_judge": {
+    "question": "Judge raw vs preprocessed synthesis facts against sources and append verdicts to judge_verdicts.jsonl.",
+    "models": ["openrouter/anthropic/claude-sonnet-5.5"]
+  }
+}

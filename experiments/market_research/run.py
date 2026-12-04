@@ -75,8 +75,9 @@ def run_variant(v: Variant, site_id: str, repeat: int = 1, notes: str = "") -> d
         agent=AGENT,
         prompt_version=f"{v.query_prompt}+{v.synthesis_prompt}",
         model=f"{v.query_model} -> {v.synthesis_model}",
-        tools="serper_v5 (3 searches per question)",
+        tools=f"{v.search_strategy} (3 searches per question)",
         pattern=f"{v.pattern}, limit {v.call_limit}"
+        + (", preprocessed" if v.preprocess else "")
         + (", frozen evidence" if v.evidence_from else ""),
         notes=notes,
     )
@@ -124,6 +125,21 @@ def main() -> None:
         action="store_true",
         help="Reject web_search calls whose `ar` contains Latin letters before calling Serper",
     )
+    p.add_argument(
+        "--search-strategy",
+        default="serper_v5",
+        help="Serper settings file in tools/web_search/settings/ (e.g. serper_v5, serper_v6)",
+    )
+    p.add_argument(
+        "--dedup-queries",
+        action="store_true",
+        help="Reject near-duplicate Wave-2 queries via cosine similarity (>= 0.88)",
+    )
+    p.add_argument(
+        "--preprocess",
+        action="store_true",
+        help="Filter, rank, deduplicate, and budget-cap the evidence pack before Stage B",
+    )
     p.add_argument("--repeats", type=int, default=1)
     p.add_argument("--notes", default="")
     a = p.parse_args()
@@ -142,6 +158,9 @@ def main() -> None:
         parallel_tool_calls=False if a.no_parallel_tools else None,
         max_calls_per_turn=a.max_calls_per_turn,
         strict_arabic=a.strict_arabic,
+        search_strategy=a.search_strategy,
+        preprocess=a.preprocess,
+        dedup_queries=a.dedup_queries,
     )
     for site_id in site_ids(a.site):
         for repeat in range(1, a.repeats + 1):

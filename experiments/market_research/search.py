@@ -70,9 +70,8 @@ class SearchLayer:
     search_fn: SearchFn = web_search
     cache_dir: Path = CACHE_DIR
     resolve: bool = True  # follow google.com/goto links to the real page (one GET each)
-    strategy: dict[str, Any] = field(
-        default_factory=lambda: json.loads(STRATEGY_FILE.read_text(encoding="utf-8"))
-    )
+    strategy_name: str = "serper_v5"
+    strategy: dict[str, Any] = field(default_factory=dict)
     serper_requests: int = 0  # real API calls (cache hits don't count)
     cache_hits: int = 0
     log: list[dict[str, Any]] = field(default_factory=list)
@@ -80,6 +79,9 @@ class SearchLayer:
     _redirects: dict[str, str | None] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
+        if not self.strategy:
+            sfile = WEB_SEARCH_DIR / "settings" / f"{self.strategy_name}.json"
+            self.strategy = json.loads(sfile.read_text(encoding="utf-8"))
         self._redirects = {**load_redirects(WEB_SEARCH_DIR)}
         if REDIRECTS_FILE.exists():
             self._redirects.update(json.loads(REDIRECTS_FILE.read_text(encoding="utf-8")))

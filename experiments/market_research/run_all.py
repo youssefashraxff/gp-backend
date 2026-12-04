@@ -105,13 +105,29 @@ def _parse_strict_arabic(variant_key: str) -> bool:
     return "strictar" in inner.split("|")[4:]
 
 
+def _parse_dedup_queries(variant_key: str) -> bool:
+    """True when a stage A variant key carries the '|dedupq' guard suffix."""
+    inner = variant_key.split("A[", 1)[1].split("]", 1)[0]
+    return "dedupq" in inner.split("|")[4:]
+
+
+def _parse_search_strategy(variant_key: str) -> str:
+    """Read optional '|serper_vN' strategy suffix from a stage A variant key."""
+    inner = variant_key.split("A[", 1)[1].split("]", 1)[0]
+    for part in inner.split("|")[4:]:
+        if part.startswith("serper_"):
+            return part
+    return "serper_v5"
+
+
 def _turn_modes_for(step_cfg: dict[str, Any], prompt: str) -> list[dict[str, Any]]:
     """Turn control configs for one prompt in step 1.
 
     Supports either:
-    - `prompt_turn_modes`: map of prompt name -> turn/Arabic guard options
-    - `turn_modes`: [{parallel_tool_calls?, max_calls_per_turn?, strict_arabic?}, ...]
-    - top-level `parallel_tool_calls` / `max_calls_per_turn` / `strict_arabic` on `step_1_tool_use`
+    - `prompt_turn_modes`: map of prompt name -> turn/guard/strategy options
+    - `turn_modes`: [{parallel_tool_calls?, max_calls_per_turn?, strict_arabic?,
+                      dedup_queries?, search_strategy?}, ...]
+    - top-level flags on `step_1_tool_use`
     """
     by_prompt = step_cfg.get("prompt_turn_modes") or {}
     if prompt in by_prompt:
@@ -124,6 +140,8 @@ def _turn_modes_for(step_cfg: dict[str, Any], prompt: str) -> list[dict[str, Any
             "parallel_tool_calls": step_cfg.get("parallel_tool_calls"),
             "max_calls_per_turn": step_cfg.get("max_calls_per_turn"),
             "strict_arabic": step_cfg.get("strict_arabic", False),
+            "dedup_queries": step_cfg.get("dedup_queries", False),
+            "search_strategy": step_cfg.get("search_strategy", "serper_v5"),
         }
     ]
 
@@ -166,6 +184,10 @@ def step_1(suite: dict[str, Any]) -> None:
                     parallel_tool_calls=mode.get("parallel_tool_calls"),
                     max_calls_per_turn=mode.get("max_calls_per_turn"),
                     strict_arabic=bool(mode.get("strict_arabic", s.get("strict_arabic", False))),
+                    search_strategy=mode.get(
+                        "search_strategy", s.get("search_strategy", "serper_v5")
+                    ),
+                    dedup_queries=bool(mode.get("dedup_queries", s.get("dedup_queries", False))),
                 )
                 print(f"[step 1] {v.key()}")
                 _run(v, suite, 1)
@@ -178,6 +200,8 @@ def step_2(suite: dict[str, Any]) -> None:
     parallel: bool | None = s.get("parallel_tool_calls")
     max_per_turn: int | None = s.get("max_calls_per_turn")
     strict_ar: bool | None = s.get("strict_arabic")
+    dedup_q: bool | None = s.get("dedup_queries")
+    strategy: str | None = s.get("search_strategy")
     if "auto" in (model, prompt):  # only then does step 2 depend on step 1
         winner_key = _winner(suite, 1)["variant"]
         w_pattern, w_model, w_prompt, _ = _parse_stage_a(winner_key)
@@ -191,6 +215,10 @@ def step_2(suite: dict[str, Any]) -> None:
             max_per_turn = w_max_turn
         if strict_ar is None:
             strict_ar = _parse_strict_arabic(winner_key)
+        if dedup_q is None:
+            dedup_q = _parse_dedup_queries(winner_key)
+        if strategy is None:
+            strategy = _parse_search_strategy(winner_key)
     print(f"[step 2] model {model}, prompt {prompt}")
     for limit in s["call_limits"]:
         v = Variant(
@@ -205,6 +233,8 @@ def step_2(suite: dict[str, Any]) -> None:
             parallel_tool_calls=parallel,
             max_calls_per_turn=max_per_turn,
             strict_arabic=bool(strict_ar),
+            search_strategy=strategy or "serper_v5",
+            dedup_queries=bool(dedup_q),
         )
         print(f"[step 2] {v.key()}")
         _run(v, suite, 2)
@@ -217,21 +247,28 @@ def step_3(suite: dict[str, Any]) -> None:
         evidence = best["variant"].split("A[", 1)[1].split("]", 1)[0]
     else:
         evidence = s["evidence_from"]
+    preprocess_opts: list[bool] = (
+        [bool(x) for x in s["preprocess_options"]]
+        if "preprocess_options" in s
+        else [bool(s.get("preprocess", False))]
+    )
     print(f"[step 3] every model gets the sources of: {evidence}")
     for model in s["models"]:
         for prompt in s["prompts"]:
-            v = Variant(
-                "",
-                "",
-                model,
-                prompt,
-                evidence_from=evidence,
-                checklist=_checklist(suite),
-                reasoning_max_tokens=_reasoning(suite, model),
-                max_tokens=s.get("max_tokens", 8000),
-            )
-            print(f"[step 3] {v.key()}")
-            _run(v, suite, 3)
+            for pre in preprocess_opts:
+                v = Variant(
+                    "",
+                    "",
+                    model,
+                    prompt,
+                    evidence_from=evidence,
+                    checklist=_checklist(suite),
+                    reasoning_max_tokens=_reasoning(suite, model),
+                    max_tokens=s.get("max_tokens", 8000),
+                    preprocess=pre,
+                )
+                print(f"[step 3] {v.key()}")
+                _run(v, suite, 3)
 
 
 def step_4(suite: dict[str, Any]) -> None:
