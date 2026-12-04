@@ -1,0 +1,5 @@
+run_at,site_id,prompt_version,model,tools,pattern,evidence_coverage,facts,facts_without_evidence,escalations,cost_usd,output_file,notes
+2026-12-04T20:52:49+00:00,site_01,v1,google/gemini-3.8-flash,,,0.0,0,0,1,0.0,20261204T205249433301__v1__google-gemini-3.8-flash__site_01.json,
+2026-12-04T20:55:05+00:00,site_02,v1,google/gemini-3.8-flash,,,1.0,221,0,186,0.0,20261204T205505769673__v1__google-gemini-3.8-flash__site_02.json,
+2026-12-04T21:07:00+00:00,site_01,v1,gemini/gemini-3.8-flash,,,0.0,0,0,1,0.0,20261204T210700069516__v1__gemini-gemini-3.8-flash__site_01.json,
+2026-12-04T23:22:24+00:00,site_02,v1,gemini/gemini-3.5-flash-lite,,,1.0,411,0,6,,20261204T232224832198__v1__gemini-gemini-3.5-flash-lite__site_02.json,
