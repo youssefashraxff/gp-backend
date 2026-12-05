@@ -1,391 +1,402 @@
 
-"""Generate a competitive landscape summary for each business category."""
+"""Generate a deterministic summary of discovered businesses and competitors."""
 
-import json
-from typing import Any, Callable
+from typing import Any
 
-from experiments.shared.llm import LLMReply, LLMError, chat, parse_json
+
+def _business_key(business: dict[str, Any], index: int) -> str:
+    """
+    Return a stable key for counting businesses.
+
+    Prefer place_id. If it is unavailable, use name and coordinates.
+    The index is the final fallback to avoid merging unrelated records.
+    """
+
+    place_id = business.get("place_id")
+
+    if place_id:
+        return str(place_id)
+
+    name = business.get("name")
+    location = business.get("location") or {}
+
+    latitude = (
+        location.get("latitude")
+        if isinstance(location, dict)
+        else None
+    )
+    longitude = (
+        location.get("longitude")
+        if isinstance(location, dict)
+        else None
+    )
+
+    if name and latitude is not None and longitude is not None:
+        return f"{name}|{latitude}|{longitude}"
+
+    return f"unknown_business_{index}"
+
+
+def _get_classification_for_category(
+    business: dict[str, Any],
+    business_type: str,
+) -> dict[str, Any] | None:
+    """Find a business classification for one specific category."""
+
+    for classification in business.get("classifications", []):
+        if classification.get("business_type") == business_type:
+            return classification
+
+    return None
+
+
+def _build_category_data(
+    businesses: list[dict[str, Any]],
+    ranked_businesses: list[dict[str, Any]],
+    classified_businesses: list[dict[str, Any]],
+    business_type: str,
+    radius_m: int,
+    category_field: str,
+) -> dict[str, Any]:
+    """Build deterministic data for one business category."""
+
+    # ---------------------------------------------------------
+    # 1. Count discovered businesses
+    # ---------------------------------------------------------
+
+    discovered = {}
+
+    for index, business in enumerate(businesses):
+        if business_type not in business.get(category_field, []):
+            continue
+
+        key = _business_key(business, index)
+        discovered[key] = business
+
+    # ---------------------------------------------------------
+    # 2. Get ranked businesses
+    # ---------------------------------------------------------
+
+    ranked = {}
+
+    for index, business in enumerate(ranked_businesses):
+        if business_type not in business.get(category_field, []):
+            continue
+
+        key = _business_key(business, index)
+        ranked[key] = business
+
+    ranked_places = []
+
+    for business in ranked.values():
+        ranked_places.append({
+            "place_id": business.get("place_id"),
+            "name": business.get("name"),
+            "rating": business.get("rating"),
+            "review_count": business.get("review_count"),
+            "distance_m": business.get("distance_m"),
+        })
+
+    # ---------------------------------------------------------
+    # 3. Index classification results by place_id
+    # ---------------------------------------------------------
+
+    classifications_by_id = {}
+
+    for business in classified_businesses:
+        place_id = business.get("place_id")
+
+        if not place_id:
+            continue
+
+        classifications_by_id[place_id] = business
+
+    # ---------------------------------------------------------
+    # 4. Count classification statuses for ranked businesses
+    # ---------------------------------------------------------
+
+    classification_counts = {
+        "relevant": 0,
+        "not_relevant": 0,
+        "uncertain": 0,
+        "unclassified": 0,
+    }
+
+    potential_competitors = {}
+
+    for business in ranked.values():
+        place_id = business.get("place_id")
+
+        classified_business = (
+            classifications_by_id.get(place_id)
+            if place_id
+            else None
+        )
+
+        classification = (
+            _get_classification_for_category(
+                classified_business,
+                business_type,
+            )
+            if classified_business
+            else None
+        )
+
+        if classification is None:
+            classification_counts["unclassified"] += 1
+            continue
+
+        status = classification.get("status")
+
+        if status not in {
+            "relevant",
+            "not_relevant",
+            "uncertain",
+        }:
+            classification_counts["unclassified"] += 1
+            continue
+
+        classification_counts[status] += 1
+
+        # Only relevant businesses become potential competitors.
+        if status == "relevant" and place_id:
+            potential_competitors[place_id] = {
+                "place_id": place_id,
+                "name": business.get("name"),
+                "rating": business.get("rating"),
+                "review_count": business.get("review_count"),
+                "distance_m": business.get("distance_m"),
+                "segment": classification.get("segment", "unknown"),
+            }
+
+    # ---------------------------------------------------------
+    # 5. Return structured category data
+    # ---------------------------------------------------------
+
+    return {
+        "business_type": business_type,
+        "radius_m": radius_m,
+        "total_found": len(discovered),
+        "ranked_count": len(ranked),
+        "ranked_places": ranked_places,
+        "classification_counts": classification_counts,
+        "potential_competitors": list(potential_competitors.values()),
+    }
+
+
+def _format_business_names(
+    businesses: list[dict[str, Any]],
+) -> str:
+    """Format business names without inventing or changing them."""
+
+    names = [
+        business["name"]
+        for business in businesses
+        if isinstance(business.get("name"), str)
+        and business["name"].strip()
+    ]
+
+    return ", ".join(names)
+
+
+def _build_summary(category_data: dict[str, Any]) -> str:
+    """Build the final summary using only Python-calculated data."""
+
+    business_type = category_data["business_type"]
+    radius_m = category_data["radius_m"]
+    total_found = category_data["total_found"]
+    ranked_count = category_data["ranked_count"]
+
+    ranked_places = category_data["ranked_places"]
+    potential_competitors = category_data["potential_competitors"]
+    classification_counts = category_data["classification_counts"]
+
+    # ---------------------------------------------------------
+    # 1. Discovered businesses
+    # ---------------------------------------------------------
+
+    if total_found == 0:
+        summary = (
+            f"Google Places returned no {business_type} "
+            f"within {radius_m} meters of the site."
+        )
+    else:
+        summary = (
+            f"Google Places returned {total_found} {business_type} "
+            f"within {radius_m} meters of the site."
+        )
+
+    # ---------------------------------------------------------
+    # 2. Ranked businesses
+    # ---------------------------------------------------------
+
+    summary += f" The ranking contains {ranked_count} businesses."
+
+    ranked_names = _format_business_names(ranked_places)
+
+    if ranked_names:
+        summary += f" Ranked places include: {ranked_names}."
+
+    # ---------------------------------------------------------
+    # 3. Classification status
+    # ---------------------------------------------------------
+
+    relevant_count = classification_counts["relevant"]
+    not_relevant_count = classification_counts["not_relevant"]
+    uncertain_count = classification_counts["uncertain"]
+    unclassified_count = classification_counts["unclassified"]
+
+    summary += (
+        " Classification results for the ranked businesses: "
+        f"{relevant_count} relevant, "
+        f"{not_relevant_count} not relevant, "
+        f"{uncertain_count} uncertain, "
+        f"{unclassified_count} unclassified."
+    )
+
+    # ---------------------------------------------------------
+    # 4. Potential competitors
+    # ---------------------------------------------------------
+
+    competitor_names = _format_business_names(potential_competitors)
+
+    if competitor_names:
+        summary += (
+            f" Potential competitors identified: {competitor_names}."
+        )
+    elif unclassified_count > 0:
+        summary += (
+            " No potential competitors were confirmed among the "
+            "classified results, and some ranked businesses remain "
+            "unclassified."
+        )
+    else:
+        summary += (
+            " No businesses in the ranked results were classified "
+            "as relevant competitors."
+        )
+
+    return summary
 
 
 def summarize_competitors(
+    businesses: list[dict[str, Any]],
+    ranked_businesses: list[dict[str, Any]],
     classified_businesses: list[dict[str, Any]],
-    facts: list[dict[str, Any]],
     business_types: list[str],
+    radius_m: int,
     model: str,
     prompt: str,
-    llm_fn: Callable[[str, str, str], LLMReply] = chat,
+    exploratory_mode: bool = False,
 ) -> tuple[list[dict], list[dict], list[dict], dict]:
+    """
+    Build deterministic competitor summaries.
+
+    Python is responsible for:
+    - Counting discovered businesses.
+    - Selecting ranked businesses.
+    - Counting classification statuses.
+    - Selecting potential competitors.
+    - Building the final summary text.
+
+    The model and prompt arguments are retained for compatibility
+    with the existing run.py call.
+    """
+
+    category_field = (
+        "discovery_categories"
+        if exploratory_mode
+        else "requested_categories"
+    )
+
+    usage = {
+        "model": model,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "seconds": 0.0,
+        "cost_usd": 0.0,
+        "cost_known": True,
+        "calls": 0,
+    }
 
     summaries = []
     output_facts = []
     escalations = []
 
-    usage = {
-        "input_tokens": 0,
-        "output_tokens": 0,
-        "seconds": 0.0,
-        "cost_usd": 0.0,
-    }
-    cost_complete = True
+    # ---------------------------------------------------------
+    # 1. Build deterministic data for every category
+    # ---------------------------------------------------------
 
-    business_data = []
-    relevant_ids_by_category: dict[str, set[str]] = {}
-    uncertain_ids_by_category: dict[str, set[str]] = {}
+    for business_type in business_types:
+        data = _build_category_data(
+            businesses=businesses,
+            ranked_businesses=ranked_businesses,
+            classified_businesses=classified_businesses,
+            business_type=business_type,
+            radius_m=radius_m,
+            category_field=category_field,
+        )
 
-    for business in classified_businesses:
-        business_data.append({
-            "place_id": business.get("place_id"),
-            "name": business.get("name"),
-            "primary_type": business.get("primary_type"),
-            "types": business.get("types"),
-            "rating": business.get("rating"),
-            "review_count": business.get("review_count"),
-            "price_level": business.get("price_level"),
-            "opening_hours": business.get("opening_hours"),
-            "business_status": business.get("business_status"),
-            "classifications": business.get("classifications", []),
-        })
+        # -----------------------------------------------------
+        # 2. Build the summary using Python only
+        # -----------------------------------------------------
 
-        place_id = business.get("place_id")
+        summary_text = _build_summary(data)
 
-        for classification in business.get("classifications", []):
-            category = classification.get("business_type")
-
-            if not category or not place_id:
-                continue
-
-            status = classification.get("status")
-
-            if status == "relevant":
-                relevant_ids_by_category.setdefault(category, set()).add(
-                    place_id
-                )
-            elif status == "uncertain":
-                uncertain_ids_by_category.setdefault(category, set()).add(
-                    place_id
-                )
-
-    # Extract successful discovery search results from facts.
-    # Each discovery fact contains a category and a result count.
-    search_counts_by_category: dict[str, int] = {}
-
-    for fact in facts:
-        value = fact.get("value")
-
-        if not isinstance(value, dict):
-            continue
-
-        category = value.get("category")
-        count = value.get("count")
-
-        if category in business_types and isinstance(count, int):
-            search_counts_by_category[category] = (
-                search_counts_by_category.get(category, 0) + count
-            )
-
-    # Case 1: No successful search result was recorded for the category.
-    # This does not necessarily mean the category was never searched:
-    # the API request may have failed before a discovery fact was created.
-    categories_without_search_data = [
-        category
-        for category in business_types
-        if category not in search_counts_by_category
-    ]
-
-    # Case 2: A successful search was recorded, but it returned zero results.
-    categories_with_zero_results = [
-        category
-        for category, count in search_counts_by_category.items()
-        if count == 0
-    ]
-
-    # Case 3: Businesses were discovered, but none was confirmed as relevant.
-    categories_without_confirmed_competitors = [
-        category
-        for category, count in search_counts_by_category.items()
-        if count > 0
-        and not relevant_ids_by_category.get(category)
-    ]
-
-    user_message = json.dumps(
-        {
-            "business_types": business_types,
-            "businesses": business_data,
-            "facts": facts,
-            "category_search_status": {
-                "categories_without_search_data": (
-                    categories_without_search_data
-                ),
-                "categories_with_zero_results": (
-                    categories_with_zero_results
-                ),
-                "categories_without_confirmed_competitors": (
-                    categories_without_confirmed_competitors
-                ),
-            },
-        },
-        ensure_ascii=False,
-        default=str,
-    )
-
-    try:
-        reply = llm_fn(model, prompt, user_message)
-
-        usage["input_tokens"] += reply.input_tokens or 0
-        usage["output_tokens"] += reply.output_tokens or 0
-        usage["seconds"] += reply.seconds or 0
-
-        if reply.cost_usd is None:
-            cost_complete = False
-        else:
-            usage["cost_usd"] += reply.cost_usd
-
-        parsed = parse_json(reply.text)
-        raw_summaries = parsed.get("summaries")
-
-        if not isinstance(raw_summaries, list):
-            raise LLMError("LLM response must contain a summaries list.")
-
-        valid_categories = set(business_types)
-        valid_place_ids = {
-            business.get("place_id")
-            for business in classified_businesses
-            if business.get("place_id")
+        summary = {
+            **data,
+            "summary": summary_text,
         }
 
-        seen_categories = set()
+        summaries.append(summary)
 
-        for item in raw_summaries:
-            if not isinstance(item, dict):
-                escalations.append({
-                    "question": "Can an invalid category summary be reviewed?",
-                    "reason": "The LLM returned a summary that was not a JSON object.",
-                    "choices": ["Retry the summary", "Review manually"],
-                })
-                continue
+        # -----------------------------------------------------
+        # 3. Create a computable fact
+        # -----------------------------------------------------
 
-            business_type = item.get("business_type")
-            competition_level = item.get("competition_level")
-            market_gap = item.get("market_gap")
-            summary_text = item.get("summary")
-            competitor_ids = item.get("competitor_place_ids")
-            evidence_ids = item.get("evidence_place_ids")
-            limitations = item.get("limitations")
-
-            try:
-                if business_type not in valid_categories:
-                    raise ValueError(
-                        f"Unknown business category: {business_type}"
-                    )
-
-                if business_type in seen_categories:
-                    raise ValueError(
-                        f"Duplicate summary for: {business_type}"
-                    )
-
-                if competition_level not in {
-                    "high", "moderate", "low", "uncertain"
-                }:
-                    raise ValueError(
-                        f"Invalid competition level: {competition_level}"
-                    )
-
-                if market_gap not in {
-                    "potential_gap", "no_clear_gap", "unknown"
-                }:
-                    raise ValueError(
-                        f"Invalid market gap: {market_gap}"
-                    )
-
-                if (
-                    not isinstance(summary_text, str)
-                    or not summary_text.strip()
-                ):
-                    raise ValueError("Summary text must be non-empty.")
-
-                if not isinstance(competitor_ids, list) or not all(
-                    isinstance(value, str) for value in competitor_ids
-                ):
-                    raise ValueError(
-                        "competitor_place_ids must be a list of strings."
-                    )
-
-                if not isinstance(evidence_ids, list) or not all(
-                    isinstance(value, str) for value in evidence_ids
-                ):
-                    raise ValueError(
-                        "evidence_place_ids must be a list of strings."
-                    )
-
-                if not isinstance(limitations, list) or not all(
-                    isinstance(value, str) for value in limitations
-                ):
-                    raise ValueError(
-                        "limitations must be a list of strings."
-                    )
-
-                if not set(competitor_ids).issubset(valid_place_ids):
-                    raise ValueError(
-                        f"Unknown competitor place_id in {business_type}."
-                    )
-
-                if not set(evidence_ids).issubset(valid_place_ids):
-                    raise ValueError(
-                        f"Unknown evidence place_id in {business_type}."
-                    )
-
-                if not set(competitor_ids).issubset(
-                    relevant_ids_by_category.get(business_type, set())
-                ):
-                    raise ValueError(
-                        f"A competitor in {business_type} "
-                        "was not classified as relevant."
-                    )
-
-                # No successful search data:
-                # We cannot determine the competition level or market gap.
-                if business_type in categories_without_search_data:
-                    competition_level = "uncertain"
-                    market_gap = "unknown"
-
-                    limitations.append(
-                        "No successful discovery search result was recorded "
-                        "for this category. The category may not have been "
-                        "searched, or its search may have failed."
-                    )
-
-                # A successful search returned zero businesses:
-                # This does not prove that no competitors exist.
-                elif business_type in categories_with_zero_results:
-                    competition_level = "uncertain"
-                    market_gap = "unknown"
-
-                    limitations.append(
-                        "Google Places returned zero businesses for this "
-                        "category. This does not prove that no competitors "
-                        "exist in the area."
-                    )
-
-                # Businesses were discovered, but none was confirmed
-                # as a relevant competitor by the classification step.
-                elif (
-                    business_type
-                    in categories_without_confirmed_competitors
-                ):
-                    competition_level = "uncertain"
-                    market_gap = "unknown"
-
-                    limitations.append(
-                        "Businesses were discovered for this category, "
-                        "but none was confirmed as a relevant competitor. "
-                        "This does not prove that the market has a gap."
-                    )
-
-                seen_categories.add(business_type)
-
-                summary = {
-                    "business_type": business_type,
-                    "competition_level": competition_level,
-                    "market_gap": market_gap,
-                    "summary": summary_text,
-                    "competitor_place_ids": competitor_ids,
-                    "evidence_place_ids": evidence_ids,
-                    "limitations": limitations,
-                }
-                summaries.append(summary)
-
-                output_facts.append({
-                    "claim": f"Competitive landscape for {business_type}",
-                    "value": summary,
-                    "type": "expert",
-                    "evidence": {
-                        "source": (
-                            f"Google Places data and LLM: {model}; "
-                            f"place_ids: {', '.join(evidence_ids)}"
-                        ),
-                        "retrieved_at": None,
-                    },
-                })
-
-                if competition_level == "uncertain":
-                    escalations.append({
-                        "question": (
-                            f"What is the actual competition level "
-                            f"for {business_type}?"
-                        ),
-                        "reason": (
-                            "Available evidence was insufficient "
-                            "to determine competition level."
-                        ),
-                        "choices": [
-                            "Provide additional competitor data",
-                            "Verify the area manually",
-                            "Keep the result uncertain",
-                        ],
-                    })
-
-                if market_gap == "potential_gap":
-                    escalations.append({
-                        "question": (
-                            f"Should the potential market gap "
-                            f"for {business_type} be verified?"
-                        ),
-                        "reason": (
-                            "The analysis suggests a possible market gap, "
-                            "but this does not prove that no competitors exist."
-                        ),
-                        "choices": [
-                            "Verify the potential gap",
-                            "Accept as a preliminary finding",
-                        ],
-                    })
-
-            except (ValueError, TypeError) as exc:
-                escalations.append({
-                    "question": (
-                        f"Can the summary for {business_type} be reviewed?"
-                    ),
-                    "reason": str(exc),
-                    "choices": [
-                        "Retry the summary",
-                        "Review the available evidence manually",
-                    ],
-                })
-
-        missing_categories = valid_categories - seen_categories
-
-        for category in sorted(missing_categories):
-            escalations.append({
-                "question": (
-                    f"Can the competitive landscape for {category} "
-                    "be investigated further?"
+        output_facts.append({
+            "claim": (
+                f"Nearby business landscape for {business_type}"
+            ),
+            "value": summary,
+            "type": "computable",
+            "evidence": {
+                "source": (
+                    "Google Places discovery results, ranking results, "
+                    "and competitor classification results. "
+                    "Counts and summary generated deterministically "
+                    "by Python."
                 ),
+                "retrieved_at": None,
+            },
+        })
+
+        # -----------------------------------------------------
+        # 4. Escalate incomplete classification coverage
+        # -----------------------------------------------------
+
+        unclassified_count = data["classification_counts"]["unclassified"]
+
+        if unclassified_count > 0:
+            escalations.append({
+                "type": "incomplete_competitor_classification",
+                "business_type": business_type,
                 "reason": (
-                    "The LLM did not return a valid summary for this category."
+                    f"{unclassified_count} ranked businesses for "
+                    f"{business_type} have no valid classification."
+                ),
+                "message": (
+                    "The competitor summary includes only businesses "
+                    "that were successfully classified as relevant."
                 ),
                 "choices": [
-                    "Retry the summary",
-                    "Review the available evidence manually",
+                    "Retry classification",
+                    "Keep the available results",
                 ],
             })
 
-    except (LLMError, ValueError, TypeError, KeyError) as exc:
-        escalations.append({
-            "question": "Can the competitive landscape summary be reviewed?",
-            "reason": f"Summary generation failed: {exc}",
-            "choices": [
-                "Retry the LLM call",
-                "Review the input data",
-                "Generate the summary manually",
-            ],
-        })
-
-    usage["seconds"] = round(usage["seconds"], 2)
-
-    usage["cost_usd"] = (
-        round(usage["cost_usd"], 6)
-        if cost_complete
-        else None
-    )
+    # ---------------------------------------------------------
+    # 5. Return results
+    # ---------------------------------------------------------
 
     return summaries, output_facts, escalations, usage

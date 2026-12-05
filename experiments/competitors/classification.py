@@ -1,4 +1,5 @@
-"""Classify discovered businesses against competitor categories."""
+
+"""Classify discovered businesses and identify their competitive segments."""
 
 import json
 from typing import Any, Callable
@@ -8,9 +9,16 @@ from experiments.shared.llm import LLMReply, LLMError, chat, parse_json
 
 BATCH_SIZE = 5
 
+VALID_STATUSES = {"relevant", "not_relevant", "uncertain"}
+
 
 def _build_business_info(business: dict[str, Any]) -> dict[str, Any]:
     """Build the information sent to the classification model."""
+
+    requested_categories = business.get("requested_categories") or []
+    discovery_categories = business.get("discovery_categories") or []
+
+    categories = requested_categories or discovery_categories
 
     return {
         "place_id": business.get("place_id"),
@@ -23,14 +31,8 @@ def _build_business_info(business: dict[str, Any]) -> dict[str, Any]:
         "price_level": business.get("price_level"),
         "opening_hours": business.get("opening_hours"),
         "business_status": business.get("business_status"),
-        "categories_to_check": (
-            business.get("requested_categories")
-            or business.get("discovery_categories")
-            or []
-        ),
-        "exploratory_discovery": not bool(
-            business.get("requested_categories")
-        ),
+        "categories_to_check": categories,
+        "exploratory_discovery": not bool(requested_categories),
     }
 
 
@@ -38,12 +40,19 @@ def _validate_classifications(
     raw_classifications: Any,
     categories: list[str],
 ) -> list[dict]:
-    """Keep only valid classifications for the supplied categories."""
+    """
+    Validate relevance and segmentation for supplied categories.
+
+    A relevant classification must have evidence.
+    A specific segment must also have segment evidence.
+    Non-relevant and uncertain businesses cannot receive a definite segment.
+    """
 
     if not isinstance(raw_classifications, list):
-        raise LLMError("Missing or invalid classifications list")
+        raise LLMError("Missing or invalid classifications list.")
 
     valid = []
+    seen_categories = set()
 
     for item in raw_classifications:
         if not isinstance(item, dict):
@@ -55,10 +64,16 @@ def _validate_classifications(
         reason = item.get("reason")
         evidence = item.get("evidence")
 
-        if category not in categories:
+        segment = item.get("segment")
+        segment_confidence = item.get("segment_confidence")
+        segment_reason = item.get("segment_reason")
+        segment_evidence = item.get("segment_evidence")
+
+        # Ignore unexpected or duplicate categories.
+        if category not in categories or category in seen_categories:
             continue
 
-        if status not in {"relevant", "not_relevant", "uncertain"}:
+        if status not in VALID_STATUSES:
             continue
 
         if (
@@ -68,24 +83,134 @@ def _validate_classifications(
         ):
             continue
 
-        if not isinstance(reason, str):
+        if not isinstance(reason, str) or not reason.strip():
             continue
 
         if (
             not isinstance(evidence, list)
-            or not all(isinstance(item, str) for item in evidence)
+            or not all(
+                isinstance(value, str) and value.strip()
+                for value in evidence
+            )
         ):
             continue
+
+        if not isinstance(segment, str) or not segment.strip():
+            continue
+
+        if (
+            not isinstance(segment_confidence, (int, float))
+            or isinstance(segment_confidence, bool)
+            or not 0 <= segment_confidence <= 1
+        ):
+            continue
+
+        if not isinstance(segment_reason, str) or not segment_reason.strip():
+            continue
+
+        if (
+            not isinstance(segment_evidence, list)
+            or not all(
+                isinstance(value, str) and value.strip()
+                for value in segment_evidence
+            )
+        ):
+            continue
+
+        # A relevant classification must be supported by evidence.
+        if status == "relevant" and not evidence:
+            continue
+
+        # Non-relevant and uncertain classifications must not claim
+        # a definite segment.
+        if status != "relevant":
+            segment = "unknown"
+            segment_confidence = 0.0
+            segment_reason = (
+                "The business was not confirmed as relevant to this category."
+            )
+            segment_evidence = []
+
+            # These statuses do not need supporting evidence under
+            # the classification prompt's rules.
+            evidence = []
+
+        # A specific segment must have supporting evidence.
+        elif segment.strip().lower() != "unknown" and not segment_evidence:
+            continue
+
+        # Unknown segment means the business is relevant, but its
+        # more specific segment could not be established.
+        if segment.strip().lower() == "unknown":
+            segment = "unknown"
+            segment_confidence = 0.0
+            segment_evidence = []
+
+            if not segment_reason.strip():
+                segment_reason = (
+                    "Insufficient information to identify the segment."
+                )
 
         valid.append({
             "business_type": category,
             "status": status,
             "confidence": confidence,
-            "reason": reason,
+            "reason": reason.strip(),
             "evidence": evidence,
+            "segment": segment.strip(),
+            "segment_confidence": segment_confidence,
+            "segment_reason": segment_reason.strip(),
+            "segment_evidence": segment_evidence,
         })
 
+        seen_categories.add(category)
+
     return valid
+
+
+def _empty_classification_result(
+    business: dict[str, Any],
+) -> dict[str, Any]:
+    """Return a business record with no completed classifications."""
+
+    return {
+        **business,
+        "classifications": [],
+        "classification_complete": False,
+    }
+
+
+def _build_fact(
+    business: dict[str, Any],
+    classification: dict[str, Any],
+    model_name: str,
+) -> dict[str, Any]:
+    """Build one expert classification fact."""
+
+    place_id = business.get("place_id")
+    business_name = business.get("name") or place_id or "Unknown business"
+
+    return {
+        "claim": (
+            f"Classification of {business_name} "
+            f"for {classification['business_type']}: "
+            f"{classification['status']}; "
+            f"segment: {classification['segment']}"
+        ),
+        "value": {
+            "place_id": place_id,
+            "business_name": business.get("name"),
+            **classification,
+        },
+        "type": "expert",
+        "evidence": {
+            "source": (
+                f"Supplied Google Places data, place_id: {place_id}; "
+                f"LLM: {model_name}"
+            ),
+            "retrieved_at": None,
+        },
+    }
 
 
 def classify_competitors(
@@ -94,6 +219,12 @@ def classify_competitors(
     prompt: str,
     llm_fn: Callable[[str, str, str], LLMReply] = chat,
 ) -> tuple[list[dict], list[dict], list[dict], dict]:
+    """
+    Classify businesses in batches.
+
+    Each batch is validated before any of its results are added.
+    If a batch fails, its businesses are added once as unclassified.
+    """
 
     classified_businesses = []
     facts = []
@@ -109,37 +240,43 @@ def classify_competitors(
         "calls": 0,
     }
 
-    # Prepare businesses before creating batches.
     businesses_to_classify = []
+
+    # ---------------------------------------------------------
+    # 1. Prepare businesses
+    # ---------------------------------------------------------
 
     for business in businesses:
         place_id = business.get("place_id")
-        categories = (
-            business.get("requested_categories")
-            or business.get("discovery_categories")
-            or []
-        )
+
+        requested_categories = business.get("requested_categories") or []
+        discovery_categories = business.get("discovery_categories") or []
+
+        categories = requested_categories or discovery_categories
 
         if not place_id:
-            classified_businesses.append({
-                **business,
-                "classifications": [],
-            })
+            classified_businesses.append(
+                _empty_classification_result(business)
+            )
+
             escalations.append({
                 "question": "Which business should be classified?",
                 "reason": (
                     f"{business.get('name', 'Unknown business')} "
                     "has no place_id."
                 ),
-                "choices": ["Provide a place_id", "Skip classification"],
+                "choices": [
+                    "Provide a place_id",
+                    "Skip classification",
+                ],
             })
             continue
 
         if not categories:
-            classified_businesses.append({
-                **business,
-                "classifications": [],
-            })
+            classified_businesses.append(
+                _empty_classification_result(business)
+            )
+
             escalations.append({
                 "question": (
                     "Which category should this business be classified under?"
@@ -148,7 +285,10 @@ def classify_competitors(
                     f"No categories are available for "
                     f"{business.get('name', place_id)}."
                 ),
-                "choices": ["Provide a category", "Skip classification"],
+                "choices": [
+                    "Provide a category",
+                    "Skip classification",
+                ],
             })
             continue
 
@@ -158,13 +298,19 @@ def classify_competitors(
             "categories": categories,
         })
 
-    # Process businesses in batches to reduce LLM calls.
+    # ---------------------------------------------------------
+    # 2. Process batches
+    # ---------------------------------------------------------
+
     for start in range(0, len(businesses_to_classify), BATCH_SIZE):
         batch = businesses_to_classify[start:start + BATCH_SIZE]
 
         user_message = json.dumps(
             {
-                "businesses": [item["info"] for item in batch],
+                "businesses": [
+                    item["info"]
+                    for item in batch
+                ],
             },
             ensure_ascii=False,
             default=str,
@@ -185,12 +331,16 @@ def classify_competitors(
                 usage["cost_usd"] += reply.cost_usd
 
             response = parse_json(reply.text)
+
+            if not isinstance(response, dict):
+                raise LLMError("LLM response must be a JSON object.")
+
             raw_results = response.get("results")
 
             if not isinstance(raw_results, list):
-                raise LLMError("Missing or invalid results list")
+                raise LLMError("Missing or invalid results list.")
 
-            # Match each returned result to its original business.
+            # Map results by place_id and reject duplicate IDs.
             results_by_id = {}
 
             for item in raw_results:
@@ -199,10 +349,22 @@ def classify_competitors(
 
                 result_id = item.get("place_id")
 
-                if result_id in results_by_id:
+                if not result_id:
                     continue
 
+                if result_id in results_by_id:
+                    raise LLMError(
+                        f"Duplicate classification result for place_id "
+                        f"{result_id}."
+                    )
+
                 results_by_id[result_id] = item
+
+            # -------------------------------------------------
+            # 3. Validate the entire batch before appending
+            # -------------------------------------------------
+
+            validated_batch = []
 
             for entry in batch:
                 business = entry["business"]
@@ -213,7 +375,8 @@ def classify_competitors(
 
                 if result is None:
                     raise LLMError(
-                        f"Missing classification result for place_id {place_id}"
+                        f"Missing classification result for place_id "
+                        f"{place_id}."
                     )
 
                 valid_classifications = _validate_classifications(
@@ -232,6 +395,29 @@ def classify_competitors(
                     if category not in classified_categories
                 ]
 
+                validated_batch.append({
+                    "business": business,
+                    "classifications": valid_classifications,
+                    "missing_categories": missing_categories,
+                })
+
+            # -------------------------------------------------
+            # 4. Commit the batch only after validation succeeds
+            # -------------------------------------------------
+
+            for item in validated_batch:
+                business = item["business"]
+                valid_classifications = item["classifications"]
+                missing_categories = item["missing_categories"]
+
+                place_id = business["place_id"]
+
+                classified_businesses.append({
+                    **business,
+                    "classifications": valid_classifications,
+                    "classification_complete": not bool(missing_categories),
+                })
+
                 if missing_categories:
                     escalations.append({
                         "question": (
@@ -239,7 +425,8 @@ def classify_competitors(
                             f"{business.get('name', place_id)}."
                         ),
                         "reason": (
-                            f"Missing classifications: {missing_categories}"
+                            f"Missing or invalid classifications: "
+                            f"{missing_categories}"
                         ),
                         "choices": [
                             "Retry classification",
@@ -247,46 +434,30 @@ def classify_competitors(
                         ],
                     })
 
-                classified_businesses.append({
-                    **business,
-                    "classifications": valid_classifications,
-                })
+                for classification in valid_classifications:
+                    facts.append(
+                        _build_fact(
+                            business=business,
+                            classification=classification,
+                            model_name=getattr(reply, "model", model),
+                        )
+                    )
 
-                for item in valid_classifications:
-                    facts.append({
-                        "claim": (
-                            f"LLM classification of "
-                            f"{business.get('name', place_id)} "
-                            f"as {item['business_type']}: {item['status']}"
-                        ),
-                        "value": {
-                            "place_id": place_id,
-                            **item,
-                        },
-                        "type": "expert",
-                        "evidence": {
-                            "source": (
-                                f"Google Places data, place_id: {place_id}; "
-                                f"LLM: {reply.model}"
-                            ),
-                            "retrieved_at": None,
-                        },
-                    })
-
-        except (LLMError, ValueError, TypeError, KeyError) as exc:
-            # If a batch fails, keep all its businesses unclassified.
+        except (LLMError, ValueError, TypeError, KeyError, AttributeError) as exc:
+            # No partial results from this batch were committed.
+            # Add each business exactly once as unclassified.
             for entry in batch:
                 business = entry["business"]
                 place_id = business["place_id"]
 
-                classified_businesses.append({
-                    **business,
-                    "classifications": [],
-                })
+                classified_businesses.append(
+                    _empty_classification_result(business)
+                )
 
                 escalations.append({
                     "question": (
-                        f"Could not classify {business.get('name', place_id)}."
+                        f"Could not classify "
+                        f"{business.get('name', place_id)}."
                     ),
                     "reason": str(exc),
                     "choices": [
@@ -295,7 +466,12 @@ def classify_competitors(
                     ],
                 })
 
+    # ---------------------------------------------------------
+    # 5. Finalize usage
+    # ---------------------------------------------------------
+
     usage["seconds"] = round(usage["seconds"], 2)
+
     usage["cost_usd"] = (
         round(usage["cost_usd"], 6)
         if usage["cost_known"]

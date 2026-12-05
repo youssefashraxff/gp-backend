@@ -1,6 +1,9 @@
 
-"""Competitors experiment (plan X5, spec section 6.5)."""
-"""python -m experiments.competitors.run --site site_01 --prompt v1 --model gemini/gemini-3.8-flash"""
+"""Competitors experiment (plan X5, spec section 6.5).
+
+Run example:
+python -m experiments.competitors.run --site site_01 --prompt v1 --model openrouter/google/gemini-2.5-flash
+"""
 
 import asyncio
 from typing import Any
@@ -14,6 +17,7 @@ from experiments.competitors.discovery import (
     discover_competitors,
     EXPLORATORY_TYPES,
 )
+from experiments.competitors.rankings import rank_competitors
 from experiments.competitors.details import enrich_competitors
 from experiments.competitors.classification import classify_competitors
 from experiments.competitors.summary import summarize_competitors
@@ -30,6 +34,7 @@ async def run_pipeline(
 ) -> dict[str, Any]:
 
     tool_run = ToolRun()
+
     facts = []
     escalations = []
 
@@ -57,7 +62,7 @@ async def run_pipeline(
             "cost_usd": 0.0,
         }
 
-    # 2. Discover competitors.
+    # 2. Discover businesses using Google Places.
     (
         businesses,
         discovery_facts,
@@ -74,8 +79,99 @@ async def run_pipeline(
     facts.extend(discovery_facts)
     escalations.extend(discovery_escalations)
 
-    # 3. Fetch business details and classify only if businesses exist.
+    # 3. Rank discovered businesses.
+    ranked_businesses = rank_competitors(
+        businesses=businesses,
+        site_lat=site["lat"],
+        site_lng=site["lng"],
+        top_n=10,
+        exploratory_mode=exploratory_mode,
+    )
+
+    # 3.1 Debug: compare discovered and ranked businesses per category.
+    category_field = (
+        "discovery_categories"
+        if exploratory_mode
+        else "requested_categories"
+    )
+
+    debug_categories = (
+        sorted(set(EXPLORATORY_TYPES.values()))
+        if exploratory_mode
+        else requested_business_types
+    )
+
+    for category in debug_categories:
+        discovered = [
+            business
+            for business in businesses
+            if category in business.get(category_field, [])
+        ]
+
+        ranked = [
+            business
+            for business in ranked_businesses
+            if category in business.get(category_field, [])
+        ]
+
+        discovered_ids = {
+            business.get("place_id")
+            for business in discovered
+        }
+
+        ranked_ids = {
+            business.get("place_id")
+            for business in ranked
+        }
+
+        print(f"\n--- {category} ---")
+        print("Discovered count:", len(discovered))
+        print("Ranked count:", len(ranked))
+        print("Discovered IDs:", discovered_ids)
+        print("Ranked IDs:", ranked_ids)
+        print(
+            "Ranked IDs missing from discovery:",
+            ranked_ids - discovered_ids,
+        )
+
+    # 3.2 Record ranking results.
+    facts.append(
+        {
+            "claim": (
+                "Selected up to 10 businesses per category using "
+                "Bayesian rating and distance as a tie-breaker."
+            ),
+            "value": {
+                "ranking_method": "bayesian_rating",
+                "top_n_per_category": 10,
+                "discovered_count": len(businesses),
+                "selected_unique_count": len(ranked_businesses),
+                "businesses": [
+                    {
+                        "name": business.get("name"),
+                        "place_id": business.get("place_id"),
+                        "rating": business.get("rating"),
+                        "review_count": business.get("review_count"),
+                        "ranking_score": business.get("ranking_score"),
+                        "distance_m": (
+                            business.get("distance_m")
+                            if business.get("distance_m") != float("inf")
+                            else None
+                        ),
+                    }
+                    for business in ranked_businesses
+                ],
+            },
+            "type": "computable",
+            "evidence": {
+                "source": "Python ranking over Google Places results",
+            },
+        }
+    )
+
+    # 4. Enrich and classify only ranked businesses.
     classified_businesses = []
+
     classification_usage = {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -83,21 +179,21 @@ async def run_pipeline(
         "cost_usd": 0.0,
     }
 
-    if businesses:
+    if ranked_businesses:
         (
             enriched_businesses,
             details_facts,
             details_escalations,
             _,
         ) = await enrich_competitors(
-            businesses=businesses,
+            businesses=ranked_businesses,
             run=tool_run,
         )
 
         facts.extend(details_facts)
         escalations.extend(details_escalations)
 
-        # 4. Classify businesses.
+        # 5. Classify the enriched businesses.
         (
             classified_businesses,
             classification_facts,
@@ -112,14 +208,13 @@ async def run_pipeline(
         facts.extend(classification_facts)
         escalations.extend(classification_escalations)
 
-    # 5. Decide which categories need a competitive summary.
+    # 6. Decide which categories need a summary.
     if exploratory_mode:
-        # Include every searched category, even if Google returned
-        # zero businesses for that category.
         summary_categories = sorted(set(EXPLORATORY_TYPES.values()))
     else:
         summary_categories = requested_business_types
 
+    # 7. Generate descriptive summaries using the LLM.
     summary_usage = {
         "input_tokens": 0,
         "output_tokens": 0,
@@ -136,17 +231,35 @@ async def run_pipeline(
             summary_escalations,
             summary_usage,
         ) = summarize_competitors(
+            businesses=businesses,
+            ranked_businesses=ranked_businesses,
             classified_businesses=classified_businesses,
-            facts=facts,
             business_types=summary_categories,
+            radius_m=radius_m,
             model=config.model,
             prompt=summary_prompt,
+            exploratory_mode=exploratory_mode,
         )
 
         facts.extend(summary_facts)
         escalations.extend(summary_escalations)
 
-    # 6. Combine LLM costs.
+    # 8. Combine Classification and Summary usage.
+    total_input_tokens = (
+        classification_usage.get("input_tokens", 0)
+        + summary_usage.get("input_tokens", 0)
+    )
+
+    total_output_tokens = (
+        classification_usage.get("output_tokens", 0)
+        + summary_usage.get("output_tokens", 0)
+    )
+
+    total_seconds = (
+        classification_usage.get("seconds", 0.0)
+        + summary_usage.get("seconds", 0.0)
+    )
+
     costs = [
         classification_usage.get("cost_usd"),
         summary_usage.get("cost_usd"),
@@ -158,13 +271,9 @@ async def run_pipeline(
         else None
     )
 
-    # 7. Build the final summary text.
+    # 9. Build the final descriptive summary text.
     summary_text = "\n\n".join(
-        (
-            f"{item['business_type']}: {item['summary']} "
-            f"(Competition: {item['competition_level']}; "
-            f"Market gap: {item['market_gap']})"
-        )
+        f"{item['business_type']}: {item['summary']}"
         for item in summaries
     )
 
@@ -179,6 +288,12 @@ async def run_pipeline(
         "escalations": escalations,
         "summary": summary_text,
         "cost_usd": total_cost,
+        "usage": {
+            "input_tokens": total_input_tokens,
+            "output_tokens": total_output_tokens,
+            "seconds": round(total_seconds, 3),
+            "cost_usd": total_cost,
+        },
     }
 
 
@@ -192,15 +307,15 @@ def run(site: dict[str, Any], config: RunConfig) -> dict[str, Any]:
 
     summary_prompt = load_prompt(
         AGENT,
-        f"summary_{config.prompt_version}",
+        "summary_v1",
     )
 
     return asyncio.run(
         run_pipeline(
-            site,
-            config,
-            classification_prompt,
-            summary_prompt,
+            site=site,
+            config=config,
+            classification_prompt=classification_prompt,
+            summary_prompt=summary_prompt,
         )
     )
 
