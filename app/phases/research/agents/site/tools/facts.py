@@ -239,22 +239,3 @@ def sun_facts(lat: float, lng: float, year: int) -> list[Fact]:
         )
     return facts
 
-
-async def collect(site: dict[str, Any]) -> tuple[list[Fact], list[Escalation], list[dict]]:
-    """All facts and questions for one test site, plus the log of tool calls."""
-    lat, lng = site["lat"], site["lng"]
-    run = ToolRun()
-    osm = await run.call(osm_around, lat=lat, lng=lng)
-    if osm.status == "error" and "no OSM cache" in osm.error:
-        raise RuntimeError(osm.error)  # a setup mistake, not a result worth saving
-    heights = await run.call(elevation, points=grid_points(lat, lng))
-
-    facts, escalations = road_facts(osm)
-    terrain, terrain_questions = terrain_facts(heights)
-    facts += terrain + sun_facts(lat, lng, datetime.now(CAIRO).year)
-    escalations += terrain_questions + always_ask()
-    # The grid has 49 points: keep the log short.
-    for entry in run.log:
-        if entry["tool"] == "elevation":
-            entry["query"] = {"points": len(entry["query"]["points"])}
-    return facts, escalations, run.log

@@ -11,9 +11,9 @@ from pathlib import Path
 from typing import Annotated, TypedDict
 
 from langchain_core.messages import HumanMessage, ToolMessage
-from langchain_openai import ChatOpenAI
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field
+from app.shared.llm import openrouter
 
 from langchain.agents import create_agent
 from langchain.agents.middleware import ToolCallLimitMiddleware
@@ -39,14 +39,6 @@ PLAN = prompt("plan_v4")
 SOLVE = prompt("solve_v3")
 SYNTHESIZE = prompt("synthesize_v5")
 
-
-def openrouter(model: str, **kwargs) -> ChatOpenAI:
-    return ChatOpenAI(
-        model=model,
-        base_url="https://openrouter.ai/api/v1",
-        api_key=settings.openrouter_api_key,
-        **kwargs,
-    )
 
 
 def haiku() -> ChatOpenAI:

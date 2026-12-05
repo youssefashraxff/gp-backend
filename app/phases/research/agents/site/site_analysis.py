@@ -23,7 +23,7 @@ from app.phases.research.agents.site.tools.facts import (
     sun_facts,
     terrain_facts,
 )
-from app.phases.research.agents.site.llm import gemini
+from app.shared.llm import openrouter
 from app.phases.research.agents.site.tools.travel import travel_facts
 from app.shared.tools import ToolRun, elevation, osm_around
 
@@ -108,8 +108,7 @@ class SiteState(TypedDict):
 
 
 def build_site_graph(model: BaseChatModel | None = None):
-    llm = model or gemini(MODEL)
-
+    llm = model or openrouter(MODEL)
     async def analyse(state: SiteState) -> dict:
         ledger = Ledger(state["site"])
         agent = create_agent(
