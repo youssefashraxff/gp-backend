@@ -20,6 +20,7 @@ import hashlib
 import json
 from pathlib import Path
 from typing import Any
+from functools import partial
 
 from experiments.shared.llm import LLM, chat, parse_json
 from experiments.site_analysis.checks import CITATION, _numbers
@@ -176,7 +177,7 @@ def judge_run(
     return row, details
 
 
-def main(folder: Path = HERE, llm: LLM = chat) -> None:
+def main(folder: Path = HERE, llm: LLM = partial(chat, temperature=0.0)) -> None:
     p = argparse.ArgumentParser(description="Judge saved Site analysis runs")
     p.add_argument("--judge-model", required=True)
     p.add_argument("--runs", default="*", help="glob over runs/ file names, without .json")

@@ -37,7 +37,7 @@ MEANS = [
 ]  # fmt: skip
 REAL_RUN_TOOL = site_analysis.run_tool
 
-
+# real tool execution (not letting the LLM to call the tools)
 def site_data(site: dict, folder: Path, run_tool: Callable) -> dict[str, list]:
     """All four tool results for one site: {tool: [facts, questions]}. Fetched once."""
     path = folder / "site_facts" / f"{site['site_id']}.json"
@@ -191,7 +191,7 @@ def grid(
         rows.append({**row, "output_file": path.name})
     return write_tables(rows, failures, folder)
 
-
+# parse the arguments that are passed in the terminal
 def parse(argv: list[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Compare site analysis models and prompts")
     p.add_argument("--name", required=True, help="name of this round, e.g. round1")
