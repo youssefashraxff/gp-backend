@@ -13,7 +13,7 @@ from typing import Annotated, TypedDict
 from langchain_core.messages import HumanMessage, ToolMessage
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field
-from app.shared.llm import openrouter
+from app.shared.llm import OpenRouterChat, openrouter
 
 from langchain.agents import create_agent
 from langchain.agents.middleware import ToolCallLimitMiddleware
@@ -41,11 +41,11 @@ SYNTHESIZE = prompt("synthesize_v5")
 
 
 
-def haiku() -> ChatOpenAI:
+def haiku() -> OpenRouterChat:
     return openrouter("anthropic/claude-haiku-5.5")
 
 
-def hydrogen() -> ChatOpenAI:
+def hydrogen() -> OpenRouterChat:
     # Same setting as X2 round 4's chosen write-up model (openrouter/google/gemini-4-hydrogen@low).
     return openrouter("google/gemini-4-hydrogen", reasoning_effort="low")
 
