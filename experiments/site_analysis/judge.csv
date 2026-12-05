@@ -1,0 +1,2 @@
+output_file,site,model,prompt,judge_model,num_ground,claims,supported,contradicted,assumption,precision,actual_facts,actual_found,recall,f1,unknown_recall,bad_unknown_lines,coherence,consistency,fluency,relevance,judge_cost_usd
+20261203T222828732619__v2__gemini-3.5-flash-lite__site_01.json,site_01,gemini-3.5-flash-lite,v2,groq/openai/gpt-oss-120b,1.0,24,24,0,0,1.0,25,24,0.96,0.98,1.0,0,5,5,5,5,0.004609

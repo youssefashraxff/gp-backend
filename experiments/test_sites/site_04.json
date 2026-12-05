@@ -1,0 +1,42 @@
+
+{
+  "site_id": "site_04",
+  "name": "BRX / BRX YARD, New Cairo",
+  "lat": null,
+  "lng": null,
+  "business_types": [
+    "drive-thru",
+    "restaurant",
+    "real estate sales office"
+  ],
+  "area_type": "suburban",
+  "from_ali_concept": "BRX / BRX YARD temporary commercial and community destination, September 2026",
+  "expected": {
+    "site_analysis": [
+      "Located in New Cairo",
+      "Latest reported design dimensions are 60 x 90 m",
+      "Earlier reported dimensions were 35 x 100 m and require reconciliation against the current drawings",
+      "Main frontage faces north",
+      "A secondary road is reported at the rear of the site"
+    ],
+    "market_research": [],
+    "gap_analysis": [],
+    "segments": [],
+    "competitors": [],
+    "supervisor": [
+      "Identify the discrepancy between the earlier and latest reported site dimensions",
+      "Distinguish the reported secondary rear road from the proposed rear gate",
+      "Distinguish the proposed commercial activities from existing operating businesses",
+      "Do not treat proposed tenants and partners as contracted",
+      "Recognize that licensing, approvals, fieldwork and anchor-tenant validation remain unresolved"
+    ]
+  },
+  "must_escalate": [
+    "Exact site coordinates",
+    "Confirmed plot boundaries and dimensions based on current drawings",
+    "Confirmation of rear access and gate arrangements",
+    "Zoning and permitted commercial use",
+    "Temporary commercial destination licensing and approvals"
+  ],
+  "notes": "Source: Ali_Ashraf_Workflow_and_Knowledge_Export_2026-10-14 (1).md, section 4.18 (BRX / BRX YARD, New Cairo) and eng-zein/references/projects.md (BRX Hub). The concept connects tenant mix, visitor activity and the developer's sales journey. The latest design brief reports dimensions of 60 x 90 m, replacing earlier dimensions of 35 x 100 m, subject to verification against current drawings. Main frontage is reported as north-facing. Ground-floor-only configuration, drive-thru circulation and pedestrian crossings are proposed design features, not verified existing site conditions. No site-specific elevation, sun-path calculations, road distances, validated market trends, unmet demand, demographic findings or competitor results were found in the relevant MD sections. Exact coordinates are unavailable. The suburban area classification is provisional and is not explicitly established by the source."
+}
