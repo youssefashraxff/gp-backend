@@ -7,10 +7,7 @@ from app.shared.tools.base import ToolRun
 from app.shared.tools.places import places_nearby
 
 
-# Used when the user specifies business categories.
-# Each Google Places type is searched in a separate request.
 CATEGORY_TYPES = {
-    # Food & Drinks
     "restaurant": [
         "restaurant",
         "fast_food_restaurant",
@@ -25,8 +22,6 @@ CATEGORY_TYPES = {
         "grocery_store",
         "convenience_store",
     ],
-
-    # Retail
     "shopping": [
         "shopping_mall",
         "department_store",
@@ -34,8 +29,6 @@ CATEGORY_TYPES = {
         "convenience_store",
         "supermarket",
     ],
-
-    # Sports
     "sports": [
         "sports_complex",
         "sports_club",
@@ -44,8 +37,6 @@ CATEGORY_TYPES = {
         "soccer_field",
         "tennis_court",
     ],
-
-    # Healthcare
     "medical": [
         "hospital",
         "doctor",
@@ -53,8 +44,6 @@ CATEGORY_TYPES = {
         "pharmacy",
         "drugstore",
     ],
-
-    # Entertainment
     "kids activities": [
         "amusement_center",
         "amusement_park",
@@ -62,8 +51,6 @@ CATEGORY_TYPES = {
         "video_arcade",
         "bowling_alley",
     ],
-
-    # Work
     "coworking": [
         "coworking_space",
         "business_center",
@@ -71,10 +58,8 @@ CATEGORY_TYPES = {
 }
 
 
-# Used when the user does NOT specify business categories.
-# Each Google Places type is searched separately.
-# The value is the category name used by the classification agent.
-
+# General nearby business discovery.
+# These searches run even when the user specifies business categories.
 EXPLORATORY_TYPES = {
     # Food & Drinks
     "restaurant": "restaurant",
@@ -134,7 +119,11 @@ EXPLORATORY_TYPES = {
 }
 
 
-def ask(question: str, reason: str, choices: list[str]) -> dict[str, Any]:
+def ask(
+    question: str,
+    reason: str,
+    choices: list[str],
+) -> dict[str, Any]:
     """Create an escalation when a decision or clarification is needed."""
     return {
         "question": question,
@@ -151,17 +140,16 @@ async def discover_competitors(
     run: ToolRun,
 ) -> tuple[list[dict], list[dict], list[dict], list[dict]]:
     """
-    Discover nearby businesses.
+    Discover nearby businesses using two search stages:
 
-    If business_types is provided:
-        Search the Google Places types mapped to requested categories.
-        Each type is searched separately.
+    1. Targeted discovery:
+       Searches the categories requested by the user.
 
-    If business_types is empty:
-        Search individual business types for exploratory discovery.
+    2. Exploratory discovery:
+       Searches general nearby business types, even when
+       the user has specified business categories.
 
-    Businesses are deduplicated using their Google Places place_id.
-    Fallback IDs are used only for deduplication when place_id is missing.
+    Businesses are deduplicated using Google Places place_id.
     """
 
     businesses_by_id: dict[str, dict[str, Any]] = {}
@@ -169,43 +157,61 @@ async def discover_competitors(
     escalations: list[dict[str, Any]] = []
     missing_place_ids: dict[str, dict[str, Any]] = {}
 
-    exploratory_mode = not business_types
+    searches: list[tuple[str, str, str]] = []
 
-    # 1. Prepare individual searches.
-    # Each tuple contains: (category, google_type).
+    # ---------------------------------------------------------
+    # 1. Targeted searches
+    # ---------------------------------------------------------
 
-    if exploratory_mode:
-        searches = [
-            (category, google_type)
-            for google_type, category in EXPLORATORY_TYPES.items()
-        ]
+    for category in business_types:
+        normalized_category = category.strip().lower()
+        google_types = CATEGORY_TYPES.get(normalized_category)
 
-    else:
-        searches = []
-
-        for category in business_types:
-            normalized_category = category.strip().lower()
-            google_types = CATEGORY_TYPES.get(normalized_category)
-
-            if not google_types:
-                escalations.append(
-                    ask(
-                        f"How should we search for {category}?",
-                        "No Google Places type mapping is configured for this category.",
-                        [
-                            "Add a Google Places type mapping",
-                            "Provide alternative search terms",
-                        ],
-                    )
+        if not google_types:
+            escalations.append(
+                ask(
+                    f"How should we search for {category}?",
+                    "No Google Places type mapping is configured for this category.",
+                    [
+                        "Add a Google Places type mapping",
+                        "Provide alternative search terms",
+                    ],
                 )
-                continue
+            )
+            continue
 
-            # One request per Google Places type.
-            for google_type in google_types:
-                searches.append((category, google_type))
+        for google_type in google_types:
+            searches.append(
+                (category, google_type, "targeted")
+            )
 
-    # 2. Execute searches separately.
-    for category, google_type in searches:
+    # ---------------------------------------------------------
+    # 2. Exploratory searches
+    # ---------------------------------------------------------
+
+    for google_type, category in EXPLORATORY_TYPES.items():
+        searches.append(
+            (category, google_type, "exploratory")
+        )
+
+    # Avoid duplicate requests for the same Google type.
+    unique_searches = []
+    seen_searches = set()
+
+    for category, google_type, search_mode in searches:
+        key = (google_type, search_mode)
+
+        if key not in seen_searches:
+            seen_searches.add(key)
+            unique_searches.append(
+                (category, google_type, search_mode)
+            )
+
+    # ---------------------------------------------------------
+    # 3. Execute searches
+    # ---------------------------------------------------------
+
+    for category, google_type, search_mode in unique_searches:
 
         search_result = await run.call(
             places_nearby,
@@ -215,7 +221,6 @@ async def discover_competitors(
             types=[google_type],
         )
 
-        # Handle API errors.
         if search_result.status == "error":
             escalations.append(
                 ask(
@@ -232,7 +237,10 @@ async def discover_competitors(
 
         places = search_result.data or []
 
-        # 3. Merge businesses and deduplicate by place_id.
+        # -----------------------------------------------------
+        # 4. Deduplicate businesses
+        # -----------------------------------------------------
+
         for place in places:
             place_id = place.get("place_id")
 
@@ -250,7 +258,6 @@ async def discover_competitors(
                 }
 
                 unique_id = fallback_id
-
             else:
                 unique_id = place_id
 
@@ -260,23 +267,28 @@ async def discover_competitors(
                     "requested_categories": [],
                     "discovery_categories": [],
                     "discovered_google_types": [],
+                    "discovery_modes": [],
                 }
 
             business = businesses_by_id[unique_id]
 
-            # Track the categories and Google types that discovered this place.
-            if exploratory_mode:
-                if category not in business["discovery_categories"]:
-                    business["discovery_categories"].append(category)
-
-            else:
+            if search_mode == "targeted":
                 if category not in business["requested_categories"]:
                     business["requested_categories"].append(category)
+            else:
+                if category not in business["discovery_categories"]:
+                    business["discovery_categories"].append(category)
 
             if google_type not in business["discovered_google_types"]:
                 business["discovered_google_types"].append(google_type)
 
-        # 4. Build a readable list of businesses for this search.
+            if search_mode not in business["discovery_modes"]:
+                business["discovery_modes"].append(search_mode)
+
+        # -----------------------------------------------------
+        # 5. Record search evidence
+        # -----------------------------------------------------
+
         discovered_businesses = [
             {
                 "name": place.get("name"),
@@ -289,7 +301,6 @@ async def discover_competitors(
             for place in places
         ]
 
-        # 5. Record evidence for this individual search.
         facts.append(
             {
                 "claim": (
@@ -303,7 +314,7 @@ async def discover_competitors(
                     "count": len(places),
                     "businesses": discovered_businesses,
                     "search_radius_m": radius_m,
-                    "exploratory_search": exploratory_mode,
+                    "search_mode": search_mode,
                 },
                 "type": "retrieved",
                 "evidence": {
@@ -313,9 +324,11 @@ async def discover_competitors(
             }
         )
 
-        # 6. Handle empty results.
-        # In exploratory mode, empty individual types are expected.
-        if not places and not exploratory_mode:
+        # -----------------------------------------------------
+        # 6. Empty-result escalation
+        # -----------------------------------------------------
+
+        if not places and search_mode == "targeted":
             escalations.append(
                 ask(
                     f"Could the search for {category} using "
@@ -331,12 +344,15 @@ async def discover_competitors(
                 )
             )
 
-        # 7. Handle the 20-result limit for each individual search.
+        # -----------------------------------------------------
+        # 7. Handle Google Places result cap
+        # -----------------------------------------------------
+
         if search_result.capped:
             escalations.append(
                 ask(
                     f"Could there be more businesses in {category} "
-                    f"using type {google_type} nearby?",
+                    f"using Google type {google_type} nearby?",
                     "Google Places returned its maximum of 20 results. "
                     "The discovered list may be incomplete.",
                     [
@@ -346,7 +362,10 @@ async def discover_competitors(
                 )
             )
 
-    # 8. Escalate businesses without a real Google Places place_id.
+    # ---------------------------------------------------------
+    # 8. Missing place IDs
+    # ---------------------------------------------------------
+
     if missing_place_ids:
         escalations.append(
             ask(

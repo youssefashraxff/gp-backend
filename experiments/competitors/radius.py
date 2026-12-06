@@ -5,21 +5,12 @@ from typing import Any
 
 from app.shared.tools import ToolRun, osm_around
 
-
-# Fixed radius used only to measure the area's POI density.
-DENSITY_PROBE_RADIUS_M = 3000
-
-# Temporary thresholds based on our initial test sites.
-# These must be recalibrated using more sites before production.
-DENSE_MIN = 50
-SUBURBAN_MIN = 15
-
-# Search radius ranges from specification 6.5.
-RADIUS_RANGES_M = {
-    "dense": (500, 1000),
-    "suburban": (2000, 3000),
-    "sparse": (5000, 10000),
-}
+from experiments.competitors.config import (
+    DENSITY_PROBE_RADIUS_M,
+    DENSE_MIN,
+    SUBURBAN_MIN,
+    RADIUS_BY_DENSITY_M,
+)
 
 
 def ask(
@@ -36,7 +27,7 @@ def ask(
 
 
 def classify_density(poi_count: int) -> str:
-    """Classify area density using the current temporary thresholds."""
+    """Classify area density using the configured POI thresholds."""
 
     if poi_count >= DENSE_MIN:
         return "dense"
@@ -48,10 +39,12 @@ def classify_density(poi_count: int) -> str:
 
 
 def choose_radius(density: str) -> int:
-    """Choose the midpoint of the configured radius range."""
+    """Choose the maximum competitor search radius by density."""
 
-    minimum, maximum = RADIUS_RANGES_M[density]
-    return (minimum + maximum) // 2
+    if density not in RADIUS_BY_DENSITY_M:
+        raise ValueError(f"Unknown density category: {density}")
+
+    return RADIUS_BY_DENSITY_M[density]
 
 
 async def competitor_radius(
@@ -65,16 +58,37 @@ async def competitor_radius(
     list[dict[str, Any]],
 ]:
     """
-    Calculate the competitor search radius.
+    Calculate the maximum competitor search radius using OSM POI density.
+
+    Process:
+        1. Retrieve OSM data within the fixed measurement radius.
+        2. Validate the ToolResult status and returned data.
+        3. Count mapped POIs.
+        4. Classify the area's density.
+        5. Select the maximum competitor search radius.
 
     Returns:
-        radius_m: Selected radius, or None if density cannot be determined.
-        facts: Computed facts with their evidence.
-        escalations: Questions requiring human input.
-        log: Shared tool-call log.
+        radius_m:
+            Selected maximum search radius, or None if density
+            cannot be determined.
+
+        facts:
+            Computed facts with their evidence.
+
+        escalations:
+            Questions requiring human input.
+
+        log:
+            Shared tool-call log.
     """
 
+    facts: list[dict[str, Any]] = []
+    escalations: list[dict[str, Any]] = []
+
+    # ---------------------------------------------------------
     # 1. Retrieve OSM data within the fixed measurement radius.
+    # ---------------------------------------------------------
+
     osm = await run.call(
         osm_around,
         lat=lat,
@@ -83,69 +97,150 @@ async def competitor_radius(
         major_radius_m=DENSITY_PROBE_RADIUS_M,
     )
 
-    facts: list[dict[str, Any]] = []
-    escalations: list[dict[str, Any]] = []
+    # ---------------------------------------------------------
+    # 2. Handle OSM request failures.
+    # ToolResult statuses: "ok", "empty", "error".
+    # ---------------------------------------------------------
 
-    # 2. Handle OSM errors.
     if osm.status == "error":
         escalations.append(
             ask(
                 "Can we confirm the surrounding area's density?",
-                osm.error,
+                osm.error or "OSM request failed.",
                 [
+                    "Retry the OSM request",
+                    "Review the OSM cache",
                     "Provide local area information",
-                    "A site visit is needed",
                 ],
             )
         )
+
         return None, facts, escalations, run.log
 
-    # 3. Handle missing OSM data.
-    if osm.data is None:
+    # ---------------------------------------------------------
+    # 3. Handle empty results.
+    # An empty OSM result does not prove the area is empty.
+    # ---------------------------------------------------------
+
+    if osm.status == "empty":
         escalations.append(
             ask(
                 "Can we confirm the surrounding area's density?",
-                "OSM returned no mapped features around the site. "
-                "This does not prove that the area is empty.",
+                (
+                    "OSM returned no mapped data within the "
+                    f"{DENSITY_PROBE_RADIUS_M} m measurement radius. "
+                    "OSM coverage may be incomplete; this does not "
+                    "prove that the area is empty."
+                ),
                 [
+                    "Review the OSM cache",
                     "Provide local area information",
                     "A site visit is needed",
                 ],
             )
         )
+
         return None, facts, escalations, run.log
 
-    # 4. Count the mapped POIs.
-    pois = osm.data.get("pois", [])
+    # ---------------------------------------------------------
+    # 4. Validate the successful response.
+    # ---------------------------------------------------------
+
+    if osm.status != "ok":
+        escalations.append(
+            ask(
+                "Can we confirm the surrounding area's density?",
+                f"OSM returned an unsupported status: {osm.status}.",
+                [
+                    "Review the OSM response",
+                    "Retry the OSM request",
+                    "Provide local area information",
+                ],
+            )
+        )
+
+        return None, facts, escalations, run.log
+
+    if not isinstance(osm.data, dict):
+        escalations.append(
+            ask(
+                "Can we confirm the surrounding area's density?",
+                "OSM returned missing or unexpected data.",
+                [
+                    "Review the OSM response",
+                    "Retry the OSM request",
+                    "Provide local area information",
+                ],
+            )
+        )
+
+        return None, facts, escalations, run.log
+
+    pois = osm.data.get("pois")
+
+    if not isinstance(pois, list):
+        escalations.append(
+            ask(
+                "Can we confirm the surrounding area's density?",
+                "OSM returned an invalid POI list.",
+                [
+                    "Review the OSM response",
+                    "Rebuild the OSM cache",
+                ],
+            )
+        )
+
+        return None, facts, escalations, run.log
+
+    # ---------------------------------------------------------
+    # 5. Count mapped POIs.
+    # ---------------------------------------------------------
+
     poi_count = len(pois)
 
-    # Zero POIs does not mean the area is empty.
+    # Zero POIs does not prove that the area is empty.
     if poi_count == 0:
+        measurement_km = DENSITY_PROBE_RADIUS_M / 1000
+
         escalations.append(
             ask(
                 "Can we confirm the surrounding area's density?",
-                "No POIs are mapped within the 3 km measurement radius. "
-                "OSM coverage may be incomplete.",
+                (
+                    f"No POIs are mapped within the {measurement_km:g} km "
+                    "measurement radius. OSM coverage may be incomplete; "
+                    "this does not prove that the area is empty."
+                ),
                 [
+                    "Review the OSM cache",
                     "Provide local area information",
                     "A site visit is needed",
                 ],
             )
         )
+
         return None, facts, escalations, run.log
 
-    # 5. Classify the area's density.
+    # ---------------------------------------------------------
+    # 6. Classify the area's density.
+    # ---------------------------------------------------------
+
     density = classify_density(poi_count)
 
-    # 6. Select the competitor search radius.
+    # ---------------------------------------------------------
+    # 7. Select the maximum competitor search radius.
+    # ---------------------------------------------------------
+
     radius_m = choose_radius(density)
 
-    # 7. Record the POI count as a computed fact.
+    # ---------------------------------------------------------
+    # 8. Record POI count as a computed fact.
+    # ---------------------------------------------------------
+
     facts.append(
         {
             "claim": (
                 f"{poi_count} mapped POIs found within "
-                f"{DENSITY_PROBE_RADIUS_M} m of the site"
+                f"{DENSITY_PROBE_RADIUS_M} m of the site."
             ),
             "value": {
                 "poi_count": poi_count,
@@ -159,23 +254,28 @@ async def competitor_radius(
         }
     )
 
-    # 8. Record the selected search radius as a computed fact.
+    # ---------------------------------------------------------
+    # 9. Record the selected radius.
+    # ---------------------------------------------------------
+
     calculation_source = (
         f"competitor_radius(): {poi_count} OSM POIs within "
         f"{DENSITY_PROBE_RADIUS_M} m; "
-        f"density classified as {density}"
+        f"density classified as {density}; "
+        f"selected radius {radius_m} m."
     )
 
     facts.append(
         {
             "claim": (
-                f"Competitor search radius: {radius_m} m "
-                f"(area density: {density})"
+                f"Maximum competitor search radius: {radius_m} m "
+                f"(area density: {density})."
             ),
             "value": {
                 "density": density,
                 "radius_m": radius_m,
-                "radius_range_m": list(RADIUS_RANGES_M[density]),
+                "radius_km": radius_m / 1000,
+                "measurement_radius_m": DENSITY_PROBE_RADIUS_M,
             },
             "type": "computable",
             "evidence": {

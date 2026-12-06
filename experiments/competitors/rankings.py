@@ -16,7 +16,7 @@ def calculate_distance_m(
     lat2: float,
     lng2: float,
 ) -> float:
-    """Calculate the distance between two coordinates in meters."""
+    """Calculate straight-line distance between two coordinates in meters."""
 
     earth_radius_m = 6_371_000
 
@@ -34,6 +34,45 @@ def calculate_distance_m(
     )
 
     return 2 * earth_radius_m * asin(sqrt(a))
+
+
+def attach_distances(
+    businesses: list[dict[str, Any]],
+    site_lat: float,
+    site_lng: float,
+) -> list[dict[str, Any]]:
+    """
+    Calculate the distance from the site for every discovered business.
+
+    This is applied before ranking, so even businesses outside the
+    Top N retain their distance.
+    """
+
+    businesses_with_distances = []
+
+    for business in businesses:
+        item = dict(business)
+
+        lat = item.get("lat")
+        lng = item.get("lng")
+
+        if lat is None or lng is None:
+            item["distance_m"] = None
+            item["distance_km"] = None
+        else:
+            distance = calculate_distance_m(
+                site_lat,
+                site_lng,
+                float(lat),
+                float(lng),
+            )
+
+            item["distance_m"] = round(distance, 1)
+            item["distance_km"] = round(distance / 1000, 3)
+
+        businesses_with_distances.append(item)
+
+    return businesses_with_distances
 
 
 def calculate_quality_score(business: dict[str, Any]) -> float:
@@ -64,8 +103,8 @@ def rank_competitors(
     """
     Select the top N businesses per category.
 
-    A business is retained only with the categories for which
-    it qualified in the top N.
+    Businesses should already contain distance_m from attach_distances().
+    The function also calculates distance if it is missing.
     """
 
     if top_n <= 0:
@@ -84,7 +123,6 @@ def rank_competitors(
         for category in business.get(category_field, []):
             candidates_by_category.setdefault(category, []).append(business)
 
-    # Store selected businesses and the categories they qualified for.
     selected: dict[str, dict[str, Any]] = {}
 
     for category, candidates in candidates_by_category.items():
@@ -95,30 +133,40 @@ def rank_competitors(
 
             candidate["ranking_score"] = calculate_quality_score(candidate)
 
-            lat = candidate.get("lat")
-            lng = candidate.get("lng")
+            # Calculate distance only if it was not calculated earlier.
+            if candidate.get("distance_m") is None:
+                lat = candidate.get("lat")
+                lng = candidate.get("lng")
 
-            if lat is not None and lng is not None:
-                candidate["distance_m"] = calculate_distance_m(
-                    site_lat,
-                    site_lng,
-                    float(lat),
-                    float(lng),
+                if lat is not None and lng is not None:
+                    distance = calculate_distance_m(
+                        site_lat,
+                        site_lng,
+                        float(lat),
+                        float(lng),
+                    )
+
+                    candidate["distance_m"] = round(distance, 1)
+                    candidate["distance_km"] = round(distance / 1000, 3)
+
+            distance = candidate.get("distance_m")
+
+            scored.append(
+                (
+                    candidate,
+                    distance if distance is not None else float("inf"),
                 )
-            else:
-                candidate["distance_m"] = float("inf")
-
-            scored.append(candidate)
+            )
 
         # Highest quality score first; distance breaks ties.
         scored.sort(
             key=lambda item: (
-                -item["ranking_score"],
-                item["distance_m"],
+                -item[0]["ranking_score"],
+                item[1],
             )
         )
 
-        for business in scored[:top_n]:
+        for business, _ in scored[:top_n]:
             place_id = business.get("place_id")
 
             unique_id = place_id or (

@@ -7,8 +7,23 @@ from app.shared.tools.base import ToolRun
 from app.shared.tools.places import place_details
 
 
-def ask(question: str, reason: str, choices: list[str]) -> dict:
+DETAIL_FIELDS = (
+    "rating",
+    "review_count",
+    "price_level",
+    "opening_hours",
+    "business_status",
+    "reviews",
+)
+
+
+def ask(
+    question: str,
+    reason: str,
+    choices: list[str],
+) -> dict[str, Any]:
     """Create an escalation when a decision or clarification is needed."""
+
     return {
         "question": question,
         "reason": reason,
@@ -16,8 +31,13 @@ def ask(question: str, reason: str, choices: list[str]) -> dict:
     }
 
 
-def keep_existing_value(details: dict, business: dict, field: str) -> Any:
+def keep_existing_value(
+    details: dict[str, Any],
+    business: dict[str, Any],
+    field: str,
+) -> Any:
     """Use the details value when available; otherwise keep discovery data."""
+
     value = details.get(field)
 
     if value is not None:
@@ -29,9 +49,14 @@ def keep_existing_value(details: dict, business: dict, field: str) -> Any:
 async def enrich_competitors(
     businesses: list[dict[str, Any]],
     run: ToolRun,
-) -> tuple[list[dict], list[dict], list[dict], list[dict]]:
+) -> tuple[
+    list[dict],
+    list[dict],
+    list[dict],
+    list[dict],
+]:
     """
-    Fetch Place Details for discovered businesses.
+    Fetch Place Details for discovered competitor businesses.
 
     Each unique place_id is enriched only once.
     Businesses without successful details keep their discovery data.
@@ -41,28 +66,63 @@ async def enrich_competitors(
     facts = []
     escalations = []
 
-    # Store details already fetched for each place_id.
-    details_cache = {}
+    # Cache successful details responses by place_id.
+    details_cache: dict[str, dict[str, Any]] = {}
 
     for business in businesses:
         place_id = business.get("place_id")
 
-        # Place Details requires a real place_id.
-        # Discovery already creates an escalation for missing place_ids.
+        # Place Details requires a valid place_id.
         if not place_id:
             enriched_businesses.append(business)
+
+            escalations.append(
+                ask(
+                    question=(
+                        f"Could not retrieve details for "
+                        f"{business.get('name', 'Unknown business')}."
+                    ),
+                    reason=(
+                        "The business has no Google Places place_id."
+                    ),
+                    choices=[
+                        "Retry discovery",
+                        "Keep the business with basic information",
+                    ],
+                )
+            )
             continue
 
-        # Reuse details if this place was already processed.
+        details_result = None
+
+        # Reuse previously retrieved details.
         if place_id in details_cache:
             details = details_cache[place_id]
-            details_result = None
 
         else:
-            details_result = await run.call(
-                place_details,
-                place_id=place_id,
-            )
+            try:
+                details_result = await run.call(
+                    place_details,
+                    place_id=place_id,
+                )
+
+            except Exception as exc:
+                enriched_businesses.append(business)
+
+                escalations.append(
+                    ask(
+                        question=(
+                            f"Could not retrieve details for "
+                            f"{business.get('name', place_id)}."
+                        ),
+                        reason=str(exc),
+                        choices=[
+                            "Keep the business with basic information",
+                            "Retry the request",
+                        ],
+                    )
+                )
+                continue
 
             if details_result.status == "error":
                 enriched_businesses.append(business)
@@ -71,11 +131,14 @@ async def enrich_competitors(
                     ask(
                         question=(
                             f"Could not retrieve details for "
-                            f"{business.get('name', place_id)}. What should we do?"
+                            f"{business.get('name', place_id)}."
                         ),
-                        reason=details_result.error,
+                        reason=(
+                            details_result.error
+                            or "Google Places details request failed."
+                        ),
                         choices=[
-                            "Keep the business with its basic information",
+                            "Keep the business with basic information",
                             "Retry the request",
                         ],
                     )
@@ -84,21 +147,21 @@ async def enrich_competitors(
 
             details = details_result.data or {}
 
-            if not details:
+            if not isinstance(details, dict) or not details:
                 enriched_businesses.append(business)
 
                 escalations.append(
                     ask(
                         question=(
                             f"No details were returned for "
-                            f"{business.get('name', place_id)}. What should we do?"
+                            f"{business.get('name', place_id)}."
                         ),
                         reason=(
                             "The business was discovered, but its "
                             "Place Details response was empty."
                         ),
                         choices=[
-                            "Keep the business with its basic information",
+                            "Keep the business with basic information",
                             "Exclude this business",
                         ],
                     )
@@ -107,16 +170,18 @@ async def enrich_competitors(
 
             details_cache[place_id] = details
 
-        # Merge details without overwriting discovery information.
-        enriched_business = {
-            **business,
-            "rating": keep_existing_value(details, business, "rating"),
-            "review_count": keep_existing_value(details, business, "review_count"),
-            "price_level": keep_existing_value(details, business, "price_level"),
-            "opening_hours": keep_existing_value(details, business, "opening_hours"),
-            "business_status": keep_existing_value(details, business, "business_status"),
-            "reviews": details.get("reviews") or business.get("reviews", []),
-        }
+        # Merge details without overwriting existing values with None.
+        enriched_business = dict(business)
+
+        for field in DETAIL_FIELDS:
+            value = keep_existing_value(
+                details,
+                business,
+                field,
+            )
+
+            if value is not None:
+                enriched_business[field] = value
 
         enriched_businesses.append(enriched_business)
 
@@ -135,7 +200,9 @@ async def enrich_competitors(
                         "review_count": enriched_business.get("review_count"),
                         "price_level": enriched_business.get("price_level"),
                         "opening_hours": enriched_business.get("opening_hours"),
-                        "business_status": enriched_business.get("business_status"),
+                        "business_status": enriched_business.get(
+                            "business_status"
+                        ),
                     },
                     "type": "retrieved",
                     "evidence": {
