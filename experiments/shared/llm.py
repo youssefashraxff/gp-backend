@@ -147,7 +147,7 @@ def _post(model: str, body: dict[str, Any]) -> tuple[dict[str, Any], float, str]
     secret = getattr(_Keys(), key_field) if key_field else SecretStr("local")
     if secret is None or not secret.get_secret_value():
         raise LLMError(f"{key_field.upper()} is not set in .env")
-        url = url.replace("{account}", _Keys().cloudflare_account_id)
+    url = url.replace("{account}", _Keys().cloudflare_account_id)
     body = {"model": model_id, **body}
     effort = split_effort(model)[1]
     if effort:

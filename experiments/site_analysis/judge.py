@@ -3,8 +3,8 @@
     python -m experiments.site_analysis.judge --judge-model anthropic/claude-sonnet-5-5
 
 Per run: precision, recall and F1 over small facts (judge), NumGround (code), unknown lines, and
-coherence, consistency, fluency, relevance 1-5 (SummEval definitions, G-Eval style, one call
-each, without G-Eval's probability weighting). Writes judge.csv and judge_details/*.json.
+coherence and fluency ratings from 1 to 5 in a single call (SummEval definitions).
+Writes judge.csv and judge_details/*.json.
 
 The "actual" set is built from the tool facts alone (the judge does not see the summary) and saved
 in judge_atoms/, so every model with the same facts is measured against the same set. Check those
@@ -50,22 +50,17 @@ Return only JSON:
  "questions": [{"id": "Q1", "covered": true}],
  "bad_unknown_lines": ["..."]}"""
 
-METRICS = {
-    "coherence": "The collective quality of all sentences. The summary should be well-structured "
-    "and well-organized, not a heap of related information.",
-    "consistency": "Factual alignment between the summary and the source. Only statements entailed "
-    "by the source. Penalize hallucinated facts.",
-    "fluency": "The quality of individual sentences. No formatting problems, capitalization errors "
-    "or obviously ungrammatical sentences that make the text hard to read.",
-    "relevance": "Selection of important content from the source. Only important information. "
-    "Penalize redundancy and excess information.",
-}
-RATING_PROMPT = """You rate one quality of a site analysis summary written for a consultant.
-Quality: {name}. Definition: {definition}
+RATING_PROMPT = """Rate two qualities of a site analysis summary written for a consultant.
+Coherence is the collective quality of all sentences. Assess how well the summary is structured
+and organized.
+Fluency is the quality of individual sentences. Assess formatting, capitalization and grammar
+that affect readability.
 The required format is: lines starting "- " with citations like [F1], then lines starting "? "
 for unknowns. Do not penalize this format itself.
-First reason step by step, then give an integer score from 1 (worst) to 5 (best).
-Return only JSON: {{"reason": "...", "score": 3}}"""
+Evaluate each quality independently. Give each a brief reason and an integer score from
+1 (worst) to 5 (best).
+Return only JSON:
+{"coherence": {"reason": "...", "score": 3}, "fluency": {"reason": "...", "score": 3}}"""
 
 
 def statement_lines(summary: str) -> list[str]:
@@ -159,21 +154,21 @@ def judge_run(
         else "",
         "bad_unknown_lines": len(checked["bad_unknown_lines"]),
     }
+    ratings, spent = _ask(
+        llm,
+        model,
+        RATING_PROMPT,
+        {"source_facts": facts, "unknown_questions": questions, "summary": summary},
+    )
     details: dict[str, Any] = {"actual": actual, "check": checked, "ratings": {}}
-    for name, definition in METRICS.items():
-        rating, spent = _ask(
-            llm,
-            model,
-            RATING_PROMPT.format(name=name, definition=definition),
-            {"source_facts": facts, "unknown_questions": questions, "summary": summary},
-        )
+    for name in ("coherence", "fluency"):
+        rating = ratings[name]
         score = rating["score"]
-        if score not in (1, 2, 3, 4, 5):
+        if type(score) is not int or not 1 <= score <= 5:
             raise ValueError(f"{name}: score must be 1-5, got {score!r}")
         row[name] = score
         details["ratings"][name] = rating
-        cost += spent
-    row["judge_cost_usd"] = round(cost, 6)
+    row["judge_cost_usd"] = round(cost + spent, 6)
     return row, details
 
 

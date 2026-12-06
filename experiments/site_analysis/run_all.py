@@ -1,10 +1,11 @@
-"""Run the agent with 7 models x 3 prompts on site_01, then judge those runs.
+"""Run the selected agent models x 3 prompts on site_01, then judge those runs.
 
     uv run python -m experiments.site_analysis.run_all
 
 Safe to run again: finished agent runs and finished judgments are skipped.
 """
 
+import argparse
 import json
 import subprocess
 import sys
@@ -12,17 +13,21 @@ from pathlib import Path
 
 SITE = "site_01"
 MODELS = [
-    "gemini-3.5-flash-lite",
-    "gemini-3.8-flash",
-    "openai/gpt-oss-20b",
-    "openai/gpt-oss-120b",
-    "qwen/qwen3.8-27b",
-    "ministral-3b-latest",
-    "ministral-8b-latest",
+    "openrouter/google/gemini-3.5-flash-lite",
+    "openrouter/google/gemini-3.8-flash",
+    "openrouter/google/gemini-2.5-flash-lite",
+    "openrouter/openai/gpt-oss-20b",
+    "openrouter/openai/gpt-oss-120b",
+    "openrouter/qwen/qwen3.8-27b",
+    "openrouter/mistralai/ministral-3b-2512",
+    "openrouter/mistralai/ministral-8b-2512",
+    "openrouter/mistralai/ministral-14b-2512",
+    "openrouter/google/gemini-3.1-flash-lite",
+    "openrouter/deepseek/deepseek-v4.1-flash-1017",
 ]
 PROMPTS = ["v1", "v2", "v3"]
-JUDGE = "cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast"
-TAG = "round1"  # change this name to start a new round of agent runs
+JUDGE = "openrouter/meta-llama/llama-3.3-70b-instruct"
+TAG = "round2"  # change this name to start a new round of agent runs
 RUNS = Path(__file__).resolve().parent / "runs"
 
 
@@ -41,7 +46,10 @@ def python(module: str, *args: str) -> None:
 
 
 def main() -> None:
-    wanted = [(m, p) for m in MODELS for p in PROMPTS]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--models", nargs="+", default=MODELS, help="Agent model IDs")
+    args = parser.parse_args()
+    wanted = [(m, p) for m in args.models for p in PROMPTS]
     done = finished_runs()
     for model, prompt in wanted:
         if (model, prompt) not in done:
@@ -55,7 +63,7 @@ def main() -> None:
             python("judge", "--judge-model", JUDGE, "--runs", done[pair].stem)
 
     missing = [f"{m} {p}" for m, p in wanted if (m, p) not in done]
-    print(f"Agent runs: {len(done)} of {len(wanted)}")
+    print(f"Agent runs: {len(wanted) - len(missing)} of {len(wanted)}")
     if missing:
         print("Failed agent runs:", ", ".join(missing))
 
