@@ -1,3 +1,5 @@
+import sys
+
 import httpx
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage
@@ -7,6 +9,10 @@ from pydantic import BaseModel
 from app.phases.research.market import market_research as agent
 from app.phases.research.market.market_research import Fact, Plan, Synthesis, build_planning_graph
 from app.shared.tools.base import result
+from app.shared.tools.web_search import page_key, real_url
+
+# The module, not the web_search function that app.shared.tools exports under the same name.
+search_module = sys.modules["app.shared.tools.web_search"]
 
 
 class FakeModel(GenericFakeChatModel):
@@ -69,7 +75,7 @@ async def test_three_searches_per_subproblem_unique_ids_and_fact_check(monkeypat
     )
     monkeypatch.setattr(agent, "haiku", lambda: haiku)
     monkeypatch.setattr(agent, "hydrogen", lambda: hydrogen)
-    monkeypatch.setattr(agent, "web_search", fake_search)
+    monkeypatch.setattr(search_module, "web_search", fake_search)
 
     out = await build_planning_graph().ainvoke({"task": "big task"})
 
@@ -90,7 +96,7 @@ async def test_mixed_script_arabic_is_rejected_before_searching(monkeypatch):
         calls.append(text)
         return result("web_search", "fake", {"text": text}, [])
 
-    monkeypatch.setattr(agent, "web_search", fake_search)
+    monkeypatch.setattr(search_module, "web_search", fake_search)
     haiku = FakeModel(
         structured=Plan(subproblems=["part A"]),
         messages=iter([searches("a1", ar="مدينة obour الجديدة"), AIMessage(content="answer A")]),
@@ -116,14 +122,12 @@ async def test_google_redirects_followed_unresolved_dropped_and_pages_merged():
         return httpx.Response(200)  # no redirect: can't be followed
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(google)) as client:
-        ok = await agent.real_url("https://www.google.com/goto?url=ok", client)
-        bad = await agent.real_url("https://www.google.com/goto?url=bad", client)
-        plain = await agent.real_url("https://nawy.com/x", client)
+        ok = await real_url("https://www.google.com/goto?url=ok", client)
+        bad = await real_url("https://www.google.com/goto?url=bad", client)
+        plain = await real_url("https://nawy.com/x", client)
 
     assert (ok, bad, plain) == ("https://youm7.com/story/1", None, "https://nawy.com/x")
-    assert agent.page_key("https://WWW.Youm7.com/story/1/?utm=x") == agent.page_key(
-        "https://youm7.com/story/1"
-    )
+    assert page_key("https://WWW.Youm7.com/story/1/?utm=x") == page_key("https://youm7.com/story/1")
 
 
 async def test_read_page_reads_a_known_source_once_and_never_counts_as_a_search(monkeypatch):
@@ -137,7 +141,7 @@ async def test_read_page_reads_a_known_source_once_and_never_counts_as_a_search(
         fetched.append((url, focus))
         return result("read_page", "fake", {"url": url}, "Chalets from EGP 5M.")
 
-    monkeypatch.setattr(agent, "web_search", fake_search)
+    monkeypatch.setattr(search_module, "web_search", fake_search)
     monkeypatch.setattr(agent, "fetch_page", fake_fetch)
     reads = [
         {"name": "read_page", "args": {"source_id": "S1", "focus": "prices"}, "id": f"r{i}"}
