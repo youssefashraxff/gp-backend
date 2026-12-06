@@ -80,8 +80,9 @@ Everything else builds on these.
 
 ## 4. The six agents
 
-Each agent also covers the existing-place additions in spec section 5.10 (a **Should**: build
-the new-concept flow first).
+Both project types run the same base. Site analysis, Competitors, Gap analysis and the
+Supervisor also add their must-have existing-place steps (spec section 5.10), which the
+Seminar 2 demo shows on Heaven Beach.
 
 Each agent replaces its stub node in A6. Its owner first updates the agent's spec section
 (see section 1, "Agent design").
@@ -129,8 +130,8 @@ Agents B1–B6 don't depend on each other's code, so they can be built at the sa
 
 | # | Task | Depends on | Done when |
 |---|---|---|---|
-| F1 | End-to-end test on one fixed recorded site: input → six agents → an escalation answered → an edit → rerun | All of sections 3–6 | The test passes in CI without network |
-| F2 | **Live test with the domain expert:** a site the expert picks, a live escalation, an edit, and the sources clicked | F1, all of section 7 | The four acceptance criteria are checked off in intent.md |
+| F1 | End-to-end test on one fixed recorded site: input → six agents → an escalation answered → an edit → rerun | All of sections 3–6 | The test passes in CI without network; a second run on a fixed recorded existing place gives keep / fix / add with sources |
+| F2 | **Live test with the domain expert:** a site the expert picks, a live escalation, an edit, and the sources clicked; then a run on Heaven Beach | F1, all of section 7 | The five acceptance criteria are checked off in intent.md |
 
 If something must be cut, follow the spec's scope ranking (spec section 4): Could items first,
 then Should. The Must items are never cut, because they are the acceptance criteria.

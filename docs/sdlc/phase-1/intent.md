@@ -14,7 +14,8 @@ Today that means moving between platforms and re-giving prompts and context ever
 ## What it must do
 - **Two kinds of project:**
   - **New concept:** an empty site. The research starts from the land and the area.
-  - **Existing place to re-innovate:** a place that is already open (for example Heaven
+  - **Existing place to re-innovate:** the same base research, plus a few extra steps
+    on a place that is already open (for example Heaven
     Beach in Ain Sokhna). The research also starts from what the place is today: what it
     offers, its prices, what visitors praise and complain about, and how busy it is.
 - **Input:** a pin on a map, plus optionally the business type(s) the user is considering.
@@ -54,3 +55,4 @@ Today that means moving between platforms and re-giving prompts and context ever
   - At least one agent escalates to Ali live, and his answer is used.
   - Ali edits one result, and the dependent steps rerun.
   - Every claim on the summary cards links to a real source.
+  - A run on an existing place (e.g. Heaven Beach) says what to keep, fix and add.

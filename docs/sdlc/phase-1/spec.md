@@ -25,9 +25,10 @@ Market research┘                 Competitors ┴─► Supervisor ─► Resea
 ```
 
 The system handles **two kinds of project** (section 5.10): a **new concept** on an empty
-site, and an **existing place to re-innovate** (e.g. Heaven Beach, Ain Sokhna). The six
-agents and their order are the same for both. For an existing place, they also study the
-place itself and compare it with its competitors.
+site, and an **existing place to re-innovate** (e.g. Heaven Beach, Ain Sokhna). Both run
+the **same base**: the six agents, their order and their outputs don't change. An existing
+place only adds a few steps on top, which study the place itself and compare it with its
+competitors.
 
 Each step streams live into the chat. Every claim links to its source. When an agent lacks
 grounded information, it asks the expert mid-task instead of guessing, and then continues.
@@ -70,6 +71,7 @@ Tested live with Ali, on Youssef's laptop.
 | AC-2 | At least one agent escalates to Ali live, and his answer is used | Demo + the escalation resume test (section 5.4) |
 | AC-3 | Ali edits one result and the dependent steps rerun | Demo + the edit propagation test (section 5.5) |
 | AC-4 | Every claim on the summary cards links to a real source | The evidence-completeness test (every output fact has evidence) + demo |
+| AC-5 | A run on an **existing place** (e.g. Heaven Beach) finishes and says what to keep, fix and add, each citing reviews or competitor facts | Demo + an integration test on a fixed recorded existing place |
 
 ## 4. Scope ranking (proposal: what gets cut first if we fall behind)
 
@@ -78,9 +80,9 @@ order in advance.
 
 | Level | Items |
 |---|---|
-| **Must** (needed for AC-1–AC-4) | All six agents with web search, Google Places and OSM. Evidence on every fact. Live escalation with resume. Edit and rerun. Step-level progress. Summary cards with sources. |
-| **Should** | The trained escalation scorer (fallback: the rule in FR-7). Recommended business types. The Documents tab. Existing-place runs (FR-10, section 5.10). |
-| **Could** | Community and social sources (Facebook, Instagram, X). Token streaming inside steps. Polish on the full report view. |
+| **Must** (needed for AC-1–AC-5) | All six agents with web search, Google Places and OSM. Evidence on every fact. Live escalation with resume. Edit and rerun. Step-level progress. Summary cards with sources. The must-have existing-place steps (section 5.10). |
+| **Should** | The trained escalation scorer (fallback: the rule in FR-7). Recommended business types. The Documents tab. |
+| **Could** | The could-have existing-place steps (Market and Segments, section 5.10). Community and social sources (Facebook, Instagram, X). Token streaming inside steps. Polish on the full report view. |
 
 Cut from the bottom up: Could → Should. Never cut a Must.
 
@@ -265,23 +267,24 @@ real world has to come from the agents that touch the sources (layer 2).
 
 ### 5.10 Existing place (re-innovation)
 
-A run is either a **new concept** (`project_type = new`, today's flow) or an **existing
-place** (`project_type = existing`). Same six agents, same order, same evidence rules. What
-changes is that the place itself becomes a subject of the research.
+A run is either a **new concept** (`project_type = new`) or an **existing place**
+(`project_type = existing`). **The base is the same for both:** the same six agents, order,
+outputs and evidence rules. An existing place only adds the extra steps below, which study
+the place itself. Keep them small: they reuse the tools the base already has.
 
 **Input:** the pin, plus `existing_place.name` and its links. The links are where the
 agents start reading (they're sources like any other).
 
-**What each agent adds for an existing place:**
+**Extra steps for an existing place** (Must = needed for the Seminar 2 demo, AC-5):
 
-| Agent | Adds | Where the data comes from |
-|---|---|---|
-| Site analysis | `current_place`: what it offers today (rooms/chalets, beach, F&B, activities), its listed prices, ratings and review counts per platform, the main review themes (praise and complaints, each with example reviews), and how busy it is | Google Places details (rating, reviews, hours); the given links and review pages via web search + `read_page` (Booking, TripAdvisor, Facebook); occupancy and real prices: asked (below) |
-| Market research | How the place's offer and prices sit against the area's market | web search, as today |
-| Competitors | The place side by side with its competitors: offer, prices, ratings, top complaints | Places + review pages, same as for the place |
-| Gap analysis | Two kinds of gap: what the **area** lacks (as today), and what the **place** lacks or does badly compared with competitors and its own complaints | the facts above, no tools (as today) |
-| Segments | Who visits today (from reviews) and who it could attract | reviews + search |
-| Supervisor | `recommended_changes`: what to **keep**, **fix** and **add**, each citing facts (complaints, competitor offers, gaps) | all fields |
+| Agent | Adds | Where the data comes from | Level |
+|---|---|---|---|
+| Site analysis | `current_place`: what it offers today (rooms/chalets, beach, F&B, activities), its listed prices, ratings and review counts per platform, the main review themes (praise and complaints, each with example reviews), and how busy it is | Google Places details (rating, reviews, hours); the given links and review pages via web search + `read_page` (Booking, TripAdvisor, Facebook); occupancy and real prices: asked (below) | Must |
+| Market research | How the place's offer and prices sit against the area's market | web search, as today | Could |
+| Competitors | The place side by side with its competitors: offer, prices, ratings, top complaints | Places + review pages, same as for the place | Must |
+| Gap analysis | Two kinds of gap: what the **area** lacks (as today), and what the **place** lacks or does badly compared with competitors and its own complaints | the facts above, no tools (as today) | Must |
+| Segments | Who visits today (from reviews) and who it could attract | reviews + search | Could |
+| Supervisor | `recommended_changes`: what to **keep**, **fix** and **add**, each citing facts (complaints, competitor offers, gaps) | all fields | Must |
 
 **Owner-only data:** occupancy, real (not listed) prices and revenue are usually not
 public. The agent asks for them through an escalation addressed to the user (the owner),
