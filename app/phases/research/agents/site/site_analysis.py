@@ -27,7 +27,6 @@ from app.shared.llm import openrouter
 from app.phases.research.agents.site.tools.travel import travel_facts
 from app.shared.tools import ToolRun, elevation, osm_around
 
-MODEL = "gemini-3.5-flash-lite"  
 MAX_TURNS = 7
 PROMPT = Path(__file__).parent / "prompts" / "v2.md"
 
@@ -106,9 +105,11 @@ class SiteState(TypedDict):
     tools_chosen: list
     checks: dict
 
+def flash_lite():
+    return openrouter("google/gemini-3.5-flash-lite")
 
 def build_site_graph(model: BaseChatModel | None = None):
-    llm = model or openrouter(MODEL)
+    llm = model or flash_lite()    
     async def analyse(state: SiteState) -> dict:
         ledger = Ledger(state["site"])
         agent = create_agent(
