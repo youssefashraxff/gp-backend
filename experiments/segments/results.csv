@@ -1,0 +1,2 @@
+run_at,site_id,prompt_version,model,tools,pattern,evidence_coverage,facts,facts_without_evidence,escalations,cost_usd,output_file,notes
+2026-12-05T17:29:59+00:00,site_01,v1,openrouter/anthropic/claude-haiku-5.5,,,1.0,5,0,11,0.0028374,20261205T172959733293__v1__openrouter-anthropic-claude-haiku-5.5__site_01.json,
