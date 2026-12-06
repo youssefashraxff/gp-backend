@@ -11,6 +11,7 @@ from langchain.agents.middleware import ModelCallLimitMiddleware
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.tools import StructuredTool
+from langchain_openai import ChatOpenAI
 from langgraph.graph import END, START, StateGraph
 
 from app.phases.research.agents.site.checks import check_summary
@@ -23,12 +24,12 @@ from app.phases.research.agents.site.tools.facts import (
     sun_facts,
     terrain_facts,
 )
-from app.shared.llm import openrouter
 from app.phases.research.agents.site.tools.travel import travel_facts
+from app.shared.llm import openrouter
 from app.shared.tools import ToolRun, elevation, osm_around
 
 MAX_TURNS = 7
-PROMPT = Path(__file__).parent / "prompts" / "v2.md"
+PROMPT = Path(__file__).parent / "prompts" / "analyse_v2.md"
 
 # The model reads these descriptions to decide what to call.
 TOOLS = {
@@ -105,11 +106,14 @@ class SiteState(TypedDict):
     tools_chosen: list
     checks: dict
 
-def flash_lite():
+
+def flash_lite() -> ChatOpenAI:
     return openrouter("google/gemini-3.5-flash-lite")
 
+
 def build_site_graph(model: BaseChatModel | None = None):
-    llm = model or flash_lite()    
+    llm = model or flash_lite()
+
     async def analyse(state: SiteState) -> dict:
         ledger = Ledger(state["site"])
         agent = create_agent(
@@ -125,9 +129,13 @@ def build_site_graph(model: BaseChatModel | None = None):
         replies = [m for m in result["messages"] if isinstance(m, AIMessage)]
         called = [c["name"] for m in replies for c in m.tool_calls]
         skipped = [
-            ask(IF_SKIPPED[n], f"The agent did not call {n}.",
-                ["I know this", "A site visit is needed"])
-            for n in TOOLS if n not in called
+            ask(
+                IF_SKIPPED[n],
+                f"The agent did not call {n}.",
+                ["I know this", "A site visit is needed"],
+            )
+            for n in TOOLS
+            if n not in called
         ]
         return {
             "facts": ledger.facts,

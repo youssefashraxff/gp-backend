@@ -34,7 +34,6 @@ dev = [
   "osmium>=4.0",
   # Pinned so the CI schema check always produces identical output.
   "datamodel-code-generator==0.87.0",
-   # Sun position for the site analysis experiment (experiments/site_analysis).
 ]
 
 [build-system]

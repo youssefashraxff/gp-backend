@@ -14,14 +14,13 @@ from langchain_core.messages import HumanMessage, ToolMessage
 from langchain_openai import ChatOpenAI
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field
-from app.shared.llm import openrouter
 
 from langchain.agents import create_agent
 from langchain.agents.middleware import ToolCallLimitMiddleware
 from langchain_core.tools import tool
 
 
-from app.shared.settings import settings
+from app.shared.llm import openrouter
 from app.shared.tools.web_search import web_search
 
 MAX_SUBPROBLEMS = 7  # 14 non-expert items in checklist_v4, at most 2 per subproblem
@@ -39,7 +38,6 @@ CHECKLIST = prompt("checklist_v4")
 PLAN = prompt("plan_v4")
 SOLVE = prompt("solve_v3")
 SYNTHESIZE = prompt("synthesize_v5")
-
 
 
 def haiku() -> ChatOpenAI:

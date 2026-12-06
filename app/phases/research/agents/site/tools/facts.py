@@ -13,7 +13,7 @@ from astral import Observer
 from astral.sun import azimuth, noon, sun
 from astral.sun import elevation as sun_elevation
 
-from app.shared.tools import ToolResult, ToolRun, elevation, osm_around
+from app.shared.tools import ToolResult
 
 CAIRO = ZoneInfo("Africa/Cairo")
 GRID_SIZE = 7  # 7 x 7 points
@@ -238,4 +238,3 @@ def sun_facts(lat: float, lng: float, year: int) -> list[Fact]:
             )
         )
     return facts
-
