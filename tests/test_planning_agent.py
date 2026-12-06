@@ -63,6 +63,7 @@ async def test_three_searches_per_subproblem_unique_ids_and_fact_check(monkeypat
             ],
             escalations=[],
             gaps=[],
+            market_gaps=[],
             summary="s",
         ),
     )
@@ -95,7 +96,8 @@ async def test_mixed_script_arabic_is_rejected_before_searching(monkeypatch):
         messages=iter([searches("a1", ar="مدينة obour الجديدة"), AIMessage(content="answer A")]),
     )
     hydrogen = FakeModel(
-        messages=iter([]), structured=Synthesis(facts=[], escalations=[], gaps=[], summary="s")
+        messages=iter([]),
+        structured=Synthesis(facts=[], escalations=[], gaps=[], market_gaps=[], summary="s"),
     )
     monkeypatch.setattr(agent, "haiku", lambda: haiku)
     monkeypatch.setattr(agent, "hydrogen", lambda: hydrogen)
@@ -124,6 +126,63 @@ async def test_google_redirects_followed_unresolved_dropped_and_pages_merged():
     )
 
 
+async def test_read_page_reads_a_known_source_once_and_never_counts_as_a_search(monkeypatch):
+    fetched: list[tuple[str, str]] = []
+
+    async def fake_search(text: str, **kwargs):
+        hit = {"url": "https://nawy.com/heaven-beach", "title": "t", "snippet": "s", "date": None}
+        return result("web_search", "fake", {"text": text}, [hit])
+
+    async def fake_fetch(url: str, focus: str):
+        fetched.append((url, focus))
+        return result("read_page", "fake", {"url": url}, "Chalets from EGP 5M.")
+
+    monkeypatch.setattr(agent, "web_search", fake_search)
+    monkeypatch.setattr(agent, "fetch_page", fake_fetch)
+    reads = [
+        {"name": "read_page", "args": {"source_id": "S1", "focus": "prices"}, "id": f"r{i}"}
+        for i in range(2)
+    ] + [{"name": "read_page", "args": {"source_id": "S9", "focus": "x"}, "id": "r9"}]
+    haiku = FakeModel(
+        structured=Plan(subproblems=["part A"]),
+        messages=iter(
+            [
+                searches("a1", "a2", "a3"),  # the full search budget is still available
+                AIMessage(content="", tool_calls=reads),
+                AIMessage(content="answer A [S1]"),
+            ]
+        ),
+    )
+    hydrogen = FakeModel(
+        messages=iter([]),
+        structured=Synthesis(facts=[], escalations=[], gaps=[], market_gaps=[], summary="s"),
+    )
+    monkeypatch.setattr(agent, "haiku", lambda: haiku)
+    monkeypatch.setattr(agent, "hydrogen", lambda: hydrogen)
+
+    out = await build_planning_graph().ainvoke({"task": "t"})
+
+    assert fetched == [("https://nawy.com/heaven-beach", "prices")]  # cached, S9 unknown
+    assert len(out["sources"]) == 3
+
+
+def test_relevant_paragraphs_keeps_matching_ones_in_page_order():
+    from app.shared.tools.read_page import relevant_paragraphs
+
+    text = "\n".join(
+        [
+            "Welcome to our website, the best place to find your dream home today.",
+            "Chalet prices in Ain Sokhna start from EGP 5 million for two bedrooms.",
+            "Our team is available around the clock to answer every question you have.",
+            "Guests complain that the beach is crowded and prices are high in summer.",
+        ]
+    )
+    out = relevant_paragraphs(text, "chalet prices", max_chars=1000)
+    assert out.splitlines()[0].startswith("Chalet prices")
+    assert "Welcome" not in out
+    assert relevant_paragraphs(text, "chalet prices", max_chars=80).count("\n") == 0
+
+
 def test_subproblem_cap_fits_non_expert_items_at_two_each():
     items = [
         line for line in agent.CHECKLIST.splitlines() if line.startswith("- ") and "**" in line
@@ -140,8 +199,12 @@ def test_summarize_counts_and_gap_ids():
         facts=[Fact(claim="x", source_ids=["S1"], business_type="gym")],
         escalations=[],
         gaps=["SU1: none", "MD1 (gym): no size"],
+        market_gaps=[],
         summary="s",
     )
     run_log = {"steps": [{"node": "synthesize", "output": {"output": synthesis.model_dump()}}]}
-    assert summarize(run_log) == "facts=1  escalations=0  gaps=2  gap ids: SU1, MD1 (gym)"
+    assert (
+        summarize(run_log)
+        == "facts=1  escalations=0  gaps=2  market_gaps=0  gap ids: SU1, MD1 (gym)"
+    )
     assert summarize({"steps": []}) == "no synthesis step"

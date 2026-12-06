@@ -93,6 +93,7 @@ def summarize(run_log: dict) -> str:
         f"facts={len(final_output['facts'])}  "
         f"escalations={len(final_output['escalations'])}  "
         f"gaps={len(final_output['gaps'])}  "
+        f"market_gaps={len(final_output.get('market_gaps', []))}  "
         f"gap ids: {', '.join(gap_ids) or 'none'}"
     )
 
