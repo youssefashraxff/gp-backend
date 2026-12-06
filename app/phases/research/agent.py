@@ -11,6 +11,9 @@ import re
 from datetime import date
 from pathlib import Path
 from typing import Annotated, Literal, TypedDict
+from urllib.parse import urlsplit
+
+import httpx
 
 from langchain_core.messages import HumanMessage, ToolMessage
 from langchain_openai import ChatOpenAI
@@ -35,6 +38,28 @@ Group = Literal[
     "strategy_fit", "market_division", "area_projects", "demand_seasonality", "supply", "prices"
 ]
 LATIN = re.compile(r"[A-Za-z]")
+
+
+def page_key(url: str) -> str:
+    """Two URLs are the same page when host (without www.) and path match; scheme, query
+    and fragment are ignored (as experiments/tools/web_search/merge.py normalize_url)."""
+    parts = urlsplit(url.strip())
+    return (parts.hostname or "").lower().removeprefix("www.") + parts.path.rstrip("/")
+
+
+async def real_url(url: str, client: httpx.AsyncClient) -> str | None:
+    """Serper returns `google.com/goto?url=<token>` links for `site:` searches; Google
+    answers them with a redirect to the real page (one GET, no API credits). None when it
+    can't be followed: a fact must cite a page someone can open."""
+    parts = urlsplit(url)
+    if (parts.hostname or "").lower().removeprefix("www.") != "google.com" or parts.path != "/goto":
+        return url
+    try:
+        r = await client.get(url)
+    except httpx.HTTPError:
+        return None
+    location = r.headers.get("location") or ""
+    return location if r.is_redirect and location.startswith("http") else None
 
 
 def prompt(name: str) -> str:
@@ -73,9 +98,11 @@ class Plan(BaseModel):
         "Each names the checklist item ids it covers."
     )
 
+
 class PlanInput(TypedDict):
     task: str
-    
+
+
 class Fact(BaseModel):
     claim: str = Field(description="One sentence, using only what the cited sources say.")
     source_ids: list[str] = Field(description="Ids of the sources it comes from, e.g. ['S3'].")
@@ -161,22 +188,28 @@ def build_planning_graph():
             web_search(en, sites=sites["en_sites"], months=months),
         )
 
-        results, seen, errors = [], set(), []
-        for response in responses:
-            if response.error:
-                errors.append(response.error)
-            for item in response.data or []:
-                if item["url"] in seen:
-                    continue
-                seen.add(item["url"])
-                results.append({
+        errors = [r.error for r in responses if r.error]
+        items = [item for r in responses for item in r.data or []]
+        async with httpx.AsyncClient(
+            follow_redirects=False, timeout=15, headers={"User-Agent": "Mozilla/5.0"}
+        ) as client:
+            urls = await asyncio.gather(*(real_url(i["url"] or "", client) for i in items))
+
+        results, seen = [], set()
+        for item, url in zip(items, urls, strict=True):
+            if not url or page_key(url) in seen:
+                continue
+            seen.add(page_key(url))
+            results.append(
+                {
                     "id": f"S{next_id[0]}",
-                    "url": item["url"],
+                    "url": url,
                     "title": item["title"],
                     "snippet": item["snippet"],
                     "date": item["date"],
-                })
-                next_id[0] += 1
+                }
+            )
+            next_id[0] += 1
 
         if results:
             text_for_model = json.dumps(results, ensure_ascii=False)
@@ -251,7 +284,7 @@ def build_planning_graph():
         ]
         return {"output": result.model_copy(update={"facts": kept, "gaps": result.gaps + dropped})}
 
-    builder = StateGraph(PlanState,input_schema=PlanInput)
+    builder = StateGraph(PlanState, input_schema=PlanInput)
     builder.add_node("plan", plan)
     builder.add_node("solve", solve)
     builder.add_node("synthesize", synthesize)
