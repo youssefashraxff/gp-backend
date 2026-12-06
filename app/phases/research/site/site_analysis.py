@@ -14,8 +14,8 @@ from langchain_core.tools import StructuredTool
 from langchain_openai import ChatOpenAI
 from langgraph.graph import END, START, StateGraph
 
-from app.phases.research.agents.site.checks import check_summary
-from app.phases.research.agents.site.tools.facts import (
+from app.phases.research.site.checks import check_summary
+from app.phases.research.site.tools.facts import (
     CAIRO,
     always_ask,
     ask,
@@ -24,7 +24,7 @@ from app.phases.research.agents.site.tools.facts import (
     sun_facts,
     terrain_facts,
 )
-from app.phases.research.agents.site.tools.travel import travel_facts
+from app.phases.research.site.tools.travel import travel_facts
 from app.shared.llm import openrouter
 from app.shared.tools import ToolRun, elevation, osm_around
 

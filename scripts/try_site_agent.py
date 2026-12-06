@@ -10,7 +10,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-from app.phases.research.agents.site.site_analysis import build_site_graph
+from app.phases.research.site.site_analysis import build_site_graph
 
 
 async def main(input_file: Path) -> None:
