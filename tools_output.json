@@ -1,0 +1,1349 @@
+{
+  "education_10km": [
+    {
+      "place_id": "ChIJr4P4Vl_99xQRbL13rNcPICM",
+      "name": "حبيبه انور كمال السيد",
+      "primary_type": "school",
+      "types": [
+        "school",
+        "educational_institution",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.359827899999996,
+      "lng": 31.5519188,
+      "address": "مينا القمح - بلبيس، شبرا النخلة، مركز بلبيس،، El-Salam, Bilbeis, Al-Sharqia Governorate 7041875, Egypt",
+      "rating": null,
+      "review_count": 0,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJGxrav0L_9xQR5swl75fEbwI",
+      "name": "حضانه جيل المستقبل",
+      "primary_type": "school",
+      "types": [
+        "school",
+        "educational_institution",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.361241600000003,
+      "lng": 31.583418599999998,
+      "address": "9H6M+F9V, Belbes, Bilbeis, Al-Sharqia Governorate 7044837, Egypt",
+      "rating": 5,
+      "review_count": 1,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": [
+        "Monday: 7:30 AM – 3:00 PM",
+        "Tuesday: 7:30 AM – 3:00 PM",
+        "Wednesday: 7:30 AM – 3:00 PM",
+        "Thursday: Closed",
+        "Friday: Closed",
+        "Saturday: 7:30 AM – 3:00 PM",
+        "Sunday: 7:30 AM – 3:00 PM"
+      ]
+    },
+    {
+      "place_id": "ChIJXfKdHwADWBQRsTxDol6qNCA",
+      "name": "عرفة جرووب",
+      "primary_type": "school",
+      "types": [
+        "school",
+        "educational_institution",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.278617999999998,
+      "lng": 31.560633099999997,
+      "address": "83 6 اكتوبر، الخصوص، El Nozha, Cairo Governorate 4545244, Egypt",
+      "rating": null,
+      "review_count": 0,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJlbtRUAADWBQRUS_qTPfLq8E",
+      "name": "مدرسه احمد زويل التجريبيه الرسميه لغات",
+      "primary_type": "school",
+      "types": [
+        "school",
+        "educational_institution",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.2763267,
+      "lng": 31.5626961,
+      "address": "7HG7+RMP منطقة الياقوت, Obour, Al-Qalyubia Governorate 7050412, Egypt",
+      "rating": 4.4,
+      "review_count": 15,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": [
+        "Monday: 6:45 AM – 3:00 PM",
+        "Tuesday: 6:45 AM – 3:00 PM",
+        "Wednesday: 6:45 AM – 3:00 PM",
+        "Thursday: 6:45 AM – 3:00 PM",
+        "Friday: Closed",
+        "Saturday: 6:45 AM – 3:00 PM",
+        "Sunday: 6:45 AM – 3:00 PM"
+      ]
+    },
+    {
+      "place_id": "ChIJZ8Ky_-oDWBQRJpDdQg6iHkI",
+      "name": "حضانة منطقة الياقوت",
+      "primary_type": "school",
+      "types": [
+        "school",
+        "educational_institution",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.275703999999998,
+      "lng": 31.563459899999998,
+      "address": "7HF6+WX7, Obour, Al-Qalyubia Governorate 7050412, Egypt",
+      "rating": null,
+      "review_count": 0,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJa781Fef_9xQR-suRqs3Ghqw",
+      "name": "مدرسة الرواد الخاصه بالشرقية",
+      "primary_type": "primary_school",
+      "types": [
+        "primary_school",
+        "school",
+        "educational_institution",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.362278999999997,
+      "lng": 31.591213999999997,
+      "address": "9H6R+WF8، Unnamed Road، Belbes, Bilbeis, Al-Sharqia Governorate 7044841, Egypt",
+      "rating": null,
+      "review_count": 0,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJoQUdI8oDWBQRlnVEYoSIi5s",
+      "name": "حضانة",
+      "primary_type": "school",
+      "types": [
+        "school",
+        "educational_institution",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.2746729,
+      "lng": 31.565849699999998,
+      "address": "7HF8+V8, Obour, Al-Qalyubia Governorate 7050412, Egypt",
+      "rating": null,
+      "review_count": 0,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJG3kw8aEDWBQRBO-FbcByMjw",
+      "name": "مدرسة تعليم اساسى",
+      "primary_type": "primary_school",
+      "types": [
+        "primary_school",
+        "school",
+        "educational_institution",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.274224099999994,
+      "lng": 31.565154699999997,
+      "address": "7HF8+M3J, Obour, Al-Qalyubia Governorate 7050412, Egypt",
+      "rating": null,
+      "review_count": 0,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": [
+        "Monday: 8:00 AM – 2:00 PM",
+        "Tuesday: 8:00 AM – 2:00 PM",
+        "Wednesday: 8:00 AM – 2:00 PM",
+        "Thursday: 8:00 AM – 2:00 PM",
+        "Friday: Closed",
+        "Saturday: Closed",
+        "Sunday: 8:00 AM – 2:00 PM"
+      ]
+    },
+    {
+      "place_id": "ChIJC8w0D9wDWBQRy-_WD5XUEIg",
+      "name": "حضانة",
+      "primary_type": "school",
+      "types": [
+        "school",
+        "educational_institution",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.272790199999996,
+      "lng": 31.553773999999997,
+      "address": "7HF3+6MX, Obour, Al-Qalyubia Governorate 7050412, Egypt",
+      "rating": 5,
+      "review_count": 1,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJZxvx0M3_9xQRKCVnjxMKOB8",
+      "name": "مدرسه اولاد منصور السوية",
+      "primary_type": "primary_school",
+      "types": [
+        "primary_school",
+        "school",
+        "educational_institution",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.3749654,
+      "lng": 31.5576692,
+      "address": "9HF5+X3M، ميدان الطيارة، Al Adleyah, Bilbeis, Al-Sharqia Governorate 7044034, Egypt",
+      "rating": null,
+      "review_count": 0,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJDQSSWqL_9xQR3w_tdERAtuM",
+      "name": "معهد الدكتور عبدالحليم محمود الابتدائي الازهري",
+      "primary_type": "primary_school",
+      "types": [
+        "primary_school",
+        "school",
+        "educational_institution",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.3729822,
+      "lng": 31.5392318,
+      "address": "9GFQ+5MX عزبه ابو احمد الشرقيه, قريه, El-Salam, Bilbeis, Al-Sharqia Governorate 7041811, Egypt",
+      "rating": null,
+      "review_count": 0,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJ-R2oVW0FWBQRrautGGwLfHg",
+      "name": "مدرسة ثانوي قطعة 60 (ايجنكو)",
+      "primary_type": "school",
+      "types": [
+        "school",
+        "educational_institution",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.277218599999998,
+      "lng": 31.530475,
+      "address": "7GGJ+V5Q, Obour, Al-Qalyubia Governorate 6363364, Egypt",
+      "rating": null,
+      "review_count": 0,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJV9fVf_kFWBQRVTehwIybI8c",
+      "name": "مدرسة بلال بن رباح الثانوية العبور الجديدة",
+      "primary_type": "secondary_school",
+      "types": [
+        "secondary_school",
+        "school",
+        "educational_institution",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.277035899999998,
+      "lng": 31.530711399999994,
+      "address": "7GGJ+R78, Obour, Al-Qalyubia Governorate 6363364, Egypt",
+      "rating": null,
+      "review_count": 0,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJ8arl6C8FWBQRXZHE7rT8OHs",
+      "name": "المدرسه الثانويه بالمجد",
+      "primary_type": "secondary_school",
+      "types": [
+        "secondary_school",
+        "school",
+        "educational_institution",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.276889699999998,
+      "lng": 31.530488199999997,
+      "address": "7GGJ+Q55, Obour, Al-Qalyubia Governorate 6363364, Egypt",
+      "rating": null,
+      "review_count": 0,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJ7byLkdIDWBQRo5GawS5C3PU",
+      "name": "مدرسة",
+      "primary_type": "primary_school",
+      "types": [
+        "primary_school",
+        "school",
+        "educational_institution",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.271338899999996,
+      "lng": 31.558120400000004,
+      "address": "7HC5+58W, Obour, Al-Qalyubia Governorate 7050412, Egypt",
+      "rating": null,
+      "review_count": 0,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJa5DdqEwDWBQRk65UINGhhcI",
+      "name": "مدرسة الفيروز",
+      "primary_type": "primary_school",
+      "types": [
+        "primary_school",
+        "school",
+        "educational_institution",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.2717571,
+      "lng": 31.5688534,
+      "address": "7HC9+PG5, Obour, Al-Qalyubia Governorate 7050412, Egypt",
+      "rating": null,
+      "review_count": 0,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": [
+        "Monday: 7:00 AM – 2:00 PM",
+        "Tuesday: 7:00 AM – 2:00 PM",
+        "Wednesday: 7:00 AM – 2:00 PM",
+        "Thursday: 7:00 AM – 2:00 PM",
+        "Friday: Closed",
+        "Saturday: Closed",
+        "Sunday: 7:00 AM – 2:00 PM"
+      ]
+    },
+    {
+      "place_id": "ChIJ-ZbmUC4FWBQRbBbj5DTRJGc",
+      "name": "حضانة تحت الإنشاء",
+      "primary_type": "school",
+      "types": [
+        "school",
+        "educational_institution",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.276282499999994,
+      "lng": 31.528012500000003,
+      "address": "المجد, العبور الجديدة, القليوبية،،, 7GGH+976، العبور، محافظة القليوبية 6363361, Egypt",
+      "rating": null,
+      "review_count": 0,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJB2aY7CAHWBQRxvFvqfWa0yE",
+      "name": "مدرسة عرب العيايدة الجديدة",
+      "primary_type": "school",
+      "types": [
+        "school",
+        "educational_institution",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.360381,
+      "lng": 31.5092908,
+      "address": "9G65+5P3, Gheitah, Bilbeis, Al-Sharqia Governorate 7041531, Egypt",
+      "rating": null,
+      "review_count": 0,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": [
+        "Monday: 7:30 AM – 5:00 PM",
+        "Tuesday: 7:30 AM – 5:00 PM",
+        "Wednesday: 7:30 AM – 5:00 PM",
+        "Thursday: 7:30 AM – 5:00 PM",
+        "Friday: 7:30 AM – 5:00 PM",
+        "Saturday: Closed",
+        "Sunday: 7:30 AM – 5:00 PM"
+      ]
+    },
+    {
+      "place_id": "ChIJW28sQ3UFWBQRLjOvg2REys4",
+      "name": "مدرسة الكرامة الرسمية لغات",
+      "primary_type": "primary_school",
+      "types": [
+        "primary_school",
+        "school",
+        "educational_institution",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.272537699999997,
+      "lng": 31.530407299999997,
+      "address": "7GFJ+257, Obour, Al-Qalyubia Governorate 6363260, Egypt",
+      "rating": null,
+      "review_count": 0,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJNwSETg0FWBQRNHViN8FNbcA",
+      "name": "عمر",
+      "primary_type": "school",
+      "types": [
+        "school",
+        "educational_institution",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.2764258,
+      "lng": 31.5216685,
+      "address": "عمارة ٢٥٦ حى المجد العبور ٢، الظهير الصحراوى العاشر من رمضان، الشرقية،، الظهير الصحراوى العاشر من رمضان، الشرقية،، Obour, Al-Qalyubia Governorate 6363353, Egypt",
+      "rating": null,
+      "review_count": 0,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    }
+  ],
+  "housing_10km": [
+    {
+      "place_id": "ChIJO1Ge8q8BWBQRcuxV_o8ik2A",
+      "name": "مشروع اغادير بلبيس",
+      "primary_type": "apartment_complex",
+      "types": [
+        "apartment_complex",
+        "point_of_interest",
+        "service",
+        "establishment"
+      ],
+      "lat": 30.346549199999995,
+      "lng": 31.5401337,
+      "address": "8GWR+J36, Bilbeis, Al-Sharqia Governorate 7050301, Egypt",
+      "rating": null,
+      "review_count": 0,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJp_wPXQABWBQR-CqpZauXFcE",
+      "name": "حي الروضة",
+      "primary_type": "apartment_complex",
+      "types": [
+        "apartment_complex",
+        "point_of_interest",
+        "service",
+        "establishment"
+      ],
+      "lat": 30.355688699999998,
+      "lng": 31.573613,
+      "address": "9H4F+7CH, Belbes, Bilbeis, Al-Sharqia Governorate 7044633, Egypt",
+      "rating": 5,
+      "review_count": 1,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJ7aFtDgD_9xQR3tmR08jQM4U",
+      "name": "منزل العوضي",
+      "primary_type": "housing_complex",
+      "types": [
+        "housing_complex",
+        "point_of_interest",
+        "service",
+        "establishment"
+      ],
+      "lat": 30.358507999999997,
+      "lng": 31.5815648,
+      "address": "9H5J+CJ4, Belbis - 10th of Ramadan, Belbes, Bilbeis, Al-Sharqia Governorate 7044635, Egypt",
+      "rating": 5,
+      "review_count": 1,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJFZALJQABWBQR0OpmSRLJCec",
+      "name": "Al gamila Sara farm",
+      "primary_type": "housing_complex",
+      "types": [
+        "housing_complex",
+        "point_of_interest",
+        "service",
+        "establishment"
+      ],
+      "lat": 30.3220162,
+      "lng": 31.605347,
+      "address": "8JC4+R4, Belbes, 10th of Rammadan Second, Al-Sharqia Governorate 7051103, Egypt",
+      "rating": null,
+      "review_count": 0,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJ7c0CRwABWBQR6BAkeaBO194",
+      "name": "Gamila farm",
+      "primary_type": "apartment_complex",
+      "types": [
+        "apartment_complex",
+        "point_of_interest",
+        "service",
+        "establishment"
+      ],
+      "lat": 30.322013700000003,
+      "lng": 31.6053898,
+      "address": "8JC4+R52, Belbes, 10th of Rammadan Second, Al-Sharqia Governorate 7051103, Egypt",
+      "rating": null,
+      "review_count": 0,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJPWuP8DABWBQRd__ICYEY6qE",
+      "name": "الشركه الوطنيه",
+      "primary_type": "apartment_complex",
+      "types": [
+        "apartment_complex",
+        "point_of_interest",
+        "service",
+        "establishment"
+      ],
+      "lat": 30.292576800000003,
+      "lng": 31.5907815,
+      "address": "7HVR+28M, Obour, Al-Qalyubia Governorate 7050512, Egypt",
+      "rating": null,
+      "review_count": 0,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJo3piGYsDWBQRndFoL9Z9BrQ",
+      "name": "العبور الجديدة عمارة 71 حي الواحة",
+      "primary_type": "apartment_complex",
+      "types": [
+        "apartment_complex",
+        "point_of_interest",
+        "service",
+        "establishment"
+      ],
+      "lat": 30.279735600000002,
+      "lng": 31.5582845,
+      "address": "7HH5+V8V, Obour, Al-Qalyubia Governorate 7050412, Egypt",
+      "rating": 4.5,
+      "review_count": 33,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJf78Ae6T_9xQR-2vczYMi5DY",
+      "name": "حى اللبودي",
+      "primary_type": "apartment_complex",
+      "types": [
+        "apartment_complex",
+        "point_of_interest",
+        "service",
+        "establishment"
+      ],
+      "lat": 30.3629994,
+      "lng": 31.5799465,
+      "address": "9H7H+5XW، Unnamed Road، Belbes, Bilbeis, Al-Sharqia Governorate 7044831, Egypt",
+      "rating": 5,
+      "review_count": 2,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJ6YGsKVYDWBQRl4Mm41p-pYQ",
+      "name": "عمارة 98 حى الواحة",
+      "primary_type": "apartment_complex",
+      "types": [
+        "apartment_complex",
+        "point_of_interest",
+        "service",
+        "establishment"
+      ],
+      "lat": 30.279069999999997,
+      "lng": 31.5584521,
+      "address": "7HH5+J7X, Obour, Al-Qalyubia Governorate 7050412, Egypt",
+      "rating": 5,
+      "review_count": 1,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJ07x5FAADWBQRpYtuM9X7hLM",
+      "name": "عماره 96 حى الواحة",
+      "primary_type": "apartment_complex",
+      "types": [
+        "apartment_complex",
+        "point_of_interest",
+        "service",
+        "establishment"
+      ],
+      "lat": 30.278930700000004,
+      "lng": 31.5580069,
+      "address": "7HH5+H6C, Obour, Al-Qalyubia Governorate 7050412, Egypt",
+      "rating": 5,
+      "review_count": 1,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJk8AzDgABWBQR9NnG3Ad7JYo",
+      "name": "عمارة 40 الياقوت",
+      "primary_type": "apartment_complex",
+      "types": [
+        "apartment_complex",
+        "point_of_interest",
+        "service",
+        "establishment"
+      ],
+      "lat": 30.279183099999997,
+      "lng": 31.5625486,
+      "address": "7HH7+M2F, Obour, Al-Qalyubia Governorate 7050412, Egypt",
+      "rating": 5,
+      "review_count": 1,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJOWzAd3n_9xQRcD8K5l2EMio",
+      "name": "أرض ملك الهندسه مصطفى انور",
+      "primary_type": "apartment_complex",
+      "types": [
+        "apartment_complex",
+        "point_of_interest",
+        "service",
+        "establishment"
+      ],
+      "lat": 30.365305499999998,
+      "lng": 31.5763395,
+      "address": "9H8G+4GG ميدان الطائره، Belbes, Bilbeis, Al-Sharqia Governorate 7044821, Egypt",
+      "rating": 5,
+      "review_count": 1,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJ9ZZaZqsBWBQRnNV-6cFBP44",
+      "name": "كمبوندستارلاند",
+      "primary_type": "apartment_complex",
+      "types": [
+        "apartment_complex",
+        "point_of_interest",
+        "service",
+        "establishment"
+      ],
+      "lat": 30.2923782,
+      "lng": 31.5944551,
+      "address": "،العبور الجديدة، Obour, Al-Qalyubia Governorate 7050512, Egypt",
+      "rating": null,
+      "review_count": 0,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJvw_rVysFWBQReUk6ql_-n-A",
+      "name": "نزله العبور والعبور الجديده من الاوسطى",
+      "primary_type": "apartment_complex",
+      "types": [
+        "apartment_complex",
+        "point_of_interest",
+        "service",
+        "establishment"
+      ],
+      "lat": 30.282902200000002,
+      "lng": 31.533959599999996,
+      "address": "Unnamed Road, الظهير الصحراوى العاشر من رمضان، الشرقية،، 7GMM+5H8, Obour, Al-Qalyubia Governorate 6363370, Egypt",
+      "rating": 4.3,
+      "review_count": 20,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJ9aTaawADWBQR6sFuoDHfecM",
+      "name": "عمارة ٨٦ حى الوحه",
+      "primary_type": "apartment_complex",
+      "types": [
+        "apartment_complex",
+        "point_of_interest",
+        "service",
+        "establishment"
+      ],
+      "lat": 30.278057999999998,
+      "lng": 31.557073,
+      "address": "7HH4+6QQ, Obour, Al-Qalyubia Governorate 7050412, Egypt",
+      "rating": null,
+      "review_count": 0,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJ72ZoYgABWBQRxkMBMfvBOC8",
+      "name": "عمارة 14 حي 14 منطقة الياقوت",
+      "primary_type": "apartment_complex",
+      "types": [
+        "apartment_complex",
+        "point_of_interest",
+        "service",
+        "establishment"
+      ],
+      "lat": 30.278186799999997,
+      "lng": 31.5651419,
+      "address": "7HH7+5WP, Obour, Al-Qalyubia Governorate 7050412, Egypt",
+      "rating": 5,
+      "review_count": 1,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJv1fkor4DWBQRGh1yiDjmLX0",
+      "name": "عمارة 23 حي الياقوت",
+      "primary_type": "apartment_complex",
+      "types": [
+        "apartment_complex",
+        "point_of_interest",
+        "service",
+        "establishment"
+      ],
+      "lat": 30.2779514,
+      "lng": 31.563466499999993,
+      "address": "7HH7+483, Obour, Al-Qalyubia Governorate 7050412, Egypt",
+      "rating": 3.7,
+      "review_count": 3,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJG46R_84BWBQRDw5ql_xv4VU",
+      "name": "أرضنا بالقادسية",
+      "primary_type": "apartment_complex",
+      "types": [
+        "apartment_complex",
+        "point_of_interest",
+        "service",
+        "establishment"
+      ],
+      "lat": 30.287872099999998,
+      "lng": 31.590647099999998,
+      "address": "7HQR+47R, Obour, Cairo Governorate 7050502, Egypt",
+      "rating": 5,
+      "review_count": 1,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJfR9KgKcDWBQR6mv8dg1iOh8",
+      "name": "حي الياقوت عمارة ٢١",
+      "primary_type": "apartment_complex",
+      "types": [
+        "apartment_complex",
+        "point_of_interest",
+        "service",
+        "establishment"
+      ],
+      "lat": 30.277560299999994,
+      "lng": 31.5639475,
+      "address": "7HH7+2JM, Obour, Al-Qalyubia Governorate 7050412, Egypt",
+      "rating": 5,
+      "review_count": 1,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJbygYVwADWBQR0_Vvw3g7FWg",
+      "name": "الحى الثالث عشر العبور الجديدة",
+      "primary_type": "apartment_complex",
+      "types": [
+        "apartment_complex",
+        "point_of_interest",
+        "service",
+        "establishment"
+      ],
+      "lat": 30.276894000000002,
+      "lng": 31.551233999999997,
+      "address": "7HG3+G34, Obour, Al-Qalyubia Governorate 7050412, Egypt",
+      "rating": null,
+      "review_count": 0,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    }
+  ],
+  "work_10km": [
+    {
+      "place_id": "ChIJPwvLOTMBWBQRDzlboP2QAE8",
+      "name": "الشرقاوي نعمان",
+      "primary_type": "post_office",
+      "types": [
+        "post_office",
+        "shipping_service",
+        "finance",
+        "association_or_organization",
+        "government_office",
+        "point_of_interest",
+        "service",
+        "establishment"
+      ],
+      "lat": 30.3216669,
+      "lng": 31.560813099999997,
+      "address": "8HC6+M88, الطريق الدائرى الاقليمى،, Al Adleyah, 10th of Rammadan Second, Al-Sharqia Governorate 7051020, Egypt",
+      "rating": null,
+      "review_count": 0,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJJyHsPSQHWBQR2nZNjFSk0Ko",
+      "name": "قوات المظلات المصريه",
+      "primary_type": "government_office",
+      "types": [
+        "government_office",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.3375463,
+      "lng": 31.533275300000003,
+      "address": "8GQM+286, El-Salam, Bilbeis, Al-Sharqia Governorate 7050301, Egypt",
+      "rating": 4.9,
+      "review_count": 15,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJM9wlqiIBWBQR1-qQTX2-DEU",
+      "name": "مزرعه الحمد",
+      "primary_type": "corporate_office",
+      "types": [
+        "corporate_office",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.345701899999998,
+      "lng": 31.570505799999996,
+      "address": "Unnamed Road, العدلية، مركز بلبيس، 8HWC+76J, Al Adleyah, 10th of Rammadan Second, Al-Sharqia Governorate 7051012, Egypt",
+      "rating": 5,
+      "review_count": 1,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": [
+        "Monday: 7:00 AM – 5:00 PM",
+        "Tuesday: 7:00 AM – 5:00 PM",
+        "Wednesday: 7:00 AM – 5:00 PM",
+        "Thursday: 7:00 AM – 5:00 PM",
+        "Friday: 7:00 AM – 5:00 PM",
+        "Saturday: 7:00 AM – 5:00 PM",
+        "Sunday: 7:00 AM – 5:00 PM"
+      ]
+    },
+    {
+      "place_id": "ChIJ45RJCI8HWBQRXX3UeICAp-Q",
+      "name": "ثلاجة الشرفا للتجميد و التبريد",
+      "primary_type": "corporate_office",
+      "types": [
+        "corporate_office",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.3350072,
+      "lng": 31.5291004,
+      "address": "الظهير الصحراوى، Bilbeis, Al-Sharqia Governorate 7050301, Egypt",
+      "rating": 4.2,
+      "review_count": 14,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": [
+        "Monday: 8:00 AM – 4:00 PM",
+        "Tuesday: 8:30 AM – 4:00 PM",
+        "Wednesday: 8:00 AM – 4:00 PM",
+        "Thursday: 8:00 AM – 4:00 PM",
+        "Friday: Closed",
+        "Saturday: 8:00 AM – 4:00 PM",
+        "Sunday: 8:00 AM – 4:00 AM"
+      ]
+    },
+    {
+      "place_id": "ChIJMTFqnT0BWBQRozvN5aFCiQY",
+      "name": "شركة الحجاز للتخلص من النفايات",
+      "primary_type": "corporate_office",
+      "types": [
+        "corporate_office",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.351519900000003,
+      "lng": 31.561654100000002,
+      "address": "Unnamed Road, العدلية، الظهير الصحراوى العاشر من رمضان، الشرقية،، 9H26+JM2, Al Adleyah, 10th of Rammadan Second, Al-Sharqia Governorate 7051004, Egypt",
+      "rating": 4,
+      "review_count": 4,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJodDCcksBWBQR7EoyEn4QkFk",
+      "name": "بوابة المظلات",
+      "primary_type": "government_office",
+      "types": [
+        "government_office",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.349612099999998,
+      "lng": 31.543328900000002,
+      "address": "8GXV+R8W, Al Adleyah, الظهير الصحراوى, Al-Sharqia Governorate 7050301, Egypt",
+      "rating": 4.5,
+      "review_count": 2,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJHY6XZ9kBWBQRoketQTG9j5o",
+      "name": "الشركه الشرقيه الوطنيه للامن الغذائي",
+      "primary_type": "corporate_office",
+      "types": [
+        "corporate_office",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.3312779,
+      "lng": 31.590170299999997,
+      "address": "8HJR+G37, Belbes, Bilbeis, Al-Sharqia Governorate 7044661, Egypt",
+      "rating": null,
+      "review_count": 0,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJ_Yv_KQAHWBQRtwAVR6M6nC8",
+      "name": "شركة إعمار المدينه المنوره للتجاره والمقاولات",
+      "primary_type": "corporate_office",
+      "types": [
+        "corporate_office",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.3292687,
+      "lng": 31.521465499999998,
+      "address": "8GHC+PH, Bilbeis, Al-Sharqia Governorate 7050307, Egypt",
+      "rating": 5,
+      "review_count": 1,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJBSy-bssBWBQRAORSGiZB3BI",
+      "name": "SB F5 F6",
+      "primary_type": "corporate_office",
+      "types": [
+        "corporate_office",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.356484599999998,
+      "lng": 31.5416575,
+      "address": "9G4R+HMV, Belbes, Bilbeis, Al-Sharqia Governorate 7050301, Egypt",
+      "rating": null,
+      "review_count": 0,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJjUzfmtIBWBQRfdPqpSjTEu4",
+      "name": "شركة فاب ستيل للانشاءات المعدنية",
+      "primary_type": "service",
+      "types": [
+        "corporate_office",
+        "point_of_interest",
+        "service",
+        "establishment"
+      ],
+      "lat": 30.344672000000003,
+      "lng": 31.593034,
+      "address": "المنطقة الصناعية، بلبيس - العاشر من رمضان، Belbes, Bilbeis, Al-Sharqia Governorate 7044670, Egypt",
+      "rating": 5,
+      "review_count": 4,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": [
+        "Monday: 8:00 AM – 5:00 PM",
+        "Tuesday: Closed",
+        "Wednesday: 8:00 AM – 5:00 PM",
+        "Thursday: 8:00 AM – 5:00 PM",
+        "Friday: Closed",
+        "Saturday: 8:00 AM – 5:00 PM",
+        "Sunday: 8:00 AM – 5:00 PM"
+      ]
+    },
+    {
+      "place_id": "ChIJKaXcjRgHWBQRbQ2eiw4gtok",
+      "name": "هشام ابوالروس",
+      "primary_type": "corporate_office",
+      "types": [
+        "corporate_office",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.3334758,
+      "lng": 31.5142742,
+      "address": "Unnamed Road, الظهير الصحراوى العاشر من رمضان، محافظة القاهرة‬،، 8GM7+9PR, Bilbeis, Al-Sharqia Governorate 7050306, Egypt",
+      "rating": null,
+      "review_count": 0,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJWfUyTAABWBQRLFY35ApW4hM",
+      "name": "ارض الطيار عمر الفاروق",
+      "primary_type": "association_or_organization",
+      "types": [
+        "local_government_office",
+        "association_or_organization",
+        "government_office",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.344522,
+      "lng": 31.594614799999995,
+      "address": "8HVV+RX7, Belbes, Bilbeis, Al-Sharqia Governorate 7044670, Egypt",
+      "rating": null,
+      "review_count": 0,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJcRSUnhwBWBQRAj_9syDH9hs",
+      "name": "خلاطه سامكريت للاسفلت",
+      "primary_type": "corporate_office",
+      "types": [
+        "corporate_office",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.295442400000002,
+      "lng": 31.5879363,
+      "address": "7HWQ+64, Obour, Al-Qalyubia Governorate 7050503, Egypt",
+      "rating": 5,
+      "review_count": 1,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJaX5eH9IBWBQREsRTlMW7QHE",
+      "name": "مصنع بر الامان",
+      "primary_type": "corporate_office",
+      "types": [
+        "corporate_office",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.341196,
+      "lng": 31.598349700000004,
+      "address": "Belbes, Bilbeis, Al-Sharqia Governorate 7044675, Egypt",
+      "rating": 4.8,
+      "review_count": 6,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": [
+        "Monday: Open 24 hours",
+        "Tuesday: 8:00 AM – 8:30 PM",
+        "Wednesday: 8:00 AM – 8:00 PM",
+        "Thursday: Closed",
+        "Friday: Closed",
+        "Saturday: 8:00 AM – 8:00 PM",
+        "Sunday: 8:00 AM – 8:00 PM"
+      ]
+    },
+    {
+      "place_id": "ChIJqYFMJW0BWBQRchfBtPZpnP8",
+      "name": "شركة اليكترو برو للتجاره و الصناعه",
+      "primary_type": "corporate_office",
+      "types": [
+        "corporate_office",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.344041999999998,
+      "lng": 31.597015599999995,
+      "address": "8HVW+JR6, Belbes, Bilbeis, Al-Sharqia Governorate 7044670, Egypt",
+      "rating": 5,
+      "review_count": 2,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": [
+        "Monday: 8:00 AM – 6:00 PM",
+        "Tuesday: 8:00 AM – 6:00 PM",
+        "Wednesday: 8:00 AM – 6:00 PM",
+        "Thursday: 8:00 AM – 6:00 PM",
+        "Friday: Closed",
+        "Saturday: Closed",
+        "Sunday: 8:00 AM – 6:00 PM"
+      ]
+    },
+    {
+      "place_id": "ChIJp7xXPgABWBQRkuKi6Tbkk1o",
+      "name": "شركة الفهد محمد عوض",
+      "primary_type": "corporate_office",
+      "types": [
+        "corporate_office",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.3467341,
+      "lng": 31.596442600000003,
+      "address": "8HWW+J5V, Belbes, Bilbeis, Al-Sharqia Governorate 7044670, Egypt",
+      "rating": 5,
+      "review_count": 1,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJWX_wFPoBWBQRi2lqgu38pm0",
+      "name": "sweet land",
+      "primary_type": "corporate_office",
+      "types": [
+        "corporate_office",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.3419457,
+      "lng": 31.599681699999994,
+      "address": "المنطقة الصناعية, Belbes, Bilbeis, Asyut Governorate 7044675, Egypt",
+      "rating": 4.1,
+      "review_count": 11,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": [
+        "Monday: 8:30 AM – 5:00 PM",
+        "Tuesday: 8:30 AM – 5:00 PM",
+        "Wednesday: 8:30 AM – 5:00 PM",
+        "Thursday: 8:30 AM – 5:00 PM",
+        "Friday: 8:30 AM – 5:00 PM",
+        "Saturday: 8:30 AM – 5:00 PM",
+        "Sunday: 8:30 AM – 5:00 PM"
+      ]
+    },
+    {
+      "place_id": "ChIJx_agDgD_9xQRnDIQmRV7hJU",
+      "name": "نيرول للدهانات وكيماويات البناء Nerol",
+      "primary_type": "corporate_office",
+      "types": [
+        "corporate_office",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.3616789,
+      "lng": 31.576907100000003,
+      "address": "9H6G+PPW, Belbes, Bilbeis, Al-Sharqia Governorate 7044602, Egypt",
+      "rating": null,
+      "review_count": 0,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJnauZ7HEHWBQRpLKEdK7D9dU",
+      "name": "باب F5",
+      "primary_type": "corporate_office",
+      "types": [
+        "corporate_office",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.358923400000002,
+      "lng": 31.5299624,
+      "address": "9G5H+HX8, Belbes, Bilbeis, Al-Sharqia Governorate 7041671, Egypt",
+      "rating": 1,
+      "review_count": 1,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    },
+    {
+      "place_id": "ChIJ0UJbDpIBWBQRi3zqO5prOLs",
+      "name": "كنانة للصناعات الغذائية",
+      "primary_type": "corporate_office",
+      "types": [
+        "corporate_office",
+        "point_of_interest",
+        "establishment"
+      ],
+      "lat": 30.343110699999993,
+      "lng": 31.600208300000002,
+      "address": "Unnamed Road, 8JV2+63W، بلبيس، مركز بلبيس، محافظة الشرقية 7044675, Egypt",
+      "rating": 3.8,
+      "review_count": 13,
+      "price_level": null,
+      "business_status": "OPERATIONAL",
+      "opening_hours": null
+    }
+  ],
+  "search_en": [
+    {
+      "url": "https://ouda-developments.com/en/obour-city-egypt-guide/",
+      "title": "Obour City, Egypt (El Obour): Location, Map & Guide 2026",
+      "snippet": "The city has 91,806 housing units and, according to the New Urban Communities Authority (NUCA), around 550,000 residents against a target of 600,000. The 2023 ...",
+      "date": null,
+      "displayed_link": "https://ouda-developments.com › en › obour-city-egypt-guide"
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Obour_(city)",
+      "title": "Obour (city)",
+      "snippet": "Obour is a city in the Qalyubia Governorate, about 35 kilometers north-east of Cairo. The city has 142,955 residents. It is named to honor the crossing ...",
+      "date": null,
+      "displayed_link": "https://en.wikipedia.org › wiki › Obour_(city)"
+    },
+    {
+      "url": "http://www.newcities.gov.eg/english/New_Communities/Obour",
+      "title": "Home - Obour",
+      "snippet": "1000 social housing units , 3120 national housing units and 2136 above medium housing units are being implemented . Population: Current : 550 thousand ...",
+      "date": null,
+      "displayed_link": "http://www.newcities.gov.eg › english › New_Communities › Obour"
+    },
+    {
+      "url": "https://realestate-capsule.com/en/city/obour-city/",
+      "title": "Obour City - Real Estate Capsule",
+      "snippet": "Discover top compounds in Obour City with prices from EGP 1380000 and 5% down payment. Full guide to districts, projects & prices.",
+      "date": null,
+      "displayed_link": "https://realestate-capsule.com › en › city › obour-city"
+    },
+    {
+      "url": "https://aqarmap.com.eg/en/advice/story-of-new-obour-city/",
+      "title": "Story of New Obour City! | Aqarmap Blog",
+      "snippet": "The price of a meter has reached EGP 6,850 in the city. 130 m² apartment costs around EGP 890,000. According to the Market indicators, many ...",
+      "date": "Mar 1, 2020",
+      "displayed_link": "https://aqarmap.com.eg › en › advice › story-of-new-obour-city"
+    },
+    {
+      "url": "https://ureeg.com/en/blog/new-obour-city-guide/",
+      "title": "New Obour City Guide: Location, Districts and Investment - URE",
+      "snippet": "The city plan includes: Residential Areas: Housing intended for several income groups, from social and middle-income programs to private ...",
+      "date": "Sep 22, 2026",
+      "displayed_link": "https://ureeg.com › en › blog › new-obour-city-guide"
+    },
+    {
+      "url": "https://kayandev.com/en/blog/Obour",
+      "title": "New Obour City: Advantages and Disadvantages of Living There – An Honest Review",
+      "snippet": "Discover the advantages and disadvantages of living in New Obour City, including property prices, transportation, available services, and investment ...",
+      "date": null,
+      "displayed_link": "https://kayandev.com › en › blog › Obour"
+    },
+    {
+      "url": "https://www.presidency.eg/en/%D8%A7%D9%84%D9%85%D8%B4%D8%A7%D8%B1%D9%8A%D8%B9-%D8%A7%D9%84%D9%82%D9%88%D9%85%D9%8A%D8%A9/%D9%88%D8%B6%D8%B9-%D8%AD%D8%AC%D8%B1-%D8%A3%D8%B3%D8%A7%D8%B3-%D9%85%D8%AF%D9%8A%D9%86%D8%A9-%D8%A7%D9%84%D8%B9%D8%A8%D9%88%D8%B1-%D8%A7%D9%84%D8%AC%D8%AF%D9%8A%D8%AF%D8%A9/",
+      "title": "Laying Foundation for New Obour City on Cairo-Ismailia Road",
+      "snippet": "The target population is 2,900,000 people. The city contains housing areas, service areas at the various planning levels of the city, areas for regional ...",
+      "date": null,
+      "displayed_link": "https://www.presidency.eg › en › المشاريع-القومية › وضع-حجر-أساس-مدينة-العبور-ا..."
+    },
+    {
+      "url": "https://ebdaa-developments.com/en/your-ultimate-guide-to-new-obour-city-apartment-prices-and-recent-market-trends/",
+      "title": "Your Ultimate Guide to New Obour City Apartment Prices",
+      "snippet": "In this comprehensive guide by Ebdaa Developments, we will map out the future of New Obour City. We will analyze its urban master plan, ...",
+      "date": "Jul 16, 2026",
+      "displayed_link": "https://ebdaa-developments.com › en › your-ultimate-guide-to-new-..."
+    }
+  ],
+  "search_ar": [
+    {
+      "url": "https://ouda-developments.com/%D8%B9%D8%AF%D8%AF-%D8%B3%D9%83%D8%A7%D9%86-%D9%85%D8%AF%D9%8A%D9%86%D8%A9-%D8%A7%D9%84%D8%B9%D8%A8%D9%88%D8%B1/",
+      "title": "عدد سكان مدينة العبور 2026 — الرقم الرسمي ومصدره وليه الأرقام مختلفة",
+      "snippet": "عدد سكان مدينة العبور حوالي 661600 نسمة والمستهدف 1054500 بحسب هيئة المجتمعات العمرانية. عوده للتطوير العقاري في العبور — اتصل 17793.",
+      "date": "٠٤‏/١١‏/٢٠٢٦",
+      "displayed_link": "https://ouda-developments.com › عدد-سكان-مدينة-العبور"
+    },
+    {
+      "url": "https://www.facebook.com/p/%D8%AC%D9%87%D8%A7%D8%B2-%D8%AA%D9%86%D9%85%D9%8A%D8%A9-%D9%85%D8%AF%D9%8A%D9%86%D8%A9-%D8%A7%D9%84%D8%B9%D8%A8%D9%88%D8%B1-%D8%A7%D9%84%D8%AC%D8%AF%D9%8A%D8%AF%D8%A9-100069065355149/?locale=ar_AR",
+      "title": "جهاز تنمية مدينة العبور الجديدة",
+      "snippet": "وفي سياق متصل، ترأس رئيس الجهاز اجتماعًا مع عدد من سكان أحياء المدينة وملاك الأراضي الأكثر تميزًا، للاستماع إلى استفساراتهم ومطالبهم المتعلقة بمختلف الخدمات ...",
+      "date": null,
+      "displayed_link": "https://www.facebook.com › p › جهاز-تنمية-مدينة-العبور-الج..."
+    },
+    {
+      "url": "https://mhuc.gov.eg/%D9%85%D8%AF%D9%8A%D9%86%D8%A9_%D8%A7%D9%84%D8%B9%D8%A8%D9%88%D8%B1_%D8%A7%D9%84%D8%AC%D8%AF%D9%8A%D8%AF%D8%A9/%D9%85%D8%AF%D9%8A%D9%86%D8%A9_%D8%B3%D9%84%D8%A7%D9%85_%D8%B4%D8%B1%D9%82_%D8%A8%D9%88%D8%B1%D8%B3%D8%B9%D9%8A%D8%AF",
+      "title": "وزارة الاسكان و المرافق و المجتمعات العمرانية | مدينة العبور الجديدة",
+      "snippet": "مدينة العبور الجديدة أحدى مدن الجيل الرابع، تقع في محافظة القليوبية، وتبلغ مساحتها حوالي 58914 فدان ومتوقع أن يقطنها 2.9 مليون نسمة يحد مدينة العبور الجديدة ...",
+      "date": null,
+      "displayed_link": "https://mhuc.gov.eg › مدينة_العبور_الجديدة › مدينة_سلام_شرق_بورسعيد"
+    },
+    {
+      "url": "https://www.newobour.city/",
+      "title": "منصة مدينة العبور الجديدة",
+      "snippet": "تحتاج دعم السكان (< 30%) الأكثر اكتمالاً (≥ 30%). حي النور 83.3%. 20 / 24 عمارة مفعّلة + استكمل حيّك. حي الروضة 83.1%. 143 / 172 عمارة مفعّلة + استكمل حيّك. حي ...",
+      "date": null,
+      "displayed_link": "https://www.newobour.city"
+    },
+    {
+      "url": "https://www.facebook.com/100069065355149/posts/-%D8%B3%D9%83%D8%A7%D9%86-%D8%A7%D9%84%D8%AD%D9%8A%D9%91%D9%8A%D9%86-%D8%A7%D9%84%D8%AB%D8%A7%D9%84%D8%AB-%D8%B9%D8%B4%D8%B1-%D9%88%D8%A7%D9%84%D8%B1%D8%A7%D8%A8%D8%B9-%D8%B9%D8%B4%D8%B1-%D9%81%D9%8A-%D9%84%D9%82%D8%A7%D8%A1-%D9%85%D8%A8%D8%A7%D8%B4%D8%B1-%D9%85%D8%B9-%D8%B1%D8%A6%D9%8A%D8%B3-%D8%AC%D9%87%D8%A7%D8%B2-%D8%A7%D9%84%D8%B9%D8%A8%D9%88%D8%B1-%D8%A7%D9%84%D8%AC%D8%AF%D9%8A%D8%AF%D8%A9-%D9%84/1136220728690095/",
+      "title": "\"\" سكان الحيّين الثالث عشر والرابع عشر في لقاء مباشر مع رئيس جهاز العبور الجديدة لبحث المقترحات وتطوير الخدمات\"\" العبور الجديدة ـــ 28-10-2025 في ضوء توجيهات السيد المهندس شريف الشربيني",
+      "snippet": null,
+      "date": null,
+      "displayed_link": "https://www.facebook.com › 100069065355149 › ... › 1136220728690095"
+    },
+    {
+      "url": "https://masahat.news/news/1000018439",
+      "title": "العبور الجديدة تضم 100 ألف وحدة سكنية.. وتنفيذ 9 آلاف وحدة إضافية حتى نهاية 2027",
+      "snippet": "العبور الجديدة تضم 100 ألف وحدة سكنية.. وتنفيذ 9 آلاف وحدة إضافية حتى نهاية 2027. 80 ألف نسمة عدد السكان الحالي.. و4 شركات تتسلم مواقع لتطوير ...",
+      "date": "٠٨‏/١١‏/٢٠٢٦",
+      "displayed_link": "https://masahat.news › news › 1000018439"
+    },
+    {
+      "url": "https://www.presidency.eg/ar/%D8%A7%D9%84%D9%85%D8%B4%D8%A7%D8%B1%D9%8A%D8%B9-%D8%A7%D9%84%D9%82%D9%88%D9%85%D9%8A%D8%A9/%D8%A7%D9%84%D8%A5%D8%B3%D9%83%D8%A7%D9%86-%D8%A7%D9%84%D8%A7%D8%AC%D8%AA%D9%85%D8%A7%D8%B9%D9%8A-%D8%A8%D9%85%D8%AF%D9%8A%D9%86%D8%A9-%D8%A7%D9%84%D8%B9%D8%A8%D9%88%D8%B1-%D8%A7%D9%84%D8%AC%D8%AF%D9%8A%D8%AF%D8%A9/",
+      "title": "الإسكان الاجتماعي بمدينة العبور الجديدة",
+      "snippet": "الإسكان الاجتماعي بمدينة العبور الجديدة. تم الانتهاء من تنفيذ ٤٥١ عمارة بإجمالي ١٠,٨٢٤ وحدة سكنية بتكلفة ٢,٢ مليار جنيه، حيث تتكون العمارة من دور أرضي و ٥ أدوار ...",
+      "date": null,
+      "displayed_link": "https://www.presidency.eg › ar › المشاريع-القومية › الإسكان-الاجتماعي-بمدينة-ال..."
+    }
+  ]
+}
