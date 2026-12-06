@@ -280,7 +280,7 @@ So the spec always says how each agent actually works.
   to test. Use a tool-calling (ReAct) loop only when the next search depends on what the
   last one returned. Add a planning step only for long, open-ended tasks (in Phase 1, Market
   research comes closest).
-- **Not every agent needs ReAct.** Site analysis and Competitors are fixed workflows; Gap
+- **Not every agent needs ReAct.** Competitors is a fixed workflow (Site analysis was decided as a tool-calling loop, 6.1); Gap
   analysis is one structured LLM call.
 - **Every agent keeps the layer-1 code checks** (section 5.9) whatever pattern it uses.
 - **Write down for your agent:** pattern (and why the simpler row wasn't enough), tools and
@@ -289,29 +289,45 @@ So the spec always says how each agent actually works.
 - Output schemas come first (plan A1/A6): every agent and the Supervisor build against them,
   so once they're fixed, all owners can build in parallel.
 
-### 6.1 Site analysis · Owner: TBD · Status: draft
+### 6.1 Site analysis · Owner: TBD · Status: decided
 
 | Fact | Type | Produced by | Source |
 |---|---|---|---|
-| Nearby roads, road types, access points | retrieved | OSM tool (local copy of Geofabrik's Egypt extract, Q10) | data date + query |
-| Distance to main roads and landmarks | computable | geometry function on OSM data | function name |
-| Sun path / orientation through the year | computable | sun-position function (e.g. `astral`/`pvlib`) | function name |
-| Terrain / elevation | retrieved | Google Elevation API (Q6) | API + query |
-| Drive times from where customers come, by time of day | retrieved | Routes tool (Google Routes, traffic-aware, Q10) | API + query + departure time |
-| Zoning / building regulations | human-only | escalation | escalation id |
+| Nearby roads, road types, access points, land use, points of interest | retrieved | `get_map_data`: OSM tool (local copy of Geofabrik's Egypt extract, Q10) | data date + query |
+| Distance to main roads and to the coastline (OSM `natural=coastline`) | computable | `get_map_data`: geometry function on OSM data | function name |
+| Totals and counts (e.g. road segments within 1 km) | computable | the tool that returns the facts, never the model | function name |
+| Sun path / orientation through the year | computable | `get_sun`: `astral` | function name |
+| Terrain / elevation, slope | retrieved / computable | `get_terrain`: Google Elevation API (Q6) + grid maths | API + query |
+| Drive times from where customers come, by time of day | retrieved | `get_travel_times`: Google Routes, traffic-aware (Q10) | API + query + departure time |
+| Zoning / building regulations, exact plot boundary and entrances | human-only | escalation | escalation id |
 | Short site summary | LLM over the facts above | cheap model | the facts it cites |
 
-- **Pattern:** fixed workflow (row 2). The steps are known, and most of them are plain
-  functions. One LLM node writes the summary from the facts.
-- **Escalation:** zoning is always escalated in v1 (no reliable source). Also escalates if
-  OSM returns nothing around the pin.
-- **Drive times:** asked at a few fixed departure times (e.g. Sunday morning and evening
-  peak, Friday midday) and reported as a range: in the A3 experiment, traffic changed them
-  by 8–27 %. Origins come from the places customers would travel from (e.g. nearby cities).
-- **Model:** cheap tier, summary only. OSM and elevation results are cached by rounded
-  lat/lng.
-- **Tests:** unit tests for the distance and sun-path functions with known answers; a
-  small recorded OSM cache; a recorded Routes response; "empty OSM → escalates".
+- **Pattern:** tool-calling loop (as built in `app/phases/research/site/site_analysis.py`). The
+  model reads the four tool descriptions and chooses which to call; code computes every fact
+  and numbers them F1, F2, ... The model then writes the summary from those facts. A tool the
+  model did not call becomes an escalation. Why not the fixed workflow first drafted here: the
+  agent was built and tested this way, and letting the model skip a tool keeps the run cheap
+  when a fact does not apply; the skipped-tool escalation keeps it from silently missing one.
+- **Stop rule:** at most 7 model calls per run (`ModelCallLimitMiddleware`); each tool can be
+  called once.
+- **No model math:** the model never adds, subtracts or otherwise computes a number. Every
+  number in the summary is copied from a fact it cites; any total or difference is returned
+  by a tool. The layer-1 check (`checks.py`) fails a line with a number not found in its
+  cited facts.
+- **Coastline:** `get_map_data` also returns the distance from the pin to the nearest OSM
+  `natural=coastline` within the cached box (and its direction), so coastal sites say how far
+  the sea is. No coastline nearby → no fact, nothing invented.
+- **Escalation:** zoning and the exact plot boundary are always escalated in v1 (no reliable
+  source). Also escalates if OSM returns nothing around the pin, a tool fails, or the model
+  skips a tool.
+- **Drive times:** asked at a few fixed departure times (Sunday morning and evening peak,
+  Friday midday) and reported as a range: in the A3 experiment, traffic changed them by
+  8–27 %. Origins come from the places customers would travel from (e.g. nearby cities).
+- **Model:** cheap tier, `google/gemini-3.5-flash-lite` through the shared `openrouter()`
+  helper (`app/shared/llm.py`). Prompt: `prompts/analyse_v2.md`.
+- **Tests:** unit tests for the distance, coastline and sun-path functions with known answers;
+  a small recorded OSM cache; a recorded Routes response; "empty OSM → escalates"; the
+  summary checks.
 
 ### 6.2 Market research · Owner: TBD · Status: draft
 
