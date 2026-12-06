@@ -7,6 +7,20 @@ This specification defines a focused **3-Gate, 6-Metric** evaluation framework f
 
 ---
 
+## 0. Evaluation Research Summary (What We Looked Into, Found, and Decided)
+
+Before finalizing the metrics and code in Round 6, we researched five evaluation problems raised during supervisor review and cross-checked our literature sheet against our saved Round 3–5 experiment data:
+
+| Area Investigated | What We Found (Literature + Round 5 Data) | What We Decided |
+|---|---|---|
+| **Factuality: `BERTScore` vs. Atomic Entailment (`FActScore` / `ALCE`)** | *FRANK* (NAACL 2021) and *FActScore* (EMNLP 2023) show embedding metrics like `BERTScore` score ~`0.95` even on severe numeric hallucinations (`135,000` vs. `660,000`). *ALCE* (2023) shows plain GPT-4 lacks citation support ~50% of the time, while *FActScore* shows human–human agreement caps at **88%–96%**. | Reject `BERTScore` for factuality. Use deterministic `NumGround` + atomic `SupportRate` (`FActScore`/`ALCE`), with realistic bands (**Good ≥ 75%, Great ≥ 85%, Best 90–95%**). |
+| **Breaking LLM-Judge Circularity** | *MT-Bench* (NeurIPS 2023) and *MAST* (2025) show cross-family LLM judges track humans closely (*MAST*: 94% acc, $\kappa = 0.77$) once calibrated against blind human labels (*Landis & Koch*, 1977: $\kappa \ge 0.61$). | Use a cross-family judge (`Sonnet 5.5` judging `Hydrogen`/`Luna`) calibrated via blind expert spot-checks (`spot_check.py`). |
+| **Non-LLM Query Diversity, Checklist Alignment & Duplicate Facts** | *FActScore* notes factual precision alone misses redundancy; *STORM* (NAACL 2024) shows multi-perspective coverage boosts breadth (+10%). Scoring our 24 Round 5 runs with `openai/text-embedding-3-small` showed **0** redundant queries (`max_cos = 0.65–0.72`), caught **3 real duplicate facts** in `GPT-6 Luna` (`cos = 0.858–0.917`), and exposed scarce Egyptian online data on `MD1–MD3`, `DS1–DS4`, `AP2`, `SU2`. | Add `semantic_metrics.py` (via shared `llm.embed()`, disk-cached) strictly for diversity, checklist alignment, and duplicate-fact detection, plus an optional Wave-2 `dedup_queries` guard. |
+| **Raw LLM-to-LLM Handoff vs. Deterministic Preprocessing** | *MetaGPT* (ICLR 2024) shows cleaned structured artifacts prevent cascading errors. Round 5 Stage A passed ~85 raw URLs (~30k chars) straight to Stage B (which even cited a `scribd.com` grammar PDF). | Add `preprocess.py` (3-tier authority ranking, cosine dedup $\ge 0.85$, 35-source/16k-char budget, unseen-site safe fallback, Pre-Stage-B missing-group gate). Achieved **100% signal retention** and **55%–61% token reduction** on Round 5 packs. |
+| **Escalation Metrics & Overfitting Control** | Plain accuracy fails under class imbalance (~80% `PROCEED` vs. ~20% `ASK_HUMAN`; *Supervised Uncertainty*, 2024). *HiL-Bench* (2026) demands high Recall; *Oversight Has a Capacity* (2026) proves excessive asking degrades safety. | Score `should_escalate()` with `ASK_HUMAN` **Precision, Recall, $F_1$**, and **Interrupt Burden (1–3/run)**. Separate **Dev** (`New Obour`/`Sokhna`) from **Held-Out** (`New Cairo`/`Ras El Hekma` vs. `data/market_scan/`, zero leakage) with $|\Delta_{\text{gen}}| \le 10\%$. |
+
+---
+
 ## 1. Where Quality Is Checked (3 Checkpoints Across Parallel Agents)
 
 Because `Site || Market` and `Segments || Competitors` run in parallel, we evaluate at **3 natural gates** rather than after every individual node:
@@ -108,9 +122,9 @@ Measured directly on `experiments/market_research/metrics.csv`, `judge.csv`, and
 | Area | Comparison | Real Measured Result |
 |---|---|---|
 | **Token Management — Thinking Budget** | Unbudgeted `gemini-4-hydrogen` vs `@low` | Unbudgeted failed **0/6** (thinking consumed budget, leaving 3 output tokens); `@low` passed **6/6** (`100%`). |
-| **Token Management — Turn Batching** | `agent_v3` (1-per-turn) vs `agent_v3_waves` (3+3) | 2-wave cut Stage A input tokens by **56.7%** (`49,284 → 21,343`), cut cost by **42.4%** (`\$0.00604 → \$0.00348`), lifted `arabic_ok` to **100%** (`6/6`), with **0.00** redundant query pairs (`max_cos = 0.653–0.686 < 0.88`). |
+| **Token Management — Turn Batching** | `agent_v3` (1-per-turn) vs `agent_v3_waves` (3+3) | 2-wave cut Stage A input tokens by **56.7%** (`49,284 → 21,343`), cut cost by **42.4%** (`$0.00604 → $0.00348`), lifted `arabic_ok` to **100%** (`6/6`), with **0.00** redundant query pairs (`max_cos = 0.653–0.686 < 0.88`). |
 | **Stage A → Stage B Preprocessing** | Raw Stage A packs vs `preprocess_evidence_pack()` (`n = 12`) | **100.0% Signal Retention** (min `100.0%`) while cutting raw input characters/tokens by **55.5%–61.4%** (`80–91 → 35` sources) and flagging missing groups before Stage B. |
-| **Stage B Synthesis Frontier** | `gemini-4-hydrogen@low` vs `gpt-6-luna` (`n = 6` each, `Sonnet 5.5` judge) | **Hydrogen@low:** `17.17` unique facts (`0.0%` dup), `91.2%` `NumGround`, `81.6%` support, `0%` halluc., `\$0.0516/run` (**`\$0.00369` / valid fact**).<br>**GPT-6 Luna:** `12.17` unique facts (`4.3%` dup — caught 3 genuine factory/job duplicates at `cos = 0.858–0.917`), `87.7%` `NumGround`, **`98.7%` support**, `0%` halluc., **`\$0.00306/run`** (**`\$0.00025` / valid fact — ~14.5× cheaper**). |
+| **Stage B Synthesis Frontier** | `gemini-4-hydrogen@low` vs `gpt-6-luna` (`n = 6` each, `Sonnet 5.5` judge) | **Hydrogen@low:** `17.17` unique facts (`0.0%` dup), `91.2%` `NumGround`, `81.6%` support, `0%` halluc., `$0.0516/run` (**`$0.00369` / valid fact**).<br>**GPT-6 Luna:** `12.17` unique facts (`4.3%` dup — caught 3 genuine factory/job duplicates at `cos = 0.858–0.917`), `87.7%` `NumGround`, **`98.7%` support**, `0%` halluc., **`$0.00306/run`** (**`$0.00025` / valid fact — ~14.5× cheaper**). |
 | **Checklist Alignment Diagnostic** | `checklist_v1` (15 items) vs Round 5 snippets (`@0.40`) | Open web search covered `37.8%–40.0%` (`AP1`, `PR1`, `PR2`, `SF1`, `SF2`, `SU1`), while `MD1–MD3`, `DS1–DS4`, `AP2`, and `SU2` stayed `< 0.40` in `6/6` runs — empirically proving why `data/market_scan/` and HITL escalation (`C1`) are needed. |
 
 ---

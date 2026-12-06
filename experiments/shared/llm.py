@@ -24,7 +24,7 @@ from __future__ import annotations
 import json
 import re
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -283,6 +283,55 @@ def chat_tools(
     return ToolTurn(
         clean, calls, LLMReply(message.get("content") or "", model, in_tok, out_tok, seconds, cost)
     )
+
+
+EMBED_PROVIDERS: dict[str, tuple[str, str]] = {
+    "openrouter": ("https://openrouter.ai/api/v1/embeddings", "openrouter_api_key"),
+    "openai": ("https://api.openai.com/v1/embeddings", "openai_api_key"),
+}
+
+
+def embed(
+    texts: Sequence[str],
+    model: str = "openrouter/openai/text-embedding-3-small",
+    *,
+    timeout: float = 60.0,
+) -> list[list[float]]:
+    """Embed `texts` via OpenRouter (or OpenAI) in batches of 64; fails loudly if key is missing."""
+    if not texts:
+        return []
+    provider, model_id = split_model(model)
+    if provider not in EMBED_PROVIDERS:
+        raise LLMError(f"Embeddings not supported for provider '{provider}'")
+    url, key_field = EMBED_PROVIDERS[provider]
+    secret = getattr(_Keys(), key_field)
+    if secret is None or not secret.get_secret_value():
+        raise LLMError(f"{key_field.upper()} is not set in .env")
+    headers = {"Authorization": f"Bearer {secret.get_secret_value()}"}
+
+    vectors: list[list[float]] = []
+    for start in range(0, len(texts), 64):
+        chunk = [(t or "").strip() or " " for t in texts[start : start + 64]]
+        for attempt in range(ATTEMPTS):
+            try:
+                r = httpx.post(
+                    url, json={"model": model_id, "input": chunk}, headers=headers, timeout=timeout
+                )
+            except httpx.TransportError as exc:
+                if attempt == ATTEMPTS - 1:
+                    raise LLMError(f"{provider} embed: {type(exc).__name__}") from exc
+                time.sleep(WAIT_SECONDS)
+                continue
+            except httpx.HTTPError as exc:
+                raise LLMError(f"{provider} embed: {type(exc).__name__}") from exc
+            if r.status_code not in RETRY_STATUS or attempt == ATTEMPTS - 1:
+                break
+            time.sleep(WAIT_SECONDS)
+        if r.is_error:
+            raise LLMError(f"{provider} embed HTTP {r.status_code}: {r.text[:200]}")
+        data = sorted(r.json().get("data") or [], key=lambda item: int(item.get("index", 0)))
+        vectors.extend([float(x) for x in item["embedding"]] for item in data)
+    return vectors
 
 
 _FENCE = re.compile(r"^```(?:json)?\s*|\s*```$", re.MULTILINE)

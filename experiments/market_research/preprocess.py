@@ -26,7 +26,7 @@ from experiments.market_research.search import GROUPS
 from experiments.market_research.semantic_metrics import (
     Embedder,
     cosine_similarity,
-    ngram_embedder,
+    openrouter_embedder,
 )
 
 TIER1_TYPES = frozenset({"official", "intl_official", "consultancy_report", "data_aggregator"})
@@ -108,7 +108,7 @@ def preprocess_evidence_pack(
     pack: Sequence[dict[str, Any]],
     site_id: str,
     *,
-    embedder: Embedder = ngram_embedder,
+    embedder: Embedder | None = None,
     dup_threshold: float = 0.85,
     max_sources: int = 35,
     max_chars: int = 16_000,
@@ -169,7 +169,7 @@ def preprocess_evidence_pack(
         f"{a['source'].get('title') or ''} {a['source'].get('snippet') or ''}".strip()
         for a in annotated
     ]
-    vecs = embedder(texts) if texts else []
+    vecs = (embedder or openrouter_embedder())(texts) if texts else []
 
     deduped: list[dict[str, Any]] = []
     kept_vecs: list[list[float]] = []

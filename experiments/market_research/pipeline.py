@@ -37,7 +37,7 @@ from experiments.market_research.search import GROUPS, Question, SearchLayer
 from experiments.market_research.semantic_metrics import (
     Embedder,
     cosine_similarity,
-    ngram_embedder,
+    openrouter_embedder,
 )
 from experiments.shared.llm import (
     LLM,
@@ -299,7 +299,7 @@ async def stage_a_tools(
     layer: SearchLayer,
     trace: list[dict[str, Any]],
     *,
-    embedder: Embedder = ngram_embedder,
+    embedder: Embedder | None = None,
     dedup_threshold: float = 0.88,
 ) -> list[dict[str, Any]]:
     system = fill_prompt(v.query_prompt, v)
@@ -415,7 +415,8 @@ async def stage_a_tools(
                             if (q.group, q.en.lower()) in asked:
                                 sim_max = 1.0
                             elif asked_texts:
-                                vecs = embedder([*asked_texts, q_text])
+                                emb = embedder or openrouter_embedder()
+                                vecs = emb([*asked_texts, q_text])
                                 sim_max = max(
                                     cosine_similarity(vecs[-1], prev) for prev in vecs[:-1]
                                 )
@@ -426,11 +427,7 @@ async def stage_a_tools(
                             duplicates += 1
                             covered = {e["question"]["group"] for e in found}
                             missing = [g for g in GROUPS if g not in covered]
-                            hint = (
-                                f" Uncovered groups: {', '.join(missing)}."
-                                if missing
-                                else ""
-                            )
+                            hint = f" Uncovered groups: {', '.join(missing)}." if missing else ""
                             content = {
                                 "error": (
                                     f"Near-duplicate query rejected (cosine={sim_max:.2f} >= "
@@ -507,7 +504,7 @@ def stage_b(
     llm: LLM,
     trace: list[dict[str, Any]],
     *,
-    embedder: Embedder = ngram_embedder,
+    embedder: Embedder | None = None,
 ) -> dict[str, Any]:
     system = fill_prompt(v.synthesis_prompt, v)
     gate_note = ""
@@ -523,9 +520,8 @@ def stage_b(
             )
     else:
         citable = [s for s in pack if s["citable_url"]]  # unresolved redirects can't be cited
-    user = (
-        f"SITE:\n{site_brief(site)}{gate_note}\n\nSOURCES ({len(citable)}):\n"
-        + json.dumps([_source_for_model(s) for s in citable], ensure_ascii=False, indent=1)
+    user = f"SITE:\n{site_brief(site)}{gate_note}\n\nSOURCES ({len(citable)}):\n" + json.dumps(
+        [_source_for_model(s) for s in citable], ensure_ascii=False, indent=1
     )
     reply = llm(v.synthesis_model, system, user)
     _llm_step(trace, "synthesis", reply)
@@ -594,7 +590,7 @@ def run_pipeline(
     layer: SearchLayer | None = None,
     tool_llm: ToolLLM | None = None,
     *,
-    embedder: Embedder = ngram_embedder,
+    embedder: Embedder | None = None,
 ) -> dict[str, Any]:
     layer = layer or SearchLayer(mode=v.search_mode, strategy_name=v.search_strategy)  # type: ignore[arg-type]
     trace: list[dict[str, Any]] = []
