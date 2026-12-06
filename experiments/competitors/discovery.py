@@ -196,16 +196,16 @@ async def discover_competitors(
 
     # Avoid duplicate requests for the same Google type.
     unique_searches = []
-    seen_searches = set()
+    seen_google_types = set()
 
     for category, google_type, search_mode in searches:
-        key = (google_type, search_mode)
+        if google_type in seen_google_types:
+            continue
 
-        if key not in seen_searches:
-            seen_searches.add(key)
-            unique_searches.append(
-                (category, google_type, search_mode)
-            )
+        seen_google_types.add(google_type)
+        unique_searches.append(
+            (category, google_type, search_mode)
+        )
 
     # ---------------------------------------------------------
     # 3. Execute searches

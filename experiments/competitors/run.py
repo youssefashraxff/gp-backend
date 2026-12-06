@@ -92,20 +92,118 @@ def _build_distance_fact(
 
 
 def _format_summary_text(summaries: list[dict]) -> str:
-    """Format the deterministic summaries for the final run output."""
+    """Format specific competitor summaries or general commercial analysis."""
+
+    if not summaries:
+        return ""
 
     sections = []
 
     for item in summaries:
+        # -----------------------------------------------------
+        # General mode: no target project category.
+        # -----------------------------------------------------
+
+        if item.get("analysis_mode") == "general_commercial_analysis":
+            lines = [
+                "General Commercial Analysis",
+                (
+                    f"Discovered businesses: "
+                    f"{item.get('total_discovered_businesses', 0)}"
+                ),
+                (
+                    f"Business types found: "
+                    f"{item.get('business_type_count', 0)}"
+                ),
+                "",
+            ]
+
+            analysis = item.get("commercial_analysis", {})
+
+            overall_summary = analysis.get("overall_summary")
+
+            if overall_summary:
+                lines.append("Overall:")
+                lines.append(str(overall_summary))
+                lines.append("")
+
+            groups = item.get("business_groups", [])
+
+            if groups:
+                lines.append("Discovered business groups:")
+
+                for group in groups:
+                    lines.append(
+                        f"- {group.get('label', group.get('google_type'))}: "
+                        f"{group.get('count', 0)} businesses"
+                    )
+
+                    for place in group.get("places", []):
+                        name = place.get("name", "Unknown business")
+                        distance = place.get(
+                            "distance",
+                            "Distance unavailable",
+                        )
+                        rating = place.get("rating")
+
+                        line = f"  - {name} — {distance}"
+
+                        if rating is not None:
+                            line += f" — Rating: {rating}"
+
+                        lines.append(line)
+
+                lines.append("")
+
+            observations = analysis.get("observations", [])
+
+            if observations:
+                lines.append("Observations:")
+
+                for observation in observations:
+                    if isinstance(observation, dict):
+                        text = observation.get("observation")
+
+                        if text:
+                            lines.append(f"- {text}")
+
+                    elif isinstance(observation, str):
+                        lines.append(f"- {observation}")
+
+                lines.append("")
+
+            limitations = analysis.get("limitations", [])
+
+            if limitations:
+                lines.append("Limitations:")
+
+                for limitation in limitations:
+                    lines.append(f"- {limitation}")
+
+            lines.append(
+                "Note: These are discovered local businesses, "
+                "not confirmed competitors, because no target "
+                "project category was specified."
+            )
+
+            sections.append("\n".join(lines))
+            continue
+
+        # -----------------------------------------------------
+        # Specific mode: target project category is known.
+        # -----------------------------------------------------
+
+        business_type = item.get("business_type", "Unknown category")
+
         lines = [
             (
-                f"{item['business_type']} "
-                f"({item['total_candidates']} candidates)"
+                f"{business_type} "
+                f"({item.get('total_candidates', 0)} candidates)"
             ),
-            f"Confirmed ({item['confirmed_count']}):",
+            f"Confirmed ({item.get('confirmed_count', 0)}):",
         ]
 
-        if item["confirmed"]:
+        if item.get("confirmed"):
             lines.extend(
                 f"- {place['name']} — {place['distance']}"
                 for place in item["confirmed"]
@@ -114,10 +212,10 @@ def _format_summary_text(summaries: list[dict]) -> str:
             lines.append("- None")
 
         lines.append(
-            f"Possible ({item['possible_count']}):"
+            f"Possible ({item.get('possible_count', 0)}):"
         )
 
-        if item["possible"]:
+        if item.get("possible"):
             lines.extend(
                 f"- {place['name']} — {place['distance']}"
                 for place in item["possible"]
@@ -125,7 +223,7 @@ def _format_summary_text(summaries: list[dict]) -> str:
         else:
             lines.append("- None")
 
-        if item["limitations"]:
+        if item.get("limitations"):
             lines.append("Limitations:")
             lines.extend(
                 f"- {limitation}"
@@ -144,58 +242,70 @@ def _combine_usage(
 ) -> dict[str, Any]:
     """Combine usage from all LLM stages."""
 
-    input_tokens = (
-        discovery_usage.get("input_tokens", 0)
-        + classification_usage.get("input_tokens", 0)
-        + summary_usage.get("input_tokens", 0)
-    )
-
-    output_tokens = (
-        discovery_usage.get("output_tokens", 0)
-        + classification_usage.get("output_tokens", 0)
-        + summary_usage.get("output_tokens", 0)
-    )
-
-    seconds = (
-        discovery_usage.get("seconds", 0.0)
-        + classification_usage.get("seconds", 0.0)
-        + summary_usage.get("seconds", 0.0)
-    )
-
-    cost_values = [
-        discovery_usage.get("cost_usd"),
-        classification_usage.get("cost_usd"),
-        summary_usage.get("cost_usd"),
+    stages = [
+        discovery_usage,
+        classification_usage,
+        summary_usage,
     ]
 
-    cost_known = (
-        discovery_usage.get("cost_known", True)
-        and classification_usage.get("cost_known", True)
-        and summary_usage.get("cost_known", True)
-        and all(value is not None for value in cost_values)
+    input_tokens = sum(
+        stage.get("input_tokens", 0) or 0
+        for stage in stages
+    )
+
+    output_tokens = sum(
+        stage.get("output_tokens", 0) or 0
+        for stage in stages
+    )
+
+    seconds = sum(
+        stage.get("seconds", 0.0) or 0.0
+        for stage in stages
+    )
+
+    # Ignore stages that made no LLM calls.
+    llm_stages = [
+    stage for stage in stages
+    if (
+        stage.get("calls", 0) > 0
+        or stage.get("input_tokens", 0) > 0
+        or stage.get("output_tokens", 0) > 0
+    )
+]
+
+    cost_known = all(
+        stage.get("cost_usd") is not None
+        and stage.get("cost_known", True)
+        for stage in llm_stages
     )
 
     total_cost = (
-        round(sum(cost_values), 6)
+        round(
+            sum(stage["cost_usd"] for stage in llm_stages),
+            6,
+        )
         if cost_known
         else None
     )
+    print("DEBUG DISCOVERY:", discovery_usage)
+    print("DEBUG CLASSIFICATION:", classification_usage)
+    print("DEBUG SUMMARY:", summary_usage)
+    print("DEBUG TOTAL COST:", total_cost)
 
     return {
         "input_tokens": input_tokens,
         "output_tokens": output_tokens,
         "seconds": round(seconds, 3),
         "cost_usd": total_cost,
+        "cost_known": cost_known,
     }
-
-
 
 def _save_run_report(
     site: dict[str, Any],
     config: RunConfig,
     result: dict[str, Any],
 ) -> str:
-    """Save only the concise competitor summary report."""
+    """Save the concise summary report."""
 
     summaries = result.get("results", {}).get("summaries", [])
 
@@ -336,7 +446,13 @@ async def run_pipeline(
         escalations.extend(details_escalations)
 
     # ---------------------------------------------------------
-    # 4. Candidate selection + Classification LLM.
+    # 4. Classification.
+    #
+    # Specific mode:
+    #   Classify businesses against requested project categories.
+    #
+    # General mode:
+    #   Skip project-specific classification.
     # ---------------------------------------------------------
 
     classified_businesses = []
@@ -361,22 +477,18 @@ async def run_pipeline(
             businesses=enriched_businesses,
             model=config.model,
             prompt=classification_prompt,
+            business_types=business_types,
         )
 
         facts.extend(classification_facts)
         escalations.extend(classification_escalations)
 
-        # DEBUG: Before summary
-    print("\n========== SUMMARY DEBUG ==========")
-    print("Business types:", business_types)
-    print("Discovered businesses:", len(businesses))
-    print("Enriched businesses:", len(enriched_businesses))
-    print("Classified businesses:", len(classified_businesses))
-    print("Searches:", len(searches))
-    print("===================================\n")
-
     # ---------------------------------------------------------
-    # 5. Build deterministic summaries (no Summary LLM).
+    # 5. Summary.
+    #
+    # Both modes generate a summary:
+    # - Specific mode: competitor summaries.
+    # - General mode: general commercial analysis.
     # ---------------------------------------------------------
 
     summaries = []
@@ -391,32 +503,40 @@ async def run_pipeline(
         "calls": 0,
     }
 
-    if business_types:
-        (
-            summaries,
-            summary_facts,
-            summary_escalations,
-            summary_usage,
-        ) = summarize_competitors(
-            businesses=enriched_businesses,
-            classified_businesses=classified_businesses,
-            business_types=business_types,
-            radius_m=radius_m,
-            model=config.model,
-            prompt="",
-            searches=searches,
-        )
+    (
+        summaries,
+        summary_facts,
+        summary_escalations,
+        summary_usage,
+    ) = await asyncio.to_thread(
+        summarize_competitors,
+        businesses=enriched_businesses,
+        classified_businesses=classified_businesses,
+        business_types=business_types,
+        radius_m=radius_m,
+        model=config.model,
+        prompt="",
+        searches=searches,
+    )
 
-        facts.extend(summary_facts)
-        escalations.extend(summary_escalations)
-
-    print("\n========== SUMMARY RESULT ==========")
-    print("Summaries count:", len(summaries))
-    print("Summaries:", summaries)
-    print("====================================\n")
+    facts.extend(summary_facts)
+    escalations.extend(summary_escalations)
 
     # ---------------------------------------------------------
-    # 6. Combine usage.
+    # 6. Debug output.
+    # ---------------------------------------------------------
+
+    print("\n========== SUMMARY DEBUG ==========")
+    print("Business types:", business_types)
+    print("Discovered businesses:", len(businesses))
+    print("Enriched businesses:", len(enriched_businesses))
+    print("Classified businesses:", len(classified_businesses))
+    print("Searches:", len(searches))
+    print("Summaries count:", len(summaries))
+    print("===================================\n")
+
+    # ---------------------------------------------------------
+    # 7. Combine usage.
     # ---------------------------------------------------------
 
     discovery_usage = discovery.get("usage", {})
@@ -431,12 +551,12 @@ async def run_pipeline(
 
     if not summary_text:
         summary_text = (
-            "No competitor results were generated. "
+            "No competitor or commercial analysis results were generated. "
             "Review discovery results and escalations."
         )
 
     # ---------------------------------------------------------
-    # 7. Build final pipeline output.
+    # 8. Build final pipeline output.
     # ---------------------------------------------------------
 
     result = {
@@ -460,7 +580,7 @@ async def run_pipeline(
     }
 
     # ---------------------------------------------------------
-    # 8. Save one organized JSON report for this run.
+    # 9. Save one organized JSON report for this run.
     # ---------------------------------------------------------
 
     result["summary_report_path"] = _save_run_report(

@@ -1,0 +1,181 @@
+{
+  "metadata": {
+    "site_id": "site_01",
+    "site_name": "Manara / M Hub, New Obour City",
+    "agent": "competitors",
+    "model": "gemini/gemini-2.5-flash-lite",
+    "prompt_version": "v3",
+    "generated_at": "2026-12-06T16:39:49.309306+00:00"
+  },
+  "search_radius_m": 6000,
+  "summaries": [
+    {
+      "business_type": "drive-thru coffee",
+      "radius_m": 6000,
+      "radius_km": 6.0,
+      "total_candidates": 0,
+      "confirmed_count": 0,
+      "confirmed": [],
+      "possible_count": 0,
+      "possible": [],
+      "classification_counts": {
+        "relevant": 0,
+        "uncertain": 0,
+        "not_relevant": 0,
+        "missing_classification": 0
+      },
+      "competitor_place_ids": [],
+      "search_coverage": {
+        "associated_searches": 0,
+        "successful_searches": 0,
+        "failed_searches": 0,
+        "empty_searches": 0,
+        "capped_searches": 0
+      },
+      "limitations": [
+        "Search coverage could not be attributed to this category. The absence of candidates does not mean there are no competitors.",
+        "No businesses were supplied as candidates for this category. This does not establish that no competitors exist."
+      ]
+    },
+    {
+      "business_type": "padel courts",
+      "radius_m": 6000,
+      "radius_km": 6.0,
+      "total_candidates": 0,
+      "confirmed_count": 0,
+      "confirmed": [],
+      "possible_count": 0,
+      "possible": [],
+      "classification_counts": {
+        "relevant": 0,
+        "uncertain": 0,
+        "not_relevant": 0,
+        "missing_classification": 0
+      },
+      "competitor_place_ids": [],
+      "search_coverage": {
+        "associated_searches": 0,
+        "successful_searches": 0,
+        "failed_searches": 0,
+        "empty_searches": 0,
+        "capped_searches": 0
+      },
+      "limitations": [
+        "Search coverage could not be attributed to this category. The absence of candidates does not mean there are no competitors.",
+        "No businesses were supplied as candidates for this category. This does not establish that no competitors exist."
+      ]
+    },
+    {
+      "business_type": "coworking",
+      "radius_m": 6000,
+      "radius_km": 6.0,
+      "total_candidates": 0,
+      "confirmed_count": 0,
+      "confirmed": [],
+      "possible_count": 0,
+      "possible": [],
+      "classification_counts": {
+        "relevant": 0,
+        "uncertain": 0,
+        "not_relevant": 0,
+        "missing_classification": 0
+      },
+      "competitor_place_ids": [],
+      "search_coverage": {
+        "associated_searches": 0,
+        "successful_searches": 0,
+        "failed_searches": 0,
+        "empty_searches": 0,
+        "capped_searches": 0
+      },
+      "limitations": [
+        "Search coverage could not be attributed to this category. The absence of candidates does not mean there are no competitors.",
+        "No businesses were supplied as candidates for this category. This does not establish that no competitors exist."
+      ]
+    },
+    {
+      "business_type": "convenience store",
+      "radius_m": 6000,
+      "radius_km": 6.0,
+      "total_candidates": 0,
+      "confirmed_count": 0,
+      "confirmed": [],
+      "possible_count": 0,
+      "possible": [],
+      "classification_counts": {
+        "relevant": 0,
+        "uncertain": 0,
+        "not_relevant": 0,
+        "missing_classification": 0
+      },
+      "competitor_place_ids": [],
+      "search_coverage": {
+        "associated_searches": 0,
+        "successful_searches": 0,
+        "failed_searches": 0,
+        "empty_searches": 0,
+        "capped_searches": 0
+      },
+      "limitations": [
+        "Search coverage could not be attributed to this category. The absence of candidates does not mean there are no competitors.",
+        "No businesses were supplied as candidates for this category. This does not establish that no competitors exist."
+      ]
+    },
+    {
+      "business_type": "pharmacy",
+      "radius_m": 6000,
+      "radius_km": 6.0,
+      "total_candidates": 0,
+      "confirmed_count": 0,
+      "confirmed": [],
+      "possible_count": 0,
+      "possible": [],
+      "classification_counts": {
+        "relevant": 0,
+        "uncertain": 0,
+        "not_relevant": 0,
+        "missing_classification": 0
+      },
+      "competitor_place_ids": [],
+      "search_coverage": {
+        "associated_searches": 0,
+        "successful_searches": 0,
+        "failed_searches": 0,
+        "empty_searches": 0,
+        "capped_searches": 0
+      },
+      "limitations": [
+        "Search coverage could not be attributed to this category. The absence of candidates does not mean there are no competitors.",
+        "No businesses were supplied as candidates for this category. This does not establish that no competitors exist."
+      ]
+    },
+    {
+      "business_type": "arcade / kids activities",
+      "radius_m": 6000,
+      "radius_km": 6.0,
+      "total_candidates": 0,
+      "confirmed_count": 0,
+      "confirmed": [],
+      "possible_count": 0,
+      "possible": [],
+      "classification_counts": {
+        "relevant": 0,
+        "uncertain": 0,
+        "not_relevant": 0,
+        "missing_classification": 0
+      },
+      "competitor_place_ids": [],
+      "search_coverage": {
+        "associated_searches": 0,
+        "successful_searches": 0,
+        "failed_searches": 0,
+        "empty_searches": 0,
+        "capped_searches": 0
+      },
+      "limitations": [
+        "Search coverage could not be attributed to this category. The absence of candidates does not mean there are no competitors.",
+        "No businesses were supplied as candidates for this category. This does not establish that no competitors exist."
+      ]
+    }
+  ]
+}

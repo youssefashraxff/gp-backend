@@ -1,0 +1,35 @@
+{
+  "config": {
+    "agent": "competitors",
+    "prompt_version": "v1",
+    "model": "openrouter/openai/gpt-oss-120b",
+    "tools": "",
+    "pattern": "",
+    "notes": ""
+  },
+  "site_id": "site_01",
+  "score": {
+    "facts": 0,
+    "facts_without_evidence": 0,
+    "missing_evidence": [],
+    "evidence_coverage": 0.0,
+    "escalations": 1
+  },
+  "output": {
+    "facts": [],
+    "escalations": [
+      {
+        "question": "Can we confirm the surrounding area's density?",
+        "reason": "OSM returned an unexpected status: ok",
+        "choices": [
+          "Retry the OSM request",
+          "Review the OSM response",
+          "Provide local area information"
+        ]
+      }
+    ],
+    "summary": "Competitor discovery could not determine a search radius.",
+    "cost_usd": 0.0,
+    "usage": {}
+  }
+}

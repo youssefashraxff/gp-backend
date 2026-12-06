@@ -1,0 +1,323 @@
+{
+  "metadata": {
+    "site_id": "site_01",
+    "site_name": "Manara / M Hub, New Obour City",
+    "agent": "competitors",
+    "model": "gemini/gemini-3.5-flash",
+    "prompt_version": "v3",
+    "generated_at": "2026-12-06T16:46:09.909470+00:00"
+  },
+  "search_radius_m": 6000,
+  "summaries": [
+    {
+      "business_type": "drive-thru coffee",
+      "radius_m": 6000,
+      "radius_km": 6.0,
+      "total_candidates": 19,
+      "confirmed_count": 0,
+      "confirmed": [],
+      "possible_count": 18,
+      "possible": [
+        {
+          "name": "شعراوي الطريق الدائري الاقليمي",
+          "distance": "2.76 km"
+        },
+        {
+          "name": "كافيه الميدان",
+          "distance": "5.17 km"
+        },
+        {
+          "name": "Coffee plane",
+          "distance": "5.17 km"
+        },
+        {
+          "name": "رست الفكهانى",
+          "distance": "5.19 km"
+        },
+        {
+          "name": "كرموز كافيه مدينه بلبيس",
+          "distance": "5.22 km"
+        },
+        {
+          "name": "قهوة البيت الشامي",
+          "distance": "5.24 km"
+        },
+        {
+          "name": "ميكاتو",
+          "distance": "5.26 km"
+        },
+        {
+          "name": "Work",
+          "distance": "5.26 km"
+        },
+        {
+          "name": "كافيه رمح RM7 cooffe",
+          "distance": "5.37 km"
+        },
+        {
+          "name": "Baleno Cafe - Bilbeis",
+          "distance": "5.41 km"
+        },
+        {
+          "name": "RMS ماركت وكافيه",
+          "distance": "5.46 km"
+        },
+        {
+          "name": "Pablo's Cafe",
+          "distance": "5.50 km"
+        },
+        {
+          "name": "محلات للايجار",
+          "distance": "5.53 km"
+        },
+        {
+          "name": "رست النور",
+          "distance": "5.65 km"
+        },
+        {
+          "name": "كافيه ليالي الحلميه",
+          "distance": "5.80 km"
+        },
+        {
+          "name": "614 Rest zone",
+          "distance": "5.81 km"
+        },
+        {
+          "name": "614 Rest zone",
+          "distance": "5.82 km"
+        },
+        {
+          "name": "NaNoVa",
+          "distance": "5.83 km"
+        }
+      ],
+      "classification_counts": {
+        "relevant": 0,
+        "uncertain": 18,
+        "not_relevant": 1,
+        "missing_classification": 0
+      },
+      "competitor_place_ids": [],
+      "search_coverage": {
+        "associated_searches": 2,
+        "successful_searches": 2,
+        "failed_searches": 0,
+        "empty_searches": 0,
+        "capped_searches": 0
+      },
+      "limitations": []
+    },
+    {
+      "business_type": "padel courts",
+      "radius_m": 6000,
+      "radius_km": 6.0,
+      "total_candidates": 4,
+      "confirmed_count": 0,
+      "confirmed": [],
+      "possible_count": 3,
+      "possible": [
+        {
+          "name": "مركز شباب حي الياقوت",
+          "distance": "5.29 km"
+        },
+        {
+          "name": "مركز شباب بساتين الاسماعيليه 2",
+          "distance": "5.83 km"
+        },
+        {
+          "name": "Kaizen Academy",
+          "distance": "5.83 km"
+        }
+      ],
+      "classification_counts": {
+        "relevant": 0,
+        "uncertain": 3,
+        "not_relevant": 1,
+        "missing_classification": 0
+      },
+      "competitor_place_ids": [],
+      "search_coverage": {
+        "associated_searches": 2,
+        "successful_searches": 1,
+        "failed_searches": 0,
+        "empty_searches": 1,
+        "capped_searches": 0
+      },
+      "limitations": [
+        "1 discovery searches returned no results."
+      ]
+    },
+    {
+      "business_type": "coworking",
+      "radius_m": 6000,
+      "radius_km": 6.0,
+      "total_candidates": 0,
+      "confirmed_count": 0,
+      "confirmed": [],
+      "possible_count": 0,
+      "possible": [],
+      "classification_counts": {
+        "relevant": 0,
+        "uncertain": 0,
+        "not_relevant": 0,
+        "missing_classification": 0
+      },
+      "competitor_place_ids": [],
+      "search_coverage": {
+        "associated_searches": 0,
+        "successful_searches": 0,
+        "failed_searches": 0,
+        "empty_searches": 0,
+        "capped_searches": 0
+      },
+      "limitations": [
+        "Search coverage could not be attributed to this category. The absence of candidates does not mean there are no competitors.",
+        "No businesses were supplied as candidates for this category. This does not establish that no competitors exist."
+      ]
+    },
+    {
+      "business_type": "convenience store",
+      "radius_m": 6000,
+      "radius_km": 6.0,
+      "total_candidates": 16,
+      "confirmed_count": 0,
+      "confirmed": [],
+      "possible_count": 15,
+      "possible": [
+        {
+          "name": "شعراوي الطريق الدائري الاقليمي",
+          "distance": "2.76 km"
+        },
+        {
+          "name": "كافيه الميدان",
+          "distance": "5.17 km"
+        },
+        {
+          "name": "Coffee plane",
+          "distance": "5.17 km"
+        },
+        {
+          "name": "رست الفكهانى",
+          "distance": "5.19 km"
+        },
+        {
+          "name": "كرموز كافيه مدينه بلبيس",
+          "distance": "5.22 km"
+        },
+        {
+          "name": "قهوة البيت الشامي",
+          "distance": "5.24 km"
+        },
+        {
+          "name": "ميكاتو",
+          "distance": "5.26 km"
+        },
+        {
+          "name": "Work",
+          "distance": "5.26 km"
+        },
+        {
+          "name": "كافيه رمح RM7 cooffe",
+          "distance": "5.37 km"
+        },
+        {
+          "name": "RMS ماركت وكافيه",
+          "distance": "5.46 km"
+        },
+        {
+          "name": "محلات للايجار",
+          "distance": "5.53 km"
+        },
+        {
+          "name": "رست النور",
+          "distance": "5.65 km"
+        },
+        {
+          "name": "614 Rest zone",
+          "distance": "5.81 km"
+        },
+        {
+          "name": "614 Rest zone",
+          "distance": "5.82 km"
+        },
+        {
+          "name": "NaNoVa",
+          "distance": "5.83 km"
+        }
+      ],
+      "classification_counts": {
+        "relevant": 0,
+        "uncertain": 15,
+        "not_relevant": 1,
+        "missing_classification": 0
+      },
+      "competitor_place_ids": [],
+      "search_coverage": {
+        "associated_searches": 0,
+        "successful_searches": 0,
+        "failed_searches": 0,
+        "empty_searches": 0,
+        "capped_searches": 0
+      },
+      "limitations": [
+        "Search coverage could not be attributed to this category. The absence of candidates does not mean there are no competitors."
+      ]
+    },
+    {
+      "business_type": "pharmacy",
+      "radius_m": 6000,
+      "radius_km": 6.0,
+      "total_candidates": 0,
+      "confirmed_count": 0,
+      "confirmed": [],
+      "possible_count": 0,
+      "possible": [],
+      "classification_counts": {
+        "relevant": 0,
+        "uncertain": 0,
+        "not_relevant": 0,
+        "missing_classification": 0
+      },
+      "competitor_place_ids": [],
+      "search_coverage": {
+        "associated_searches": 0,
+        "successful_searches": 0,
+        "failed_searches": 0,
+        "empty_searches": 0,
+        "capped_searches": 0
+      },
+      "limitations": [
+        "Search coverage could not be attributed to this category. The absence of candidates does not mean there are no competitors.",
+        "No businesses were supplied as candidates for this category. This does not establish that no competitors exist."
+      ]
+    },
+    {
+      "business_type": "arcade / kids activities",
+      "radius_m": 6000,
+      "radius_km": 6.0,
+      "total_candidates": 0,
+      "confirmed_count": 0,
+      "confirmed": [],
+      "possible_count": 0,
+      "possible": [],
+      "classification_counts": {
+        "relevant": 0,
+        "uncertain": 0,
+        "not_relevant": 0,
+        "missing_classification": 0
+      },
+      "competitor_place_ids": [],
+      "search_coverage": {
+        "associated_searches": 0,
+        "successful_searches": 0,
+        "failed_searches": 0,
+        "empty_searches": 0,
+        "capped_searches": 0
+      },
+      "limitations": [
+        "Search coverage could not be attributed to this category. The absence of candidates does not mean there are no competitors.",
+        "No businesses were supplied as candidates for this category. This does not establish that no competitors exist."
+      ]
+    }
+  ]
+}

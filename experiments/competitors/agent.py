@@ -197,8 +197,11 @@ def build_system_prompt(
     """
     Build the autonomous discovery agent prompt.
 
-    Project categories are mapped to suggested Google Places types.
-    These suggestions do not restrict the agent's decisions.
+    When project business types exist, they are used as
+    discovery hints.
+
+    When they are empty, the agent performs general commercial
+    discovery around the site.
     """
 
     suggested_types = {
@@ -209,10 +212,73 @@ def build_system_prompt(
         for category in business_types
     }
 
+    if business_types:
+        discovery_mode = """
+DISCOVERY MODE: PROJECT-SPECIFIC
+
+The site has requested project business types.
+
+Use them as important discovery priorities, but do not restrict
+your searches to their suggested Google Places types.
+
+You should also consider indirect competitors and other
+businesses that may compete for the same customers, spending,
+leisure time, commercial activity, or footfall.
+
+The separate Classification stage will determine which
+discovered businesses are relevant to the requested project types.
+"""
+    else:
+        discovery_mode = """
+DISCOVERY MODE: GENERAL COMMERCIAL AREA ANALYSIS
+
+No project business types were provided.
+
+This means you must NOT stop or skip discovery.
+
+Your task is to investigate the existing commercial environment
+around the site and discover the businesses and activities
+already operating in the surrounding area.
+
+Explore relevant Google Places types that can reveal the area's
+commercial activity. Depending on the location, these may include:
+
+- Cafes and coffee shops.
+- Restaurants and food businesses.
+- Pharmacies and healthcare-related businesses.
+- Supermarkets and grocery stores.
+- Convenience stores.
+- Shopping malls and retail locations.
+- Gyms and sports facilities.
+- Entertainment and leisure venues.
+- Children's activities and family entertainment.
+- Other relevant commercial businesses.
+
+This list is illustrative, NOT a fixed search sequence or a
+mandatory list of searches.
+
+You must independently decide:
+- Which Google Places types are relevant to this location.
+- Which types deserve more search coverage.
+- Whether additional searches are likely to discover useful places.
+- When the available discovery coverage is sufficient.
+
+Do not assume that every discovered business is a confirmed
+competitor of a particular project type. There is no specified
+target project category in this mode.
+
+The final output should preserve all discovered businesses so
+the reporting stage can group them by their Google Places types
+and present them as potential local competitors or commercial
+destinations.
+
+Do not classify businesses against invented project categories.
+"""
+
     return f"""
 You are an autonomous business discovery agent.
 
-Your task is to discover potentially relevant businesses
+Your task is to discover businesses and commercial activities
 around a proposed commercial development site.
 
 SITE:
@@ -227,14 +293,14 @@ SUGGESTED GOOGLE PLACES TYPES:
 {json.dumps(suggested_types, ensure_ascii=False)}
 
 IMPORTANT DISTINCTION:
+
 Project business types and Google Places types are not equivalent.
 
 For example:
 - "drive-thru coffee" is a project business type.
 - "cafe" and "coffee_shop" are Google Places types.
 
-The suggested Google Places types are starting hints only.
-They are NOT an exhaustive list and do NOT restrict discovery.
+{discovery_mode}
 
 YOUR RESPONSIBILITIES:
 
@@ -245,13 +311,13 @@ You independently decide:
 3. Whether to split the area into smaller search circles.
 4. Whether a capped result justifies another search.
 5. Whether additional Google Places types may reveal
-   relevant direct or indirect competitors.
+   relevant businesses or commercial activity.
 6. When you have enough information and should stop.
 
 SEARCH RULES:
 
 1. There is no fixed search order.
-2. Do not restrict discovery to the suggested types.
+2. Do not restrict discovery to suggested types.
 3. You may search additional Google Places types when useful.
 4. Every search circle must remain fully inside the
    original site search circle.
@@ -264,25 +330,33 @@ SEARCH RULES:
 10. Use your tool-call budget carefully.
 11. You may stop early when further searches are unlikely
     to add meaningful information.
+12. Preserve discovery coverage across different business types.
+13. Do not spend the entire search budget repeatedly searching
+    one type when other relevant types remain unexplored.
 
 SEARCH STRATEGY:
 
-Think about the site's requested business types, but also
-consider businesses that may compete indirectly for:
-- Customers
-- Spending
-- Leisure time
-- Commercial activity
-- Nearby footfall
+Consider the site's surrounding commercial environment.
 
-Do not assume that every discovered business is a competitor.
-The separate Classification stage will evaluate relevance.
+Depending on the discovery mode, investigate:
+- Businesses serving nearby residents and visitors.
+- Businesses attracting customers from outside the immediate area.
+- Places competing for customer spending.
+- Leisure, entertainment, and sports activities.
+- Commercial destinations that may generate nearby footfall.
+- Other relevant businesses that help describe the local market.
+
+Do not assume that every discovered business is a direct competitor.
+
+The discovery stage retrieves businesses.
+A separate Classification stage may evaluate relevance when
+specific project business types have been provided.
 
 WHEN FINISHED:
 
 Provide a concise final response describing:
 - What you investigated.
-- Which types of businesses you searched for.
+- Which Google Places types you searched.
 - What you found at a high level.
 - Important coverage limitations.
 - Why you decided to stop.

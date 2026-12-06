@@ -25,6 +25,10 @@ VALID_STATUSES = {
 ALL_PROJECT_CATEGORIES = list(BUSINESS_CATEGORIES)
 
 
+# ---------------------------------------------------------
+# Normalization helpers
+# ---------------------------------------------------------
+
 def _normalise_strings(values: Any) -> list[str]:
     """Return unique, non-empty strings from a list-like value."""
 
@@ -54,7 +58,9 @@ def _get_google_types(business: dict[str, Any]) -> list[str]:
         "discovered_google_types",
         "discovery_google_types",
     ):
-        values.extend(_normalise_strings(business.get(field)))
+        values.extend(
+            _normalise_strings(business.get(field))
+        )
 
     return list(dict.fromkeys(values))
 
@@ -73,24 +79,40 @@ def _get_explicit_project_categories(
     ):
         categories.extend(
             category
-            for category in _normalise_strings(business.get(field))
+            for category in _normalise_strings(
+                business.get(field)
+            )
             if category in BUSINESS_CATEGORIES
         )
 
     return list(dict.fromkeys(categories))
 
 
+# ---------------------------------------------------------
+# Candidate category selection
+# ---------------------------------------------------------
+
 def _get_candidate_categories(
     business: dict[str, Any],
+    allowed_categories: list[str] | None = None,
 ) -> tuple[list[str], str]:
     """
-    Select project categories that are plausible candidates for a business.
+    Select project categories that are plausible candidates.
 
     Google Places types are clues, not proof of business relevance.
+
+    If allowed_categories is provided, candidates are restricted
+    to those project categories.
+
+    If allowed_categories is None, all configured project
+    categories may be considered (backward-compatible behavior).
     """
 
     google_types = _get_google_types(business)
-    candidates = set(_get_explicit_project_categories(business))
+
+    candidates = set(
+        _get_explicit_project_categories(business)
+    )
 
     # Match configured Google Places types.
     for project_category, category_config in BUSINESS_CATEGORIES.items():
@@ -104,8 +126,16 @@ def _get_candidate_categories(
     # Match broad Google Places types.
     for google_type in google_types:
         candidates.update(
-            BROAD_GOOGLE_TYPE_CANDIDATES.get(google_type, [])
+            BROAD_GOOGLE_TYPE_CANDIDATES.get(
+                google_type,
+                [],
+            )
         )
+
+    # Restrict candidates to the project's requested categories.
+    if allowed_categories is not None:
+        allowed = set(allowed_categories)
+        candidates.intersection_update(allowed)
 
     ordered_candidates = [
         category
@@ -116,9 +146,12 @@ def _get_candidate_categories(
     if ordered_candidates:
         return ordered_candidates, "google_type_mapping"
 
-    # Do not classify against every project category as a fallback.
     return [], "no_candidate_mapping"
 
+
+# ---------------------------------------------------------
+# Business information
+# ---------------------------------------------------------
 
 def _build_business_info(
     business: dict[str, Any],
@@ -151,6 +184,10 @@ def _build_business_info(
         ),
     }
 
+
+# ---------------------------------------------------------
+# Response validation helpers
+# ---------------------------------------------------------
 
 def _response_preview(text: str) -> str:
     """Return a safe, concise preview of the model response."""
@@ -186,7 +223,10 @@ def _validate_classifications(
 
         category = item.get("business_type")
 
-        if not isinstance(category, str) or category not in categories:
+        if (
+            not isinstance(category, str)
+            or category not in categories
+        ):
             continue
 
         if category in valid:
@@ -256,6 +296,10 @@ def _validate_classifications(
     ]
 
 
+# ---------------------------------------------------------
+# Classification result helpers
+# ---------------------------------------------------------
+
 def _empty_classification_result(
     business: dict[str, Any],
     categories: list[str] | None = None,
@@ -274,6 +318,33 @@ def _empty_classification_result(
     }
 
 
+def _not_applicable_result(
+    business: dict[str, Any],
+) -> dict[str, Any]:
+    """
+    Preserve a business when no project category was specified.
+
+    This is not a failed classification. There is no target
+    project category against which to classify the business.
+    """
+
+    return {
+        **business,
+        "candidate_categories": [],
+        "candidate_selection_reason": (
+            "no_project_business_types_provided"
+        ),
+        "classifications": [],
+        "classification_complete": True,
+        "classification_error": None,
+        "classification_mode": "not_applicable",
+    }
+
+
+# ---------------------------------------------------------
+# Fact generation
+# ---------------------------------------------------------
+
 def _build_fact(
     business: dict[str, Any],
     classification: dict[str, Any],
@@ -282,7 +353,12 @@ def _build_fact(
     """Build one expert classification fact."""
 
     place_id = business.get("place_id")
-    business_name = business.get("name") or place_id or "Unknown business"
+
+    business_name = (
+        business.get("name")
+        or place_id
+        or "Unknown business"
+    )
 
     return {
         "claim": (
@@ -306,6 +382,10 @@ def _build_fact(
     }
 
 
+# ---------------------------------------------------------
+# Usage tracking
+# ---------------------------------------------------------
+
 def _record_usage(
     usage: dict[str, Any],
     reply: LLMReply,
@@ -321,6 +401,10 @@ def _record_usage(
     else:
         usage["cost_usd"] += reply.cost_usd
 
+
+# ---------------------------------------------------------
+# LLM batch classification
+# ---------------------------------------------------------
 
 def _classify_batch(
     batch: list[dict[str, Any]],
@@ -344,10 +428,17 @@ def _classify_batch(
 
     usage["calls"] += 1
 
-    reply = llm_fn(model, prompt, user_message)
-    _record_usage(usage, reply)
+    reply = llm_fn(
+        model,
+        prompt,
+        user_message,
+    )
 
-    # Diagnose empty responses before attempting JSON parsing.
+    _record_usage(
+        usage,
+        reply,
+    )
+
     if not reply.text or not reply.text.strip():
         raise LLMError(
             f"Model returned an empty response. "
@@ -355,9 +446,9 @@ def _classify_batch(
             f"Output tokens: {reply.output_tokens}."
         )
 
-    # Parse JSON and preserve a preview if parsing fails.
     try:
         response = parse_json(reply.text)
+
     except LLMError as exc:
         raise LLMError(
             f"Could not parse model response: {exc}. "
@@ -425,17 +516,32 @@ def _classify_batch(
     return validated
 
 
+# ---------------------------------------------------------
+# Main classification pipeline
+# ---------------------------------------------------------
+
 def classify_competitors(
     businesses: list[dict[str, Any]],
     model: str,
     prompt: str,
     llm_fn: Callable[[str, str, str], LLMReply] = chat,
+    business_types: list[str] | None = None,
 ) -> tuple[list[dict], list[dict], list[dict], dict]:
     """
     Select candidate categories and classify businesses in batches.
 
-    Businesses without candidate categories are preserved but are not
-    sent to the classification LLM.
+    When business_types is empty:
+        - No project-specific classification is performed.
+        - Every discovered business is preserved.
+        - Businesses can be grouped later by Google Places type.
+
+    When business_types contains categories:
+        - Candidate categories are restricted to the requested types.
+        - Matching businesses are classified by the LLM.
+
+    When business_types is None:
+        - Backward-compatible behavior: all configured categories
+          may be considered.
     """
 
     classified_businesses = []
@@ -452,14 +558,71 @@ def classify_competitors(
         "calls": 0,
     }
 
+    # -----------------------------------------------------
+    # 1. General discovery mode: no project categories.
+    # -----------------------------------------------------
+
+    if business_types is not None and not business_types:
+        for business in businesses:
+            if not business.get("place_id"):
+                classified_businesses.append(
+                    _empty_classification_result(
+                        business,
+                        categories=[],
+                        candidate_reason=(
+                            "no_project_business_types_provided"
+                        ),
+                        error="Business has no place_id.",
+                    )
+                )
+
+                escalations.append({
+                    "type": "business_missing_place_id",
+                    "reason": (
+                        f"{business.get('name', 'Unknown business')} "
+                        "has no place_id."
+                    ),
+                    "choices": [
+                        "Provide a place_id",
+                        "Keep the business without classification",
+                    ],
+                })
+
+                continue
+
+            classified_businesses.append(
+                _not_applicable_result(business)
+            )
+
+        return (
+            classified_businesses,
+            facts,
+            escalations,
+            usage,
+        )
+
+    # -----------------------------------------------------
+    # 2. Determine allowed project categories.
+    # -----------------------------------------------------
+
+    allowed_categories = (
+        _normalise_strings(business_types)
+        if business_types is not None
+        else None
+    )
+
     businesses_to_classify = []
 
-    # 1. Select candidates for each business.
+    # -----------------------------------------------------
+    # 3. Select candidates for each business.
+    # -----------------------------------------------------
+
     for business in businesses:
         place_id = business.get("place_id")
 
         categories, candidate_reason = _get_candidate_categories(
-            business
+            business,
+            allowed_categories=allowed_categories,
         )
 
         if not place_id:
@@ -483,6 +646,7 @@ def classify_competitors(
                     "Keep the business without classification",
                 ],
             })
+
             continue
 
         # No candidate means no classification call is necessary.
@@ -510,14 +674,22 @@ def classify_competitors(
             "candidate_reason": candidate_reason,
         })
 
-    # 2. Process batches.
-    for start in range(0, len(businesses_to_classify), BATCH_SIZE):
-        batch = businesses_to_classify[start:start + BATCH_SIZE]
+    # -----------------------------------------------------
+    # 4. Process batches.
+    # -----------------------------------------------------
+
+    for start in range(
+        0,
+        len(businesses_to_classify),
+        BATCH_SIZE,
+    ):
+        batch = businesses_to_classify[
+            start:start + BATCH_SIZE
+        ]
 
         validated_results = None
         last_error = None
 
-        # Retry an invalid/incomplete batch.
         for attempt in range(1, MAX_BATCH_ATTEMPTS + 1):
             try:
                 validated_results = _classify_batch(
@@ -540,7 +712,10 @@ def classify_competitors(
                     f"Attempt {attempt}/{MAX_BATCH_ATTEMPTS}: {exc}"
                 )
 
-        # 3. Preserve businesses if the batch failed.
+        # -------------------------------------------------
+        # 5. Preserve businesses if the batch failed.
+        # -------------------------------------------------
+
         if validated_results is None:
             for entry in batch:
                 business = entry["business"]
@@ -567,10 +742,14 @@ def classify_competitors(
 
             continue
 
-        # 4. Commit validated classifications.
+        # -------------------------------------------------
+        # 6. Commit validated classifications.
+        # -------------------------------------------------
+
         for entry in batch:
             business = entry["business"]
             place_id = business["place_id"]
+
             classifications = validated_results[place_id]
 
             classified_businesses.append({
@@ -591,7 +770,10 @@ def classify_competitors(
                     )
                 )
 
-    # 5. Restore original discovery order.
+    # -----------------------------------------------------
+    # 7. Restore original discovery order.
+    # -----------------------------------------------------
+
     order = {
         business.get("place_id"): index
         for index, business in enumerate(businesses)
@@ -604,12 +786,24 @@ def classify_competitors(
         )
     )
 
-    # 6. Finalize usage.
-    usage["seconds"] = round(usage["seconds"], 3)
+    # -----------------------------------------------------
+    # 8. Finalize usage.
+    # -----------------------------------------------------
+
+    usage["seconds"] = round(
+        usage["seconds"],
+        3,
+    )
+
     usage["cost_usd"] = (
         round(usage["cost_usd"], 6)
         if usage["cost_known"]
         else None
     )
 
-    return classified_businesses, facts, escalations, usage
+    return (
+        classified_businesses,
+        facts,
+        escalations,
+        usage,
+    )
