@@ -45,9 +45,13 @@ bash scripts/generate_types.sh       # regenerate types after a schemas submodul
   `progress_status`, `progress_step`, `progress_percent`, `progress_agent` (`ProgressEvent`).
   Never a bare `step` or `status`.
 - **Routes:** singular `/concept` for one concept; `/concepts` only lists them.
-- **Agents live in `app/phases/research/agents/<agent>.py`** (`site_analysis`,
-  `market_research`, `gap_analysis`, `segments`, `competitors`, `supervisor`). Stubs stay in
+- **Each agent has its own folder, `app/phases/research/agents/<agent>/`** (`site`, `market`,
+  `gap`, `segments`, `competitors`, `supervisor`): the graph in `<agent>.py`, prompts in
+  `prompts/`, its own tools and checks beside them. Stubs stay in
   `app/phases/research/stubs.py` until the real agent replaces them.
+- **Every LLM call goes through OpenRouter** with `openrouter(model)` from
+  `app/shared/llm.py`. Each agent names its models in small functions in its own file (like
+  `haiku()` in Market research). No direct provider SDKs, no `ChatOpenAI` subclasses.
 - **Experiments come before agents.** `experiments/` holds the plain-Python experiments
   (plan X0–X6) that decide each agent's design. Nothing under `app/` imports from it. Never
   delete or overwrite a prompt version or a saved run there; add a new one.

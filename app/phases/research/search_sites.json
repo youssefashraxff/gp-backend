@@ -1,0 +1,167 @@
+{
+  "_note": "Copy of experiments/tools/web_search/settings/serper_v5.json (the X2 search decision): per checklist group, the Arabic and English site lists and whether results are limited to the last 24 months. app/ never imports experiments/. Change since serper_v5: supply en_sites swaps str.com (paywalled, rarely returns results) for nawy.com (compound details), 2026-12-06.",
+  "groups": {
+    "market_division": {
+      "ar_sites": [
+        "youm7.com",
+        "almasryalyoum.com",
+        "elwatannews.com",
+        "masrawy.com",
+        "ahram.org.eg",
+        "almalnews.com",
+        "alborsaanews.com",
+        "amwalalghad.com",
+        "aqarmap.com.eg",
+        "sis.gov.eg"
+      ],
+      "en_sites": [
+        "egypttoday.com",
+        "dailynewsegypt.com",
+        "egyptindependent.com",
+        "enterpriseam.com",
+        "zawya.com",
+        "propertyfinder.eg",
+        "savills.com.eg",
+        "jll.com",
+        "knightfrank.com",
+        "mped.gov.eg"
+      ],
+      "dated": true
+    },
+    "area_projects": {
+      "ar_sites": [
+        "youm7.com",
+        "almasryalyoum.com",
+        "elwatannews.com",
+        "masrawy.com",
+        "ahram.org.eg",
+        "almalnews.com",
+        "alborsaanews.com",
+        "amwalalghad.com",
+        "aqarmap.com.eg",
+        "sis.gov.eg"
+      ],
+      "en_sites": [
+        "egypttoday.com",
+        "dailynewsegypt.com",
+        "egyptindependent.com",
+        "enterpriseam.com",
+        "zawya.com",
+        "propertyfinder.eg",
+        "savills.com.eg",
+        "jll.com",
+        "knightfrank.com",
+        "mped.gov.eg"
+      ],
+      "dated": true
+    },
+    "demand_seasonality": {
+      "ar_sites": [
+        "youm7.com",
+        "almasryalyoum.com",
+        "elwatannews.com",
+        "masrawy.com",
+        "ahram.org.eg",
+        "almalnews.com",
+        "alborsaanews.com",
+        "amwalalghad.com",
+        "aqarmap.com.eg",
+        "sis.gov.eg"
+      ],
+      "en_sites": [
+        "egypttoday.com",
+        "dailynewsegypt.com",
+        "egyptindependent.com",
+        "enterpriseam.com",
+        "zawya.com",
+        "propertyfinder.eg",
+        "savills.com.eg",
+        "jll.com",
+        "knightfrank.com",
+        "mped.gov.eg"
+      ],
+      "dated": true
+    },
+    "prices": {
+      "ar_sites": [
+        "aqarmap.com.eg",
+        "bayut.eg",
+        "dubizzle.com.eg",
+        "aleqaria.com.eg",
+        "youm7.com",
+        "masrawy.com",
+        "almasryalyoum.com",
+        "elwatannews.com",
+        "almalnews.com",
+        "alborsaanews.com"
+      ],
+      "en_sites": [
+        "propertyfinder.eg",
+        "nawy.com",
+        "realestate.eg",
+        "bayut.eg",
+        "dubizzle.com.eg",
+        "savills.com.eg",
+        "jll.com",
+        "knightfrank.com",
+        "egypttoday.com",
+        "enterpriseam.com"
+      ],
+      "dated": true
+    },
+    "supply": {
+      "ar_sites": [
+        "youm7.com",
+        "almasryalyoum.com",
+        "masrawy.com",
+        "ahram.org.eg",
+        "almalnews.com",
+        "alborsaanews.com",
+        "tripadvisor.com.eg",
+        "aqarmap.com.eg",
+        "sis.gov.eg",
+        "elwatannews.com"
+      ],
+      "en_sites": [
+        "booking.com",
+        "tripadvisor.com",
+        "hoteliermiddleeast.com",
+        "nawy.com",
+        "jll.com",
+        "egypttoday.com",
+        "dailynewsegypt.com",
+        "zawya.com",
+        "enterpriseam.com",
+        "propertyfinder.eg"
+      ],
+      "dated": false
+    },
+    "strategy_fit": {
+      "ar_sites": [
+        "sis.gov.eg",
+        "mhuc.gov.eg",
+        "newcities.gov.eg",
+        "idsc.gov.eg",
+        "capmas.gov.eg",
+        "gafi.gov.eg",
+        "ahram.org.eg",
+        "youm7.com",
+        "almasryalyoum.com",
+        "masrawy.com"
+      ],
+      "en_sites": [
+        "mped.gov.eg",
+        "tda.gov.eg",
+        "sczone.eg",
+        "investinegypt.gov.eg",
+        "sis.gov.eg",
+        "egypttoday.com",
+        "dailynewsegypt.com",
+        "enterpriseam.com",
+        "zawya.com",
+        "untourism.int"
+      ],
+      "dated": false
+    }
+  }
+}
