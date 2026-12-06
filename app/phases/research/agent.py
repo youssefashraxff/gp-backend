@@ -256,6 +256,8 @@ def build_planning_graph():
         key = f"{source['url']}#{focus}"
         if key not in pages:
             page = await fetch_page(source["url"], focus)
+            # Saved on the source so the run file shows which pages were read.
+            source.setdefault("read", []).append({"focus": focus, "ok": bool(page.data)})
             if page.data:
                 pages[key] = f"[{source_id}] {page.data}"
             else:

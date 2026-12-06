@@ -164,6 +164,7 @@ async def test_read_page_reads_a_known_source_once_and_never_counts_as_a_search(
 
     assert fetched == [("https://nawy.com/heaven-beach", "prices")]  # cached, S9 unknown
     assert len(out["sources"]) == 3
+    assert out["sources"][0]["read"] == [{"focus": "prices", "ok": True}]
 
 
 def test_relevant_paragraphs_keeps_matching_ones_in_page_order():
