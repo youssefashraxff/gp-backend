@@ -24,10 +24,19 @@ real-world ground truth** (beyond Ali Ashraf) for evaluation:
 
 | File | Description |
 | --- | --- |
-| `market_scan_clean.csv` | **684** cleaned unit-level rows (666 with verified `lat`/`lng`), zero PII |
-| `projects_geocoded.csv` | **91** unique canonical projects (`84` exact pins, `5` parent-compound pins, `2` honestly marked `unmatched`) |
-| `market_scan_summaries.json` | Per-destination medians, affluence tiers, unit mix shares, delivery-year curves, and paired premiums |
-| `cleaning_report.json` | Full audit log of raw row counts, dropped duplicates/superseded rows, and fixed anomalies |
+| `market_scan_clean.csv` | **684** cleaned unit-level rows across **91** canonical projects (`666` rows / `89` projects with verified `lat`/`lng`, `2` projects honestly left unmatched), zero PII |
+| `market_scan_summaries.json` | Per-destination medians, `affluence_tier` (single source of truth for `market_scan.py`), unit mix shares, delivery-year curves, and paired premiums |
+
+## Reproducing the Dataset
+
+Place the four raw `.xlsx` brokerage market scans in `data/market_scan/raw/` (gitignored — never
+commit raw files because they contain broker PII) and run:
+
+```bash
+python scripts/build_market_scan.py --raw-dir data/market_scan/raw
+# Optional: refresh Google Maps coordinates via Serper /places (requires SERPER_API_KEY in .env)
+python scripts/build_market_scan.py --raw-dir data/market_scan/raw --geocode
+```
 
 ## Cleaning & Feature Engineering Applied
 

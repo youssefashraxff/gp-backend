@@ -51,18 +51,6 @@ def _to_int(val: str | None) -> int | None:
     return int(round(num)) if num is not None else None
 
 
-def _affluence_tier(median_pm2: float | None, median_monthly: float | None) -> str:
-    if median_pm2 is None:
-        return "unknown"
-    if median_pm2 >= 200_000 or (median_monthly is not None and median_monthly >= 250_000):
-        return "ultra_prime_A+"
-    if median_pm2 >= 130_000 or (median_monthly is not None and median_monthly >= 130_000):
-        return "prime_A"
-    if median_pm2 >= 80_000:
-        return "upper_mid_B+"
-    return "mid_market_B"
-
-
 @lru_cache(maxsize=1)
 def _load_data() -> tuple[list[dict[str, Any]], dict[str, Any]]:
     with CLEAN_CSV.open(encoding="utf-8") as f:
@@ -119,7 +107,9 @@ def _summarize_nearby(
         "nearby_project_count": len(projects),
         "nearby_unit_rows": len(nearby_rows),
         "office_projects_nearby": sum(1 for p in projects if "office" in p["asset_classes"]),
-        "affluence_tier": _affluence_tier(med_pm2, med_monthly),
+        "affluence_tier": (
+            area_summary.get("affluence_tier", "unknown") if area_summary else "unknown"
+        ),
         "median_price_per_m2_egp": med_pm2,
         "median_entry_ticket_egp": round(median(entries), 0) if entries else None,
         "median_monthly_installment_egp": med_monthly,

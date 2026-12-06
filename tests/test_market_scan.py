@@ -4,16 +4,12 @@ from __future__ import annotations
 
 import csv
 import json
-from pathlib import Path
 
 import pytest
 
 from app.shared.schemas_generated.evidence_schema import FactType, Kind
 from app.shared.tools import ToolRun, market_scan
 from app.shared.tools.market_scan import CLEAN_CSV, SUMMARIES_JSON
-
-DATA_DIR = Path(__file__).resolve().parents[1] / "data" / "market_scan"
-GEO_CSV = DATA_DIR / "projects_geocoded.csv"
 
 
 class TestDatasetIntegrity:
@@ -30,6 +26,7 @@ class TestDatasetIntegrity:
         assert "manager" not in {h.lower() for h in headers}
 
         coords_present = 0
+        projects: dict[tuple[str, str], bool] = {}
         for r in rows:
             assert r["developer"].strip()
             assert r["project"].strip()
@@ -45,24 +42,25 @@ class TestDatasetIntegrity:
                 expected_entry = float(r["average_price_egp"]) * float(r["down_payment_pct"])
                 assert float(r["entry_ticket_egp"]) == pytest.approx(expected_entry, rel=1e-3)
 
-            if r["lat"] and r["lng"]:
+            has_coords = bool(r["lat"] and r["lng"])
+            projects[(r["developer"], r["project"])] = (
+                projects.get((r["developer"], r["project"]), False) or has_coords
+            )
+            if has_coords:
                 coords_present += 1
                 lat, lng = float(r["lat"]), float(r["lng"])
                 assert 29.8 <= lat <= 31.4
                 assert 27.2 <= lng <= 32.0
 
         assert coords_present >= 660
+        assert len(projects) == 91
+        assert sum(projects.values()) == 89
 
-    def test_geocoded_projects_and_summaries_consistent(self) -> None:
-        with GEO_CSV.open(encoding="utf-8") as f:
-            geo = list(csv.DictReader(f))
+    def test_summaries_consistent(self) -> None:
         summaries = json.loads(SUMMARIES_JSON.read_text(encoding="utf-8"))
-
-        assert len(geo) == 91
-        matched = [g for g in geo if g["geocode_status"] == "matched"]
-        assert len(matched) == 89
         assert "New Cairo" in summaries["areas"]
         assert "Ras El Hekma" in summaries["areas"]
+        assert summaries["areas"]["Ras El Hekma"]["affluence_tier"] == "ultra_prime_A+"
         assert summaries["premiums"]["north_coast_sea_front_row_1_2_vs_5_6"]["ratio"] > 2.0
 
 
