@@ -119,7 +119,9 @@ async def test_google_redirects_followed_unresolved_dropped_and_pages_merged():
         plain = await agent.real_url("https://nawy.com/x", client)
 
     assert (ok, bad, plain) == ("https://youm7.com/story/1", None, "https://nawy.com/x")
-    assert agent.page_key("https://WWW.Youm7.com/story/1/?utm=x") == agent.page_key(ok)
+    assert agent.page_key("https://WWW.Youm7.com/story/1/?utm=x") == agent.page_key(
+        "https://youm7.com/story/1"
+    )
 
 
 def test_subproblem_cap_fits_non_expert_items_at_two_each():
