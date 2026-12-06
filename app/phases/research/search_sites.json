@@ -1,5 +1,5 @@
 {
-  "_note": "Copy of experiments/tools/web_search/settings/serper_v5.json (the X2 search decision): per checklist group, the Arabic and English site lists and whether results are limited to the last 24 months. app/ never imports experiments/.",
+  "_note": "Copy of experiments/tools/web_search/settings/serper_v5.json (the X2 search decision): per checklist group, the Arabic and English site lists and whether results are limited to the last 24 months. app/ never imports experiments/. Change since serper_v5: supply en_sites swaps str.com (paywalled, rarely returns results) for nawy.com (compound details), 2026-12-06.",
   "groups": {
     "market_division": {
       "ar_sites": [
@@ -126,7 +126,7 @@
         "booking.com",
         "tripadvisor.com",
         "hoteliermiddleeast.com",
-        "str.com",
+        "nawy.com",
         "jll.com",
         "egypttoday.com",
         "dailynewsegypt.com",
