@@ -26,6 +26,7 @@ from langchain_core.tools import tool
 
 
 from app.shared.settings import settings
+from app.shared.tools.read_page import read_page as fetch_page
 from app.shared.tools.web_search import web_search
 
 MAX_SUBPROBLEMS = 7  # 14 non-expert items in checklist_v4, at most 2 per subproblem
@@ -70,8 +71,8 @@ def prompt(name: str) -> str:
 # imports experiments/), trimmed to what Market research owns.
 CHECKLIST = prompt("checklist_v4")
 PLAN = prompt("plan_v4")
-SOLVE = prompt("solve_v3")
-SYNTHESIZE = prompt("synthesize_v5")
+SOLVE = prompt("solve_v4")
+SYNTHESIZE = prompt("synthesize_v6")
 
 
 def openrouter(model: str, **kwargs) -> ChatOpenAI:
@@ -116,10 +117,26 @@ class Escalation(BaseModel):
     choices: list[str] = Field(description="2-4 choices when possible.")
 
 
+class MarketGap(BaseModel):
+    business_type: str = Field(description="One of the business types named in the task.")
+    missing: str = Field(description="What the area seems to lack, in one sentence.")
+    basis: str = Field(
+        description="Why we think so: what sources say (cite ids, e.g. [S3]) or what was "
+        "searched for in this area and not found."
+    )
+
+
 class Synthesis(BaseModel):
     facts: list[Fact]
     escalations: list[Escalation]
-    gaps: list[str] = Field(description="Checklist items not answered, starting with the item id.")
+    gaps: list[str] = Field(
+        description="Research gaps: checklist items the research could not answer, starting "
+        "with the item id. Never something the area lacks (that is a market gap)."
+    )
+    market_gaps: list[MarketGap] = Field(
+        description="What the area seems to lack for the task's business types: findings "
+        "about the market, not failures of the research."
+    )
     summary: str = Field(
         description="3-6 sentences, each ending with the fact numbers it rests on."
     )
@@ -210,6 +227,8 @@ def build_planning_graph():
                 }
             )
             next_id[0] += 1
+        for source in results:
+            known_sources[source["id"]] = source
 
         if results:
             text_for_model = json.dumps(results, ensure_ascii=False)
@@ -219,10 +238,41 @@ def build_planning_graph():
         # The model reads text_for_model; our code keeps results (the "artifact").
         return text_for_model, results
 
+    known_sources: dict[str, dict] = {}  # id -> search result, for read_page
+    pages: dict[str, str] = {}  # url -> excerpt or error text, so a page is fetched once per focus
+
+    @tool(parse_docstring=True)
+    async def read_page(source_id: str, focus: str) -> str:
+        """Read the page behind one search result and return its paragraphs about `focus`.
+        Use it only when a snippet looks useful but cut off.
+
+        Args:
+            source_id: The id of a search result already returned, e.g. "S12".
+            focus: What to look for on the page, e.g. "chalet prices per m2" or "guest complaints".
+        """
+        source = known_sources.get(source_id)
+        if source is None:
+            return f"Unknown source id {source_id}: read only ids returned by search."
+        key = f"{source['url']}#{focus}"
+        if key not in pages:
+            page = await fetch_page(source["url"], focus)
+            # Saved on the source so the run file shows which pages were read.
+            source.setdefault("read", []).append({"focus": focus, "ok": bool(page.data)})
+            if page.data:
+                pages[key] = f"[{source_id}] {page.data}"
+            else:
+                pages[key] = (
+                    f"[{source_id}] {page.error or 'Nothing about this focus on the page.'} Keep its snippet."
+                )
+        return pages[key]
+
     solver = create_agent(
         planner,
-        tools=[search],
-        middleware=[ToolCallLimitMiddleware(run_limit=3, exit_behavior="continue")],
+        tools=[search, read_page],
+        middleware=[
+            ToolCallLimitMiddleware(tool_name="search", run_limit=3, exit_behavior="continue"),
+            ToolCallLimitMiddleware(tool_name="read_page", run_limit=3, exit_behavior="continue"),
+        ],
     )
 
     async def solve(state: PlanState) -> dict:
