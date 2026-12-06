@@ -25,7 +25,7 @@ from langchain.agents.middleware import ToolCallLimitMiddleware
 from langchain_core.tools import tool
 
 
-from app.shared.settings import settings
+from app.shared.llm import openrouter
 from app.shared.tools.read_page import read_page as fetch_page
 from app.shared.tools.web_search import web_search
 
@@ -73,15 +73,6 @@ CHECKLIST = prompt("checklist_v4")
 PLAN = prompt("plan_v4")
 SOLVE = prompt("solve_v4")
 SYNTHESIZE = prompt("synthesize_v6")
-
-
-def openrouter(model: str, **kwargs) -> ChatOpenAI:
-    return ChatOpenAI(
-        model=model,
-        base_url="https://openrouter.ai/api/v1",
-        api_key=settings.openrouter_api_key,
-        **kwargs,
-    )
 
 
 def haiku() -> ChatOpenAI:

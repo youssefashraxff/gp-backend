@@ -24,3 +24,6 @@ experiments/site_analysis/runs/
 experiments/market_research/search_cache/
 experiments/market_research/bundles/
 
+
+# Agent run outputs from scripts/try_*_agent.py: never committed
+/runs/
