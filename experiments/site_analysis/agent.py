@@ -8,7 +8,9 @@ model chooses *what* to look up, never the numbers.
 from __future__ import annotations
 
 import asyncio
+import json
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 from app.shared.tools import ToolRun, elevation, osm_around
@@ -28,6 +30,7 @@ from experiments.site_analysis.facts import (
 )
 from experiments.site_analysis.travel import travel_facts
 
+SITE_FACTS = Path(__file__).resolve().parent / "site_facts"  # saved tool results
 MAX_TURNS = 7  # stop rule: 4 tools one at a time, then the answer, with some room
 # The model reads these descriptions to decide what to call.
 TOOLS = {
@@ -63,6 +66,26 @@ async def run_tool(
     return sun_facts(lat, lng, datetime.now(CAIRO).year), []
 
 
+async def site_data(site: dict[str, Any]) -> dict[str, Any]:
+    """All four tool results for one site, fetched once and saved, so every model and prompt
+    sees the same facts. Delete the saved file to fetch again."""
+    path = SITE_FACTS / f"{site['name']}.json".replace("/", "-")
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))
+    tools = ToolRun()
+    results = {name: list(await run_tool(name, site, tools)) for name in TOOLS}
+    empty = [name for name, (found, _) in results.items() if not found]
+    if empty:  # do not save a broken set: every later run would use it
+        raise RuntimeError(f"no facts from {empty}. Fix the tool, then run again")
+    for entry in tools.log:
+        if entry["tool"] == "elevation":
+            entry["query"] = {"points": len(entry["query"]["points"])}
+    data = {"results": results, "tool_log": tools.log}
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    return data
+
+
 async def agent_loop(site: dict[str, Any], config: RunConfig) -> dict[str, Any]:
     system = load_prompt("site_analysis", config.prompt_version)
     facts: list[Fact] = []
@@ -71,7 +94,7 @@ async def agent_loop(site: dict[str, Any], config: RunConfig) -> dict[str, Any]:
     first = f"Site: {site['name']}\n\nUnknown, to be asked to the expert:\n{unknown}"
     history = [user_turn(config.model, first)]
 
-    tools = ToolRun()
+    data = await site_data(site)
     called: list[str] = []  # every request the model made, in order
     cost, seconds = 0.0, 0.0
     for _ in range(MAX_TURNS):
@@ -88,7 +111,7 @@ async def agent_loop(site: dict[str, Any], config: RunConfig) -> dict[str, Any]:
             elif call.name in called:
                 out = {"error": "already called: use the facts you received"}
             else:
-                found, questions = await run_tool(call.name, site, tools)
+                found, questions = data["results"][call.name]
                 # F numbers follow the order of the facts list, which the checks rely on.
                 new = {f"F{len(facts) + i}": f["claim"] for i, f in enumerate(found, 1)}
                 facts += found
@@ -110,17 +133,16 @@ async def agent_loop(site: dict[str, Any], config: RunConfig) -> dict[str, Any]:
         )
         for name in skipped
     ]
-    for entry in tools.log:
-        if entry["tool"] == "elevation":
-            entry["query"] = {"points": len(entry["query"]["points"])}
     return {
         "facts": facts,
+        # every tool's facts, called or not: the judge measures recall against these
+        "site_facts": [f for name in TOOLS for f in data["results"][name][0]],
         "escalations": escalations,
         "summary": turn.text,
         "cost_usd": round(cost, 6),
         "model_seconds": round(seconds, 1),
         "checks": check_summary(turn.text, facts),
-        "tool_log": tools.log,
+        "tool_log": data["tool_log"],
         "tools_chosen": called,
         "tools_skipped": skipped,
     }
