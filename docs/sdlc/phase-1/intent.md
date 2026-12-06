@@ -12,13 +12,22 @@ Today that means moving between platforms and re-giving prompts and context ever
 - We test with Ali.
 
 ## What it must do
+- **Two kinds of project:**
+  - **New concept:** an empty site. The research starts from the land and the area.
+  - **Existing place to re-innovate:** a place that is already open (for example Heaven
+    Beach in Ain Sokhna). The research also starts from what the place is today: what it
+    offers, its prices, what visitors praise and complain about, and how busy it is.
 - **Input:** a pin on a map, plus optionally the business type(s) the user is considering.
+  For an existing place, also its name and links (Google Maps, Booking, website, social pages).
 - **Research:** Site analysis + Market research → Gap analysis → Segments + Competitors,
   reviewed by a supervisor that can rerun steps.
 - **Data sources:** web search API, Google Maps/Places, OpenStreetMap,
-  community groups and social platforms (Facebook, Instagram, X).
+  community groups and social platforms (Facebook, Instagram, X). For an existing place,
+  also its reviews (Google Maps, Booking, TripAdvisor) and data only the owner has
+  (occupancy, real prices), which the system asks for instead of guessing.
 - **Output:** findings from each step, plus business types the research recommends
-  (alongside any the user entered).
+  (alongside any the user entered). For an existing place: what to keep, fix and add,
+  compared side by side with its competitors.
 - **Streaming:** steps stream live in the chat, for engagement and a feeling of speed.
 - **Presentation:** precise, relatable, dependable output in a user-friendly way:
   summary cards in the chat, the full report opens in the chat, every source is clickable
