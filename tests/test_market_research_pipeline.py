@@ -717,4 +717,6 @@ def test_judge_verdicts_and_spot_check_export_score(tmp_path: Path) -> None:
 
     res = score_spot_check(csv_p, key_p)
     assert (res["reviewed"], res["exact_agreement"], res["binary_agreement"]) == (2, 0.5, 1.0)
-    assert "Confusion Matrix" in format_score_report(res)
+    assert res["cohen_kappa"] == pytest.approx(0.333, abs=0.001)
+    report = format_score_report(res)
+    assert "Confusion Matrix" in report and "Cohen's κ" in report
