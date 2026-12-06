@@ -4,8 +4,8 @@ from langchain_core.messages import AIMessage
 from langchain_core.runnables import RunnableLambda
 from pydantic import BaseModel
 
-from app.phases.research import agent
-from app.phases.research.agent import Fact, Plan, Synthesis, build_planning_graph
+from app.phases.research.market import market_research as agent
+from app.phases.research.market.market_research import Fact, Plan, Synthesis, build_planning_graph
 from app.shared.tools.base import result
 
 

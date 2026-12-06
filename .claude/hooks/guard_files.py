@@ -4,7 +4,7 @@
 - app/shared/schemas_generated/  generated from gp-schemas
 - schemas/                       the gp-schemas submodule
 - .env                           secrets
-- app/phases/research/agents/<agent>  blocked while that agent's spec section is still draft
+- app/phases/research/<agent>/       blocked while that agent's spec section is still draft
 Exit 2 = block; the message on stderr goes back to Claude.
 """
 import json
@@ -39,10 +39,10 @@ if rel == ".env":
 
 # Spec gate: an agent's code waits until its spec section says `Status: decided`.
 SECTIONS = {
-    "site_analysis": "6.1", "market_research": "6.2", "gap_analysis": "6.3",
+    "site": "6.1", "market": "6.2", "gap": "6.3",
     "segments": "6.4", "competitors": "6.5", "supervisor": "6.6",
 }
-m = re.match(r"app/phases/research/agents/([a-z_]+)(\.py$|/)", rel)
+m = re.match(r"app/phases/research/([a-z_]+)/", rel)
 if m and m.group(1) in SECTIONS:
     sec = SECTIONS[m.group(1)]
     spec = root / "docs/sdlc/phase-1/spec.md"

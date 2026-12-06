@@ -11,7 +11,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-from app.phases.research.agent import build_planning_graph
+from app.phases.research.market.market_research import build_planning_graph
 
 
 def build_task(site_input: dict) -> str:

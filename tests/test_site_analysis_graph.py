@@ -1,7 +1,7 @@
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage
 
-from app.phases.research.agents.site import site_analysis
+from app.phases.research.site import site_analysis
 
 
 class FakeModel(GenericFakeChatModel):

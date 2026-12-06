@@ -86,7 +86,7 @@ Cut from the bottom up: Could → Should. Never cut a Must.
 
 | Part | Module |
 |---|---|
-| Graph, agents, prompts | `app/phases/research/` (`interface.py` stays the only entry point); one folder per agent in `agents/<agent>/` (plan section 1, "Agent structure") |
+| Graph, agents, prompts | `app/phases/research/` (`interface.py` stays the only entry point); one folder per agent, `app/phases/research/<agent>/` (plan section 1, "Agent structure") |
 | Tools: Places, OSM (local copy), web search (Serper), elevation, drive times (Q10); social = web search with social `site:` filters | `app/shared/tools/`, since later phases reuse them |
 | Escalation interrupt helper, scorer client | `app/shared/hitl/` |
 | Model access (all LLM calls through OpenRouter) | `app/shared/llm.py` |
