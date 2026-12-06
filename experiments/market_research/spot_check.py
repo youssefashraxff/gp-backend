@@ -217,12 +217,27 @@ def score_spot_check(blind_csv: Path, key_json: Path) -> dict[str, Any]:
             binary += j_ok == e_ok
             lenient += j_ok and not e_ok
             strict += (not j_ok) and e_ok
+    if reviewed:
+        p_o = exact / reviewed
+        p_e = sum(
+            (sum(confusion[lbl].values()) / reviewed)
+            * (sum(confusion[j][lbl] for j in LABELS) / reviewed)
+            for lbl in LABELS
+        )
+        kappa = (
+            round((p_o - p_e) / (1.0 - p_e), 3)
+            if (1.0 - p_e) > 1e-12
+            else (1.0 if p_o == 1.0 else 0.0)
+        )
+    else:
+        kappa = 0.0
     return {
         "reviewed": reviewed,
         "exact_matches": exact,
         "exact_agreement": round(exact / reviewed, 3) if reviewed else 0.0,
         "binary_matches": binary,
         "binary_agreement": round(binary / reviewed, 3) if reviewed else 0.0,
+        "cohen_kappa": kappa,
         "judge_too_lenient": lenient,
         "judge_too_strict": strict,
         "confusion": confusion,
@@ -236,7 +251,7 @@ def format_score_report(result: dict[str, Any]) -> str:
         "# Judge vs Expert Spot-Check Agreement",
         f"- **Reviewed:** {n} | **Exact:** {result['exact_matches']}/{n} "
         f"({result['exact_agreement'] * 100:.1f}%) | **Binary:** {result['binary_matches']}/{n} "
-        f"({result['binary_agreement'] * 100:.1f}%)",
+        f"({result['binary_agreement'] * 100:.1f}%) | **Cohen's κ:** {result['cohen_kappa']:.3f}",
         f"- **Lenient:** {result['judge_too_lenient']} | **Strict:** {result['judge_too_strict']}",
         "",
         "## Confusion Matrix (rows = judge, cols = expert)",
