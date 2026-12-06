@@ -4,11 +4,13 @@ Not tied to any research agent yet; models are fixed: Haiku plans and solves (wi
 search), Hydrogen synthesizes.
 """
 
+import asyncio
 import json
 import operator
+import re
 from datetime import date
 from pathlib import Path
-from typing import Annotated, TypedDict
+from typing import Annotated, Literal, TypedDict
 
 from langchain_core.messages import HumanMessage, ToolMessage
 from langchain_openai import ChatOpenAI
@@ -24,8 +26,15 @@ from app.shared.settings import settings
 from app.shared.tools.web_search import web_search
 
 MAX_SUBPROBLEMS = 7  # 14 non-expert items in checklist_v4, at most 2 per subproblem
-MAX_SEARCH_CALLS = 6  # per run, across all subproblems
 PROMPTS = Path(__file__).parent / "prompts"
+# X2 search decision (serper_v5): per checklist group, the Arabic and English site lists.
+SEARCH_SITES = json.loads((Path(__file__).parent / "search_sites.json").read_text("utf-8"))[
+    "groups"
+]
+Group = Literal[
+    "strategy_fit", "market_division", "area_projects", "demand_seasonality", "supply", "prices"
+]
+LATIN = re.compile(r"[A-Za-z]")
 
 
 def prompt(name: str) -> str:
@@ -125,26 +134,54 @@ def build_planning_graph():
     # into the run's state if the graph is ever shared between concurrent runs.
     next_id = [1]  # solve sets it before each step; search numbers the results with it
 
-    @tool(response_format="content_and_artifact")
-    async def search(query: str):
-        """Search the web. Returns results with their id (to cite), URL, title, snippet and date."""
-        response = await web_search(query)
+    @tool(response_format="content_and_artifact", parse_docstring=True)
+    async def search(group: Group, en: str, ar: str):
+        """Search Google in Egypt for one question. Runs three searches (English open, Arabic
+        on trusted Arabic sites, English on trusted English sites) and returns the merged
+        results with their id (to cite), URL, title, snippet and date.
 
-        results = []
-        for item in response.data or []:
-            results.append({
-                "id": f"S{next_id[0]}",
-                "url": item["url"],
-                "title": item["title"],
-                "snippet": item["snippet"],
-                "date": item["date"],
-            })
-            next_id[0] += 1
+        Args:
+            group: The checklist group the question is about.
+            en: The question as a short English Google search.
+            ar: The same question as a natural Arabic Google search, in Arabic script only
+                (no English or Latin letters; digits are fine).
+        """
+        # X2 round 5: a mixed-script Arabic query is rejected before any Serper call.
+        if LATIN.search(ar):
+            return (
+                "Invalid ar: use Arabic script only, with no English or Latin letters. "
+                "Rewrite ar in Arabic and search again.",
+                [],
+            )
+        sites = SEARCH_SITES[group]
+        months = 24 if sites["dated"] else None
+        responses = await asyncio.gather(
+            web_search(en),
+            web_search(ar, lang="ar", sites=sites["ar_sites"], months=months),
+            web_search(en, sites=sites["en_sites"], months=months),
+        )
+
+        results, seen, errors = [], set(), []
+        for response in responses:
+            if response.error:
+                errors.append(response.error)
+            for item in response.data or []:
+                if item["url"] in seen:
+                    continue
+                seen.add(item["url"])
+                results.append({
+                    "id": f"S{next_id[0]}",
+                    "url": item["url"],
+                    "title": item["title"],
+                    "snippet": item["snippet"],
+                    "date": item["date"],
+                })
+                next_id[0] += 1
 
         if results:
             text_for_model = json.dumps(results, ensure_ascii=False)
         else:
-            text_for_model = response.error or "No results."
+            text_for_model = "; ".join(errors) or "No results."
 
         # The model reads text_for_model; our code keeps results (the "artifact").
         return text_for_model, results
