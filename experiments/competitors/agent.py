@@ -597,16 +597,12 @@ async def discover_with_agent(
             call_id = call.get("id")
             tool_name = call.get("name")
 
-            if tool_name != "search_nearby_places":
-                messages.append(
-                    _tool_message(
-                        call_id,
-                        {
-                            "status": "rejected",
-                            "error": f"Unknown tool: {tool_name}",
-                        },
-                    )
-                )
+            if not isinstance(call_id, str) or not call_id:
+                escalations.append({
+                    "type": "invalid_tool_call_id",
+                    "tool_name": tool_name,
+                    "reason": "Tool call is missing a valid ID.",
+                })
                 continue
 
             # Enforce the maximum number of Places calls.
@@ -850,6 +846,9 @@ async def discover_with_agent(
         lng = place.get("lng")
 
         try:
+            if lat is None or lng is None:
+                raise ValueError("Missing coordinates.")
+
             lat = float(lat)
             lng = float(lng)
 
