@@ -1,0 +1,547 @@
+{
+  "config": {
+    "agent": "segments",
+    "prompt_version": "v2",
+    "model": "openrouter/anthropic/claude-haiku-5.5",
+    "tools": "",
+    "pattern": "",
+    "notes": "v2: fixed searches, market_scan, class clues"
+  },
+  "site_id": "site_01",
+  "score": {
+    "facts": 7,
+    "facts_without_evidence": 0,
+    "missing_evidence": [],
+    "evidence_coverage": 1.0,
+    "escalations": 5
+  },
+  "output": {
+    "facts": [
+      {
+        "claim": "Residents of Obour / New Obour City",
+        "value": {
+          "name": "Residents of Obour / New Obour City",
+          "relation": "lives",
+          "needs": [
+            {
+              "need": "pharmacy services",
+              "id": "M1"
+            },
+            {
+              "need": "coffee and café options (existing supply noted)",
+              "id": "M14"
+            }
+          ],
+          "when": "Daily, with pharmacy and coffee visits in the morning and evening",
+          "business_types": [
+            "pharmacy",
+            "drive-thru coffee"
+          ],
+          "size": null,
+          "income": null,
+          "class_clues": [
+            {
+              "clue": "Asking rent of 15,000 EGP/month for a 3-bed, 230 m² apartment in Obour City 9th District",
+              "id": "T14-1"
+            },
+            {
+              "clue": "Asking rent of 5,000 EGP/month for a fully furnished 3-bed, 160 sqm apartment in Obour City; the range of listed rents is very wide",
+              "id": "T14-8"
+            }
+          ],
+          "class_lean": null,
+          "ids": [
+            "M1",
+            "M3",
+            "M14",
+            "T14-1",
+            "T14-8"
+          ],
+          "sources": {
+            "M1": "https://obourguide.com/en/",
+            "M3": "https://en.wikipedia.org/wiki/Obour_(city)",
+            "M14": "https://ureeg.com/en/blog/new-obour-city-guide/",
+            "T14-1": "https://www.dubizzle.com.eg/en/properties/apartments-duplex-for-rent/obour-city/",
+            "T14-8": "https://www.zamalekrealestate.com/ar/apartments-for-rent-in-obour-city"
+          }
+        },
+        "type": "retrieved",
+        "evidence": {
+          "source": "https://obourguide.com/en/",
+          "retrieved_at": "2026-12-01T13:24:32.623831+00:00"
+        }
+      },
+      {
+        "claim": "Factory and industrial zone workers",
+        "value": {
+          "name": "Factory and industrial zone workers",
+          "relation": "works",
+          "needs": [
+            {
+              "need": "morning coffee before shifts",
+              "id": "M12"
+            },
+            {
+              "need": "pharmacy services",
+              "id": "M1"
+            }
+          ],
+          "when": "Shift start and end; 12-hour shifts are common in local job postings",
+          "business_types": [
+            "drive-thru coffee",
+            "pharmacy"
+          ],
+          "size": null,
+          "income": null,
+          "class_clues": [
+            {
+              "clue": "Security staff advertised at 7,500 EGP/month, 12-hour shifts, 26 days a month",
+              "id": "T10-1"
+            },
+            {
+              "clue": "Cleaning staff advertised at 6,000 EGP/month plus insurance",
+              "id": "T10-5"
+            },
+            {
+              "clue": "Average warehouse keeper pay in Obour City is 9,163 EGP/month",
+              "id": "T10-4"
+            },
+            {
+              "clue": "Mid-level job posting in Obour at 14,000 EGP/month",
+              "id": "T10-3"
+            }
+          ],
+          "class_lean": "lower-middle",
+          "ids": [
+            "M1",
+            "M12",
+            "T10-1",
+            "T10-3",
+            "T10-4",
+            "T10-5"
+          ],
+          "sources": {
+            "M1": "https://obourguide.com/en/",
+            "M12": "https://www.facebook.com/groups/1481900366536554/posts/2192521792141071/",
+            "T10-1": "https://www.facebook.com/groups/356581855292684/?locale=ar_AR",
+            "T10-3": "https://www.youtube.com/watch?v=hYcsCZ8Xcrw",
+            "T10-4": "https://eg.indeed.com/career/%D8%A3%D9%85%D9%8A%D9%86-%D9%85%D8%AE%D8%B2%D9%86/salaries/%D9%85%D8%AF%D9%8A%D9%86%D8%A9-%D8%A7%D9%84%D8%B9%D8%A8%D9%88%D8%B1",
+            "T10-5": "https://www.facebook.com/groups/253430914295363/"
+          }
+        },
+        "type": "retrieved",
+        "evidence": {
+          "source": "https://obourguide.com/en/",
+          "retrieved_at": "2026-12-01T13:24:32.623831+00:00"
+        }
+      },
+      {
+        "claim": "Corporate office and service company staff in the Bilbeis / 10th of Ramadan belt",
+        "value": {
+          "name": "Corporate office and service company staff in the Bilbeis / 10th of Ramadan belt",
+          "relation": "works",
+          "needs": [
+            {
+              "need": "coworking or shared office space",
+              "id": "M15"
+            },
+            {
+              "need": "coffee during the working day",
+              "id": "T3-3"
+            }
+          ],
+          "when": "Weekday working hours",
+          "business_types": [
+            "coworking",
+            "drive-thru coffee"
+          ],
+          "size": null,
+          "income": null,
+          "class_clues": [
+            {
+              "clue": "Several corporate offices and a waste-management company are mapped nearby, with no pricing data",
+              "id": "T3-5"
+            }
+          ],
+          "class_lean": null,
+          "ids": [
+            "M15",
+            "T3-3",
+            "T3-5",
+            "T3-8"
+          ],
+          "sources": {
+            "M15": "https://www.coworker.com/egypt/obour/obour-oasis-co-working-space",
+            "T3-3": "Google Places API (New): searchNearby: {'lat': 30.32376, 'lng': 31.5566816, 'radius_m': 5000, 'types': ['corporate_office', 'government_office']}",
+            "T3-5": "Google Places API (New): searchNearby: {'lat': 30.32376, 'lng': 31.5566816, 'radius_m': 5000, 'types': ['corporate_office', 'government_office']}",
+            "T3-8": "Google Places API (New): searchNearby: {'lat': 30.32376, 'lng': 31.5566816, 'radius_m': 5000, 'types': ['corporate_office', 'government_office']}"
+          }
+        },
+        "type": "retrieved",
+        "evidence": {
+          "source": "https://www.coworker.com/egypt/obour/obour-oasis-co-working-space",
+          "retrieved_at": "2026-12-01T13:24:32.623831+00:00"
+        }
+      },
+      {
+        "claim": "University students",
+        "value": {
+          "name": "University students",
+          "relation": "studies",
+          "needs": [
+            {
+              "need": "study space and coworking",
+              "id": "M15"
+            },
+            {
+              "need": "coffee between classes",
+              "id": "M14"
+            }
+          ],
+          "when": "Academic days, mainly daytime",
+          "business_types": [
+            "coworking",
+            "drive-thru coffee"
+          ],
+          "size": null,
+          "income": null,
+          "class_clues": [
+            {
+              "clue": "Private university tuition of 90,000 EGP for Pharmacy and 75,000 EGP for Engineering for 2026–2027",
+              "id": "T13-1"
+            },
+            {
+              "clue": "Tuition starts from 40,000 EGP for the Obour University of Science and Technology",
+              "id": "T13-5"
+            }
+          ],
+          "class_lean": "upper-middle",
+          "ids": [
+            "M14",
+            "M15",
+            "T13-1",
+            "T13-5"
+          ],
+          "sources": {
+            "M14": "https://ureeg.com/en/blog/new-obour-city-guide/",
+            "M15": "https://www.coworker.com/egypt/obour/obour-oasis-co-working-space",
+            "T13-1": "https://oust.edu.eg/en/pages/tuition",
+            "T13-5": "https://filgamaa.com/%D9%85%D8%B5%D8%B1%D9%88%D9%81%D8%A7%D8%AA-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%A7%D9%84%D8%B9%D8%A8%D9%88%D8%B1-2026-2027-3/"
+          }
+        },
+        "type": "retrieved",
+        "evidence": {
+          "source": "https://ureeg.com/en/blog/new-obour-city-guide/",
+          "retrieved_at": "2026-12-01T13:24:32.623831+00:00"
+        }
+      },
+      {
+        "claim": "School-age children and their families",
+        "value": {
+          "name": "School-age children and their families",
+          "relation": "studies",
+          "needs": [
+            {
+              "need": "kids activities",
+              "id": "M16"
+            },
+            {
+              "need": "after-school play and kids options",
+              "id": "T12-8"
+            }
+          ],
+          "when": "School days, after school and weekends",
+          "business_types": [
+            "arcade / kids activities",
+            "padel courts"
+          ],
+          "size": null,
+          "income": null,
+          "class_clues": [
+            {
+              "clue": "Kindergarten fees in Obour listed at 13,500–16,500 EGP",
+              "id": "T12-8"
+            },
+            {
+              "clue": "Private school fees in Obour listed from 25,300 EGP",
+              "id": "T12-1"
+            },
+            {
+              "clue": "Cleopatra Modern Private School fees start at 11,000 EGP",
+              "id": "T12-5"
+            },
+            {
+              "clue": "Fee sources conflict widely, from 11,000 to 59,800 EGP",
+              "id": "T12-4"
+            }
+          ],
+          "class_lean": null,
+          "ids": [
+            "M16",
+            "T12-1",
+            "T12-4",
+            "T12-5",
+            "T12-8"
+          ],
+          "sources": {
+            "M16": "https://gate.ahram.org.eg/News/4697981.aspx",
+            "T12-1": "https://www.kindaria.com/ar/school/obour-city",
+            "T12-4": "https://www.easyschools.org/ar/schools/city/%D8%A7%D9%84%D9%82%D9%84%D9%8A%D9%88%D8%A8%D9%8A%D8%A9/district/%D8%A7%D9%84%D8%B9%D8%A8%D9%88%D8%B1?facilities=%D8%AE%D8%A7%D8%B5,%D8%A7%D9%84%D8%B4%D9%87%D8%A7%D8%AF%D8%A9-%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A,%D8%B9%D8%B1%D8%A8%D9%8A",
+            "T12-5": "https://masrschools.com/governorate/%D8%A7%D9%84%D8%B9%D8%A8%D9%88%D8%B1/",
+            "T12-8": "https://www.facebook.com/groups/1917159291912554/posts/3931535243808272/"
+          }
+        },
+        "type": "retrieved",
+        "evidence": {
+          "source": "https://gate.ahram.org.eg/News/4697981.aspx",
+          "retrieved_at": "2026-12-01T13:24:32.393727+00:00"
+        }
+      },
+      {
+        "claim": "Passing through-traffic on the Regional Ring Road",
+        "value": {
+          "name": "Passing through-traffic on the Regional Ring Road",
+          "relation": "passes",
+          "needs": [
+            {
+              "need": "quick coffee stop while driving",
+              "id": "S1"
+            }
+          ],
+          "when": "Commute peaks and weekend trips",
+          "business_types": [
+            "drive-thru coffee",
+            "convenience store"
+          ],
+          "size": null,
+          "income": null,
+          "class_clues": [],
+          "class_lean": null,
+          "ids": [
+            "S1",
+            "S2",
+            "S10"
+          ],
+          "sources": {
+            "S1": "distance_m() on OpenStreetMap, Geofabrik Egypt extract of 2026-11-27T21:21:21Z (local copy)",
+            "S2": "OpenStreetMap, Geofabrik Egypt extract of 2026-11-27T21:21:21Z (local copy)",
+            "S10": "Google Routes API: computeRoutes (traffic-aware)"
+          }
+        },
+        "type": "retrieved",
+        "evidence": {
+          "source": "distance_m() on OpenStreetMap, Geofabrik Egypt extract of 2026-11-27T21:21:21Z (local copy)",
+          "retrieved_at": "2026-12-05T17:23:43.326813+00:00"
+        }
+      },
+      {
+        "claim": "Residents of nearby apartment and housing complexes (Bilbeis / El-Salam area)",
+        "value": {
+          "name": "Residents of nearby apartment and housing complexes (Bilbeis / El-Salam area)",
+          "relation": "lives",
+          "needs": [
+            {
+              "need": "local coffee shop options",
+              "id": "T5-1"
+            },
+            {
+              "need": "pharmacy services",
+              "id": "M1"
+            }
+          ],
+          "when": "Daily, mostly evenings and weekends",
+          "business_types": [
+            "drive-thru coffee",
+            "pharmacy"
+          ],
+          "size": null,
+          "income": null,
+          "class_clues": [
+            {
+              "clue": "Several apartment and housing complexes are mapped nearby, including a housing complex in Bilbeis",
+              "id": "T4-3"
+            },
+            {
+              "clue": "Local seafood restaurants and coffee shops show mixed ratings and price levels are not listed",
+              "id": "T5-4"
+            }
+          ],
+          "class_lean": null,
+          "ids": [
+            "M1",
+            "S4",
+            "T4-3",
+            "T5-1",
+            "T5-4"
+          ],
+          "sources": {
+            "M1": "https://obourguide.com/en/",
+            "S4": "OpenStreetMap, Geofabrik Egypt extract of 2026-11-27T21:21:21Z (local copy)",
+            "T4-3": "Google Places API (New): searchNearby: {'lat': 30.32376, 'lng': 31.5566816, 'radius_m': 5000, 'types': ['apartment_complex', 'housing_complex']}",
+            "T5-1": "Google Places API (New): searchNearby: {'lat': 30.32376, 'lng': 31.5566816, 'radius_m': 5000, 'types': ['restaurant', 'cafe']}",
+            "T5-4": "Google Places API (New): searchNearby: {'lat': 30.32376, 'lng': 31.5566816, 'radius_m': 5000, 'types': ['restaurant', 'cafe']}"
+          }
+        },
+        "type": "retrieved",
+        "evidence": {
+          "source": "https://obourguide.com/en/",
+          "retrieved_at": "2026-12-01T13:24:32.623831+00:00"
+        }
+      }
+    ],
+    "escalations": [
+      {
+        "question": "Is the site inside New Obour City (Qalyubia) or in Al Sharqia Governorate near Bilbeis? Site analysis places the pin in Al Sharqia, while the site label says New Obour City.",
+        "reason": "The local customer base, school and housing segments and rents differ between these two areas. S4 places the pin in Sharqia, and T1/T4/T5 nearby facts are in Bilbeis. The rest of the segment sizing depends on which area is correct.",
+        "choices": [
+          "Site is in New Obour City, Qalyubia",
+          "Site is in Al Sharqia near Bilbeis / El-Salam"
+        ]
+      },
+      {
+        "question": "Is there a measured daily traffic count for the Regional Ring Road near the pin?",
+        "reason": "S2 gives only the number of road segments by class within 1 km. No vehicle volume is available, so the size of the through-traffic segment cannot be sourced.",
+        "choices": [
+          "Yes, a count is available and can be added",
+          "No, keep the segment unsized"
+        ]
+      },
+      {
+        "question": "What is the size of these groups: Residents of Obour / New Obour City, Factory and industrial zone workers, Corporate office and service company staff in the Bilbeis / 10th of Ramadan belt, University students, School-age children and their families, Passing through-traffic on the Regional Ring Road, Residents of nearby apartment and housing complexes (Bilbeis / El-Salam area)?",
+        "reason": "no source",
+        "choices": [
+          "I know the figure",
+          "A field survey is needed"
+        ]
+      },
+      {
+        "question": "What is the income of these groups: Residents of Obour / New Obour City, Factory and industrial zone workers, Corporate office and service company staff in the Bilbeis / 10th of Ramadan belt, University students, School-age children and their families, Passing through-traffic on the Regional Ring Road, Residents of nearby apartment and housing complexes (Bilbeis / El-Salam area)?",
+        "reason": "no source",
+        "choices": [
+          "I know the figure",
+          "A field survey is needed"
+        ]
+      },
+      {
+        "question": "Which class fits each group: Residents of Obour / New Obour City, Factory and industrial zone workers, Corporate office and service company staff in the Bilbeis / 10th of Ramadan belt, University students, School-age children and their families, Passing through-traffic on the Regional Ring Road, Residents of nearby apartment and housing complexes (Bilbeis / El-Salam area)?",
+        "reason": "class is only an indicator from clues; the expert confirms it",
+        "choices": [
+          "low",
+          "lower-middle",
+          "middle",
+          "upper-middle",
+          "high"
+        ]
+      }
+    ],
+    "summary": "Core demand around the site comes from nearby residents (M3 gives 142,955 residents for Obour City, not the exact site area), industrial and factory workers (M12), corporate office staff in the Bilbeis belt (T3), university students (T13) and school-age children (T12), plus passing traffic on the Regional Ring Road (S1). Class clues are mixed: workers point to lower-middle (T10), students to upper-middle (T13), while school fees and rents conflict widely, so those segments are left null. The site's province conflicts between the address (New Obour City) and the pin (Al Sharqia), which must be resolved before sizing is final.",
+    "tool_log": [
+      {
+        "id": "T1",
+        "label": "places_education",
+        "status": "ok",
+        "n": 2,
+        "error": ""
+      },
+      {
+        "id": "T2",
+        "label": "places_health",
+        "status": "empty",
+        "n": 0,
+        "error": ""
+      },
+      {
+        "id": "T3",
+        "label": "places_work",
+        "status": "ok",
+        "n": 8,
+        "error": ""
+      },
+      {
+        "id": "T4",
+        "label": "places_housing",
+        "status": "ok",
+        "n": 8,
+        "error": ""
+      },
+      {
+        "id": "T5",
+        "label": "places_food",
+        "status": "ok",
+        "n": 4,
+        "error": ""
+      },
+      {
+        "id": "T6",
+        "label": "market_scan",
+        "status": "ok",
+        "n": 3,
+        "error": ""
+      },
+      {
+        "id": "T7",
+        "label": "income_en",
+        "status": "ok",
+        "n": 8,
+        "error": ""
+      },
+      {
+        "id": "T8",
+        "label": "income_ar",
+        "status": "ok",
+        "n": 8,
+        "error": ""
+      },
+      {
+        "id": "T9",
+        "label": "salary_en",
+        "status": "ok",
+        "n": 8,
+        "error": ""
+      },
+      {
+        "id": "T10",
+        "label": "salary_ar",
+        "status": "ok",
+        "n": 8,
+        "error": ""
+      },
+      {
+        "id": "T11",
+        "label": "school_fees_en",
+        "status": "ok",
+        "n": 8,
+        "error": ""
+      },
+      {
+        "id": "T12",
+        "label": "school_fees_ar",
+        "status": "ok",
+        "n": 8,
+        "error": ""
+      },
+      {
+        "id": "T13",
+        "label": "university_fees",
+        "status": "ok",
+        "n": 8,
+        "error": ""
+      },
+      {
+        "id": "T14",
+        "label": "rent_en",
+        "status": "ok",
+        "n": 8,
+        "error": ""
+      },
+      {
+        "id": "T15",
+        "label": "living_cost",
+        "status": "ok",
+        "n": 8,
+        "error": ""
+      }
+    ],
+    "cost_usd": 0.0045727
+  }
+}

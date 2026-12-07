@@ -1,2 +1,6 @@
 run_at,site_id,prompt_version,model,tools,pattern,evidence_coverage,facts,facts_without_evidence,escalations,cost_usd,output_file,notes
 2026-12-05T17:29:59+00:00,site_01,v1,openrouter/anthropic/claude-haiku-5.5,,,1.0,5,0,11,0.0028374,20261205T172959733293__v1__openrouter-anthropic-claude-haiku-5.5__site_01.json,
+2026-12-06T22:22:13+00:00,site_01,v2,openrouter/anthropic/claude-haiku-5.5,,,1.0,7,0,5,0.0045727,20261206T222213977404__v2__openrouter-anthropic-claude-haiku-5.5__site_01.json,"v2: fixed searches, market_scan, class clues"
+2026-12-06T23:27:37+00:00,site_01,v3,openrouter/anthropic/claude-haiku-5.5,,,1.0,6,0,6,0.0034772,20261206T232737991500__v3__openrouter-anthropic-claude-haiku-5.5__site_01.json,v3: housing prices from 5 property sites
+2026-12-06T23:43:23+00:00,site_01,v4,openrouter/anthropic/claude-haiku-5.5,,,1.0,1,0,6,0.0022077,20261206T234323452518__v4__openrouter-anthropic-claude-haiku-5.5__site_01.json,"v4: site only, 5 property sites"
+2026-12-06T23:52:01+00:00,site_01,v5,openrouter/anthropic/claude-haiku-5.5,,,1.0,6,0,1,0.0016026,20261206T235201630564__v5__openrouter-anthropic-claude-haiku-5.5__site_01.json,"v5: prices and rents only, 5 property sites"

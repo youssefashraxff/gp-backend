@@ -1,0 +1,209 @@
+{
+  "config": {
+    "agent": "segments",
+    "prompt_version": "v5",
+    "model": "openrouter/anthropic/claude-haiku-5.5",
+    "tools": "",
+    "pattern": "",
+    "notes": "v5: prices and rents only, 5 property sites"
+  },
+  "site_id": "site_01",
+  "score": {
+    "facts": 6,
+    "facts_without_evidence": 0,
+    "missing_evidence": [],
+    "evidence_coverage": 1.0,
+    "escalations": 1
+  },
+  "output": {
+    "facts": [
+      {
+        "claim": "sale apartment: 17,250 EGP per m2",
+        "value": {
+          "kind": "sale",
+          "property_type": "apartment",
+          "value": "17,250",
+          "unit": "EGP per m2",
+          "date": "undated",
+          "id": "T1-1",
+          "source": "https://aqarmap.com.eg/en/neighborhood/cairo/al-oubour/l-bwr-ljdyd/"
+        },
+        "type": "retrieved",
+        "evidence": {
+          "source": "https://aqarmap.com.eg/en/neighborhood/cairo/al-oubour/l-bwr-ljdyd/",
+          "retrieved_at": "2026-12-06T23:51:46.297057+00:00"
+        }
+      },
+      {
+        "claim": "sale villa: 48,150 EGP per m2",
+        "value": {
+          "kind": "sale",
+          "property_type": "villa",
+          "value": "48,150",
+          "unit": "EGP per m2",
+          "date": "undated",
+          "id": "T1-1",
+          "source": "https://aqarmap.com.eg/en/neighborhood/cairo/al-oubour/l-bwr-ljdyd/"
+        },
+        "type": "retrieved",
+        "evidence": {
+          "source": "https://aqarmap.com.eg/en/neighborhood/cairo/al-oubour/l-bwr-ljdyd/",
+          "retrieved_at": "2026-12-06T23:51:46.297057+00:00"
+        }
+      },
+      {
+        "claim": "sale apartment: 18,689 EGP per m2",
+        "value": {
+          "kind": "sale",
+          "property_type": "apartment",
+          "value": "18,689",
+          "unit": "EGP per m2",
+          "date": "undated",
+          "id": "T2-1",
+          "source": "https://aqarmap.com.eg/ar/for-sale/apartment/cairo/al-oubour/l-bwr-ljdyd/"
+        },
+        "type": "retrieved",
+        "evidence": {
+          "source": "https://aqarmap.com.eg/ar/for-sale/apartment/cairo/al-oubour/l-bwr-ljdyd/",
+          "retrieved_at": "2026-12-06T23:51:45.077994+00:00"
+        }
+      },
+      {
+        "claim": "sale apartment: 1,850,000 EGP",
+        "value": {
+          "kind": "sale",
+          "property_type": "apartment",
+          "value": "1,850,000",
+          "unit": "EGP",
+          "date": "Jun 13, 2026",
+          "id": "T4-5",
+          "source": "https://www.propertyfinder.eg/en/plp/buy/apartment-for-sale-qalyubia-new-obour-city-82606382.html"
+        },
+        "type": "retrieved",
+        "evidence": {
+          "source": "https://www.propertyfinder.eg/en/plp/buy/apartment-for-sale-qalyubia-new-obour-city-82606382.html",
+          "retrieved_at": "2026-12-06T23:51:46.474793+00:00"
+        }
+      },
+      {
+        "claim": "sale apartment: 1,800,000 EGP",
+        "value": {
+          "kind": "sale",
+          "property_type": "apartment",
+          "value": "1,800,000",
+          "unit": "EGP",
+          "date": "undated",
+          "id": "T7-5",
+          "source": "https://www.bayut.eg/en/property/details-504016479.html"
+        },
+        "type": "retrieved",
+        "evidence": {
+          "source": "https://www.bayut.eg/en/property/details-504016479.html",
+          "retrieved_at": "2026-12-06T23:51:49.336512+00:00"
+        }
+      },
+      {
+        "claim": "sale apartment: 18,000 EGP per m2",
+        "value": {
+          "kind": "sale",
+          "property_type": "apartment",
+          "value": "18,000",
+          "unit": "EGP per m2",
+          "date": "undated",
+          "id": "T7-5",
+          "source": "https://www.bayut.eg/en/property/details-504016479.html"
+        },
+        "type": "retrieved",
+        "evidence": {
+          "source": "https://www.bayut.eg/en/property/details-504016479.html",
+          "retrieved_at": "2026-12-06T23:51:49.336512+00:00"
+        }
+      }
+    ],
+    "escalations": [
+      {
+        "question": "Can you provide current asking rents for apartments or villas in New Obour City?",
+        "reason": "The facts contain only sale listings for New Obour City. The rent facts (T1-5, T6-1) cover El Obour or give no New Obour figure, so no usable rent for this area was found.",
+        "choices": [
+          "Provide New Obour City rent asking prices",
+          "Confirm rent is not needed for this report"
+        ]
+      }
+    ],
+    "summary": "The facts give several New Obour City sale figures: average apartment prices of 17,250 and 18,689 EGP per m2, an average villa price of 48,150 EGP per m2, and individual apartment asking prices of 1,850,000 EGP (dated Jun 13, 2026) and 1,800,000 EGP, plus a starting price of 18,000 EGP per m2. No usable New Obour City rent figures were found, and the El Obour facts were excluded as a different area. Rent prices for New Obour City are missing and should be requested from the expert.",
+    "dropped": [],
+    "tool_log": [
+      {
+        "id": "T1",
+        "label": "aqarmap_en",
+        "status": "ok",
+        "n": 6,
+        "error": ""
+      },
+      {
+        "id": "T2",
+        "label": "aqarmap_ar",
+        "status": "ok",
+        "n": 1,
+        "error": ""
+      },
+      {
+        "id": "T3",
+        "label": "property_finder_en",
+        "status": "ok",
+        "n": 1,
+        "error": ""
+      },
+      {
+        "id": "T4",
+        "label": "property_finder_ar",
+        "status": "ok",
+        "n": 6,
+        "error": ""
+      },
+      {
+        "id": "T5",
+        "label": "dubizzle_en",
+        "status": "ok",
+        "n": 6,
+        "error": ""
+      },
+      {
+        "id": "T6",
+        "label": "dubizzle_ar",
+        "status": "ok",
+        "n": 4,
+        "error": ""
+      },
+      {
+        "id": "T7",
+        "label": "bayut_en",
+        "status": "ok",
+        "n": 6,
+        "error": ""
+      },
+      {
+        "id": "T8",
+        "label": "bayut_ar",
+        "status": "ok",
+        "n": 4,
+        "error": ""
+      },
+      {
+        "id": "T9",
+        "label": "nawy_en",
+        "status": "ok",
+        "n": 6,
+        "error": ""
+      },
+      {
+        "id": "T10",
+        "label": "nawy_ar",
+        "status": "ok",
+        "n": 5,
+        "error": ""
+      }
+    ],
+    "cost_usd": 0.0016026
+  }
+}

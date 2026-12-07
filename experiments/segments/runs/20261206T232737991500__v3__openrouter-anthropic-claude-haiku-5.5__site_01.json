@@ -1,0 +1,428 @@
+{
+  "config": {
+    "agent": "segments",
+    "prompt_version": "v3",
+    "model": "openrouter/anthropic/claude-haiku-5.5",
+    "tools": "",
+    "pattern": "",
+    "notes": "v3: housing prices from 5 property sites"
+  },
+  "site_id": "site_01",
+  "score": {
+    "facts": 6,
+    "facts_without_evidence": 0,
+    "missing_evidence": [],
+    "evidence_coverage": 1.0,
+    "escalations": 6
+  },
+  "output": {
+    "facts": [
+      {
+        "claim": "Residents of Obour and New Obour housing districts (Beit El Watan, Dar Misr, social housing)",
+        "value": {
+          "name": "Residents of Obour and New Obour housing districts (Beit El Watan, Dar Misr, social housing)",
+          "relation": "lives",
+          "needs": [
+            {
+              "need": "Pharmacy services across Obour",
+              "id": "M1"
+            },
+            {
+              "need": "Daily convenience and drive-thru coffee; existing cafés in New Obour City",
+              "id": "M14"
+            }
+          ],
+          "when": "Undated; daily residential use",
+          "business_types": [
+            "pharmacy",
+            "convenience store",
+            "drive-thru coffee"
+          ],
+          "size": null,
+          "income": null,
+          "class_clues": [
+            {
+              "clue": "Average asking sale price per m² for apartments in New Obour City is 18,689 EGP (undated)",
+              "id": "T2-2"
+            },
+            {
+              "clue": "Average asking sale price per m² for apartments in El Obour is 21,753 EGP (undated)",
+              "id": "T1-2"
+            },
+            {
+              "clue": "Average asking sale price per m² in Obour Buildings is 34,432 EGP (undated), which conflicts with the figures above",
+              "id": "T1-4"
+            },
+            {
+              "clue": "Demand is driven by residential districts including social housing and Beit El Watan",
+              "id": "M12"
+            }
+          ],
+          "class_lean": null,
+          "ids": [
+            "M3",
+            "M1",
+            "M12",
+            "M14",
+            "M4",
+            "T2-2",
+            "T1-2",
+            "T1-4"
+          ],
+          "sources": {
+            "M3": "https://en.wikipedia.org/wiki/Obour_(city)",
+            "M1": "https://obourguide.com/en/",
+            "M12": "https://www.facebook.com/groups/1481900366536554/posts/2192521792141071/",
+            "M14": "https://ureeg.com/en/blog/new-obour-city-guide/",
+            "M4": "https://www.facebook.com/groups/1481900366536554/posts/2192521792141071/",
+            "T2-2": "https://aqarmap.com.eg/ar/for-sale/apartment/cairo/al-oubour/l-bwr-ljdyd/",
+            "T1-2": "https://aqarmap.com.eg/en/for-sale/apartment/cairo/al-oubour/",
+            "T1-4": "https://aqarmap.com.eg/en/for-sale/apartment/cairo/heliopolis/el-obour-buildings/"
+          }
+        },
+        "type": "retrieved",
+        "evidence": {
+          "source": "https://en.wikipedia.org/wiki/Obour_(city)",
+          "retrieved_at": "2026-12-01T13:24:48.658271+00:00"
+        }
+      },
+      {
+        "claim": "Residents of gated compounds with club amenities (e.g., Belva-type projects)",
+        "value": {
+          "name": "Residents of gated compounds with club amenities (e.g., Belva-type projects)",
+          "relation": "lives",
+          "needs": [
+            {
+              "need": "Padel courts in a compound social and sports club",
+              "id": "M16"
+            },
+            {
+              "need": "Pharmacy and café access near home",
+              "id": "M14"
+            }
+          ],
+          "when": "Undated; evenings and weekends for sports use",
+          "business_types": [
+            "padel courts",
+            "pharmacy",
+            "drive-thru coffee"
+          ],
+          "size": null,
+          "income": null,
+          "class_clues": [
+            {
+              "clue": "Compound Belva has a 4,000 m² social and sports club with padel courts, football, a pool and a gym (February 8, 2024)",
+              "id": "M16"
+            },
+            {
+              "clue": "Asking price for a 141 m² apartment in New Obour is 3,900,000 EGP on installments (undated)",
+              "id": "T4-4"
+            },
+            {
+              "clue": "Asking price for a 146 m² apartment in New Obour is 16,000 EGP per m² (undated)",
+              "id": "T5-3"
+            }
+          ],
+          "class_lean": null,
+          "ids": [
+            "M16",
+            "M14",
+            "T4-4",
+            "T5-3"
+          ],
+          "sources": {
+            "M16": "https://gate.ahram.org.eg/News/4697981.aspx",
+            "M14": "https://ureeg.com/en/blog/new-obour-city-guide/",
+            "T4-4": "https://www.propertyfinder.eg/en/plp/buy/apartment-for-sale-qalyubia-obour-city-106305552.html",
+            "T5-3": "https://www.dubizzle.com.eg/en/properties/apartments-duplex-for-sale/new-obour-city/q-%D9%84%D9%84%D8%A8%D9%8A%D8%B9-%D8%B4%D9%82%D8%A9-%D9%85%D8%AA%D8%B1/"
+          }
+        },
+        "type": "retrieved",
+        "evidence": {
+          "source": "https://gate.ahram.org.eg/News/4697981.aspx",
+          "retrieved_at": "2026-12-01T13:24:32.393727+00:00"
+        }
+      },
+      {
+        "claim": "Commuters and through-traffic on the Regional Ring Road and motorways",
+        "value": {
+          "name": "Commuters and through-traffic on the Regional Ring Road and motorways",
+          "relation": "passes",
+          "needs": [
+            {
+              "need": "Quick coffee and convenience stops from a fast road",
+              "id": "S1"
+            },
+            {
+              "need": "Road network with many motorway and trunk segments within 1 km",
+              "id": "S2"
+            }
+          ],
+          "when": "Predicted drive times apply to Sunday morning and evening, and Friday midday",
+          "business_types": [
+            "drive-thru coffee",
+            "convenience store"
+          ],
+          "size": null,
+          "income": null,
+          "class_clues": [],
+          "class_lean": null,
+          "ids": [
+            "S1",
+            "S2",
+            "S3",
+            "S10",
+            "M12"
+          ],
+          "sources": {
+            "S1": "distance_m() on OpenStreetMap, Geofabrik Egypt extract of 2026-11-27T21:21:21Z (local copy)",
+            "S2": "OpenStreetMap, Geofabrik Egypt extract of 2026-11-27T21:21:21Z (local copy)",
+            "S3": "distance_m() on OpenStreetMap, Geofabrik Egypt extract of 2026-11-27T21:21:21Z (local copy)",
+            "S10": "Google Routes API: computeRoutes (traffic-aware)",
+            "M12": "https://www.facebook.com/groups/1481900366536554/posts/2192521792141071/"
+          }
+        },
+        "type": "retrieved",
+        "evidence": {
+          "source": "distance_m() on OpenStreetMap, Geofabrik Egypt extract of 2026-11-27T21:21:21Z (local copy)",
+          "retrieved_at": "2026-12-05T17:23:43.326813+00:00"
+        }
+      },
+      {
+        "claim": "Industrial workers in factories and pharmaceutical plants in the Obour area",
+        "value": {
+          "name": "Industrial workers in factories and pharmaceutical plants in the Obour area",
+          "relation": "works",
+          "needs": [
+            {
+              "need": "Pharmacy and daily services near industrial zones",
+              "id": "M12"
+            },
+            {
+              "need": "Pharmaceutical manufacturing sector noted for Obour City",
+              "id": "M2"
+            }
+          ],
+          "when": "Undated; working shifts",
+          "business_types": [
+            "pharmacy",
+            "convenience store",
+            "drive-thru coffee"
+          ],
+          "size": null,
+          "income": null,
+          "class_clues": [],
+          "class_lean": null,
+          "ids": [
+            "M12",
+            "M2",
+            "M13"
+          ],
+          "sources": {
+            "M12": "https://www.facebook.com/groups/1481900366536554/posts/2192521792141071/",
+            "M2": "https://www.nexdigm.com/market-research/report-store/egypt-pharmaceutical-manufacturing-market-report/",
+            "M13": "https://www.almasryalyoum.com/news/details/4403759"
+          }
+        },
+        "type": "retrieved",
+        "evidence": {
+          "source": "https://www.facebook.com/groups/1481900366536554/posts/2192521792141071/",
+          "retrieved_at": "2026-12-01T13:24:11.261674+00:00"
+        }
+      },
+      {
+        "claim": "Office and freelance workers who need shared workspace in Obour",
+        "value": {
+          "name": "Office and freelance workers who need shared workspace in Obour",
+          "relation": "works",
+          "needs": [
+            {
+              "need": "Coworking space; existing supply is limited to Obour Oasis and shared office listings",
+              "id": "M15"
+            }
+          ],
+          "when": "Undated",
+          "business_types": [
+            "coworking"
+          ],
+          "size": null,
+          "income": null,
+          "class_clues": [],
+          "class_lean": null,
+          "ids": [
+            "M15",
+            "M12"
+          ],
+          "sources": {
+            "M15": "https://www.coworker.com/egypt/obour/obour-oasis-co-working-space",
+            "M12": "https://www.facebook.com/groups/1481900366536554/posts/2192521792141071/"
+          }
+        },
+        "type": "retrieved",
+        "evidence": {
+          "source": "https://www.coworker.com/egypt/obour/obour-oasis-co-working-space",
+          "retrieved_at": "2026-12-01T13:24:32.623831+00:00"
+        }
+      },
+      {
+        "claim": "Students and families with children near Obour schools",
+        "value": {
+          "name": "Students and families with children near Obour schools",
+          "relation": "studies",
+          "needs": [
+            {
+              "need": "Kids activities; schools are listed among Obour service entries",
+              "id": "M1"
+            }
+          ],
+          "when": "Undated; school days and after-school hours",
+          "business_types": [
+            "arcade / kids activities"
+          ],
+          "size": null,
+          "income": null,
+          "class_clues": [],
+          "class_lean": null,
+          "ids": [
+            "M1"
+          ],
+          "sources": {
+            "M1": "https://obourguide.com/en/"
+          }
+        },
+        "type": "retrieved",
+        "evidence": {
+          "source": "https://obourguide.com/en/",
+          "retrieved_at": "2026-12-01T13:24:32.623831+00:00"
+        }
+      }
+    ],
+    "escalations": [
+      {
+        "question": "The pin lies inside Al Sharqia Governorate, but the site is labelled New Obour City, which listings place in Qalyubia. Which location is correct?",
+        "reason": "S4 places the pin in Al Sharqia, while T4-1 and T4-5 place New Obour in Qalyubia. The pin is also 25.5 km from El Obour centre (S10), so the catchment depends on which location is right.",
+        "choices": [
+          "Pin is in New Obour City (Qalyubia); correct the coordinates",
+          "Pin is in Al Sharqia; the site is a different location"
+        ]
+      },
+      {
+        "question": "Military land use is mapped within 1 km of the pin. Has access and buildability been cleared with the relevant authorities?",
+        "reason": "S5 maps military land within 1 km. This may limit access, visibility, or permitted uses for every segment, especially the passing traffic.",
+        "choices": [
+          "Cleared; proceed with the concept",
+          "Not cleared; obtain a restriction check before going further"
+        ]
+      },
+      {
+        "question": "Given daily odor complaints about the area, should the concept include a mitigation or a location check?",
+        "reason": "M13 reports persistent bad odors despite the closure of the sanitary landfill (November 7, 2026). This may reduce demand from residents and workers near the site.",
+        "choices": [
+          "Proceed and monitor odor conditions",
+          "Investigate odor levels at the exact plot before committing"
+        ]
+      },
+      {
+        "question": "What is the size of these groups: Residents of Obour and New Obour housing districts (Beit El Watan, Dar Misr, social housing), Residents of gated compounds with club amenities (e.g., Belva-type projects), Commuters and through-traffic on the Regional Ring Road and motorways, Industrial workers in factories and pharmaceutical plants in the Obour area, Office and freelance workers who need shared workspace in Obour, Students and families with children near Obour schools?",
+        "reason": "no source",
+        "choices": [
+          "I know the figure",
+          "A field survey is needed"
+        ]
+      },
+      {
+        "question": "What is the income of these groups: Residents of Obour and New Obour housing districts (Beit El Watan, Dar Misr, social housing), Residents of gated compounds with club amenities (e.g., Belva-type projects), Commuters and through-traffic on the Regional Ring Road and motorways, Industrial workers in factories and pharmaceutical plants in the Obour area, Office and freelance workers who need shared workspace in Obour, Students and families with children near Obour schools?",
+        "reason": "no source",
+        "choices": [
+          "I know the figure",
+          "A field survey is needed"
+        ]
+      },
+      {
+        "question": "Which class fits each group: Residents of Obour and New Obour housing districts (Beit El Watan, Dar Misr, social housing), Residents of gated compounds with club amenities (e.g., Belva-type projects), Commuters and through-traffic on the Regional Ring Road and motorways, Industrial workers in factories and pharmaceutical plants in the Obour area, Office and freelance workers who need shared workspace in Obour, Students and families with children near Obour schools?",
+        "reason": "class is only an indicator from clues; the expert confirms it",
+        "choices": [
+          "low",
+          "lower-middle",
+          "middle",
+          "upper-middle",
+          "high"
+        ]
+      }
+    ],
+    "summary": "The site has six possible segments: residents in housing districts and gated compounds, through-traffic on the Regional Ring Road, industrial workers, office workers, and students with children. Only the resident figure (142,955 in Obour City, M3) is a sourced count, and it covers the whole city rather than the site catchment. No segment has a reliable class lean, because the housing price listings conflict and no income data exists. Three issues need an answer before modelling: the governorate conflict (S4 vs. Qalyubia listings), the military land within 1 km (S5), and the odor complaints (M13).",
+    "tool_log": [
+      {
+        "id": "T1",
+        "label": "aqarmap_en",
+        "status": "ok",
+        "n": 5,
+        "error": ""
+      },
+      {
+        "id": "T2",
+        "label": "aqarmap_ar",
+        "status": "ok",
+        "n": 5,
+        "error": ""
+      },
+      {
+        "id": "T3",
+        "label": "property_finder_en",
+        "status": "ok",
+        "n": 6,
+        "error": ""
+      },
+      {
+        "id": "T4",
+        "label": "property_finder_ar",
+        "status": "ok",
+        "n": 6,
+        "error": ""
+      },
+      {
+        "id": "T5",
+        "label": "dubizzle_en",
+        "status": "ok",
+        "n": 5,
+        "error": ""
+      },
+      {
+        "id": "T6",
+        "label": "dubizzle_ar",
+        "status": "ok",
+        "n": 5,
+        "error": ""
+      },
+      {
+        "id": "T7",
+        "label": "bayut_en",
+        "status": "ok",
+        "n": 5,
+        "error": ""
+      },
+      {
+        "id": "T8",
+        "label": "bayut_ar",
+        "status": "ok",
+        "n": 5,
+        "error": ""
+      },
+      {
+        "id": "T9",
+        "label": "nawy_en",
+        "status": "ok",
+        "n": 1,
+        "error": ""
+      },
+      {
+        "id": "T10",
+        "label": "nawy_ar",
+        "status": "ok",
+        "n": 5,
+        "error": ""
+      }
+    ],
+    "cost_usd": 0.0034772
+  }
+}

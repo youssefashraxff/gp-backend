@@ -2,6 +2,7 @@ import json
 import re
 from pathlib import Path
 
+HERE = Path(__file__).parent
 SKIP_MARKET = {"strategy_fit"}
 SKIP_SITE = re.compile(r"\b(sun|sunrise|sunset|elevation|slope|terrain|height)\b", re.I)
 
@@ -9,7 +10,7 @@ SKIP_SITE = re.compile(r"\b(sun|sunrise|sunset|elevation|slope|terrain|height)\b
 def load_inputs():
     facts, asked = {}, []
     for prefix, name in (("M", "market_site01.json"), ("S", "site_output.json")):
-        path = Path(name)
+        path = HERE / name
         if not path.exists():
             print(f"missing {name}, running without it")
             continue
