@@ -1,62 +1,62 @@
-
-from datetime import datetime
-from types import SimpleNamespace
-
 import pytest
-
+from app.shared.tools.base import ToolRun, result
 from app.phases.research.competitor.tools import radius
 from app.phases.research.competitor.tools.config import (
     DENSE_MIN,
-    DENSITY_PROBE_RADIUS_M,
     RADIUS_BY_DENSITY_M,
     SUBURBAN_MIN,
 )
 
 
-class FakeRun:
-    def __init__(self, result):
-        self.result = result
-        self.log = []
-
-    async def call(self, func, **kwargs):
-        return self.result
-
-
-def make_osm_result(pois, status="ok"):
-    return SimpleNamespace(
-        status=status,
-        data={"pois": pois},
-        retrieved_at=datetime.now().isoformat(),
-        error=None,
-        fact=lambda **kwargs: kwargs,
+def make_osm_result(pois):
+    return result(
+        "osm_around",
+        "OpenStreetMap",
+        {},
+        {"pois": pois},
     )
 
 
 @pytest.mark.asyncio
 async def test_dense_area_uses_small_radius(monkeypatch):
-    """A dense street should use the dense-area radius."""
-    result = make_osm_result([{}] * DENSE_MIN)
-    monkeypatch.setattr(radius, "osm_around", lambda **kwargs: None)
+    async def fake_osm_around(**kwargs):
+        return make_osm_result([{}] * DENSE_MIN)
 
-    run = FakeRun(result)
-    run.call = lambda *args, **kwargs: _return(result)
+    monkeypatch.setattr(radius, "osm_around", fake_osm_around)
 
     selected, facts, escalations, log = await radius.competitor_radius(
-        30.0, 31.0, run
+        30.0, 31.0, ToolRun()
     )
 
     assert selected == RADIUS_BY_DENSITY_M["dense"]
+    assert len(facts) == 2
     assert not escalations
 
 
 @pytest.mark.asyncio
-async def test_desert_area_uses_larger_radius(monkeypatch):
-    """A sparse/desert area should use the sparse-area radius."""
-    result = make_osm_result([{}] * (SUBURBAN_MIN - 1))
-    run = FakeRun(result)
+async def test_suburban_area_uses_medium_radius(monkeypatch):
+    async def fake_osm_around(**kwargs):
+        return make_osm_result([{}] * SUBURBAN_MIN)
+
+    monkeypatch.setattr(radius, "osm_around", fake_osm_around)
 
     selected, facts, escalations, log = await radius.competitor_radius(
-        30.0, 31.0, run
+        30.0, 31.0, ToolRun()
+    )
+
+    assert selected == RADIUS_BY_DENSITY_M["suburban"]
+    assert not escalations
+
+
+@pytest.mark.asyncio
+async def test_sparse_area_uses_larger_radius(monkeypatch):
+    async def fake_osm_around(**kwargs):
+        return make_osm_result([{}] * (SUBURBAN_MIN - 1))
+
+    monkeypatch.setattr(radius, "osm_around", fake_osm_around)
+
+    selected, facts, escalations, log = await radius.competitor_radius(
+        30.0, 31.0, ToolRun()
     )
 
     assert selected == RADIUS_BY_DENSITY_M["sparse"]
@@ -64,18 +64,16 @@ async def test_desert_area_uses_larger_radius(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_zero_pois_escalates_and_returns_no_radius():
-    result = make_osm_result([])
-    run = FakeRun(result)
+async def test_zero_pois_escalates_and_returns_no_radius(monkeypatch):
+    async def fake_osm_around(**kwargs):
+        return make_osm_result([])
+
+    monkeypatch.setattr(radius, "osm_around", fake_osm_around)
 
     selected, facts, escalations, log = await radius.competitor_radius(
-        30.0, 31.0, run
+        30.0, 31.0, ToolRun()
     )
 
     assert selected is None
     assert len(escalations) == 1
     assert set(escalations[0]) == {"question", "reason", "choices"}
-
-
-async def _return(value):
-    return value

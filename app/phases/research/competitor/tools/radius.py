@@ -48,6 +48,7 @@ def computable_fact(
     if retrieved_at_dt.tzinfo is None:
         retrieved_at_dt = retrieved_at_dt.replace(tzinfo=timezone.utc)
 
+    
     return Fact(
         label=label,
         value=value,
@@ -57,6 +58,7 @@ def computable_fact(
             source=Source(
                 kind=Kind.function,
                 ref=source,
+                title="Competitor search radius calculation",
             ),
             retrieved_at=retrieved_at_dt,
         ),

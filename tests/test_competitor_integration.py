@@ -8,7 +8,6 @@ from langchain_core.runnables import RunnableLambda
 
 from app.shared.tools.base import result
 from app.phases.research.competitor import competitor_analysis as agent
-from app.phases.research.competitor import tools
 from app.phases.research.competitor.competitor_analysis import (
     ClassificationResponse,
     ClassifiedBusiness,
@@ -217,3 +216,6 @@ async def test_competitor_workflow_without_network(monkeypatch):
     # Sources
     assert len(out["review_sources"]) == 1
     assert out["review_sources"][0]["url"] == "https://example.com/reviews"
+
+    assert out["output"].summary
+    assert len(out["output"].facts) > 0
