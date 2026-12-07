@@ -19,10 +19,16 @@ The user drops a pin on a map and can name the business types they're considerin
 agents research the site:
 
 ```
-Site analysis ─┐
-               ├─► Gap analysis ─► Segments ─┐
-Market research┘                 Competitors ┴─► Supervisor ─► Research result
+Site analysis ──┐
+                ├─► Segments ──┐
+Market research ┘              ├─► Gap analysis ─► Supervisor ─► Research result
+Competitors ───────────────────┘
 ```
+
+Site analysis, Market research and Competitors start together. Segments starts when Site and
+Market finish, because it builds on their facts. Gap analysis runs last among the research
+agents, so it compares demand (site, market, segments) against the supply that already
+exists around the site (competitors) before it names a gap.
 
 Each step streams live into the chat. Every claim links to its source. When an agent lacks
 grounded information, it asks the expert mid-task instead of guessing, and then continues.
@@ -86,10 +92,10 @@ Cut from the bottom up: Could → Should. Never cut a Must.
 
 | Part | Module |
 |---|---|
-| Graph, agents, prompts | `app/phases/research/` (`interface.py` stays the only entry point) |
+| Graph, agents, prompts | `app/phases/research/` (`interface.py` stays the only entry point); one folder per agent, `app/phases/research/<agent>/` (plan section 1, "Agent structure") |
 | Tools: Places, OSM (local copy), web search (Serper), elevation, drive times (Q10); social = web search with social `site:` filters | `app/shared/tools/`, since later phases reuse them |
 | Escalation interrupt helper, scorer client | `app/shared/hitl/` |
-| Model routing and caching | `app/shared/models/` |
+| Model access (all LLM calls through OpenRouter) | `app/shared/llm.py` |
 | Waiting for the expert, rerun on edit | `app/orchestrator/` |
 | New routes | `app/api/routes/` |
 
@@ -148,15 +154,20 @@ as memory in later runs and used as training data for the scorer.
 Dependencies inside Phase 1:
 
 ```
-site_analysis ─┐
-market ────────┴─► gaps ─► segments, competitors ─► supervisor_review, recommended_business_types
+site_analysis ─┬─► segments ─┐
+market ────────┘              ├─► gaps ─► supervisor_review, recommended_business_types
+competitors ──────────────────┘
 ```
+
+(Gap also reads `site_analysis` and `market` directly.) Competitors reads only the concept
+input (the pin and the business types the user named), so an edit to Site or Market doesn't
+rerun it.
 
 | Field edited | Reruns |
 |---|---|
-| `site_analysis` or `market` | gaps → segments, competitors → supervisor |
-| `gaps` | segments, competitors → supervisor |
-| `segments` or `competitors` | supervisor |
+| `site_analysis` or `market` | segments → gaps → supervisor |
+| `segments` or `competitors` | gaps → supervisor |
+| `gaps` | supervisor |
 | `supervisor_review` / `recommended_business_types` | nothing |
 
 **How (proposal):** the edit saves a new version with the user's value (as an `expert` fact,
@@ -184,16 +195,17 @@ running. Every rerun saves a new version.
 
 | Field | Produced by | Read by (in Phase 1) | Read by (later phases) |
 |---|---|---|---|
-| `site_analysis` | Site analysis | gaps | brand_design, investment |
-| `market` | Market research | gaps | brand_design, investment |
-| `gaps` | Gap analysis | segments, competitors | brand_design |
-| `segments` | Segments | supervisor | brand_design, visuals |
-| `competitors` | Competitors | supervisor | brand_design, investment |
+| `site_analysis` | Site analysis | segments, gaps | brand_design, investment |
+| `market` | Market research | segments, gaps | brand_design, investment |
+| `segments` | Segments | gaps | brand_design, visuals |
+| `competitors` | Competitors | gaps | brand_design, investment |
+| `gaps` | Gap analysis | supervisor | brand_design |
 | `supervisor_review` + `recommended_business_types` | Supervisor | — | brand_design |
 
 Research `READS` stays `()`: it reads only the concept input.
 
-**Graph state:** the parallel branches (Site + Market, Segments + Competitors) each write
+**Graph state:** the parallel branches (Site + Market + Competitors, then Segments running
+while Competitors may still be busy) each write
 their own key, so they don't collide. The keys that several nodes append to (`escalations`,
 `supervisor_feedback`) use a list reducer (`Annotated[list[...], operator.add]`).
 
@@ -216,7 +228,7 @@ Every step change heartbeats. Token streaming is a **Could** (section 4).
 relay. Each agent reads the state keys it needs and returns **only its own key** (e.g. Gap
 analysis returns `{"gaps": ...}`); LangGraph merges it into the shared state. The arrows in
 section 1 show **order**, not who can see what. So the Supervisor reads the whole state:
-`site_analysis`, `market`, `gaps`, `segments` and `competitors`, not just the last two agents.
+`site_analysis`, `market`, `segments`, `competitors` and `gaps`, not just the last agent (Gap).
 
 **The Supervisor reviews once, at the end.** It doesn't review after each agent, because:
 - the most important problems are **contradictions between agents** (e.g. Gap says "no cafés
@@ -230,7 +242,8 @@ section 1 show **order**, not who can see what. So the Supervisor reads the whol
 2. It routes back to the flagged agent(s). Each agent reads the feedback addressed to it.
 3. The flagged agent **and everything that depends on it** rerun, using the table in
    section 5.5. A parallel sibling whose inputs didn't change does **not** rerun (fixing
-   Segments doesn't rerun Competitors; fixing Gaps reruns both).
+   Site reruns Segments and Gap but not Competitors; fixing Segments reruns Gap but not
+   Competitors; fixing Gaps reruns neither).
 4. The Supervisor reviews again. Stop rule: at most 2 rounds (section 6.6).
 
 **Where the state lives.** The state is a normal Python `TypedDict` in memory. We don't
@@ -297,6 +310,7 @@ So the spec always says how each agent actually works.
 | Distance to main roads and landmarks | computable | geometry function on OSM data | function name |
 | Sun path / orientation through the year | computable | sun-position function (e.g. `astral`/`pvlib`) | function name |
 | Terrain / elevation | retrieved | Google Elevation API (Q6) | API + query |
+| Drive times from where customers come, by time of day | retrieved | Routes tool (Google Routes, traffic-aware, Q10) | API + query + departure time |
 | Zoning / building regulations | human-only | escalation | escalation id |
 | Short site summary | LLM over the facts above | cheap model | the facts it cites |
 
@@ -304,10 +318,13 @@ So the spec always says how each agent actually works.
   functions. One LLM node writes the summary from the facts.
 - **Escalation:** zoning is always escalated in v1 (no reliable source). Also escalates if
   OSM returns nothing around the pin.
+- **Drive times:** asked at a few fixed departure times (e.g. Sunday morning and evening
+  peak, Friday midday) and reported as a range: in the A3 experiment, traffic changed them
+  by 8–27 %. Origins come from the places customers would travel from (e.g. nearby cities).
 - **Model:** cheap tier, summary only. OSM and elevation results are cached by rounded
   lat/lng.
 - **Tests:** unit tests for the distance and sun-path functions with known answers; a
-  small recorded OSM cache; "empty OSM → escalates".
+  small recorded OSM cache; a recorded Routes response; "empty OSM → escalates".
 
 ### 6.2 Market research · Owner: TBD · Status: draft
 
@@ -331,20 +348,23 @@ So the spec always says how each agent actually works.
 
 | Fact | Type | Produced by | Source |
 |---|---|---|---|
-| Unmet demand: what the area lacks relative to its site and market | LLM reasoning over `site_analysis` + `market` facts | strong model | the facts it cites (must cite ≥ 1 each) |
+| Unmet demand: what the area lacks relative to its site, market and segments, given what already exists (competitors) | LLM reasoning over `site_analysis` + `market` + `segments` + `competitors` facts | strong model | the facts it cites (must cite ≥ 1 each) |
+| Gap ↔ segment match: which segments each gap serves | LLM over the facts above | strong model | cited facts |
 | Strategy fit (Vision 2030 / tourism) for each gap | LLM over retrieved facts | strong model | cited facts |
 
 - **Pattern:** fixed workflow with one structured-output LLM node, then a deterministic
   check that every gap cites evidence (row 2). Not a critic loop, because the Supervisor
   already reviews.
-- **Input and tools:** reads only `site_analysis` + `market` from the state; **no tools**.
+- **Input and tools:** reads `site_analysis`, `market`, `segments` and `competitors` from the
+  state; **no tools**.
   The research is already done, and this step is pure reasoning over checked facts. If it
   could search, it would bring in new facts that nobody checked, and the job split would
   blur. If the inputs aren't enough, that means an earlier agent missed something: it flags
   it in its output (the Supervisor routes it back) or escalates. It doesn't search itself.
-- **Supply-side data (open, Q9):** a gap means *demand that nobody is serving*, but
-  Competitors (the supply side) runs after Gap. Market research must bring enough supply
-  information, or Gap would be guessing what's missing.
+- **Supply-side data (decided, Q9):** a gap means *demand that nobody is serving*, so Gap
+  runs after Competitors and reads its inventory of what already exists around the site. A
+  gap that the inventory contradicts (e.g. "no cafés nearby" when Competitors found 6) is
+  dropped.
 - **Escalation:** a gap with no supporting fact is dropped, or escalated if it's the only gap
   for a business type the user asked for.
 - **Model:** strong tier: this is the main reasoning step.
@@ -356,7 +376,7 @@ So the spec always says how each agent actually works.
 |---|---|---|---|
 | Who lives, works or passes near the site | retrieved | web search, Places (nearby universities, offices, residential) | URLs / API |
 | Population and demographic figures | retrieved, or **human-only** when no source exists | search → escalation | URL / escalation id |
-| Segment ↔ gap match | LLM over the facts above | strong model | cited facts |
+| Segment profile: who they are and what they spend time and money on | LLM over the facts above | strong model | cited facts |
 | Segment size or share | retrieved or expert **only**, never estimated | — | source |
 
 - **Pattern:** single tool-calling agent (row 4), stop rule: at most 5 tool calls.
@@ -364,18 +384,24 @@ So the spec always says how each agent actually works.
   this is the most likely live escalation for AC-2.
 - **Note:** the current stub returns `"share": 0.4`. That's exactly the kind of estimated
   number FR-5 forbids; the real agent must replace it with a sourced value or an escalation.
-- **Model:** cheap tier for search; strong tier for matching.
+- **Input and order:** runs its own research, with its own prompt and its own searches. It
+  reads `site_analysis` + `market` from the state as context (e.g. the universities and
+  offices Site found nearby, the demand signals Market found) to decide what to search for,
+  so it starts after those two finish (Competitors may still be running). It cites its own
+  sources; facts it takes from Site or Market keep their original evidence. It runs before Gap, so it doesn't
+  match segments to gaps; Gap does that (section 6.3).
+- **Model:** cheap tier for search; strong tier for the segment profiles.
 - **Tests:** "no demographic source → escalates"; "no share without evidence".
 
 ### 6.5 Competitors · Owner: TBD · Status: draft
 
 | Fact | Type | Produced by | Source |
 |---|---|---|---|
-| Businesses within the search radius | retrieved | Google Places nearby search | Places API + query |
+| Businesses within the search radius (the area's inventory, grouped by Google type) | retrieved | Google Places nearby search | Places API + query |
 | Rating, price level, opening hours | retrieved | Places details | Places API |
 | Search radius | computable | `competitor_radius(lat, lng)`, dynamic per location (**decided, Q7**) | function name |
-| Category per business type | LLM classification over retrieved data | cheap model | the place ids |
-| Competitive summary per business type | LLM over the facts above | cheap model | cited place ids |
+| Category per business type the user named | LLM classification over retrieved data | cheap model | the place ids |
+| Competitive summary per business type the user named | LLM over the facts above | cheap model | cited place ids |
 
 - **Radius (decided: dynamic per location):** computed from how built-up the area around
   the pin is. Count the places/points of interest near the pin (OSM), then map that density
@@ -433,4 +459,4 @@ So the spec always says how each agent actually works.
 | Q7 | Competitor search radius | — | **Decided: dynamic per location** (density-based, section 6.5); start with the ranges in section 6.5 and tune them with Ali |
 | Q8 | Progress rename | — | **Decided: first in Sprint 2.** gp-schemas done; backend and frontend follow with the submodule bump |
 | Q10 | Research tools (A3 experiments, `experiments/tools/*/reports/`) | — | **Decided:** Google Places (New) for businesses (not Foursquare); OpenStreetMap from a local copy of Geofabrik's Egypt extract for roads and land use (the public Overpass servers answered 7 of 80 calls); Google Routes with traffic for drive times (added to A3); Google Elevation (Q6); Serper for web and social search (not Tavily). OSM covers Greater Cairo, the Sokhna coast, New Mansoura and New Sohag; add an area by adding a box and rebuilding |
-| Q9 | Supply-side data for Gap analysis (section 6.3) | (a) Market research collects basic supply info (what already exists in the area); (b) move a light Places count before Gap; (c) leave Gap demand-only and let the Supervisor check gaps against Competitors | **Open:** the Market and Gap owners propose one in their section PRs |
+| Q9 | Supply-side data for Gap analysis (section 6.3) | (a) Market research collects basic supply info (what already exists in the area); (b) move a light Places count before Gap; (c) leave Gap demand-only and let the Supervisor check gaps against Competitors | **Decided: Segments and Competitors run before Gap.** Gap reads the full Competitors inventory (a fuller form of option b), so it compares demand against real supply |

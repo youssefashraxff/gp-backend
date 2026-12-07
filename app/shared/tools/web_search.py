@@ -3,11 +3,17 @@
 
 `sites` restricts the search with Google `site:` operators; the same call with social
 domains is the social search (posts are leads, not facts: most are undated).
+`search_en_ar` is X2's chosen search (serper_v5): one question searched three ways, English
+and Arabic, with Google's redirect links resolved and each page kept once.
 """
 
 from __future__ import annotations
 
+import asyncio
 from datetime import UTC, datetime, timedelta
+from urllib.parse import urlsplit
+
+import httpx
 
 from app.shared.settings import settings
 from app.shared.tools.base import ToolError, ToolResult, failed, key, ok_json, request, result
@@ -67,3 +73,58 @@ async def web_search(
         for o in organic
     ]
     return result("web_search", SOURCE, query, data)
+
+
+def page_key(url: str) -> str:
+    """Two URLs are the same page when host (without www.) and path match; scheme, query
+    and fragment are ignored (as experiments/tools/web_search/merge.py normalize_url)."""
+    parts = urlsplit(url.strip())
+    return (parts.hostname or "").lower().removeprefix("www.") + parts.path.rstrip("/")
+
+
+async def real_url(url: str, client: httpx.AsyncClient) -> str | None:
+    """Serper returns `google.com/goto?url=<token>` links for `site:` searches; Google
+    answers them with a redirect to the real page (one GET, no API credits). None when it
+    can't be followed: a fact must cite a page someone can open."""
+    parts = urlsplit(url)
+    if (parts.hostname or "").lower().removeprefix("www.") != "google.com" or parts.path != "/goto":
+        return url
+    try:
+        r = await client.get(url)
+    except httpx.HTTPError:
+        return None
+    location = r.headers.get("location") or ""
+    return location if r.is_redirect and location.startswith("http") else None
+
+
+async def search_en_ar(
+    en: str,
+    ar: str,
+    en_sites: list[str],
+    ar_sites: list[str],
+    months: int | None = None,
+) -> tuple[list[dict], list[str]]:
+    """Three searches at once: `en` open, `ar` on `ar_sites`, `en` on `en_sites` (`months`
+    limits the two site searches). Returns the merged pages (url, title, snippet, date),
+    each page once and only with a real URL, and the error texts of failed searches."""
+    responses = await asyncio.gather(
+        web_search(en),
+        web_search(ar, lang="ar", sites=ar_sites, months=months),
+        web_search(en, sites=en_sites, months=months),
+    )
+    errors = [r.error for r in responses if r.error]
+    items = [item for r in responses for item in r.data or []]
+    async with httpx.AsyncClient(
+        follow_redirects=False, timeout=TIMEOUT, headers={"User-Agent": "Mozilla/5.0"}
+    ) as client:
+        urls = await asyncio.gather(*(real_url(i["url"] or "", client) for i in items))
+
+    pages, seen = [], set()
+    for item, url in zip(items, urls, strict=True):
+        if not url or page_key(url) in seen:
+            continue
+        seen.add(page_key(url))
+        pages.append(
+            {"url": url, "title": item["title"], "snippet": item["snippet"], "date": item["date"]}
+        )
+    return pages, errors

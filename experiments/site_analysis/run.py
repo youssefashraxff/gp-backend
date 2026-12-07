@@ -1,25 +1,24 @@
-"""Site analysis experiment (plan X1, spec section 6.1).
+"""Site analysis experiment (plan X1, spec section 6.1), agent pattern.
 
-What to find out: whether OSM (Overpass) and Google Elevation give usable roads, access and
-terrain around each test pin, and whether the cheap model writes a summary that cites only
-those facts. Most of this agent is plain functions (distances, sun path), so data quality
-matters more than the model here.
+The model chooses which tools to call (see agent.py).
 
-Run:  python -m experiments.site_analysis.run --site all --prompt v1 --model <model>
+Run:  python -m experiments.site_analysis.run --site site_01 --prompt v4 \
+          --model gemini-3.5-flash-lite
 """
 
 from typing import Any
 
-from experiments.shared.runner import RunConfig, load_prompt, main
+from experiments.shared.runner import RunConfig, main
+from experiments.site_analysis.agent import run_agent
 
 AGENT = "site_analysis"
 
 
 def run(site: dict[str, Any], config: RunConfig) -> dict[str, Any]:
-    prompt = load_prompt(AGENT, config.prompt_version)  # noqa: F841 (used once implemented)
-    # TODO(owner): call the tools, compute the facts, call the model with `prompt`.
-    # Return the output shape described in experiments/shared/scoring.py.
-    raise NotImplementedError("Write the site analysis experiment here")
+    if config.pattern not in ("", "agent"):
+        raise ValueError(f"unknown pattern '{config.pattern}'. Only 'agent' is supported")
+    config.pattern = "agent"  # so the saved run and results.csv say what really ran
+    return run_agent(site, config)
 
 
 if __name__ == "__main__":

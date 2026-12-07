@@ -11,6 +11,7 @@ through one `ToolRun` per phase run, which caches identical calls and logs every
 
 from app.shared.tools.base import ToolResult, ToolRun
 from app.shared.tools.elevation import elevation
+from app.shared.tools.market_scan import market_scan
 from app.shared.tools.osm import osm_around
 from app.shared.tools.places import place_details, places_nearby
 from app.shared.tools.routes import travel_time
@@ -21,6 +22,7 @@ __all__ = [
     "ToolResult",
     "ToolRun",
     "elevation",
+    "market_scan",
     "osm_around",
     "place_details",
     "places_nearby",

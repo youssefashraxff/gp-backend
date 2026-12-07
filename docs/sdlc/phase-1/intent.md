@@ -13,7 +13,7 @@ Today that means moving between platforms and re-giving prompts and context ever
 
 ## What it must do
 - **Input:** a pin on a map, plus optionally the business type(s) the user is considering.
-- **Research:** Site analysis + Market research → Gap analysis → Segments + Competitors,
+- **Research:** Site analysis + Market research + Competitors → Segments → Gap analysis,
   reviewed by a supervisor that can rerun steps.
 - **Data sources:** web search API, Google Maps/Places, OpenStreetMap,
   community groups and social platforms (Facebook, Instagram, X).
