@@ -41,7 +41,9 @@ async def travel_facts(
     places = nearest_destinations(lat, lng)
     if not places:
         question = "How long does it take to drive to the main areas?"
-        return [], [ask(question, "No destinations are listed for this area.", CHOICES)]
+        return [], [
+            ask("drive_times", question, "No destinations are listed for this area.", CHOICES)
+        ]
 
     now = datetime.now(CAIRO)
     times = [next_time(weekday, hour, now) for weekday, hour in DEPARTURES]
@@ -77,5 +79,5 @@ async def travel_facts(
     escalations = []
     if missing:
         question = f"How long does it take to drive to {', '.join(missing)}?"
-        escalations.append(ask(question, error, CHOICES))
+        escalations.append(ask("drive_times", question, error, CHOICES))
     return facts, escalations

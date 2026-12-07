@@ -4,7 +4,7 @@ import asyncio
 import json
 from datetime import datetime
 from pathlib import Path
-from typing import Any, TypedDict
+from typing import Any, NotRequired, TypedDict
 
 from langchain.agents import create_agent
 from langchain.agents.middleware import ModelCallLimitMiddleware
@@ -13,8 +13,10 @@ from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.tools import StructuredTool
 from langchain_openai import ChatOpenAI
 from langgraph.graph import END, START, StateGraph
+from langgraph.types import Checkpointer
 
 from app.phases.research.site.checks import check_summary
+from app.phases.research.site.escalation import make_ask_node, make_decide_node, next_step
 from app.phases.research.site.tools.facts import (
     CAIRO,
     always_ask,
@@ -25,6 +27,7 @@ from app.phases.research.site.tools.facts import (
     terrain_facts,
 )
 from app.phases.research.site.tools.travel import travel_facts
+from app.shared.hitl import ExpertAnswerStore
 from app.shared.llm import openrouter
 from app.shared.tools import ToolRun, elevation, osm_around
 
@@ -43,6 +46,13 @@ IF_SKIPPED = {
     "get_terrain": "Is the plot flat or sloped?",
     "get_sun": "How is the plot oriented to the sun?",
     "get_travel_times": "What are the predicted drive times to nearby areas?",
+}
+# The same field names the tools use when they fail, so one stored answer covers both.
+SKIPPED_FIELD = {
+    "get_map_data": "access_roads",
+    "get_terrain": "terrain",
+    "get_sun": "sun",
+    "get_travel_times": "drive_times",
 }
 
 
@@ -96,22 +106,35 @@ def langchain_tools(ledger: Ledger) -> list:
 
 class SiteInput(TypedDict):
     site: dict[str, Any]
+    concept_id: NotRequired[str]  # keys the expert answers; the site name is used if missing
 
 
 class SiteState(TypedDict):
     site: dict[str, Any]
-    facts: list
-    escalations: list
+    concept_id: NotRequired[str]
+    facts: list  # tool facts, then the experts' answers as "expert" facts
+    escalations: list  # every open question the agent raised
     summary: str
     tools_chosen: list
     checks: dict
+    to_ask: NotRequired[list]  # questions still waiting for the expert
+    expert_answers: NotRequired[list]  # answered escalations (gp-schemas Escalation dicts)
+    escalation_log: NotRequired[list]  # one should_escalate() decision per field
 
 
 def flash_lite() -> ChatOpenAI:
     return openrouter("google/gemini-3.5-flash-lite")
 
 
-def build_site_graph(model: BaseChatModel | None = None):
+def build_site_graph(
+    model: BaseChatModel | None = None,
+    *,
+    store: ExpertAnswerStore | None = None,
+    checkpointer: Checkpointer = None,
+):
+    """`store`: expert answers given before, reused instead of asking again.
+    `checkpointer`: needed to pause for the expert (interrupt). Leave it None when this graph
+    is a subgraph: it then uses the parent graph's checkpointer."""
     llm = model or flash_lite()
 
     async def analyse(state: SiteState) -> dict:
@@ -130,6 +153,7 @@ def build_site_graph(model: BaseChatModel | None = None):
         called = [c["name"] for m in replies for c in m.tool_calls]
         skipped = [
             ask(
+                SKIPPED_FIELD[n],
                 IF_SKIPPED[n],
                 f"The agent did not call {n}.",
                 ["I know this", "A site visit is needed"],
@@ -150,7 +174,12 @@ def build_site_graph(model: BaseChatModel | None = None):
     builder = StateGraph(SiteState, input_schema=SiteInput)
     builder.add_node("analyse", analyse)
     builder.add_node("check", check)
+    builder.add_node("decide_escalations", make_decide_node(store))
+    builder.add_node("ask_expert", make_ask_node(store))
     builder.add_edge(START, "analyse")
     builder.add_edge("analyse", "check")
-    builder.add_edge("check", END)
-    return builder.compile()
+    builder.add_edge("check", "decide_escalations")
+    # Ask the queued questions one at a time: each pause is one interrupt.
+    builder.add_conditional_edges("decide_escalations", next_step, ["ask_expert", END])
+    builder.add_conditional_edges("ask_expert", next_step, ["ask_expert", END])
+    return builder.compile(checkpointer=checkpointer)

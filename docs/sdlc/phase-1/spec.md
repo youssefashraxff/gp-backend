@@ -373,6 +373,13 @@ So the spec always says how each agent actually works.
 - **Escalation:** zoning and the exact plot boundary are always escalated in v1 (no reliable
   source). Also escalates if OSM returns nothing around the pin, a tool fails, or the model
   skips a tool.
+- **How it escalates:** after the summary and its checks, every open question goes through
+  `should_escalate()` (`app/shared/hitl/`), keyed by a field name (`zoning`, `plot_boundary`,
+  `access_roads`, `major_road`, `local_access`, `land_use`, `terrain`, `sun`, `drive_times`).
+  A field the expert already answered (the answer store) becomes an `expert` fact without
+  asking. Every other question is sent as a gp-schemas `escalation` through `interrupt()`,
+  one question per pause (`site/escalation.py`); `Command(resume=answer)` turns the answer into
+  an `expert` fact sourced to its escalation id. The summary is not rewritten after answers.
 - **Drive times:** asked at a few fixed departure times (Sunday morning and evening peak,
   Friday midday) and reported as a range: in the A3 experiment, traffic changed them by
   8–27 %. Origins come from the places customers would travel from (e.g. nearby cities).
