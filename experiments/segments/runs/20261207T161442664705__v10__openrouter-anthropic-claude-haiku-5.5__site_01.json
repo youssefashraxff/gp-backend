@@ -1,0 +1,714 @@
+{
+  "config": {
+    "agent": "segments",
+    "prompt_version": "v10",
+    "model": "openrouter/anthropic/claude-haiku-5.5",
+    "tools": "",
+    "pattern": "",
+    "notes": "v10: read listing pages"
+  },
+  "site_id": "site_01",
+  "score": {
+    "facts": 8,
+    "facts_without_evidence": 0,
+    "missing_evidence": [],
+    "evidence_coverage": 1.0,
+    "escalations": 2
+  },
+  "output": {
+    "facts": [
+      {
+        "claim": "sale apartment: 6,147,764EGP EGP",
+        "value": {
+          "kind": "sale",
+          "property_type": "apartment",
+          "date": "Nov 23, 2026",
+          "price_total": {
+            "value": "6,147,764EGP",
+            "unit": "EGP",
+            "id": "T2-2"
+          },
+          "price_per_m2": null,
+          "down_payment": {
+            "value": "1,229,553EGP",
+            "id": "T2-2"
+          },
+          "instalment_years": {
+            "value": "4 yrs",
+            "id": "T2-2"
+          },
+          "instalment_amount": {
+            "value": "102,462EGP/month",
+            "id": "T2-2"
+          },
+          "size": {
+            "value": "159 M²",
+            "id": "T2-2"
+          },
+          "area": {
+            "value": "Sixth District - Obour",
+            "id": "T2-2"
+          },
+          "compound": {
+            "value": "Reveal",
+            "id": "T2-2"
+          },
+          "description": {
+            "value": "Apartment 159 M²",
+            "id": "T2-2"
+          },
+          "finishing": null,
+          "amenities": null,
+          "interest": null,
+          "title": "Apartment 159 M² For sale in Reveal-Sixth District - Obour",
+          "source": "https://aqarmap.com.eg/en/listing/7300253-projects-reveal/"
+        },
+        "type": "retrieved",
+        "evidence": {
+          "source": "https://aqarmap.com.eg/en/listing/7300253-projects-reveal/",
+          "retrieved_at": "2026-12-07T16:13:54.299390+00:00"
+        }
+      },
+      {
+        "claim": "sale apartment: 3,728,000 EGP EGP",
+        "value": {
+          "kind": "sale",
+          "property_type": "apartment",
+          "date": "undated",
+          "price_total": {
+            "value": "3,728,000 EGP",
+            "unit": "EGP",
+            "id": "T4-2"
+          },
+          "price_per_m2": null,
+          "down_payment": null,
+          "instalment_years": null,
+          "instalment_amount": null,
+          "size": null,
+          "area": {
+            "value": "New Obour City",
+            "id": "T4-2"
+          },
+          "compound": null,
+          "description": {
+            "value": "3 BR Apartment with Private Garden. Launch price",
+            "id": "T4-2"
+          },
+          "finishing": null,
+          "amenities": null,
+          "interest": null,
+          "title": "Apartments for sale in New Obour City",
+          "source": "https://www.propertyfinder.eg/en/buy/qalyubia/apartments-for-sale-new-obour-city.html"
+        },
+        "type": "retrieved",
+        "evidence": {
+          "source": "https://www.propertyfinder.eg/en/buy/qalyubia/apartments-for-sale-new-obour-city.html",
+          "retrieved_at": "2026-12-07T16:13:53.814704+00:00"
+        }
+      },
+      {
+        "claim": "sale apartment: 4,250,000 EGP EGP",
+        "value": {
+          "kind": "sale",
+          "property_type": "apartment",
+          "date": "undated",
+          "price_total": {
+            "value": "4,250,000 EGP",
+            "unit": "EGP",
+            "id": "T4-5"
+          },
+          "price_per_m2": null,
+          "down_payment": {
+            "value": "543,000",
+            "id": "T4-5"
+          },
+          "instalment_years": null,
+          "instalment_amount": null,
+          "size": {
+            "value": "157 m²",
+            "id": "T4-5"
+          },
+          "area": {
+            "value": "New Obour",
+            "id": "T4-5"
+          },
+          "compound": null,
+          "description": null,
+          "finishing": null,
+          "amenities": null,
+          "interest": null,
+          "title": "Properties For Sale In Obour City From Owner",
+          "source": "https://www.propertyfinder.eg/en/ltp/properties-for-sale-in-obour-city-from-owner"
+        },
+        "type": "retrieved",
+        "evidence": {
+          "source": "https://www.propertyfinder.eg/en/ltp/properties-for-sale-in-obour-city-from-owner",
+          "retrieved_at": "2026-12-07T16:13:53.814704+00:00"
+        }
+      },
+      {
+        "claim": "sale apartment: 3,000,000 EGP EGP",
+        "value": {
+          "kind": "sale",
+          "property_type": "apartment",
+          "date": "undated",
+          "price_total": {
+            "value": "3,000,000 EGP",
+            "unit": "EGP",
+            "id": "T4-6"
+          },
+          "price_per_m2": null,
+          "down_payment": null,
+          "instalment_years": null,
+          "instalment_amount": null,
+          "size": null,
+          "area": {
+            "value": "Obour City",
+            "id": "T4-6"
+          },
+          "compound": null,
+          "description": null,
+          "finishing": null,
+          "amenities": null,
+          "interest": null,
+          "title": "Apartments for sale in Obour City",
+          "source": "https://www.propertyfinder.eg/en/buy/qalyubia/apartments-for-sale-obour-city.html"
+        },
+        "type": "retrieved",
+        "evidence": {
+          "source": "https://www.propertyfinder.eg/en/buy/qalyubia/apartments-for-sale-obour-city.html",
+          "retrieved_at": "2026-12-07T16:13:53.814704+00:00"
+        }
+      },
+      {
+        "claim": "sale apartment: EGP 14,000 Monthly",
+        "value": {
+          "kind": "sale",
+          "property_type": "apartment",
+          "date": "undated",
+          "price_total": null,
+          "price_per_m2": null,
+          "down_payment": {
+            "value": "15% Down Payment",
+            "id": "T8-4"
+          },
+          "instalment_years": null,
+          "instalment_amount": {
+            "value": "EGP 14,000 Monthly",
+            "id": "T8-4"
+          },
+          "size": {
+            "value": "105 SQM",
+            "id": "T8-4"
+          },
+          "area": {
+            "value": "New Obour City",
+            "id": "T8-4"
+          },
+          "compound": null,
+          "description": null,
+          "finishing": null,
+          "amenities": null,
+          "interest": null,
+          "title": "2-Bedroom Apartment for Sale in New Obour City | EGP 14,000 Monthly …",
+          "source": "https://www.dubizzle.com.eg/en/ad/2-bedroom-apartment-for-sale-in-new-obour-city-egp-14000-monthly-installment-ID504114344.html"
+        },
+        "type": "retrieved",
+        "evidence": {
+          "source": "https://www.dubizzle.com.eg/en/ad/2-bedroom-apartment-for-sale-in-new-obour-city-egp-14000-monthly-installment-ID504114344.html",
+          "retrieved_at": "2026-12-07T16:13:58.884337+00:00"
+        }
+      },
+      {
+        "claim": "sale apartment: EGP 31K Monthly",
+        "value": {
+          "kind": "sale",
+          "property_type": "apartment",
+          "date": "undated",
+          "price_total": null,
+          "price_per_m2": null,
+          "down_payment": null,
+          "instalment_years": {
+            "value": "7",
+            "id": "T9-1"
+          },
+          "instalment_amount": {
+            "value": "EGP 31K Monthly",
+            "id": "T9-1"
+          },
+          "size": {
+            "value": "154 m²",
+            "id": "T9-1"
+          },
+          "area": {
+            "value": "9th District, Obour City",
+            "id": "T9-1"
+          },
+          "compound": {
+            "value": "COMUNA RESIDENCE",
+            "id": "T9-1"
+          },
+          "description": null,
+          "finishing": null,
+          "amenities": null,
+          "interest": null,
+          "title": "M Co - Properties in 9th District, Obour City - Page 4",
+          "source": "https://www.dubizzle.com.eg/en/properties/9th-district-obour-city/q-m-co/?page=4"
+        },
+        "type": "retrieved",
+        "evidence": {
+          "source": "https://www.dubizzle.com.eg/en/properties/9th-district-obour-city/q-m-co/?page=4",
+          "retrieved_at": "2026-12-07T16:14:00.447819+00:00"
+        }
+      },
+      {
+        "claim": "sale apartment: 1,800,000/EGP EGP",
+        "value": {
+          "kind": "sale",
+          "property_type": "apartment",
+          "date": "Sep 14, 2026",
+          "price_total": {
+            "value": "1,800,000/EGP",
+            "unit": "EGP",
+            "id": "T11-2"
+          },
+          "price_per_m2": null,
+          "down_payment": {
+            "value": "Only EGP 72K Down Payment",
+            "id": "T11-2"
+          },
+          "instalment_years": {
+            "value": "7",
+            "id": "T11-2"
+          },
+          "instalment_amount": null,
+          "size": null,
+          "area": {
+            "value": "New Obour City",
+            "id": "T11-2"
+          },
+          "compound": null,
+          "description": {
+            "value": "3-Bedroom Apartment for Sale in New Obour City",
+            "id": "T11-2"
+          },
+          "finishing": null,
+          "amenities": null,
+          "interest": null,
+          "title": "1,800,000/EGP apartment for Sale | New Obour City, Obour City | 8 ...",
+          "source": "https://www.bayut.eg/en/property/details-504094591.html"
+        },
+        "type": "retrieved",
+        "evidence": {
+          "source": "https://www.bayut.eg/en/property/details-504094591.html",
+          "retrieved_at": "2026-12-07T16:14:02.263356+00:00"
+        }
+      },
+      {
+        "claim": "sale apartment: 4,200,000/EGP EGP",
+        "value": {
+          "kind": "sale",
+          "property_type": "apartment",
+          "date": "undated",
+          "price_total": {
+            "value": "4,200,000/EGP",
+            "unit": "EGP",
+            "id": "T11-3"
+          },
+          "price_per_m2": null,
+          "down_payment": {
+            "value": "20% down payment (840,000 EGP)",
+            "id": "T11-3"
+          },
+          "instalment_years": {
+            "value": "6",
+            "id": "T11-3"
+          },
+          "instalment_amount": null,
+          "size": null,
+          "area": {
+            "value": "New Obour City",
+            "id": "T11-3"
+          },
+          "compound": null,
+          "description": {
+            "value": "apartment for Sale",
+            "id": "T11-3"
+          },
+          "finishing": null,
+          "amenities": null,
+          "interest": null,
+          "title": "4,200,000/EGP apartment for Sale | New Obour City, Obour City | 19 ...",
+          "source": "https://www.bayut.eg/en/property/details-503361904.html"
+        },
+        "type": "retrieved",
+        "evidence": {
+          "source": "https://www.bayut.eg/en/property/details-503361904.html",
+          "retrieved_at": "2026-12-07T16:14:02.263356+00:00"
+        }
+      }
+    ],
+    "escalations": [
+      {
+        "id": "T7-1",
+        "question": "No rent listings for New Obour City or Obour City appear in the facts at all (every rent fact covers other areas or is generic). Can you supply rent data for New Obour City and Obour City?",
+        "reason": "Whole kind of data (rent) is missing for the area.",
+        "choices": [
+          "Yes, supply rent listings for New Obour City and Obour City",
+          "No rent data is available for this area"
+        ],
+        "about": {
+          "title": "Buy & Rent Properties in New Obour City | dubizzle Egypt (OLX)",
+          "text": "Buy & Rent Properties in New Obour City | dubizzle Egypt (OLX): Browse countless properties for sale and rent in New Obour City. Find apartments, villas or commercial properties on dubizzle (OLX) and secure your investment now! (undated)",
+          "source": "https://www.dubizzle.com.eg/en/properties/new-obour-city/"
+        }
+      },
+      {
+        "id": "T4-6",
+        "question": "For the Obour City area average, the text gives a range of 300,000 EGP to 600,000 EGP and a 1st District start of 500,000 EGP, then states 3,000,000 EGP on average. Which figure is the Obour City average price: 3,000,000 EGP, or is the range a different unit or basis?",
+        "reason": "The average figure does not match the range given in the same fact.",
+        "choices": [
+          "3,000,000 EGP is the average price",
+          "The range is correct and 3,000,000 EGP is not a sale price"
+        ],
+        "about": {
+          "title": "Apartments for sale in Obour City",
+          "text": "Apartments for sale in Obour City: prices range from 300,000 EGP to 600,000 EGP whereas in the 1st District, prices start from 500,000 EGP. 3,000,000 EGP on average. (undated)",
+          "source": "https://www.propertyfinder.eg/en/buy/qalyubia/apartments-for-sale-obour-city.html"
+        }
+      }
+    ],
+    "summary": "Found 7 sale records across New Obour City, Obour City, Sixth District, and 9th District, covering installment and full-price asking figures from listing snippets dated Nov 23, 2026, Sep 14, 2026 or undated. Several listings had areas, compounds or down payments but no price, so they were skipped. No rent prices for this area were found in any fact, and the Obour City average price (3,000,000 EGP) conflicts with the range quoted beside it.",
+    "field_coverage": {
+      "records": 8,
+      "price_total": 6,
+      "price_per_m2": 0,
+      "down_payment": 5,
+      "instalment_years": 4,
+      "instalment_amount": 3,
+      "size": 4,
+      "area": 8,
+      "compound": 2,
+      "description": 4,
+      "finishing": 0,
+      "amenities": 0,
+      "interest": 0
+    },
+    "dropped": [],
+    "vague_questions_removed": [],
+    "words_in_facts": {
+      "finishing": {
+        "facts": 3,
+        "ids": [
+          "T3-4",
+          "T5-1",
+          "T8-1"
+        ]
+      },
+      "compound": {
+        "facts": 11,
+        "ids": [
+          "T3-1",
+          "T3-2",
+          "T3-3",
+          "T3-5",
+          "T3-6",
+          "T7-2",
+          "T11-1",
+          "T13-1"
+        ]
+      },
+      "amenities": {
+        "facts": 5,
+        "ids": [
+          "T4-2",
+          "T6-1",
+          "T7-2",
+          "T8-1",
+          "T13-5"
+        ]
+      },
+      "interest": {
+        "facts": 0,
+        "ids": []
+      },
+      "instalment": {
+        "facts": 18,
+        "ids": [
+          "T2-1",
+          "T2-2",
+          "T5-1",
+          "T6-2",
+          "T7-6",
+          "T8-1",
+          "T8-3",
+          "T8-4"
+        ]
+      }
+    },
+    "retrieved_facts": {
+      "T1-1": "Apartments For rent - 1K or Less: Best Apartments For rent with 1K or Less, compare with prices and photos between 20 Apartments of different areas. Search using the map and contact the ... (undated)",
+      "T2-1": "Apartments For sale in El Obour - Aqarmap: Many developers provide payment plans of up to 10 years, often with low down payments, allowing you to purchase apartments for sale in Obour without financial ... (undated)",
+      "T2-2": "Apartment 159 M² For sale in Reveal-Sixth District - Obour: Installment price. 6,147,764EGP · Down payment. 1,229,553EGP · Installment duration. 4 yrs · Monthly Installment. 102,462EGP/month ... (Nov 23, 2026)",
+      "T3-1": "Apartments For sale in Compounds in El Obour City - Aqarmap: Best Apartments For sale Compounds in El Obour City, compare with prices and photos between 172 Apartments of different areas. Search Compounds in El Obour City using the map and contact the seller directly. (undated)",
+      "T3-2": "Properties For sale in Compounds in El Obour City - Aqarmap: Search Compounds in El Obour City using the map and contact the seller directly. (undated)",
+      "T3-3": "Apartment 217 M² For sale in ORO-Obour City - Aqarmap: The compound provides all the essential services from integrated medical clinics, huge hypermarket, and various shops. Along with a chain of restaurants and cafes that suit different tastes and meet the needs of the population. (Jul 12, 2026)",
+      "T3-4": "Apartments For sale in El Obour - 483 Apartments ... - Aqarmap: These ready-to-move apartments for sale in Obour allow you to relocate immediately without waiting for finishing or furnishing. They are ideal for families seeking instant housing or investors who want a property ready for rent or resale. (undated)",
+      "T3-5": "Jazeel Residence Compound in Jazeel Residence Compound - Al ...: Jazeel Residence is a premium residential compound developed to offer a fully integrated lifestyle that combines privacy, luxury, comfort, and modern living standards in the heart of New Obour City. (Sep 21, 2026)",
+      "T3-6": "Apartment 190 M² For sale in High City-El Obour - Cairo: High City Compound is a full-service residential compound characterized by its attractive architectural designs, located in the heart of Obour City, which is one of the largest new cities in Cairo. (Oct 23, 2026)",
+      "T4-1": "2 bedroom Apartments for sale in Obour City: Search 2 bedroom Apartments for sale in Obour City. EGP 110 Sqm 2 BR Apartment. EGP 85 sqm (undated)",
+      "T4-2": "Apartments for sale in New Obour City: Search Flats for sale in New Obour City. Choose from our 629 Apartments✓. EGP 3 BR Apartment with Private Garden. Launch price: 3,728,000 EGP. Launch price: 1, ... (undated)",
+      "T4-3": "Cheap apartments for sale in Obour City, page 18: Discover Cheap apartments for sale in Obour City. EGP 175 sqm Open 175 m² Listed … 3,175,000 EGP Lowest Price per Square Meter Available (undated)",
+      "T4-4": "Properties for sale in 7th District - Obour City: Properties for sale in 7th District. Choose from our 16 Properties✓. EGP 150-square-meter ground-floor apartment with a gar … 2 bedroom apartment with master ... (undated)",
+      "T4-5": "Properties For Sale In Obour City From Owner: EGP Bargain Apartment for Sale by Owner | New Obour Down payment: 543,000. Area: 157 m² Apartment Al Obour … 4,250,000 EGP 3 BR Apartment in Obour City (undated)",
+      "T4-6": "Apartments for sale in Obour City: prices range from 300,000 EGP to 600,000 EGP whereas in the 1st District, prices start from 500,000 EGP. 3,000,000 EGP on average. (undated)",
+      "T5-1": "Apartments For Sale In Egypt On Installments: 3 BR Apartment in New Obour City | 168 sqm. Down payment: 319,200 EGP. +1. Down payment: 319,200 EGP · Area: 168 m² ; Finished Apartment in Patio Oro |Installment. (undated)",
+      "T6-1": "3 BR Apartment with Private Garden in New Obour: Balcony and terrace - Built-in wardrobes - Covered parking - Shared pool and children's pool - Shared spa - Clubhouse and green spaces - Retail ... (Nov 19, 2026)",
+      "T6-2": "Apartments for sale in New Obour City: Search Flats for sale in New Obour City with maps & photos on www.propertyfinder.eg✓ Choose from our 629 Apartments✓ Installment Payment Plans available. (undated)",
+      "T7-1": "Buy & Rent Properties in New Obour City | dubizzle Egypt (OLX): Browse countless properties for sale and rent in New Obour City. Find apartments, villas or commercial properties on dubizzle (OLX) and secure your investment now! (undated)",
+      "T7-2": "العبور الجديدة - Apartments for Sale in New Obour City ...: A golden site on the main line 10 and an apartment that you can see with your own eyes, not just on paper, pay 420,000 and receive a ground-floor apartment with a garden inside a compound building. (undated)",
+      "T7-3": "Apartments for Sale in New Obour City | dubizzle Egypt (OLX): Find your new apartment! Browse 196 homes for sale in New Obour City. Secure the best price on dubizzle Egypt (OLX) - The trusted residential real estate hub in Egypt. (undated)",
+      "T7-4": "Apartments for Sale in Obour City | dubizzle Egypt (OLX): Find your new apartment! Browse 1,106 homes for sale in Obour City. Secure the best price on dubizzle Egypt (OLX) - The trusted residential real estate hub in Egypt. (undated)",
+      "T7-5": "3-Bedroom Apartment for Sale in New Obour City | Only EGP 72K ...: Take advantage of this great opportunity in one of the latest residential projects in New Obour City, built on an impressive 30-acre development, offering a modern community and a comfortable lifestyle for families. (undated)",
+      "T7-6": "شقق للبيع في مدينة العبور الجديدة | دوبيزل مصر (اوليكس): امتلك الآن شقة لقطة بسعر أقل من سعر الشركة الحالي، ومع تسهيلات مريحة في السداد، في أفض. روف للبيع في العبور الجديدة على خط 10 بمساحة 153 متر و تراس 46 متر و استلام خلال سنة و مقدم 50% و تقسيط على 24 شهر. . . . . . . . . . . . . . شقه للبيع في قلب الجولدن سكوير مدينه العبور الجديده. (undated)",
+      "T8-1": "Apartments for Sale in Obour City in installments: Your apartment in Old Al-Obour is delivered in 3 years, fully finished + City Club membership for free with a down payment of 270,000 …Read more (undated)",
+      "T8-2": "3-Bedroom Apartment for Sale in New Obour City | Only EGP 72K Down ...: Take advantage of this great opportunity in one of the latest residential projects in New Obour City, built on an impressive 30-acre …Read more (undated)",
+      "T8-3": "Apartments for Sale in New Obour City in installments | dubizzle Egypt ...: With a down payment starting at 10% and comfortable installments extending to 8 years, own an apartment with two rooms in the …Read more (undated)",
+      "T8-4": "2-Bedroom Apartment for Sale in New Obour City | EGP 14,000 Monthly …: 105 SQM Apartment for Sale in New Obour City | 2 Bedrooms | 15% Down Payment | Flexible Installments Own your 105 SQM …Read more (undated)",
+      "T8-5": "Apartment for sale in New Obour City with a down payment of 180,000 …: Apartment for sale in New Obour City with a down payment of 180,000 EGP and installments over 7 years. Obour City, Cairo 2 months …Read more (undated)",
+      "T8-6": "Buy & Rent Properties in New Obour City | dubizzle Egypt (OLX): Browse countless properties for sale and rent in New Obour City. Find apartments, villas or commercial properties on dubizzle (OLX) …Read more (undated)",
+      "T9-1": "M Co - Properties in 9th District, Obour City - Page 4: A 154 m² Apartment at COMUNA RESIDENCE! Enjoy a Prime North-Facing Unit with an Open View, Starting at Just EGP 31K Monthly Over 7 Years! Completion StatusOff ... (undated)",
+      "T10-1": "Apartments for sale in New Obour City, Obour City - Bayut Egypt: Browse apartments and flats for sale in New Obour City, Obour City with prices, areas, and installment plans. Compare listings from … (undated)",
+      "T10-2": "971 Apartments for Sale in Obour City, Cairo | Bayut Egypt: Browse apartments and flats for sale in Obour City, Cairo with prices, areas, and installment plans. Compare listings from various … (undated)",
+      "T10-3": "Properties for sale in New Obour City, Obour City - Bayut Egypt: Find apartments, villas, & duplexes with flexible payment plans on Bayut Egypt. (undated)",
+      "T10-4": "1,119 Properties for Sale in Obour City, Cairo | Bayut Egypt: Browse residential properties for sale in Obour City, Cairo. Find apartments, villas, & duplexes with flexible payment plans on Bayut … (undated)",
+      "T10-5": "Apartments for sale in District 25, New Obour City - Bayut Egypt: Browse apartments and flats for sale in District 25, New Obour City with prices, areas, and installment plans. Compare listings from … (undated)",
+      "T10-6": "Apartments for sale in 9th District - New Obour, New Obour City: Browse apartments and flats for sale in 9th District - New Obour, New Obour City with prices, areas, and installment plans. Compare … (undated)",
+      "T11-1": "Apartments for sale in 9th District - New Obour, New Obour City: Apartment for Sale in Obour City – Line 10 Prime Location within an exclusive compound in New Obour City, close to Creative Mall … (undated)",
+      "T11-2": "1,800,000/EGP apartment for Sale | New Obour City, Obour City | 8 ...: 3-Bedroom Apartment for Sale in New Obour City | Only EGP 72K Down Payment | 7-Year Installments (Sep 14, 2026)",
+      "T11-3": "4,200,000/EGP apartment for Sale | New Obour City, Obour City | 19 ...: 6-Year Plan: 20% down payment (840,000 EGP) and monthly installment of 46,666 EGP. Why is this project your first … (undated)",
+      "T12-1": "3 Bedroom Apartments for Sale in District 25, New Obour City: Find 3 Bedroom Apartments for Sale in District 25, New Obour City. See furnished and unfurnished Bedroom Apartments at the best prices with Bayut EG. (undated)",
+      "T13-1": "Nawy |Buy, Sell, Rent and Invest in Premium Real Estate in Egypt: Browse properties for sale or rent in Premium compounds in New Cairo, October, North Coast, etc, with fractional investment & mortgage solutions. Find Your Home Now! (undated)",
+      "T13-2": "ناوي: بيع، اشتري، أجر، واستثمر في العقارات في مصر| Nawy: ابحث عن عقارات للبيع أو للإيجار في أرقى كمبوندات القاهرة الجديدة، أكتوبر، الساحل الشمالي وغيرها، مع فرص استثمار جزئي وحلول تمويل عقاري مرنة..احجز عقارك الآن. (undated)",
+      "T13-3": "دليل أفضل كمبوندات في مصر - وحدات للبيع بأفضل الأسعار - Nawy: ابحث عن منزل أحلامك في دليل كمبوندات مصر من Nawy وتصفح آلاف الوحدات المتاحة للبيع بأفضل الأسعار، وقارن بين كمبوندات القاهرة الجديدة ومدينة السادس من أكتوبر والعاصمة الإدارية الجديدة وغيرها. (undated)",
+      "T13-4": "Properties for Sale in Egypt 15,000+ Properties - Nawy: From apartments, villas and chalets in New Cairo, New Capital & North Coast. Check prices, photos, maps and installment payment plans. (undated)",
+      "T13-5": "Best Compounds in Egypt: Your Guide to Luxury Properties - Nawy: Check the top compounds in Egypt, their properties for sale, prices, amenities & photos. Nawy offers an array of compounds in New Cairo, New Capital City, 6th of October City, North Coast, etc. (undated)",
+      "T13-6": "اكتشف أفضل عروض عقارية في مصر والحصرية من ناوي - Nawy: نعلم جيدًا طلبك، لذا نخصص لك هذه الصفحة لنقدم لك أفضل عروض عقارية في مصر، ونؤكد لك أنك ستتمكن من شراء الوحدة التي تحلم بها أيًا كانت مواصفاتها ومميزاتها أو حتى سعرها.. لماذا؟ تابعنا في الفقرة التالية لتتعرف على الإجابة. (undated)",
+      "T14-1": "Know All About Ramadan Ads 2026 & Best Real Estate ...: offers a 100,000 EGP down payment with backloaded monthly installments that start with 0.2% for the first year and increase to 0.31% in the last year over 10 ... (undated)",
+      "T14-2": "Nawy Real Estate Blog: Market Insights, Tips & Guides: This is your guide to everything real estate. From investment advice & market insights to neighborhood guides & homeownership tips, Nawy Blog has it all! (undated)"
+    },
+    "tool_log": [
+      {
+        "id": "T1",
+        "label": "aqarmap_price",
+        "status": "ok",
+        "n": 1,
+        "error": ""
+      },
+      {
+        "id": "T2",
+        "label": "aqarmap_plan",
+        "status": "ok",
+        "n": 2,
+        "error": ""
+      },
+      {
+        "id": "T3",
+        "label": "aqarmap_details",
+        "status": "ok",
+        "n": 6,
+        "error": ""
+      },
+      {
+        "id": "T4",
+        "label": "property_finder_price",
+        "status": "ok",
+        "n": 6,
+        "error": ""
+      },
+      {
+        "id": "T5",
+        "label": "property_finder_plan",
+        "status": "ok",
+        "n": 1,
+        "error": ""
+      },
+      {
+        "id": "T6",
+        "label": "property_finder_details",
+        "status": "ok",
+        "n": 2,
+        "error": ""
+      },
+      {
+        "id": "T7",
+        "label": "dubizzle_price",
+        "status": "ok",
+        "n": 6,
+        "error": ""
+      },
+      {
+        "id": "T8",
+        "label": "dubizzle_plan",
+        "status": "ok",
+        "n": 6,
+        "error": ""
+      },
+      {
+        "id": "T9",
+        "label": "dubizzle_details",
+        "status": "ok",
+        "n": 1,
+        "error": ""
+      },
+      {
+        "id": "T10",
+        "label": "bayut_price",
+        "status": "ok",
+        "n": 6,
+        "error": ""
+      },
+      {
+        "id": "T11",
+        "label": "bayut_plan",
+        "status": "ok",
+        "n": 3,
+        "error": ""
+      },
+      {
+        "id": "T12",
+        "label": "bayut_details",
+        "status": "ok",
+        "n": 1,
+        "error": ""
+      },
+      {
+        "id": "T13",
+        "label": "nawy_price",
+        "status": "ok",
+        "n": 6,
+        "error": ""
+      },
+      {
+        "id": "T14",
+        "label": "nawy_plan",
+        "status": "ok",
+        "n": 2,
+        "error": ""
+      },
+      {
+        "id": "T15",
+        "label": "nawy_details",
+        "status": "empty",
+        "n": 0,
+        "error": ""
+      },
+      {
+        "id": "P1",
+        "url": "https://aqarmap.com.eg/en/listing/7300253-projects-reveal/",
+        "status": "error",
+        "chars": 0,
+        "error": "HTTP 403"
+      },
+      {
+        "id": "P2",
+        "url": "https://aqarmap.com.eg/en/listing/7109470-projects-oro-obour-city",
+        "status": "error",
+        "chars": 0,
+        "error": "HTTP 403"
+      },
+      {
+        "id": "P3",
+        "url": "https://aqarmap.com.eg/en/listing/7359320-projects-high-city/",
+        "status": "error",
+        "chars": 0,
+        "error": "HTTP 403"
+      },
+      {
+        "id": "P4",
+        "url": "https://www.propertyfinder.eg/en/buy/qalyubia/2-bedroom-apartments-for-sale-obour-city.html",
+        "status": "error",
+        "chars": 0,
+        "error": "No readable text (login wall or JavaScript page)."
+      },
+      {
+        "id": "P5",
+        "url": "https://www.propertyfinder.eg/en/buy/qalyubia/apartments-for-sale-new-obour-city.html",
+        "status": "error",
+        "chars": 0,
+        "error": "No readable text (login wall or JavaScript page)."
+      },
+      {
+        "id": "P6",
+        "url": "https://www.propertyfinder.eg/en/ltp/cheap-apartments-for-sale-in-obour-city?page=18",
+        "status": "error",
+        "chars": 0,
+        "error": "No readable text (login wall or JavaScript page)."
+      },
+      {
+        "id": "P7",
+        "url": "https://www.propertyfinder.eg/en/buy/qalyubia/properties-for-sale-obour-city-7th-district.html",
+        "status": "error",
+        "chars": 0,
+        "error": "No readable text (login wall or JavaScript page)."
+      },
+      {
+        "id": "P8",
+        "url": "https://www.propertyfinder.eg/en/ltp/properties-for-sale-in-obour-city-from-owner",
+        "status": "error",
+        "chars": 0,
+        "error": "No readable text (login wall or JavaScript page)."
+      },
+      {
+        "id": "P9",
+        "url": "https://www.propertyfinder.eg/en/buy/qalyubia/apartments-for-sale-obour-city.html",
+        "status": "error",
+        "chars": 0,
+        "error": "No readable text (login wall or JavaScript page)."
+      },
+      {
+        "id": "P10",
+        "url": "https://www.propertyfinder.eg/en/ltp/on-installments-apartments-for-sale-in-egypt",
+        "status": "error",
+        "chars": 0,
+        "error": "No readable text (login wall or JavaScript page)."
+      },
+      {
+        "id": "P11",
+        "url": "https://www.dubizzle.com.eg/en/ad/3-bedroom-apartment-for-sale-in-new-obour-city-only-egp-72k-down-payment-7-year-installments-ID504094591.html",
+        "status": "error",
+        "chars": 0,
+        "error": "HTTP 401"
+      },
+      {
+        "id": "P12",
+        "url": "https://www.dubizzle.com.eg/en/ad/2-bedroom-apartment-for-sale-in-new-obour-city-egp-14000-monthly-installment-ID504114344.html",
+        "status": "error",
+        "chars": 0,
+        "error": "HTTP 401"
+      },
+      {
+        "id": "P13",
+        "url": "https://www.dubizzle.com.eg/en/ad/apartment-for-sale-in-new-obour-city-with-a-down-payment-of-180000-egp-and-installments-over-7-years-ID502926424.html",
+        "status": "error",
+        "chars": 0,
+        "error": "HTTP 401"
+      },
+      {
+        "id": "P14",
+        "url": "https://www.dubizzle.com.eg/en/properties/9th-district-obour-city/q-m-co/?page=4",
+        "status": "error",
+        "chars": 0,
+        "error": "HTTP 401"
+      },
+      {
+        "id": "P15",
+        "url": "https://www.bayut.eg/en/property/details-504094591.html",
+        "status": "error",
+        "chars": 0,
+        "error": "HTTP 401"
+      }
+    ],
+    "cost_usd": 0.0051355
+  }
+}
