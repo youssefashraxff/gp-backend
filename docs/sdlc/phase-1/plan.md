@@ -51,11 +51,11 @@ PR that updates the agent's section 6 in spec.md to `Status: decided`, with the 
 
 | # | Task | Where | Depends on | Done when |
 |---|---|---|---|---|
-| X0 | **Test set and scoring:** 3–5 fixed test sites (ideally from Ali's past concepts, mixing dense city, new city and desert road), each with what a good output looks like per agent and what must escalate; agent-specific checks added to `scoring.py` | `experiments/test_sites/`, `experiments/shared/scoring.py` | — | The site files are reviewed (with Ali if possible) and `--site all` runs on them |
+| X0 | **Test set and scoring:** 3–5 fixed test sites (ideally from Ali's past concepts, mixing dense city, new city and desert road, plus **one existing place**, e.g. Heaven Beach), each with what a good output looks like per agent and what must escalate; agent-specific checks added to `scoring.py` | `experiments/test_sites/`, `experiments/shared/scoring.py` | — | The site files are reviewed (with Ali if possible) and `--site all` runs on them |
 | X1 | **Site analysis experiment:** OSM + elevation data quality, the computed facts, the summary prompt and model | `experiments/site_analysis/` | X0, A3 | Passes all test sites; spec 6.1 PR opened with the results |
-| X2 | **Market research experiment:** Serper queries, the 6-call limit, synthesis prompt and model; propose Q9 with the Gap owner | `experiments/market_research/` | X0, A3 | Passes all test sites; spec 6.2 PR opened with the results |
-| X3 | **Gap analysis experiment:** prompt and model over saved Site + Market outputs, no tools | `experiments/gap_analysis/` | X0, first X1 + X2 runs | Passes all test sites; spec 6.3 PR opened with the results |
-| X4 | **Segments experiment:** demographic sources, the 5-call limit, escalation instead of estimates | `experiments/segments/` | X0, A3, first X3 runs | Passes all test sites; spec 6.4 PR opened with the results |
+| X2 | **Market research experiment:** Serper queries, the 6-call limit, synthesis prompt and model | `experiments/market_research/` | X0, A3 | Passes all test sites; spec 6.2 PR opened with the results |
+| X3 | **Gap analysis experiment:** prompt and model over saved Site, Market, Segments and Competitors outputs, no tools | `experiments/gap_analysis/` | X0, first X1, X2, X4 and X5 runs | Passes all test sites; spec 6.3 PR opened with the results |
+| X4 | **Segments experiment:** demographic sources, the 5-call limit, escalation instead of estimates | `experiments/segments/` | X0, A3, first X1 + X2 runs | Passes all test sites; spec 6.4 PR opened with the results |
 | X5 | **Competitors experiment:** the density radius on each kind of site, Places quality, classification model | `experiments/competitors/` | X0, A3 | Passes all test sites; spec 6.5 PR opened with the results |
 | X6 | **Supervisor experiment:** single reviewer vs critic/debate on saved outputs of the other five, including planted problems | `experiments/supervisor/` | X0, first runs of X1–X5 | Catches the planted problems; spec 6.6 PR opened with the results |
 
@@ -75,9 +75,14 @@ Everything else builds on these.
 | A4 | Model access: the shared `openrouter(model)` helper returns a LangChain chat model that calls OpenRouter (one key, one bill, one usage dashboard for all agents); each agent names its own models with it (see section 1, "Agent structure") | `app/shared/llm.py` | P4 | The market research agent and every new agent import the helper from `app/shared/llm.py`; no agent creates its own client |
 | A5 | Evidence helpers: build a `Fact` (with its `Evidence`), and `check_evidence(output)`, which lists every fact without evidence | `app/shared/evidence.py` | A1 | Tests: a complete output passes; a missing source is reported with its path |
 | A6 | The real research graph: six nodes (stubs at first) in the spec order, parallel branches with reducers, `progress_agent` on every node, output in the `research_output` shape, and the Postgres checkpointer. Replaces the current stub | `app/phases/research/graph.py`, `interface.py` | A1, A5, A7 | A run with all stubs finishes and passes `check_evidence`; the progress test sees all six agents in order; the stub's made-up `"share": 0.4` is gone |
+| A8 | Existing place input (spec 5.10): `project_type` and `existing_place` in `concept_input` (gp-schemas PR first), passed through `POST /concept` into the graph state | gp-schemas, `app/api/routes/`, `app/phases/research/` | A1 | A run with `project_type = existing` reaches every agent with the place's name and links; a run without it behaves as today |
 | A7 | Supabase migration: the `escalations` table (matching the escalation schema) and the LangGraph checkpointer tables | `supabase/migrations/` | P5 | The migration applies on a fresh database; a test saves and reads an escalation |
 
 ## 4. The six agents
+
+Both project types run the same base. Site analysis, Competitors, Gap analysis and the
+Supervisor also add their must-have existing-place steps (spec section 5.10), which the
+Seminar 2 demo shows on Heaven Beach.
 
 Each agent replaces its stub node in A6. Its owner first updates the agent's spec section
 (see section 1, "Agent design").
@@ -86,10 +91,10 @@ Each agent replaces its stub node in A6. Its owner first updates the agent's spe
 |---|---|---|---|
 | B1 | **Site analysis** (spec section 6.1): roads and access from OSM, distances and sun path computed, elevation, and zoning always escalated | X1, A3, A6 | Unit tests with known answers for the distance and sun-path functions; a recorded OSM cache; "empty OSM → escalates" |
 | B2 | **Market research** (spec section 6.2): Serper searches, at most 6 tool calls | X2, A3, A4, A6 | Recorded Serper responses; "conflicting sources → escalates"; every summary sentence cites a fact |
-| B3 | **Gap analysis** (spec section 6.3): one structured LLM step with no tools, then the evidence check. Settle Q9 (supply-side data) with the Market owner first | X3, A4, A6 | "A gap without evidence is rejected"; a fixed input gives a stable structure |
+| B3 | **Gap analysis** (spec section 6.3): one structured LLM step with no tools, then the evidence check; reads Segments and Competitors (Q9 decided) | X3, A4, A6 | "A gap without evidence is rejected"; a fixed input gives a stable structure |
 | B4 | **Segments** (spec section 6.4): at most 5 tool calls | X4, A3, A4, A6 | "No demographic source → escalates"; "no share without evidence" |
 | B5 | **Competitors** (spec section 6.5): the radius computed from local density | X5, A3, A4, A6 | Unit tests for `competitor_radius` (dense street vs desert road); recorded Places data; "zero results → escalates" |
-| B6 | **Supervisor** (spec section 6.6): reads the whole state; deterministic checks, then the LLM review (single reviewer first; debate only if tests show misses); feedback through `supervisor_feedback`; reruns the flagged agent and its dependents; at most 2 rerun rounds | X6, A4, A6 | "A fact without evidence triggers a rerun"; "a Gap issue reruns Gap, Segments and Competitors, but not Site or Market"; "a Segments issue doesn't rerun Competitors"; the stop rule holds at 2 rounds |
+| B6 | **Supervisor** (spec section 6.6): reads the whole state; deterministic checks, then the LLM review (single reviewer first; debate only if tests show misses); feedback through `supervisor_feedback`; reruns the flagged agent and its dependents; at most 2 rerun rounds | X6, A4, A6 | "A fact without evidence triggers a rerun"; "a Competitors issue reruns Competitors and Gap, but not Site, Market or Segments"; "a Gap issue reruns only Gap"; the stop rule holds at 2 rounds |
 
 Agents B1–B6 don't depend on each other's code, so they can be built at the same time.
 
@@ -105,7 +110,7 @@ Agents B1–B6 don't depend on each other's code, so they can be built at the sa
 
 | # | Task | Where | Depends on | Done when |
 |---|---|---|---|---|
-| D1 | `PATCH /concept/{id}/phase/research/field/{field_path}`: save a new version with the user's value as an `expert` fact, then rerun the dependents (spec section 5.5), skipping nodes whose input hashes didn't change | `app/api/routes/`, `app/orchestrator/`, `app/phases/research/` | A6 | Tests: editing `gaps` reruns segments, competitors and supervisor, but not site or market; every rerun saves a new version |
+| D1 | `PATCH /concept/{id}/phase/research/field/{field_path}`: save a new version with the user's value as an `expert` fact, then rerun the dependents (spec section 5.5), skipping nodes whose input hashes didn't change | `app/api/routes/`, `app/orchestrator/`, `app/phases/research/` | A6 | Tests: editing `competitors` reruns gaps and supervisor, but not site, market or segments; every rerun saves a new version |
 | D2 | `GET /concept/{id}/phase/research`: the latest result with all its evidence | `app/api/routes/` | A6 | API test |
 
 ## 7. Frontend (gp-frontend)
@@ -114,7 +119,7 @@ Agents B1–B6 don't depend on each other's code, so they can be built at the sa
 |---|---|---|---|
 | E1 | **GP UI design system** with the ui-craft skill: brand brief → 3 directions → one is chosen → tokens | — | A direction is chosen; tokens are in `src/styles/` and pass the contrast script |
 | E2 | **App shell:** a left sidebar of chats, the chat in the centre, a right sidebar with Sources and Documents tabs | E1 | Matches the agreed layout; keyboard-navigable; renders well at 320 / 768 / 1024 / 1440 px |
-| E3 | **Site input:** the centred "Enter or drop the location on map" start, Google Maps with satellite view, drop a pin, optional business types, `POST /concept` | E2, A2, P2 | A pin starts a run; the request matches `concept_input`; the map key is restricted |
+| E3 | **Site input:** the centred "Enter or drop the location on map" start, Google Maps with satellite view, drop a pin, optional business types, `POST /concept`; a "New site / Existing place" choice, and for an existing place its name and links | E2, A2, P2, A8 | A pin starts a run; the request matches `concept_input`; the map key is restricted |
 | E4 | **Live progress in the chat** over the WebSocket: which agent is working and its step | E2, A1 | A visible change at least every ~5 s during a run; survives a disconnect and reconnect |
 | E5 | **Summary cards + Sources tab:** one card per agent; clicking a claim opens its source details and a link to the original | E2, D2 | Every claim on a card opens a source (acceptance criterion 4) |
 | E6 | **Escalation question card:** the question, context, choices and free text; send the answer | E4, C3 | Answering resumes the run, and progress continues |
@@ -125,8 +130,8 @@ Agents B1–B6 don't depend on each other's code, so they can be built at the sa
 
 | # | Task | Depends on | Done when |
 |---|---|---|---|
-| F1 | End-to-end test on one fixed recorded site: input → six agents → an escalation answered → an edit → rerun | All of sections 3–6 | The test passes in CI without network |
-| F2 | **Live test with the domain expert:** a site the expert picks, a live escalation, an edit, and the sources clicked | F1, all of section 7 | The four acceptance criteria are checked off in intent.md |
+| F1 | End-to-end test on one fixed recorded site: input → six agents → an escalation answered → an edit → rerun | All of sections 3–6 | The test passes in CI without network; a second run on a fixed recorded existing place gives keep / fix / add with sources |
+| F2 | **Live test with the domain expert:** a site the expert picks, a live escalation, an edit, and the sources clicked; then a run on Heaven Beach | F1, all of section 7 | The five acceptance criteria are checked off in intent.md |
 
 If something must be cut, follow the spec's scope ranking (spec section 4): Could items first,
 then Should. The Must items are never cut, because they are the acceptance criteria.
@@ -140,7 +145,7 @@ then Should. The Must items are never cut, because they are the acceptance crite
 | Two versions of the research output schema | Agents built against different shapes | All agents build against `research_output` from gp-schemas; any refinement goes through a gp-schemas PR first |
 | Temporal + LangGraph pause and resume is new to the team | C2 is harder than it looks | C2 starts as soon as C1 lands, with pairing on it |
 | External APIs change or rate-limit | Flaky runs | Recorded responses in tests; retries and throttling in A3; escalation when a source fails |
-| Gap analysis runs before Competitors (supply side) | Gaps that aren't real gaps | Q9 in spec section 7, settled before B3 starts |
 | Experiments never end | The build starts late | X0 fixes what "good" means first; each experiment ends when its agent passes the test sites, not when it's perfect. Time-boxed to the first sprint |
 | Test sites too easy or too few | The chosen design fails on Ali's live site (F2) | Mix site types in X0 (dense city, new city, desert road); include one site with known missing data |
+| Reviews for an existing place are hard to read (Booking/Facebook pages block or need JS) | Few reviews, weak complaint themes | Start with Places + `read_page` (spec Q11); mark weak themes; ask the owner when data is missing |
 | The Supervisor only sees the state | A cited but misread source passes review | Careful sourcing and escalation inside the data-gathering agents (spec section 5.9, layer 2) |

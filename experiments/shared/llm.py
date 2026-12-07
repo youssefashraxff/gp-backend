@@ -50,6 +50,8 @@ class _Keys(BaseSettings):
     anthropic_api_key: SecretStr | None = None
     deepseek_api_key: SecretStr | None = None
     groq_api_key: SecretStr | None = None
+    cloudflare_api_token: SecretStr | None = None
+    cloudflare_account_id: str = ""
 
 
 # provider -> (chat completions URL, key field, supports response_format json_object)
@@ -65,6 +67,11 @@ PROVIDERS: dict[str, tuple[str, str, bool]] = {
     "deepseek": ("https://api.deepseek.com/chat/completions", "deepseek_api_key", True),
     "groq": ("https://api.groq.com/openai/v1/chat/completions", "groq_api_key", True),
     "ollama": ("http://localhost:11434/v1/chat/completions", "", True),  # local, no key
+        "cloudflare": (  # free daily allowance
+        "https://api.cloudflare.com/client/v4/accounts/{account}/ai/v1/chat/completions",
+        "cloudflare_api_token",
+        False,
+    ),
 }
 
 
@@ -140,6 +147,7 @@ def _post(model: str, body: dict[str, Any]) -> tuple[dict[str, Any], float, str]
     secret = getattr(_Keys(), key_field) if key_field else SecretStr("local")
     if secret is None or not secret.get_secret_value():
         raise LLMError(f"{key_field.upper()} is not set in .env")
+    url = url.replace("{account}", _Keys().cloudflare_account_id)
     body = {"model": model_id, **body}
     effort = split_effort(model)[1]
     if effort:
