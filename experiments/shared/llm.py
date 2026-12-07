@@ -34,7 +34,7 @@ from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PRICES_FILE = Path(__file__).resolve().parent / "model_prices.json"
-TIMEOUT = 180.0  # slow models (e.g. Gemini 3.8 Flash synthesis) take 2-4 minutes
+TIMEOUT = 600.0  # slow models (e.g. Gemini 3.8 Flash synthesis) take 2-4 minutes
 # Free tiers have low per-minute limits: a 429 waits and retries instead of failing the run.
 RETRY_STATUS = {429, 500, 502, 503, 504}
 ATTEMPTS = 5
