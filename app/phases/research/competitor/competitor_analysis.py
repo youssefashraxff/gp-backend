@@ -11,7 +11,7 @@ from langgraph.graph import StateGraph, START, END
 from app.shared.tools.base import ToolRun
 from app.shared.tools.places import place_details
 
-from .tools.config import MAX_TOOL_CALLS
+from .tools.config import BUSINESS_CATEGORIES, MAX_TOOL_CALLS
 from .tools.places import build_places_tool
 from .tools.radius import competitor_radius
 from .tools.inventory import build_inventory
@@ -87,6 +87,44 @@ def load_prompt_sections() -> tuple[str, str, str]:
         f"{headings[1]}\n{reviews}".strip(),
     )
 
+def normalize_business_types(business_types: list[str]) -> list[str]:
+    categories = set(BUSINESS_CATEGORIES)
+
+    aliases = {
+        "padel": "padel courts",
+        "arcade": "arcade / kids activities",
+        "kids activities": "arcade / kids activities",
+    }
+
+    normalized = []
+
+    for business_type in business_types:
+        key = business_type.strip().lower()
+        key = aliases.get(key, key)
+
+        if key in categories and key not in normalized:
+            normalized.append(key)
+
+    return normalized
+
+# OSM density measurement
+DENSITY_PROBE_RADIUS_M = 7000
+DENSE_MIN = 50
+SUBURBAN_MIN = 15
+
+# Maximum competitor search radius based on area density
+RADIUS_BY_DENSITY_M = {
+    "dense": 2000,
+    "suburban": 4000,
+    "sparse": 6000,
+}
+
+# Discovery limits
+MAX_PLACES_PER_SEARCH = 20
+MAX_TOOL_CALLS = 30
+MIN_SEARCH_RADIUS_M = 100
+MAX_SEARCH_RADIUS_M = 50000
+
 
 async def calculate_radius(state: CompetitorState) -> dict:
     site = state["site"]
@@ -105,6 +143,8 @@ async def calculate_radius(state: CompetitorState) -> dict:
         "radius_log": log,
     }
 
+def route_after_radius(state: CompetitorState) -> str:
+    return "stop" if state.get("search_radius_m") is None else "continue"
 
 def make_discovery_node(llm, discovery_prompt: str):
 
@@ -121,7 +161,7 @@ def make_discovery_node(llm, discovery_prompt: str):
 
         run = ToolRun()
 
-        tools, businesses = build_places_tool(
+        tools, businesses, escalations = build_places_tool(
             site_lat=site["lat"],
             site_lng=site["lng"],
             max_radius_m=radius,
@@ -158,6 +198,7 @@ Discover businesses around this site.
             "businesses": list(businesses.values()),
             "discovery_summary": messages[-1].content if messages else "",
             "discovery_log": run.log,
+            "escalations": state.get("escalations", []) + escalations,
         }
 
     return discover
@@ -273,7 +314,14 @@ def build_competitor_graph(
     )
 
     workflow.add_edge(START, "radius")
-    workflow.add_edge("radius", "discovery")
+    workflow.add_conditional_edges(
+        "radius",
+        route_after_radius,
+        {
+            "stop": END,
+            "continue": "discovery",
+        },
+    )
     workflow.add_edge("discovery", "enrichment")
     workflow.add_edge("enrichment", "classification")
     workflow.add_edge("classification", "inventory")
@@ -290,9 +338,46 @@ def create_competitor_analysis(llm):
         load_prompt_sections()
     )
 
-    return build_competitor_graph(
+    graph = build_competitor_graph(
         llm=llm,
         discovery_prompt=discovery_prompt,
         classification_prompt=classification_prompt,
         reviews_prompt=reviews_prompt,
     )
+
+    async def run(inputs: CompetitorInput):
+        original_types = inputs.get("business_types", [])
+        normalized = normalize_business_types(original_types)
+
+        valid_inputs = set(BUSINESS_CATEGORIES) | {
+            "padel",
+            "arcade",
+            "kids activities",
+        }
+
+        unsupported = [
+            item for item in original_types
+            if item.strip().lower() not in valid_inputs
+        ]
+
+        result = await graph.ainvoke({
+            **inputs,
+            "business_types": normalized,
+        })
+
+        if unsupported:
+            result.setdefault("escalations", []).extend([
+                {
+                    "question": f"How should we research {item}?",
+                    "reason": f"Unsupported business category: {item}.",
+                    "choices": [
+                        "Map to an existing category",
+                        "Use another data source",
+                        "Confirm manually",
+                    ],
+                }
+                for item in unsupported
+            ])
+
+        return result
+    return run

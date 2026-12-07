@@ -1,7 +1,6 @@
 
 """Calculate the competitor search radius from OSM POI density."""
-
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any
 
 from app.shared.tools.base import ToolRun
@@ -43,6 +42,12 @@ def computable_fact(
     unit: str | None = None,
 ) -> Fact:
     """Create a fact derived from a computation."""
+
+    retrieved_at_dt = datetime.fromisoformat(retrieved_at)
+
+    if retrieved_at_dt.tzinfo is None:
+        retrieved_at_dt = retrieved_at_dt.replace(tzinfo=timezone.utc)
+
     return Fact(
         label=label,
         value=value,
@@ -53,7 +58,7 @@ def computable_fact(
                 kind=Kind.function,
                 ref=source,
             ),
-            retrieved_at=datetime.fromisoformat(retrieved_at),
+            retrieved_at=retrieved_at_dt,
         ),
     )
 
