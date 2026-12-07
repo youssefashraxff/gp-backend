@@ -30,6 +30,12 @@ Market finish, because it builds on their facts. Gap analysis runs last among th
 agents, so it compares demand (site, market, segments) against the supply that already
 exists around the site (competitors) before it names a gap.
 
+The system handles **two kinds of project** (section 5.10): a **new concept** on an empty
+site, and an **existing place to re-innovate** (e.g. Heaven Beach, Ain Sokhna). Both run
+the **same base**: the six agents, their order and their outputs don't change. An existing
+place only adds a few steps on top, which study the place itself and compare it with its
+competitors.
+
 Each step streams live into the chat. Every claim links to its source. When an agent lacks
 grounded information, it asks the expert mid-task instead of guessing, and then continues.
 The user can edit any result; only what depends on the edit reruns.
@@ -40,7 +46,7 @@ The user can edit any result; only what depends on the edit reruns.
 
 | ID | Requirement |
 |---|---|
-| FR-1 | **Input:** a site pin (name + lat/lng), optional business type(s), plus the existing optional client name, budget and preferences. |
+| FR-1 | **Input:** a site pin (name + lat/lng), optional business type(s), plus the existing optional client name, budget and preferences. A `project_type` (`new` or `existing`); for `existing`, the place's name and links (section 5.10). |
 | FR-2 | **Run:** `POST /concept` starts the run. The six agents run in the order in section 1, inside one LangGraph per phase. |
 | FR-3 | **Live progress:** the WebSocket streams which agent is working and what it's doing. The user never waits more than ~5 s without a visible change. |
 | FR-4 | **Output:** findings from each agent, plus business types recommended by the research (alongside any the user entered). |
@@ -48,6 +54,7 @@ The user can edit any result; only what depends on the edit reruns.
 | FR-6 | **Live escalation:** any agent can pause mid-task and ask the expert a question with 2–4 suggested answers plus free text. The run resumes from that point with the answer. |
 | FR-7 | **Escalation scorer:** a small supervised classifier decides when to escalate. Until it's trained, a rule decides: missing or conflicting sources → escalate. |
 | FR-8 | **Edit and rerun:** the user edits a result field; the fields that depend on it rerun; a new version is saved. Fields whose inputs didn't change are not rerun. |
+| FR-10 | **Existing place:** when `project_type = existing`, the agents also research the place itself (current offer, prices, ratings, review themes and complaints, how busy it is) and compare it with its competitors; the output says what to keep, fix and add (section 5.10). Owner-only data (occupancy, real prices) is asked for, never estimated. |
 | FR-9 | **Presentation (frontend):** summary cards in the chat, the full report opens in the chat, a Sources tab (the clicked source's details and a link to the original) and a Documents tab (this chat's input/output docs). The screen design is owned by the frontend spec. |
 
 ### Non-functional
@@ -70,6 +77,7 @@ Tested live with Ali, on Youssef's laptop.
 | AC-2 | At least one agent escalates to Ali live, and his answer is used | Demo + the escalation resume test (section 5.4) |
 | AC-3 | Ali edits one result and the dependent steps rerun | Demo + the edit propagation test (section 5.5) |
 | AC-4 | Every claim on the summary cards links to a real source | The evidence-completeness test (every output fact has evidence) + demo |
+| AC-5 | A run on an **existing place** (e.g. Heaven Beach) finishes and says what to keep, fix and add, each citing reviews or competitor facts | Demo + an integration test on a fixed recorded existing place |
 
 ## 4. Scope ranking (proposal: what gets cut first if we fall behind)
 
@@ -78,9 +86,9 @@ order in advance.
 
 | Level | Items |
 |---|---|
-| **Must** (needed for AC-1–AC-4) | All six agents with web search, Google Places and OSM. Evidence on every fact. Live escalation with resume. Edit and rerun. Step-level progress. Summary cards with sources. |
+| **Must** (needed for AC-1–AC-5) | All six agents with web search, Google Places and OSM. Evidence on every fact. Live escalation with resume. Edit and rerun. Step-level progress. Summary cards with sources. The must-have existing-place steps (section 5.10). |
 | **Should** | The trained escalation scorer (fallback: the rule in FR-7). Recommended business types. The Documents tab. |
-| **Could** | Community and social sources (Facebook, Instagram, X). Token streaming inside steps. Polish on the full report view. |
+| **Could** | The could-have existing-place steps (Market and Segments, section 5.10). Community and social sources (Facebook, Instagram, X). Token streaming inside steps. Polish on the full report view. |
 
 Cut from the bottom up: Could → Should. Never cut a Must.
 
@@ -103,11 +111,11 @@ Cut from the bottom up: Could → Should. Never cut a Must.
 
 | Schema file | Change |
 |---|---|
-| `concept_input` | Add `business_types: string[]` (optional, may be empty). |
+| `concept_input` | Add `business_types: string[]` (optional, may be empty). Add `project_type: new \| existing` (default `new`) and, for `existing`, `existing_place: { name, links: string[] }` (Google Maps, Booking, website, social pages). |
 | `progress_event` | Rename the fields to the decided names: `progress_phase`, `progress_status`, `progress_step`, `progress_percent`. Add `progress_agent` (which agent) and an optional `escalation_id` while waiting. |
 | `evidence` **(new)** | `{ fact_type: computable \| retrieved \| expert, source: { kind: url \| api \| function \| escalation, ref, title? }, retrieved_at }`. |
 | `escalation` **(new)** | `escalation_id, concept_id, phase, agent, question, context (facts with evidence), choices[2–4], allow_free_text, scorer_score?, status: open \| reminded \| answered \| timed_out, answer?, created_at, reminded_at?, answered_at?` |
-| `research_output` **(new)** | The six output fields in section 5.7; every fact inside them embeds an `evidence` object. |
+| `research_output` **(new)** | The six output fields in section 5.7; every fact inside them embeds an `evidence` object. For an existing place, `site_analysis.current_place` and `recommended_changes` (section 5.10). |
 
 The backend heartbeat also renames its fields: `phase_step_agent`, `phase_percent`.
 
@@ -270,6 +278,38 @@ agent (Gap) skips extra LLM self-checks and relies on layer 1 plus the Superviso
 in the real world*, e.g. a source that was read wrong but still cited. Accuracy against the
 real world has to come from the agents that touch the sources (layer 2).
 
+### 5.10 Existing place (re-innovation)
+
+A run is either a **new concept** (`project_type = new`) or an **existing place**
+(`project_type = existing`). **The base is the same for both:** the same six agents, order,
+outputs and evidence rules. An existing place only adds the extra steps below, which study
+the place itself. Keep them small: they reuse the tools the base already has.
+
+**Input:** the pin, plus `existing_place.name` and its links. The links are where the
+agents start reading (they're sources like any other).
+
+**Extra steps for an existing place** (Must = needed for the Seminar 2 demo, AC-5):
+
+| Agent | Adds | Where the data comes from | Level |
+|---|---|---|---|
+| Site analysis | `current_place`: what it offers today (rooms/chalets, beach, F&B, activities), its listed prices, ratings and review counts per platform, the main review themes (praise and complaints, each with example reviews), and how busy it is | Google Places details (rating, reviews, hours); the given links and review pages via web search + `read_page` (Booking, TripAdvisor, Facebook); occupancy and real prices: asked (below) | Must |
+| Market research | How the place's offer and prices sit against the area's market | web search, as today | Could |
+| Competitors | The place side by side with its competitors: offer, prices, ratings, top complaints | Places + review pages, same as for the place | Must |
+| Gap analysis | Two kinds of gap: what the **area** lacks (as today), and what the **place** lacks or does badly compared with competitors and its own complaints | the facts above, no tools (as today) | Must |
+| Segments | Who visits today (from reviews) and who it could attract | reviews + search | Could |
+| Supervisor | `recommended_changes`: what to **keep**, **fix** and **add**, each citing facts (complaints, competitor offers, gaps) | all fields | Must |
+
+**Owner-only data:** occupancy, real (not listed) prices and revenue are usually not
+public. The agent asks for them through an escalation addressed to the user (the owner),
+with "unknown" as an allowed answer. It never estimates them (FR-5).
+
+**Review themes:** an LLM groups reviews into themes, but every theme cites the reviews it
+came from, with platform and date. A theme backed by only one or two reviews is marked
+weak. Google Places returns only a few reviews per place, so the review pages are the main
+source.
+
+**New concept runs are unchanged:** none of the above runs when `project_type = new`.
+
 ---
 
 ## 6. Agent designs (drafts: each owner reviews and changes theirs)
@@ -298,7 +338,7 @@ So the spec always says how each agent actually works.
 - **Every agent keeps the layer-1 code checks** (section 5.9) whatever pattern it uses.
 - **Write down for your agent:** pattern (and why the simpler row wasn't enough), tools and
   the max number of tool calls, when it escalates, model tier, the exact state key it writes
-  (its output schema), and the main tests.
+  (its output schema), the main tests, and what it adds for an existing place (section 5.10).
 - Output schemas come first (plan A1/A6): every agent and the Supervisor build against them,
   so once they're fixed, all owners can build in parallel.
 
@@ -476,3 +516,4 @@ So the spec always says how each agent actually works.
 | Q8 | Progress rename | — | **Decided: first in Sprint 2.** gp-schemas done; backend and frontend follow with the submodule bump |
 | Q10 | Research tools (A3 experiments, `experiments/tools/*/reports/`) | — | **Decided:** Google Places (New) for businesses (not Foursquare); OpenStreetMap from a local copy of Geofabrik's Egypt extract for roads and land use (the public Overpass servers answered 7 of 80 calls); Google Routes with traffic for drive times (added to A3); Google Elevation (Q6); Serper for web and social search (not Tavily). OSM covers Greater Cairo, the Sokhna coast, New Mansoura and New Sohag; add an area by adding a box and rebuilding |
 | Q9 | Supply-side data for Gap analysis (section 6.3) | (a) Market research collects basic supply info (what already exists in the area); (b) move a light Places count before Gap; (c) leave Gap demand-only and let the Supervisor check gaps against Competitors | **Decided: Segments and Competitors run before Gap.** Gap reads the full Competitors inventory (a fuller form of option b), so it compares demand against real supply |
+| Q11 | Where review data comes from for an existing place (section 5.10) | (a) Places details + web search + `read_page` on review pages; (b) a reviews scraper/API (e.g. for Booking, TripAdvisor) | **Open:** start with (a), since it reuses tools we have; move to (b) only if (a) misses most reviews on the test place |
