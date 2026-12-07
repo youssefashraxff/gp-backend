@@ -1,19 +1,21 @@
 # Phase 1 Evaluation Decisions
 
-**Status:** Decided · **Owner:** Ali Nasr · **Date:** 2026-12-06
+**Status:** Decided · **Owner:** Ali Nasr · **Date:** 2026-12-07
 
 ---
 
 ## 1. How Phase 1 Works & Where Checks Happen
 
-A user drops a pin on a map in Egypt, and **6 agents** research the site in parallel stages:
+A user drops a pin on a map in Egypt, and **6 agents** research the site in staged order (matching `spec.md` PR #49):
 
 ```
-Site Analysis ────────────────┐
-                              ├──► [1. Data & Filter Gate] ──► Gap Analysis ──► Segments ────┐
-Market Research               │                                             ──► Competitors ─┴──► [2. Supervisor] ──► Final Output
-(Search → Filter → Write) ────┘
+Site Analysis ──────────────────────┐
+                                    ├──► Segments ──┐
+Market Research (Search→Filter→Write) ┘             ├──► Gap Analysis ──► [Supervisor] ──► Final Output
+Competitors ────────────────────────────────────────┘
 ```
+
+`Site Analysis`, `Market Research`, and `Competitors` start in parallel. `Segments` starts once `Site` and `Market` finish, `Gap Analysis` compares demand (`Site`, `Market`, `Segments`) against real supply (`Competitors`), and the `Supervisor` audits all outputs at the end.
 
 Our quality controls have two distinct jobs:
 1. **Runtime Pipeline Checks (Section 2):** Designed to run automatically during a user request to reject bad queries, filter noisy web results, prevent guessing, and fix contradictions before returning an answer. *(Built & tested in `experiments/market_research/` and `app/shared/hitl/`; ready to wire into `app/phases/research/`.)*
@@ -37,7 +39,7 @@ Every runtime check has one clear job and one concrete action if it fails:
    - Every number inside a fact's value is checked against its cited source text (`Numeric Grounding`).
 4. **Human Escalation & Cross-Agent Supervisor (`app/shared/hitl/decide.py` + Supervisor):**
    - Whenever required data is missing or sources conflict, `should_escalate()` pauses the run and asks the human expert a targeted question with 2–4 choices instead of letting the LLM guess.
-   - After `Segments` and `Competitors` finish, the **Supervisor** checks for contradictions across branches (for example, `Gaps` claiming *"no cafes nearby"* when `Competitors` found 6) and reruns **only** the broken branch (capped at **2 rounds**).
+   - After `Gap Analysis` finishes, the **Supervisor** reviews all 5 agents for contradictions (for example, `Gaps` claiming *"no cafes nearby"* when `Competitors` found 6) and reruns **only** the flagged agent and its dependents (capped at **2 rounds**).
 
 ---
 
@@ -85,9 +87,9 @@ Every runtime check has one clear job and one concrete action if it fails:
 - **What it measures:** End-to-end reliability across all 6 agents and proof that our prompts/filters didn't overfit to our development sites.
 - **Checks & Formula:**
   1. **Site Analysis (deterministic GIS):** Elevation and road-distance accuracy against Google Maps / OSM reference, sun path against NOAA, and `100%` escalation for zoning/permits (*LocationReasoner*, 2025).
-  2. **Gap Analysis (evidence-enforced):** `100%` of gaps must cite `>= 1` valid `Site` or `Market` fact (code gate), with contradictions caught by the Supervisor against `Competitors`.
+  2. **Gap Analysis (evidence-enforced):** Runs after `Site`, `Market`, `Segments`, and `Competitors` so it compares demand against real supply; `100%` of gaps must cite `>= 1` valid upstream fact (code gate), and contradictions with `Competitors` are dropped or flagged by the Supervisor.
   3. **Competitors (`F1 >= 0.75`):** Compare retrieved nearby businesses against hand-verified Google Maps lists (*CityU*, 2024).
-  4. **Supervisor Planted-Error Recall (`>= 80%`) & False-Alarm Rate (`<= 15%`):** Inject deliberate contradictions between parallel agents (e.g., `Gaps` vs. `Competitors`) and verify the Supervisor catches them (*MAST*, 2025).
+  4. **Supervisor Planted-Error Recall (`>= 80%`) & False-Alarm Rate (`<= 15%`):** Inject deliberate contradictions across agent outputs (e.g., `Gaps` vs. `Competitors`) and verify the Supervisor catches them and reruns only the flagged agent and its dependents (*MAST*, 2025).
   5. **Single-LLM Baseline Comparison:** Run the same site through a plain single LLM (no tools/agents) to prove the multi-agent pipeline improves groundedness.
   6. **Overfitting Check (Dev vs. Held-Out Gap):**
      $$\text{Generalization Gap } (\Delta) = \text{Score on Dev Sites} - \text{Score on Held-Out Sites}$$
