@@ -1,0 +1,690 @@
+{
+  "areas": {
+    "Dabaa": {
+      "region": "North Coast",
+      "seasonality": "seasonal",
+      "scan_dates": [
+        "2026-05",
+        "2026-06"
+      ],
+      "total_rows": 51,
+      "project_count": 5,
+      "developer_count": 5,
+      "tier_a_share": 1.0,
+      "affluence_tier": "ultra_prime_A+",
+      "median_price_per_m2_egp": 265625.0,
+      "median_monthly_installment_egp": 982812.0,
+      "unit_mix_shares": {
+        "2br": 0.078,
+        "3br_plus": 0.196,
+        "studio_and_1br": 0.039,
+        "villas_and_townhouses": 0.686
+      },
+      "delivery_year_counts": {
+        "2026": 9,
+        "2027": 6,
+        "2028": 25,
+        "2029": 11
+      },
+      "by_asset_class": {
+        "multi_family": {
+          "rows": 16,
+          "projects": 3,
+          "median_price_per_m2_egp": 157519.0,
+          "p25_price_per_m2_egp": 150000.0,
+          "p75_price_per_m2_egp": 175641.54,
+          "min_price_per_m2_egp": 124667.0,
+          "max_price_per_m2_egp": 250000.0,
+          "median_price_egp": 22500000.0,
+          "median_entry_ticket_egp": 1500000.0,
+          "median_monthly_installment_egp": 278571.0
+        },
+        "sea_front": {
+          "rows": 8,
+          "projects": 3,
+          "median_price_per_m2_egp": 440385.0,
+          "p25_price_per_m2_egp": 394376.46,
+          "p75_price_per_m2_egp": 492426.66,
+          "min_price_per_m2_egp": 265625.0,
+          "max_price_per_m2_egp": 762712.0,
+          "median_price_egp": 215000000.0,
+          "median_entry_ticket_egp": 18250000.0,
+          "median_monthly_installment_egp": 2819940.0
+        },
+        "single_family": {
+          "rows": 27,
+          "projects": 4,
+          "median_price_per_m2_egp": 300000.0,
+          "p25_price_per_m2_egp": 250000.0,
+          "p75_price_per_m2_egp": 321074.03,
+          "min_price_per_m2_egp": 160000.0,
+          "max_price_per_m2_egp": 400290.0,
+          "median_price_egp": 93000000.0,
+          "median_entry_ticket_egp": 5250000.0,
+          "median_monthly_installment_egp": 1074405.0
+        }
+      },
+      "developers": [
+        "Emaar Misr",
+        "La Vista Developments",
+        "Mountain View",
+        "Tatweer Misr",
+        "The Waterway Developments"
+      ],
+      "projects": [
+        "D-Bay",
+        "La Vista Bay East",
+        "Lvls",
+        "Soul",
+        "Waterway North Coast"
+      ]
+    },
+    "Mostakbal City": {
+      "region": "East Cairo",
+      "seasonality": "permanent",
+      "scan_dates": [
+        "2026-05"
+      ],
+      "total_rows": 46,
+      "project_count": 4,
+      "developer_count": 3,
+      "tier_a_share": 1.0,
+      "affluence_tier": "prime_A",
+      "median_price_per_m2_egp": 104211.0,
+      "median_monthly_installment_egp": 142302.0,
+      "unit_mix_shares": {
+        "2br": 0.156,
+        "3br_plus": 0.422,
+        "studio_and_1br": 0.067,
+        "villas_and_townhouses": 0.356
+      },
+      "delivery_year_counts": {
+        "2026": 10,
+        "2028": 2,
+        "2030": 33,
+        "2031": 1
+      },
+      "by_asset_class": {
+        "multi_family": {
+          "rows": 29,
+          "projects": 3,
+          "median_price_per_m2_egp": 99512.0,
+          "p25_price_per_m2_egp": 73333.33,
+          "p75_price_per_m2_egp": 104225.35,
+          "min_price_per_m2_egp": 61935.0,
+          "max_price_per_m2_egp": 131250.0,
+          "median_price_egp": 15900000.0,
+          "median_entry_ticket_egp": 795000.0,
+          "median_monthly_installment_egp": 125250.0
+        },
+        "office": {
+          "rows": 1,
+          "projects": 1,
+          "median_price_per_m2_egp": 100000.0,
+          "p25_price_per_m2_egp": 100000.0,
+          "p75_price_per_m2_egp": 100000.0,
+          "min_price_per_m2_egp": 100000.0,
+          "max_price_per_m2_egp": 100000.0,
+          "median_price_egp": 6500000.0,
+          "median_entry_ticket_egp": 325000.0,
+          "median_monthly_installment_egp": 48750.0
+        },
+        "single_family": {
+          "rows": 16,
+          "projects": 3,
+          "median_price_per_m2_egp": 178933.0,
+          "p25_price_per_m2_egp": 163571.43,
+          "p75_price_per_m2_egp": 202402.2,
+          "min_price_per_m2_egp": 84848.0,
+          "max_price_per_m2_egp": 229167.0,
+          "median_price_egp": 36000000.0,
+          "median_entry_ticket_egp": 1800000.0,
+          "median_monthly_installment_egp": 290938.0
+        }
+      },
+      "developers": [
+        "Hassan Allam Properties",
+        "SODIC",
+        "Tatweer Misr"
+      ],
+      "projects": [
+        "Bloomfields",
+        "EastVale",
+        "Park Central",
+        "Valleys"
+      ]
+    },
+    "New Administrative Capital": {
+      "region": "East Cairo",
+      "seasonality": "permanent",
+      "scan_dates": [
+        "2026-05"
+      ],
+      "total_rows": 5,
+      "project_count": 1,
+      "developer_count": 1,
+      "tier_a_share": 1.0,
+      "affluence_tier": "prime_A",
+      "median_price_per_m2_egp": 99667.0,
+      "median_monthly_installment_egp": 181267.0,
+      "unit_mix_shares": {
+        "villas_and_townhouses": 1.0
+      },
+      "delivery_year_counts": {
+        "2030": 5
+      },
+      "by_asset_class": {
+        "single_family": {
+          "rows": 5,
+          "projects": 1,
+          "median_price_per_m2_egp": 99667.0,
+          "p25_price_per_m2_egp": 98652.29,
+          "p75_price_per_m2_egp": 101621.62,
+          "min_price_per_m2_egp": 92982.0,
+          "max_price_per_m2_egp": 112432.0,
+          "median_price_egp": 26500000.0,
+          "median_entry_ticket_egp": 397500.0,
+          "median_monthly_installment_egp": 181267.0
+        }
+      },
+      "developers": [
+        "Palm Hills"
+      ],
+      "projects": [
+        "Village De La Capitale"
+      ]
+    },
+    "New Cairo": {
+      "region": "East Cairo",
+      "seasonality": "permanent",
+      "scan_dates": [
+        "2026-05"
+      ],
+      "total_rows": 324,
+      "project_count": 55,
+      "developer_count": 26,
+      "tier_a_share": 0.633,
+      "affluence_tier": "prime_A",
+      "median_price_per_m2_egp": 124192.0,
+      "median_monthly_installment_egp": 213095.0,
+      "unit_mix_shares": {
+        "2br": 0.207,
+        "3br_plus": 0.359,
+        "other_residential": 0.054,
+        "studio_and_1br": 0.092,
+        "villas_and_townhouses": 0.288
+      },
+      "delivery_year_counts": {
+        "2026": 37,
+        "2027": 23,
+        "2028": 50,
+        "2029": 59,
+        "2030": 148,
+        "2031": 7
+      },
+      "by_asset_class": {
+        "multi_family": {
+          "rows": 208,
+          "projects": 22,
+          "median_price_per_m2_egp": 103752.0,
+          "p25_price_per_m2_egp": 87358.73,
+          "p75_price_per_m2_egp": 135373.03,
+          "min_price_per_m2_egp": 47726.0,
+          "max_price_per_m2_egp": 339767.0,
+          "median_price_egp": 16390000.0,
+          "median_entry_ticket_egp": 697000.0,
+          "median_monthly_installment_egp": 156258.0
+        },
+        "office": {
+          "rows": 29,
+          "projects": 28,
+          "median_price_per_m2_egp": 212000.0,
+          "p25_price_per_m2_egp": 190000.0,
+          "p75_price_per_m2_egp": 245000.0,
+          "min_price_per_m2_egp": 90000.0,
+          "max_price_per_m2_egp": 480000.0,
+          "median_price_egp": 17655000.0,
+          "median_entry_ticket_egp": 1425000.0,
+          "median_monthly_installment_egp": 215786.0
+        },
+        "single_family": {
+          "rows": 87,
+          "projects": 16,
+          "median_price_per_m2_egp": 149466.0,
+          "p25_price_per_m2_egp": 130586.03,
+          "p75_price_per_m2_egp": 175368.21,
+          "min_price_per_m2_egp": 87379.0,
+          "max_price_per_m2_egp": 352113.0,
+          "median_price_egp": 48000000.0,
+          "median_entry_ticket_egp": 2500000.0,
+          "median_monthly_installment_egp": 475000.0
+        }
+      },
+      "developers": [
+        "Al Ahly Sabbour",
+        "Al Jazi",
+        "Al Marasem",
+        "Emaar Misr",
+        "G Developments",
+        "Hassan Allam Properties",
+        "Horizon Egypt",
+        "Hyde Park",
+        "IL Cazar",
+        "LMD",
+        "La Vista Developments",
+        "Lake View",
+        "Marakez",
+        "Misr Italia",
+        "Nations of Sky",
+        "ORA",
+        "PRE Developments",
+        "Palm Hills",
+        "Park St.",
+        "Roya Developments",
+        "SED",
+        "SODIC",
+        "Sky AD",
+        "The Ark",
+        "The Waterway Developments",
+        "VIE Communities"
+      ],
+      "projects": [
+        "3'Sixty",
+        "97 Hills",
+        "AM PM",
+        "CDS",
+        "Cairo Business Park",
+        "Central",
+        "Chess Field",
+        "Crescent Walk",
+        "District 5 Campus",
+        "District 5 Mind House",
+        "EDNC",
+        "Eastside Stei8ht",
+        "Fifth Square",
+        "Glen",
+        "Grova East Hills",
+        "Hyde Park Central",
+        "Hyde Park New Cairo",
+        "Lake View Residence 2",
+        "LakeTown",
+        "LakeView Boutique",
+        "LakeView Boutique Villas",
+        "MORE Residences",
+        "Mivida Gardens",
+        "New Kairo",
+        "Office Villas",
+        "One Ninety (CDD)",
+        "Palmet East",
+        "Park St. East",
+        "Park St. Edition",
+        "Patio Hills",
+        "Patio Oro",
+        "Patio Town",
+        "Patio Vida",
+        "Saada",
+        "Saada Boutique",
+        "Solana East",
+        "Stei8ht",
+        "Swan Lake Residence",
+        "Telal East",
+        "The Ark",
+        "The Big",
+        "The Crest",
+        "The Mornings",
+        "The View",
+        "VALLIS",
+        "VIE Collective",
+        "Villette Sky Condos",
+        "Villette V Residences",
+        "W Signature",
+        "W55",
+        "Waterway Villas Admin Offices",
+        "ZAG East",
+        "Zed East Clubside Residences",
+        "Zed East Tower X",
+        "Zomra"
+      ]
+    },
+    "Ras El Hekma": {
+      "region": "North Coast",
+      "seasonality": "seasonal",
+      "scan_dates": [
+        "2026-05",
+        "2026-06"
+      ],
+      "total_rows": 193,
+      "project_count": 17,
+      "developer_count": 14,
+      "tier_a_share": 0.575,
+      "affluence_tier": "ultra_prime_A+",
+      "median_price_per_m2_egp": 196721.0,
+      "median_monthly_installment_egp": 384322.0,
+      "unit_mix_shares": {
+        "2br": 0.14,
+        "3br_plus": 0.202,
+        "other_residential": 0.021,
+        "studio_and_1br": 0.047,
+        "villas_and_townhouses": 0.591
+      },
+      "delivery_year_counts": {
+        "2026": 17,
+        "2027": 9,
+        "2028": 17,
+        "2029": 22,
+        "2030": 112,
+        "2031": 16
+      },
+      "by_asset_class": {
+        "multi_family": {
+          "rows": 72,
+          "projects": 15,
+          "median_price_per_m2_egp": 142745.0,
+          "p25_price_per_m2_egp": 125030.3,
+          "p75_price_per_m2_egp": 169856.84,
+          "min_price_per_m2_egp": 96936.0,
+          "max_price_per_m2_egp": 345455.0,
+          "median_price_egp": 18418000.0,
+          "median_entry_ticket_egp": 920900.0,
+          "median_monthly_installment_egp": 165340.0
+        },
+        "sea_front": {
+          "rows": 51,
+          "projects": 13,
+          "median_price_per_m2_egp": 320856.0,
+          "p25_price_per_m2_egp": 239168.62,
+          "p75_price_per_m2_egp": 518144.64,
+          "min_price_per_m2_egp": 133691.0,
+          "max_price_per_m2_egp": 857143.0,
+          "median_price_egp": 112000000.0,
+          "median_entry_ticket_egp": 6700000.0,
+          "median_monthly_installment_egp": 1130952.0
+        },
+        "single_family": {
+          "rows": 70,
+          "projects": 16,
+          "median_price_per_m2_egp": 208795.0,
+          "p25_price_per_m2_egp": 183586.4,
+          "p75_price_per_m2_egp": 267702.7,
+          "min_price_per_m2_egp": 114187.0,
+          "max_price_per_m2_egp": 575342.0,
+          "median_price_egp": 47500000.0,
+          "median_entry_ticket_egp": 2438650.0,
+          "median_monthly_installment_egp": 440365.0
+        }
+      },
+      "developers": [
+        "G Developments",
+        "Horizon Egypt",
+        "Hyde Park",
+        "La Vista Developments",
+        "M2 Developments",
+        "Madaar",
+        "Marakez",
+        "Misr Italia",
+        "Modon",
+        "Mountain View",
+        "Palm Hills",
+        "People & Places",
+        "SODIC",
+        "Tatweer Misr"
+      ],
+      "projects": [
+        "AlMasyaf",
+        "Azha",
+        "Caesar",
+        "Fouka Bay",
+        "Hacienda Ras El Hekma",
+        "June",
+        "La Vista Ras El Hekma",
+        "Modon Ras El Hekma",
+        "Mountain View Ras El Hekma",
+        "Ogami",
+        "Ramla",
+        "Saada Sahel",
+        "Salt",
+        "Sea Shell Ras El Hekma",
+        "Sea Shore",
+        "Solare",
+        "The Med"
+      ]
+    },
+    "Sidi Abdel Rahman / Alamein": {
+      "region": "North Coast",
+      "seasonality": "seasonal",
+      "scan_dates": [
+        "2026-05"
+      ],
+      "total_rows": 6,
+      "project_count": 2,
+      "developer_count": 2,
+      "tier_a_share": 1.0,
+      "affluence_tier": "ultra_prime_A+",
+      "median_price_per_m2_egp": 360545.0,
+      "median_monthly_installment_egp": 784375.0,
+      "unit_mix_shares": {
+        "3br_plus": 0.167,
+        "other_residential": 0.167,
+        "villas_and_townhouses": 0.667
+      },
+      "delivery_year_counts": {
+        "2026": 1,
+        "2028": 2,
+        "2029": 1,
+        "2030": 2
+      },
+      "by_asset_class": {
+        "multi_family": {
+          "rows": 2,
+          "projects": 2,
+          "median_price_per_m2_egp": 164027.0,
+          "p25_price_per_m2_egp": 149040.54,
+          "p75_price_per_m2_egp": 179013.51,
+          "min_price_per_m2_egp": 134054.0,
+          "max_price_per_m2_egp": 194000.0,
+          "median_price_egp": 17250000.0,
+          "median_entry_ticket_egp": 4582500.0,
+          "median_monthly_installment_egp": 266551.0
+        },
+        "sea_front": {
+          "rows": 2,
+          "projects": 1,
+          "median_price_per_m2_egp": 366928.0,
+          "p25_price_per_m2_egp": 358902.57,
+          "p75_price_per_m2_egp": 374953.34,
+          "min_price_per_m2_egp": 350877.0,
+          "max_price_per_m2_egp": 382979.0,
+          "median_price_egp": 95000000.0,
+          "median_entry_ticket_egp": 4750000.0,
+          "median_monthly_installment_egp": 890625.0
+        },
+        "single_family": {
+          "rows": 2,
+          "projects": 1,
+          "median_price_per_m2_egp": 390370.0,
+          "p25_price_per_m2_egp": 380291.16,
+          "p75_price_per_m2_egp": 400447.93,
+          "min_price_per_m2_egp": 370213.0,
+          "max_price_per_m2_egp": 410526.0,
+          "median_price_egp": 102000000.0,
+          "median_entry_ticket_egp": 5100000.0,
+          "median_monthly_installment_egp": 850000.0
+        }
+      },
+      "developers": [
+        "La Vista Developments",
+        "Mountain View"
+      ],
+      "projects": [
+        "Crysta",
+        "La Vista Cascada"
+      ]
+    },
+    "Sidi Heneish": {
+      "region": "North Coast",
+      "seasonality": "seasonal",
+      "scan_dates": [
+        "2026-06"
+      ],
+      "total_rows": 55,
+      "project_count": 3,
+      "developer_count": 3,
+      "tier_a_share": 1.0,
+      "affluence_tier": "ultra_prime_A+",
+      "median_price_per_m2_egp": 206944.0,
+      "median_monthly_installment_egp": 360188.0,
+      "unit_mix_shares": {
+        "2br": 0.145,
+        "3br_plus": 0.309,
+        "studio_and_1br": 0.018,
+        "villas_and_townhouses": 0.527
+      },
+      "delivery_year_counts": {
+        "2028": 14,
+        "2029": 5,
+        "2030": 35
+      },
+      "by_asset_class": {
+        "multi_family": {
+          "rows": 31,
+          "projects": 3,
+          "median_price_per_m2_egp": 189873.0,
+          "p25_price_per_m2_egp": 177022.14,
+          "p75_price_per_m2_egp": 207638.89,
+          "min_price_per_m2_egp": 141237.0,
+          "max_price_per_m2_egp": 283333.0,
+          "median_price_egp": 33000000.0,
+          "median_entry_ticket_egp": 1700000.0,
+          "median_monthly_installment_egp": 286979.0
+        },
+        "sea_front": {
+          "rows": 7,
+          "projects": 2,
+          "median_price_per_m2_egp": 369942.0,
+          "p25_price_per_m2_egp": 286360.54,
+          "p75_price_per_m2_egp": 515625.0,
+          "min_price_per_m2_egp": 244300.0,
+          "max_price_per_m2_egp": 1027027.0,
+          "median_price_egp": 128000000.0,
+          "median_entry_ticket_egp": 7450000.0,
+          "median_monthly_installment_egp": 1530556.0
+        },
+        "single_family": {
+          "rows": 17,
+          "projects": 3,
+          "median_price_per_m2_egp": 224490.0,
+          "p25_price_per_m2_egp": 204081.63,
+          "p75_price_per_m2_egp": 248520.71,
+          "min_price_per_m2_egp": 159662.0,
+          "max_price_per_m2_egp": 307692.0,
+          "median_price_egp": 54000000.0,
+          "median_entry_ticket_egp": 3500000.0,
+          "median_monthly_installment_egp": 506667.0
+        }
+      },
+      "developers": [
+        "ORA",
+        "Palm Hills",
+        "Travco Properties"
+      ],
+      "projects": [
+        "Almaza",
+        "Hacienda Heneish",
+        "Silversands"
+      ]
+    },
+    "West Cairo": {
+      "region": "West Cairo",
+      "seasonality": "permanent",
+      "scan_dates": [
+        "2026-05"
+      ],
+      "total_rows": 4,
+      "project_count": 4,
+      "developer_count": 3,
+      "tier_a_share": 0.75,
+      "affluence_tier": "ultra_prime_A+",
+      "median_price_per_m2_egp": 236500.0,
+      "median_monthly_installment_egp": 282719.0,
+      "unit_mix_shares": {},
+      "delivery_year_counts": {
+        "2026": 2,
+        "2029": 1,
+        "2030": 1
+      },
+      "by_asset_class": {
+        "office": {
+          "rows": 4,
+          "projects": 4,
+          "median_price_per_m2_egp": 236500.0,
+          "p25_price_per_m2_egp": 183750.0,
+          "p75_price_per_m2_egp": 275500.0,
+          "min_price_per_m2_egp": 135000.0,
+          "max_price_per_m2_egp": 283000.0,
+          "median_price_egp": 23620000.0,
+          "median_entry_ticket_egp": 1747000.0,
+          "median_monthly_installment_egp": 282719.0
+        }
+      },
+      "developers": [
+        "Cred",
+        "Palm Hills",
+        "SODIC"
+      ],
+      "projects": [
+        "Ever West",
+        "Palmet West",
+        "Polygon",
+        "Portal"
+      ]
+    }
+  },
+  "premiums": {
+    "north_coast_sea_front_row_1_2_vs_5_6": {
+      "row_1_2_median_egp_m2": 452174.0,
+      "row_5_6_median_egp_m2": 204082.0,
+      "ratio": 2.22,
+      "n_row_1_2": 37,
+      "n_row_5_6": 7
+    },
+    "east_cairo_ground_garden_vs_standard_paired": {
+      "median_within_project_premium_pct": 8.5,
+      "projects_compared": 11,
+      "by_project_pct": {
+        "Crescent Walk": 6.3,
+        "Fifth Square": -0.3,
+        "Glen": 16.7,
+        "Hyde Park New Cairo": 8.5,
+        "New Kairo": 8.4,
+        "Park Central": -1.6,
+        "Patio Oro": 8.8,
+        "Patio Vida": 6.4,
+        "Swan Lake Residence": 10.7,
+        "Telal East": 14.8,
+        "The Crest": 21.0
+      }
+    },
+    "east_cairo_penthouse_vs_standard_paired": {
+      "median_within_project_premium_pct": 9.2,
+      "projects_compared": 11,
+      "by_project_pct": {
+        "Fifth Square": 21.9,
+        "Glen": 24.8,
+        "Hyde Park Central": 7.5,
+        "Hyde Park New Cairo": 7.5,
+        "New Kairo": 8.4,
+        "Park Central": -0.2,
+        "Patio Oro": 9.2,
+        "Patio Vida": 25.7,
+        "Solana East": 23.4,
+        "The Crest": 53.3,
+        "VALLIS": 0.0
+      }
+    },
+    "east_cairo_fully_finished_vs_core_shell": {
+      "fully_finished_median_egp_m2": 112439.0,
+      "core_shell_median_egp_m2": 74854.0,
+      "premium_pct": 50.2
+    }
+  }
+}

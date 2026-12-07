@@ -6,6 +6,7 @@ Routes:
 - POST /concept: validates the input and starts a ConceptWorkflow in Temporal.
 - WS /ws/concept/{concept_id}: polls the workflow's progress from Temporal
   and pushes a ProgressEvent to the browser whenever it changes.
+- GET /concept/{concept_id}/phase/{phase}/pdf: the phase's latest result as a PDF.
 - GET /health: liveness check.
 """
 
