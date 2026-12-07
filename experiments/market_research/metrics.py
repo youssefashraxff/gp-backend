@@ -29,6 +29,7 @@ def is_arabic_query(text: str) -> bool:
     queries such as 'مدينة obour الجديدة'). Digits and punctuation are allowed."""
     return bool(_ARABIC.search(text or "")) and not bool(_LATIN.search(text or ""))
 
+
 METRIC_COLUMNS = [
     # gates
     "gate_ok",
@@ -59,7 +60,6 @@ METRIC_COLUMNS = [
     # preprocessor (when Variant.preprocess=True)
     "pre_sources_kept",
     "pre_dups_removed",
-    "pre_signal_retention",
     "pre_token_reduction",
     # stage B: what it made of the sources
     "facts",
@@ -205,7 +205,6 @@ def compute(run: dict[str, Any]) -> dict[str, Any]:
         "stop_reason": summary.get("stop", ""),
         "pre_sources_kept": pre.get("kept_count", ""),
         "pre_dups_removed": pre.get("duplicates_removed", ""),
-        "pre_signal_retention": pre.get("signal_retention", ""),
         "pre_token_reduction": pre.get("token_reduction", ""),
         "facts": len(facts) if synthesized else "",
         "facts_citable_source": _ratio(

@@ -30,10 +30,10 @@ Every runtime check has one clear job and one concrete action if it fails:
 1. **Search Query Guard (during Market Search — `experiments/market_research/pipeline.py`):**
    - Checks that Arabic queries contain **pure Arabic script** (no mixed English letters) and that a new query is **not a near-duplicate** of an earlier query (embedding cosine similarity `< 0.88`).
    - *If it fails:* Rejected *before* calling Google/Serper (does not waste one of the 6 allowed searches), and the agent rewrites the query.
-2. **Evidence Filter (between Search and Fact Writing — `experiments/market_research/preprocess.py`):**
-   - Drops broken redirect links, off-topic unlisted sites (keyword filter automatically turns off on unseen cities so it never overfits), and copy-pasted press releases (cosine similarity `>= 0.85`).
-   - Ranks **official government/consultancy sources** (Ministry of Housing / Wezaret El Eskan, NUCA, GOPP, CAPMAS, Savills, JLL, Colliers) above general news and unlisted sites, then caps the pack to the top **35 sources (~16,000 characters)**.
-   - *If a research topic has zero good sources:* Injects a warning note telling the writer **not to guess** and to flag a gap or escalate instead.
+2. **Evidence Deduplication (between Search and Fact Writing — `experiments/market_research/preprocess.py`):**
+   - Drops unresolved redirect links (`citable_url == False`) and removes near-duplicate reposted snippets (`cosine similarity >= 0.85`), keeping one copy of each story (preferring a citable domain on a tie) without dropping unique sources.
+   - *If a research topic has zero valid sources:* Injects a warning note telling the writer **not to guess** and to flag a gap or escalate instead.
+   - *(Note: Trust-tier ranking, keyword-based dropping, and hard source/char caps are intentionally paused until live A/B testing proves they improve quality without dropping useful cited sources.)*
 3. **Source & Number Verification (after every agent — pure code):**
    - Hard rule: **100%** of facts must attach a real source URL or tool output (no invented links, no LLM estimates).
    - Every number inside a fact's value is checked against its cited source text (`Numeric Grounding`).
@@ -62,13 +62,12 @@ Every runtime check has one clear job and one concrete action if it fails:
 - **Targets:** `0%` duplicate search queries (threshold `0.88`) · `6/6` research topics covered · `Duplicate Fact Rate <= 5%`. **Checklist Coverage** is used as a **diagnostic** (not a pass/fail gate) to identify which topics open Egyptian web search cannot answer and therefore require `data/market_scan/` or human escalation.
 - **Why this (and what we rejected):** Cosine similarity is ideal for **duplication and topic coverage** (*STORM*, 2024), just not for numeric truth. We use a single multilingual embedding model (no separate TF-IDF fallback) so all similarity scores stay directly comparable.
 
-### Metric 3 — Filtering Efficiency (Did preprocessing drop junk without losing good sources?)
-- **What it measures:** The trade-off between keeping useful evidence and cutting noisy input text before the synthesis model (*MetaGPT*, ICLR 2024).
+### Metric 3 — Preprocessing Effectiveness (Does cleaning improve Stage B without losing real facts?)
+- **What it measures:** Real end-to-end impact of Stage A → Stage B preprocessing (*MetaGPT*, ICLR 2024) by comparing **raw vs. preprocessed** Stage B runs on the exact same frozen evidence pack (`suite_round6_ablation.json`).
 - **Formulas:**
-  $$\text{Signal Retention} = \frac{\text{Relevant trusted sources kept after filtering}}{\text{Unique relevant trusted sources before filtering}}$$
-  $$\text{Token Reduction} = 1 - \frac{\text{Characters kept after filtering}}{\text{Characters before filtering}}$$
-- **Targets:** **Signal Retention >= 95%** while achieving **Token Reduction >= 40%**.
-- **Why both:** Cutting tokens alone is meaningless if good sources get deleted; measuring both proves the filter is safe.
+  $$\text{Char Reduction} = 1 - \frac{\text{Characters sent to Stage B (cleaned)}}{\text{Characters sent to Stage B (raw)}}$$
+  $$\text{End-to-End Check} = \text{Compare raw vs. cleaned on: Unique Facts, Support Rate, Hallucinations, Cost}$$
+- **Decision rule:** Keep a preprocessing rule **only** if live A/B testing maintains fact count and `Factual Support Rate` while reducing duplicate text or cost. *(We explicitly rejected offline keyword-based `Signal Retention` because sorting by the same keyword list made `100%` circular while dropping cited citable sources.)*
 
 ### Metric 4 — Token & Cost Efficiency (Did token management justify our model choices?)
 - **What it measures:** Real dollar cost per verified, non-duplicate fact — combining quality and token economics in one number.
@@ -107,8 +106,8 @@ All numbers below come from our logged Market Research experiments (24 Round 5 r
 |---|---|---|
 | **Cap model thinking tokens (`@low`)** | Unbudgeted `Gemini Hydrogen` vs. `@low` thinking cap | Unbudgeted failed **0/6 runs** (thinking ate the output limit, leaving 3 tokens); `@low` passed **6/6 (100%)**. |
 | **Search in 2 adaptive waves (`3 + 3`)** | 1 search per turn (7 LLM turns) vs. 2 waves of 3 (3 LLM turns) | **56.7% fewer input tokens** (`49,284 → 21,343`), **42.4% lower cost** (`$0.0060 → $0.0035`), **100% pure Arabic** (`6/6`), and **0 duplicate queries** (`max cosine = 0.65–0.72`). |
-| **Filter evidence before fact writing** | Offline evaluation of `preprocess.py` on 12 saved Round 5 packs | Kept **100.0%** of unique relevant trusted sources while cutting **55.5%–61.4%** of raw input text (`80–91 → 35` sources) and dropping off-topic PDFs. *(Live raw-vs-filtered Stage B ablation ready in `suite_round6_ablation.json`.)* |
-| **Model selection & duplicate fact check** | `Gemini Hydrogen@low` vs. `GPT-6 Luna` (6 runs each, graded by `Sonnet 5.5`) | **Hydrogen@low:** `17.2` unique facts (`0%` dup), `91.2%` numeric grounding, `81.6%` support, `0%` hallucinated, `$0.0516/run` (`$0.00369`/valid fact).<br>**GPT-6 Luna:** `12.2` unique facts (`4.3%` dup — caught 3 repeated factory/job facts at `cos = 0.86–0.92`), `87.7%` numeric grounding, **`98.7%` support**, `0%` hallucinated, **`$0.0031/run`** (`$0.00025`/valid fact — **14.5× cheaper**). *(20-fact blind spot-check exported via `spot_check.py`, pending human labels to record $\kappa$.)* |
+| **Deduplicate evidence before fact writing** | Dedup-only `preprocess.py` (`cos >= 0.85`) vs. raw Stage B on `Hydrogen@low` (`site_01`, `site_02`, judged by `Sonnet 5.5`) | Across 12 Round 5 packs, removes **0–4** reposted duplicates (`0.0%–4.0%` char reduction) with **0** unique sources dropped. Live A/B (`n=1`/site): **0** hallucinations on all 4 runs, `-2.1%` to `-2.8%` input tokens (`site_02` matched raw at `17` facts / `88.2%` support; `site_01` cut duplicate facts `1 → 0` with normal `n=1` phrasing variance). Trust tiers, keyword drops, and hard caps were paused after cross-check showed they dropped cited citable sources. |
+| **Model selection & duplicate fact check** | `Gemini Hydrogen@low` vs. `GPT-6 Luna` (6 runs each, graded by `Sonnet 5.5`) | **Hydrogen@low (chosen writer):** `17.2` unique facts (`0%` dup), `91.2%` numeric grounding, `81.6%` support, `0%` hallucinated, `57%` fresh sources, **`1.3` escalations/site**, `$0.0516/run`.<br>**GPT-6 Luna:** `12.2` unique facts (`4.3%` dup — caught 3 repeated factory/job facts at `cos = 0.86–0.92`), `87.7%` numeric grounding, `98.7%` support, `0%` hallucinated, `$0.0031/run`, but over-escalated (`5.5` escalations/site) with fewer fresh sources (`28%`). *(20-fact blind spot-check exported via `spot_check.py`, pending human labels to record $\kappa$.)* |
 | **Pair web search with Market Scan + Escalation** | 15-item checklist coverage of web snippets | Open Egyptian web search covered projects, prices, and Vision 2030 (`38%–40%` of items), while demographics, seasonality, delivery dates, and vacancy rates stayed weak in **6/6 runs** — proving why we need both `data/market_scan/` and live human escalation. |
 | **Add Wezaret El Eskan & official sources** | `serper_v5` vs. `serper_v6` | Expanded `mhuc.gov.eg`, `newcities.gov.eg`, `gopp.gov.eg`, `capmas.gov.eg`, and `colliers.com` into project, supply, and market queries (ready for side-by-side Round 6 run). |
 

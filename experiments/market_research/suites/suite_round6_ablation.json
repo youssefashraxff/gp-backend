@@ -37,7 +37,7 @@
   },
 
   "step_3_synthesis": {
-    "question": "Does deterministic preprocessing (authority/relevance/freshness ranking + cosine snippet dedup + Pre-Stage-B Gate) reduce input tokens and duplicate facts without hurting citation support or fact count?",
+    "question": "Does cosine snippet deduplication (>= 0.85) reduce input text and duplicate facts without hurting citation support or fact count?",
     "evidence_from": "auto",
     "models": [
       "openrouter/google/gemini-4-hydrogen@low",

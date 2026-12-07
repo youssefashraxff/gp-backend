@@ -19,7 +19,7 @@ from app.shared.tools.base import ToolResult
 from experiments.market_research import pipeline, run_all, search
 from experiments.market_research.metrics import METRIC_COLUMNS, compute
 from experiments.market_research.pipeline import Variant, run_pipeline
-from experiments.market_research.preprocess import authority_tier, preprocess_evidence_pack
+from experiments.market_research.preprocess import preprocess_evidence_pack
 from experiments.market_research.search import GROUPS, Question, SearchLayer
 from experiments.market_research.semantic_metrics import (
     checklist_alignment,
@@ -222,14 +222,7 @@ def test_semantic_metrics_checklist_redundancy_and_duplicate_facts() -> None:
     assert sem["facts_total"] == 3 and sem["duplicate_facts"] == 1
 
 
-def test_preprocess_ranking_dedup_budget_and_unseen_site() -> None:
-    assert authority_tier({"source_type": "official", "domain": "mhuc.gov.eg"}) == 1
-    assert authority_tier({"source_type": "news", "domain": "youm7.com", "citable_type": True}) == 2
-    assert (
-        authority_tier({"source_type": "unlisted", "domain": "blog.xyz", "citable_type": False})
-        == 3
-    )
-
+def test_preprocess_deduplicates_without_dropping_unique_sources() -> None:
     dup = "وزارة الإسكان تعلن طرح محلات في العبور الجديدة بسعر 85,000 جنيه للمتر"
     pack = [
         {
@@ -242,19 +235,17 @@ def test_preprocess_ranking_dedup_budget_and_unseen_site() -> None:
             "title": "x",
             "snippet": "x",
             "date": None,
-            "retrieved_at": "2026-11-29T10:00:00+00:00",
         },
         {
             "id": "S2",
             "citable_url": True,
-            "domain": "youm7.com",
-            "source_type": "news",
-            "citable_type": True,
+            "domain": "repost-blog.example",
+            "source_type": "unlisted",
+            "citable_type": False,
             "groups": ["prices"],
             "title": "أسعار العبور",
             "snippet": dup,
             "date": "Nov 15, 2026",
-            "retrieved_at": "2026-11-29T10:00:00+00:00",
         },
         {
             "id": "S3",
@@ -262,48 +253,29 @@ def test_preprocess_ranking_dedup_budget_and_unseen_site() -> None:
             "domain": "mhuc.gov.eg",
             "source_type": "official",
             "citable_type": True,
-            "groups": ["prices"],
+            "groups": ["supply"],
             "title": "أسعار العبور",
             "snippet": dup,
             "date": "Nov 15, 2026",
-            "retrieved_at": "2026-11-29T10:00:00+00:00",
         },
         {
             "id": "S4",
             "citable_url": True,
-            "domain": "blog.com",
+            "domain": "developer.example",
             "source_type": "unlisted",
             "citable_type": False,
             "groups": ["prices"],
-            "title": "Pasta",
-            "snippet": "Rome",
+            "title": "New Mall Obour",
+            "snippet": "Commercial units from 30 sqm",
             "date": None,
-            "retrieved_at": "2026-11-29T10:00:00+00:00",
-        },
-        {
-            "id": "S5",
-            "citable_url": True,
-            "domain": "newcities.gov.eg",
-            "source_type": "official",
-            "citable_type": True,
-            "groups": ["supply"],
-            "title": "مولات العبور",
-            "snippet": "4 مولات في العبور الجديدة",
-            "date": "Nov 10, 2026",
-            "retrieved_at": "2026-11-29T10:00:00+00:00",
         },
     ]
-    res = preprocess_evidence_pack(pack, "site_01", embedder=_fake_embedder, dup_threshold=0.85)
-    assert [s["id"] for s in res.kept] == ["S3", "S5"]  # official beats news on dedup; junk dropped
-    assert (
-        res.signal_retention == 1.0
-        and res.token_reduction > 0.0
-        and "supply" not in res.missing_groups
-    )
-
-    # Unseen site never drops sources by city keywords
-    unseen = preprocess_evidence_pack(pack, "site_99_unseen", embedder=_fake_embedder)
-    assert unseen.dropped_irrelevant_unlisted == 0 and any(s["id"] == "S4" for s in unseen.kept)
+    res = preprocess_evidence_pack(pack, embedder=_fake_embedder, dup_threshold=0.85)
+    # S1 dropped (bad redirect); S2/S3 deduped keeping citable S3 + merged groups; unique S4 kept
+    assert [s["id"] for s in res.kept] == ["S3", "S4"]
+    assert res.kept[0]["groups"] == ["prices", "supply"]
+    assert res.duplicates_removed == 1 and res.token_reduction > 0.0
+    assert "prices" not in res.missing_groups and "supply" not in res.missing_groups
 
 
 def test_pipeline_dedup_queries_preprocess_gate_and_round6_suite(
@@ -359,7 +331,8 @@ def test_pipeline_dedup_queries_preprocess_gate_and_round6_suite(
     m = compute({"site_id": "site_01", "output": out})
     assert set(m) == set(METRIC_COLUMNS) and m["gate_ok"] is True
     assert m["questions"] == 2 and m["invalid_tool_calls"] == 1 and len(calls) == 6
-    assert "PRE-STAGE-B GATE NOTE" in synth.calls[0][2] and "randomblog" not in synth.calls[0][2]
+    assert "PRE-STAGE-B GATE NOTE" in synth.calls[0][2] and m["pre_dups_removed"] == 10
+    assert m["pre_sources_kept"] == 2
     assert "|dedupq|serper_v6]" in out["variant"]["key"] and out["variant"]["key"].endswith("|pre]")
 
     suite = json.loads(

@@ -74,7 +74,7 @@ class Variant:
     max_calls_per_turn: int | None = None  # cap tool calls executed in a single turn (1 or 3)
     strict_arabic: bool = False  # reject `ar` with Latin letters before calling Serper
     search_strategy: str = "serper_v5"  # settings/<name>.json (e.g. "serper_v6" adds Eskan/GOPP)
-    preprocess: bool = False  # filter/rank/dedup evidence pack before Stage B
+    preprocess: bool = False  # deduplicate near-identical snippets before Stage B
     dedup_queries: bool = False  # reject near-duplicate Wave-2 queries via cosine (>= 0.88)
     # shortcut: key() leaves the checklist out (it's in notes and the run file); add it
     # there once two checklist versions are compared in one suite.
@@ -509,12 +509,12 @@ def stage_b(
     system = fill_prompt(v.synthesis_prompt, v)
     gate_note = ""
     if v.preprocess:
-        pre = preprocess_evidence_pack(pack, site["site_id"], embedder=embedder)
+        pre = preprocess_evidence_pack(pack, embedder=embedder)
         trace.append(pre.as_trace())
         citable = pre.kept
         if pre.missing_groups:
             gate_note = (
-                "\n\nPRE-STAGE-B GATE NOTE: No relevant citable sources were retrieved for "
+                "\n\nPRE-STAGE-B GATE NOTE: No valid sources were retrieved for "
                 f"groups: {', '.join(pre.missing_groups)}. Do NOT guess facts for those groups; "
                 "record gaps or expert escalations instead."
             )
