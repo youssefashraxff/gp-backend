@@ -1,0 +1,248 @@
+
+"""Google Places search tool used by the competitor discovery agent."""
+
+import json
+import math
+from typing import Any
+
+from langchain_core.tools import StructuredTool
+
+from app.shared.tools.base import ToolRun
+from app.shared.tools.places import places_nearby
+
+from .config import (
+    BUSINESS_CATEGORIES,
+    BROAD_GOOGLE_TYPE_CANDIDATES,
+    MAX_SEARCH_RADIUS_M,
+    MIN_SEARCH_RADIUS_M,
+)
+
+
+def haversine_m(
+    lat1: float,
+    lng1: float,
+    lat2: float,
+    lng2: float,
+) -> float:
+    """Calculate the straight-line distance between two coordinates in meters."""
+    earth_radius_m = 6_371_000
+
+    lat1_rad = math.radians(lat1)
+    lat2_rad = math.radians(lat2)
+
+    delta_lat = math.radians(lat2 - lat1)
+    delta_lng = math.radians(lng2 - lng1)
+
+    a = (
+        math.sin(delta_lat / 2) ** 2
+        + math.cos(lat1_rad)
+        * math.cos(lat2_rad)
+        * math.sin(delta_lng / 2) ** 2
+    )
+
+    return 2 * earth_radius_m * math.asin(math.sqrt(a))
+
+
+def allowed_google_types() -> set[str]:
+    """Return all Google Places types supported by competitor configuration."""
+    types = set(BROAD_GOOGLE_TYPE_CANDIDATES)
+
+    for category in BUSINESS_CATEGORIES.values():
+        types.update(category["google_types"])
+
+    return types
+
+
+def validate_search(
+    google_type: str,
+    lat: float,
+    lng: float,
+    radius_m: float,
+    site_lat: float,
+    site_lng: float,
+    max_radius_m: float,
+) -> str | None:
+    """Validate a search request and ensure its circle stays inside the site radius."""
+
+    if google_type not in allowed_google_types():
+        return f"Unsupported Google Places type: {google_type}"
+
+    values = [lat, lng, radius_m, site_lat, site_lng, max_radius_m]
+
+    if not all(math.isfinite(value) for value in values):
+        return "Coordinates and radius must be finite numbers."
+
+    if not (-90 <= lat <= 90 and -90 <= site_lat <= 90):
+        return "Latitude must be between -90 and 90."
+
+    if not (-180 <= lng <= 180 and -180 <= site_lng <= 180):
+        return "Longitude must be between -180 and 180."
+
+    if radius_m < MIN_SEARCH_RADIUS_M:
+        return f"Search radius must be at least {MIN_SEARCH_RADIUS_M} m."
+
+    if radius_m > MAX_SEARCH_RADIUS_M:
+        return f"Search radius cannot exceed {MAX_SEARCH_RADIUS_M} m."
+
+    if radius_m > max_radius_m:
+        return (
+            f"Search radius ({radius_m:.0f} m) exceeds the maximum "
+            f"site search radius ({max_radius_m:.0f} m)."
+        )
+
+    distance_from_site = haversine_m(
+        site_lat,
+        site_lng,
+        lat,
+        lng,
+    )
+
+    if distance_from_site + radius_m > max_radius_m + 1:
+        return (
+            "The requested search circle extends outside the allowed "
+            f"site search area. Distance from site: {distance_from_site:.0f} m; "
+            f"search radius: {radius_m:.0f} m; maximum site radius: "
+            f"{max_radius_m:.0f} m."
+        )
+
+    return None
+
+
+def build_places_tool(
+    site_lat: float,
+    site_lng: float,
+    max_radius_m: int,
+    run: ToolRun,
+) -> tuple[list[StructuredTool], dict[str, Any]]:
+    """Build the search tool and its per-run collection of discovered businesses."""
+
+    businesses: dict[str, dict[str, Any]] = {}
+
+    async def search_nearby_places(
+        google_type: str,
+        lat: float,
+        lng: float,
+        radius_m: float,
+    ) -> str:
+        """Search Google Places for one type of business around a coordinate.
+
+        Args:
+            google_type: A supported Google Places type, such as coffee_shop,
+                pharmacy, or sports_complex.
+            lat: Latitude of the search circle center.
+            lng: Longitude of the search circle center.
+            radius_m: Search circle radius in meters. The entire circle must
+                remain inside the maximum search radius around the site.
+        """
+
+        error = validate_search(
+            google_type=google_type,
+            lat=lat,
+            lng=lng,
+            radius_m=radius_m,
+            site_lat=site_lat,
+            site_lng=site_lng,
+            max_radius_m=max_radius_m,
+        )
+
+        if error:
+            return json.dumps({"error": error}, ensure_ascii=False)
+
+        result = await run.call(
+            places_nearby,
+            lat=lat,
+            lng=lng,
+            radius_m=radius_m,
+            types=[google_type],
+        )
+
+        if result.status == "error":
+            return json.dumps(
+                {
+                    "error": "Google Places search failed.",
+                    "reason": result.error,
+                },
+                ensure_ascii=False,
+            )
+
+        if result.status == "empty":
+            return json.dumps(
+                {
+                    "google_type": google_type,
+                    "message": "No businesses were returned for this search.",
+                    "capped": result.capped,
+                },
+                ensure_ascii=False,
+            )
+
+        new_businesses = []
+
+        for place in result.data:
+            place_id = place.get("place_id")
+
+            if not place_id:
+                continue
+
+            place_lat = place.get("lat")
+            place_lng = place.get("lng")
+
+            if place_lat is None or place_lng is None:
+                continue
+
+            distance_m = haversine_m(
+                site_lat,
+                site_lng,
+                place_lat,
+                place_lng,
+            )
+
+            # Do not keep results outside the allowed site search radius.
+            if distance_m > max_radius_m + 1:
+                continue
+
+            if place_id in businesses:
+                continue
+
+            business = {
+                **place,
+                "distance_from_site_m": round(distance_m),
+                "discovered_with_type": google_type,
+            }
+
+            businesses[place_id] = business
+            new_businesses.append(business)
+
+        return json.dumps(
+            {
+                "google_type": google_type,
+                "search_center": {
+                    "lat": lat,
+                    "lng": lng,
+                },
+                "search_radius_m": radius_m,
+                "new_businesses": new_businesses,
+                "new_businesses_count": len(new_businesses),
+                "total_unique_businesses": len(businesses),
+                "capped": result.capped,
+                "coverage_note": (
+                    "Google Places returned its maximum number of results. "
+                    "Coverage may be incomplete; consider smaller search circles."
+                    if result.capped
+                    else None
+                ),
+            },
+            ensure_ascii=False,
+        )
+
+    tool = StructuredTool.from_function(
+        coroutine=search_nearby_places,
+        name="search_nearby_places",
+        description=(
+            "Search Google Places for one business type around a coordinate. "
+            "You can choose the search center and radius, but the entire search "
+            "circle must stay inside the maximum search area around the site. "
+            "Use multiple smaller circles when a search is capped."
+        ),
+    )
+
+    return [tool], businesses
