@@ -20,7 +20,7 @@ Today that means moving between platforms and re-giving prompts and context ever
     offers, its prices, what visitors praise and complain about, and how busy it is.
 - **Input:** a pin on a map, plus optionally the business type(s) the user is considering.
   For an existing place, also its name and links (Google Maps, Booking, website, social pages).
-- **Research:** Site analysis + Market research → Gap analysis → Segments + Competitors,
+- **Research:** Site analysis + Market research + Competitors → Segments → Gap analysis,
   reviewed by a supervisor that can rerun steps.
 - **Data sources:** web search API, Google Maps/Places, OpenStreetMap,
   community groups and social platforms (Facebook, Instagram, X). For an existing place,

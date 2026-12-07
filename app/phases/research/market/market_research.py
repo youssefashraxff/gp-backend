@@ -4,16 +4,12 @@ Not tied to any research agent yet; models are fixed: Haiku plans and solves (wi
 search), Hydrogen synthesizes.
 """
 
-import asyncio
 import json
 import operator
 import re
 from datetime import date
 from pathlib import Path
 from typing import Annotated, Literal, TypedDict
-from urllib.parse import urlsplit
-
-import httpx
 
 from langchain_core.messages import HumanMessage, ToolMessage
 from langchain_openai import ChatOpenAI
@@ -27,7 +23,7 @@ from langchain_core.tools import tool
 
 from app.shared.llm import openrouter
 from app.shared.tools.read_page import read_page as fetch_page
-from app.shared.tools.web_search import web_search
+from app.shared.tools.web_search import search_en_ar
 
 MAX_SUBPROBLEMS = 7  # 14 non-expert items in checklist_v4, at most 2 per subproblem
 PROMPTS = Path(__file__).parent / "prompts"
@@ -39,28 +35,6 @@ Group = Literal[
     "strategy_fit", "market_division", "area_projects", "demand_seasonality", "supply", "prices"
 ]
 LATIN = re.compile(r"[A-Za-z]")
-
-
-def page_key(url: str) -> str:
-    """Two URLs are the same page when host (without www.) and path match; scheme, query
-    and fragment are ignored (as experiments/tools/web_search/merge.py normalize_url)."""
-    parts = urlsplit(url.strip())
-    return (parts.hostname or "").lower().removeprefix("www.") + parts.path.rstrip("/")
-
-
-async def real_url(url: str, client: httpx.AsyncClient) -> str | None:
-    """Serper returns `google.com/goto?url=<token>` links for `site:` searches; Google
-    answers them with a redirect to the real page (one GET, no API credits). None when it
-    can't be followed: a fact must cite a page someone can open."""
-    parts = urlsplit(url)
-    if (parts.hostname or "").lower().removeprefix("www.") != "google.com" or parts.path != "/goto":
-        return url
-    try:
-        r = await client.get(url)
-    except httpx.HTTPError:
-        return None
-    location = r.headers.get("location") or ""
-    return location if r.is_redirect and location.startswith("http") else None
 
 
 def prompt(name: str) -> str:
@@ -169,6 +143,9 @@ def build_planning_graph():
     # into the run's state if the graph is ever shared between concurrent runs.
     next_id = [1]  # solve sets it before each step; search numbers the results with it
 
+    # The model's view of search: the searching itself is shared (search_en_ar); this adds
+    # only what is Market research's own: its site lists per group, the S1, S2... ids it
+    # cites, and the Arabic-script check. The docstring is what the model reads.
     @tool(response_format="content_and_artifact", parse_docstring=True)
     async def search(group: Group, en: str, ar: str):
         """Search Google in Egypt for one question. Runs three searches (English open, Arabic
@@ -189,34 +166,16 @@ def build_planning_graph():
                 [],
             )
         sites = SEARCH_SITES[group]
-        months = 24 if sites["dated"] else None
-        responses = await asyncio.gather(
-            web_search(en),
-            web_search(ar, lang="ar", sites=sites["ar_sites"], months=months),
-            web_search(en, sites=sites["en_sites"], months=months),
+        pages, errors = await search_en_ar(
+            en,
+            ar,
+            en_sites=sites["en_sites"],
+            ar_sites=sites["ar_sites"],
+            months=24 if sites["dated"] else None,
         )
-
-        errors = [r.error for r in responses if r.error]
-        items = [item for r in responses for item in r.data or []]
-        async with httpx.AsyncClient(
-            follow_redirects=False, timeout=15, headers={"User-Agent": "Mozilla/5.0"}
-        ) as client:
-            urls = await asyncio.gather(*(real_url(i["url"] or "", client) for i in items))
-
-        results, seen = [], set()
-        for item, url in zip(items, urls, strict=True):
-            if not url or page_key(url) in seen:
-                continue
-            seen.add(page_key(url))
-            results.append(
-                {
-                    "id": f"S{next_id[0]}",
-                    "url": url,
-                    "title": item["title"],
-                    "snippet": item["snippet"],
-                    "date": item["date"],
-                }
-            )
+        results = []
+        for page in pages:
+            results.append({"id": f"S{next_id[0]}", **page})
             next_id[0] += 1
         for source in results:
             known_sources[source["id"]] = source

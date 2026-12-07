@@ -5,8 +5,8 @@ from __future__ import annotations
 import asyncio
 from datetime import datetime, timedelta
 
-from app.phases.research.agents.site.tools.destinations import DESTINATIONS
-from app.phases.research.agents.site.tools.facts import CAIRO, Escalation, Fact, ask, fact
+from app.phases.research.site.tools.destinations import DESTINATIONS
+from app.phases.research.site.tools.facts import CAIRO, Escalation, Fact, ask, fact
 from app.shared.tools import ToolRun, travel_time
 from app.shared.tools.osm import BOXES, distance_m
 
