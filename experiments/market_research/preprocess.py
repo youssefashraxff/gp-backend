@@ -12,6 +12,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from app.shared.dedup import DUPLICATE_AT
 from experiments.market_research.search import GROUPS
 from experiments.market_research.semantic_metrics import (
     Embedder,
@@ -65,7 +66,7 @@ def preprocess_evidence_pack(
     pack: Sequence[dict[str, Any]],
     *,
     embedder: Embedder | None = None,
-    dup_threshold: float = 0.85,
+    dup_threshold: float = DUPLICATE_AT,
 ) -> PreprocessResult:
     """Remove unresolved redirects and near-duplicate snippets (`cosine >= dup_threshold`)."""
     citable_urls = [s for s in pack if s.get("citable_url")]

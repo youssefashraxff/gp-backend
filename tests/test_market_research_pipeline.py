@@ -691,7 +691,9 @@ def test_judge_verdicts_and_spot_check_export_score(tmp_path: Path) -> None:
                 {"id": "F1", "verdict": "supported", "why": "Exact match"},
                 {"id": "F2", "verdict": "unsupported", "why": "Not in snippet"},
             ]
-        }
+        },
+        # site_01 lists expected facts, so the judge also makes the recall call.
+        {"found": []},
     )
     summary, verdicts = judge_run_detailed(run, "fake/judge", llm=fake_judge, output_file="r1.json")
     assert summary["supported"] == 1 and summary["unsupported"] == 1

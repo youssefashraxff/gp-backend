@@ -16,12 +16,12 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import math
 import re
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
+from app.shared.dedup import cosine_similarity  # same maths as the market agent
 from experiments.shared import llm
 
 HERE = Path(__file__).resolve().parent
@@ -32,16 +32,6 @@ Embedder = Callable[[Sequence[str]], list[list[float]]]
 
 _CHECKLIST_ITEM_RE = re.compile(r"^-\s+([A-Z]{2}\d+)\s+(.+)$")
 _GROUP_HEADING_RE = re.compile(r"^###\s+(\w+)")
-
-
-def cosine_similarity(u: Sequence[float], v: Sequence[float]) -> float:
-    """Cosine similarity in `[-1.0, 1.0]` (0.0 if either vector is empty or zero-norm)."""
-    if len(u) != len(v) or not u:
-        return 0.0
-    dot = sum(a * b for a, b in zip(u, v, strict=True))
-    nu = math.sqrt(sum(a * a for a in u))
-    nv = math.sqrt(sum(b * b for b in v))
-    return dot / (nu * nv) if nu > 0.0 and nv > 0.0 else 0.0
 
 
 def openrouter_embedder(
