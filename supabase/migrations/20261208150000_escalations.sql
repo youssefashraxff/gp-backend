@@ -1,10 +1,11 @@
+-- This table is creates to store the agent's escalations
 -- Escalations: questions an agent asks the expert mid-phase (spec 4 `escalation`, 5.4).
 -- The worker's run_phase activity inserts a row when the graph pauses; the API marks it
 -- answered; the workflow marks it reminded or timed_out.
 --
 -- `field` is database-only (not in the shared escalation schema): the agent's key for the
 -- question (zoning, terrain, ...). A rerun looks up "the answer for zoning in concept X" by it,
--- so the expert is not asked the same question twice.
+-- so the expert is not asked the same question twice. [which means that each question is marked by the a field]
 --
 -- The LangGraph checkpointer tables are NOT created here: langgraph-checkpoint-postgres owns
 -- their layout and creates/upgrades them itself (AsyncPostgresSaver.setup(), run when the

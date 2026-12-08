@@ -21,12 +21,13 @@ logger = logging.getLogger(__name__)
 
 _memory = InMemorySaver()  # one per process, so run_phase and resume_phase share it locally
 
-
+# Determine whether PostgreSQL is configured.
 def _database_url() -> str:
+    """This function checks whether a database connection URL has been configured."""
     """DATABASE_URL, or "" when it is unset or empty (an empty line in .env)."""
     return settings.database_url.get_secret_value() if settings.database_url else ""
 
-
+# Select and provide the appropriate checkpointer based on the configuration.
 @asynccontextmanager
 async def open_checkpointer() -> AsyncIterator[BaseCheckpointSaver]:
     """The checkpointer to compile a phase graph with, open for the duration of one run."""
@@ -34,12 +35,14 @@ async def open_checkpointer() -> AsyncIterator[BaseCheckpointSaver]:
     if not url:
         yield _memory
         return
+    # Lazy Import the library is imported only when needed
     from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 
+    # Establish the database connection
     async with AsyncPostgresSaver.from_conn_string(url) as saver:
         yield saver
 
-
+# Initialize the persistent checkpoint infrastructure.
 async def setup_checkpointer() -> None:
     """Create or upgrade the checkpointer tables. Safe to run on every worker start."""
     url = _database_url()
