@@ -1,0 +1,959 @@
+{
+  "config": {
+    "agent": "segments",
+    "prompt_version": "v15",
+    "model": "openrouter/anthropic/claude-haiku-5.5",
+    "tools": "",
+    "pattern": "",
+    "notes": "number check fix"
+  },
+  "site_id": "site_01",
+  "score": {
+    "facts": 9,
+    "facts_without_evidence": 0,
+    "missing_evidence": [],
+    "evidence_coverage": 1.0,
+    "escalations": 0
+  },
+  "output": {
+    "facts": [
+      {
+        "claim": "sale unit apartment: 3,704,000 EGP",
+        "value": {
+          "kind": "sale",
+          "property_type": "apartment",
+          "date": "Nov 14, 2026",
+          "price_total": {
+            "value": "3,704,000",
+            "unit": "EGP",
+            "id": "T1-5"
+          },
+          "price_per_m2": {
+            "value": "23,150",
+            "unit": "EGP per m2",
+            "id": "T1-5"
+          },
+          "down_payment": null,
+          "instalment_years": null,
+          "instalment_amount": null,
+          "size": {
+            "value": "160 M²",
+            "id": "T1-5"
+          },
+          "area": {
+            "value": "Watan, New Obour",
+            "id": "T1-5"
+          },
+          "compound": {
+            "value": "Bait El Watan",
+            "id": "T1-5"
+          },
+          "description": {
+            "value": "three rooms, two baths",
+            "id": "T1-5"
+          },
+          "finishing": {
+            "value": "Semi Finished",
+            "id": "T1-5"
+          },
+          "amenities": null,
+          "interest": null,
+          "record_type": "unit",
+          "title": "Apartment in Bait El Watan 160 M² Semi Finished For sale",
+          "source": "https://aqarmap.com.eg/en/listing/7411335-for-sale-cairo-al-oubour-l-bwr-ljdyd-byt-lwtn"
+        },
+        "type": "retrieved",
+        "evidence": {
+          "source": "https://aqarmap.com.eg/en/listing/7411335-for-sale-cairo-al-oubour-l-bwr-ljdyd-byt-lwtn",
+          "retrieved_at": "2026-12-08T16:33:10.544107+00:00"
+        }
+      },
+      {
+        "claim": "sale unit apartment: monthly installment of 18,000 EGP",
+        "value": {
+          "kind": "sale",
+          "property_type": "apartment",
+          "date": "undated",
+          "price_total": null,
+          "price_per_m2": null,
+          "down_payment": null,
+          "instalment_years": null,
+          "instalment_amount": {
+            "value": "monthly installment of 18,000 EGP",
+            "id": "T5-4"
+          },
+          "size": {
+            "value": "145 sqm",
+            "id": "T5-4"
+          },
+          "area": {
+            "value": "New Obour",
+            "id": "T5-4"
+          },
+          "compound": null,
+          "description": {
+            "value": "145 sqm Apartment for sale",
+            "id": "T5-4"
+          },
+          "finishing": null,
+          "amenities": null,
+          "interest": null,
+          "record_type": "unit",
+          "title": "Apartment for sale in New Obour with a monthly ins",
+          "source": "https://www.propertyfinder.eg/en/plp/buy/apartment-for-sale-qalyubia-new-obour-city-citalia-127856418.html"
+        },
+        "type": "retrieved",
+        "evidence": {
+          "source": "https://www.propertyfinder.eg/en/plp/buy/apartment-for-sale-qalyubia-new-obour-city-citalia-127856418.html",
+          "retrieved_at": "2026-12-08T16:33:12.712595+00:00"
+        }
+      },
+      {
+        "claim": "sale unit apartment: 1,800,000 EGP",
+        "value": {
+          "kind": "sale",
+          "property_type": "apartment",
+          "date": "Sep 14, 2026",
+          "price_total": {
+            "value": "1,800,000",
+            "unit": "EGP",
+            "id": "T11-2"
+          },
+          "price_per_m2": null,
+          "down_payment": {
+            "value": "EGP 72K",
+            "id": "T7-5"
+          },
+          "instalment_years": null,
+          "instalment_amount": null,
+          "size": null,
+          "area": {
+            "value": "New Obour City",
+            "id": "T11-2"
+          },
+          "compound": null,
+          "description": {
+            "value": "3-Bedroom Apartment",
+            "id": "T7-5"
+          },
+          "finishing": null,
+          "amenities": null,
+          "interest": null,
+          "record_type": "unit",
+          "title": "1,800,000/EGP apartment for Sale | New Obour City, Obour City ...",
+          "source": "https://www.bayut.eg/en/property/details-504094591.html"
+        },
+        "type": "retrieved",
+        "evidence": {
+          "source": "https://www.bayut.eg/en/property/details-504094591.html",
+          "retrieved_at": "2026-12-08T16:33:17.391860+00:00"
+        }
+      },
+      {
+        "claim": "sale unit apartment: 1,800,000 EGP",
+        "value": {
+          "kind": "sale",
+          "property_type": "apartment",
+          "date": "undated",
+          "price_total": {
+            "value": "1,800,000",
+            "unit": "EGP",
+            "id": "T12-2"
+          },
+          "price_per_m2": null,
+          "down_payment": null,
+          "instalment_years": null,
+          "instalment_amount": null,
+          "size": null,
+          "area": {
+            "value": "New Obour City",
+            "id": "T12-2"
+          },
+          "compound": {
+            "value": "Azhar Compound",
+            "id": "T12-2"
+          },
+          "description": {
+            "value": "An elegantly finished apartment",
+            "id": "T12-2"
+          },
+          "finishing": {
+            "value": "elegantly finished",
+            "id": "T12-2"
+          },
+          "amenities": null,
+          "interest": null,
+          "record_type": "unit",
+          "title": "1,800,000/EGP apartment for Sale | New Obour City, Obour City ...",
+          "source": "https://www.bayut.eg/en/property/details-504094231.html"
+        },
+        "type": "retrieved",
+        "evidence": {
+          "source": "https://www.bayut.eg/en/property/details-504094231.html",
+          "retrieved_at": "2026-12-08T16:33:18.360131+00:00"
+        }
+      },
+      {
+        "claim": "sale unit apartment: 2,420,000 EGP",
+        "value": {
+          "kind": "sale",
+          "property_type": "apartment",
+          "date": "undated",
+          "price_total": {
+            "value": "2,420,000",
+            "unit": "EGP",
+            "id": "T11-5"
+          },
+          "price_per_m2": null,
+          "down_payment": null,
+          "instalment_years": null,
+          "instalment_amount": {
+            "value": "monthly installments of only 19,000 EGP",
+            "id": "T11-5"
+          },
+          "size": null,
+          "area": {
+            "value": "New Obour City",
+            "id": "T11-5"
+          },
+          "compound": null,
+          "description": {
+            "value": "A fantastic apartment for sale in the heart of New Obour City",
+            "id": "T11-5"
+          },
+          "finishing": null,
+          "amenities": null,
+          "interest": null,
+          "record_type": "unit",
+          "title": "2,420,000/EGP apartment for Sale | New Obour City, Obour City ...",
+          "source": "https://www.bayut.eg/en/property/details-503874101.html"
+        },
+        "type": "retrieved",
+        "evidence": {
+          "source": "https://www.bayut.eg/en/property/details-503874101.html",
+          "retrieved_at": "2026-12-08T16:33:17.391860+00:00"
+        }
+      },
+      {
+        "claim": "sale unit apartment: 2,987,600 EGP",
+        "value": {
+          "kind": "sale",
+          "property_type": "apartment",
+          "date": "undated",
+          "price_total": {
+            "value": "2,987,600",
+            "unit": "EGP",
+            "id": "T10-2"
+          },
+          "price_per_m2": null,
+          "down_payment": {
+            "value": "EGP 298,760",
+            "id": "T10-2"
+          },
+          "instalment_years": {
+            "value": "7",
+            "id": "T10-2"
+          },
+          "instalment_amount": {
+            "value": "EGP 32,010 monthly",
+            "id": "T10-2"
+          },
+          "size": null,
+          "area": {
+            "value": "13th District - New Obour, New Obour City",
+            "id": "T10-2"
+          },
+          "compound": null,
+          "description": null,
+          "finishing": null,
+          "amenities": null,
+          "interest": null,
+          "record_type": "unit",
+          "title": "3 Apartments for Sale in 13th District - New Obour City",
+          "source": "https://www.bayut.eg/en/cairo/apartments-for-sale-in-obour-city-new-obour-city-13th-district-new-obour-new-obour-city/"
+        },
+        "type": "retrieved",
+        "evidence": {
+          "source": "https://www.bayut.eg/en/cairo/apartments-for-sale-in-obour-city-new-obour-city-13th-district-new-obour-new-obour-city/",
+          "retrieved_at": "2026-12-08T16:33:16.910327+00:00"
+        }
+      },
+      {
+        "claim": "sale unit apartment: 2,885,500 EGP",
+        "value": {
+          "kind": "sale",
+          "property_type": "apartment",
+          "date": "undated",
+          "price_total": {
+            "value": "2,885,500",
+            "unit": "EGP",
+            "id": "T10-2"
+          },
+          "price_per_m2": null,
+          "down_payment": null,
+          "instalment_years": {
+            "value": "8",
+            "id": "T10-2"
+          },
+          "instalment_amount": {
+            "value": "EGP 24,045 monthly",
+            "id": "T10-2"
+          },
+          "size": null,
+          "area": {
+            "value": "13th District - New Obour, New Obour City",
+            "id": "T10-2"
+          },
+          "compound": null,
+          "description": null,
+          "finishing": null,
+          "amenities": null,
+          "interest": null,
+          "record_type": "unit",
+          "title": "3 Apartments for Sale in 13th District - New Obour City",
+          "source": "https://www.bayut.eg/en/cairo/apartments-for-sale-in-obour-city-new-obour-city-13th-district-new-obour-new-obour-city/"
+        },
+        "type": "retrieved",
+        "evidence": {
+          "source": "https://www.bayut.eg/en/cairo/apartments-for-sale-in-obour-city-new-obour-city-13th-district-new-obour-new-obour-city/",
+          "retrieved_at": "2026-12-08T16:33:16.910327+00:00"
+        }
+      },
+      {
+        "claim": "sale unit apartment: EGP 19,900 monthly",
+        "value": {
+          "kind": "sale",
+          "property_type": "apartment",
+          "date": "undated",
+          "price_total": null,
+          "price_per_m2": null,
+          "down_payment": {
+            "value": "EGP 295,500",
+            "id": "T10-3"
+          },
+          "instalment_years": {
+            "value": "7",
+            "id": "T10-3"
+          },
+          "instalment_amount": {
+            "value": "EGP 19,900 monthly",
+            "id": "T10-3"
+          },
+          "size": {
+            "value": "94 Sq. M.",
+            "id": "T10-3"
+          },
+          "area": {
+            "value": "8th District, Obour City",
+            "id": "T10-3"
+          },
+          "compound": null,
+          "description": {
+            "value": "1 Bedroom",
+            "id": "T10-3"
+          },
+          "finishing": null,
+          "amenities": null,
+          "interest": null,
+          "record_type": "unit",
+          "title": "1 Bedroom Apartments for Sale in 8th District, Obour City",
+          "source": "https://www.bayut.eg/en/cairo/1-bedroom-apartments-for-sale-in-obour-city-8th-district-obour-city/"
+        },
+        "type": "retrieved",
+        "evidence": {
+          "source": "https://www.bayut.eg/en/cairo/1-bedroom-apartments-for-sale-in-obour-city-8th-district-obour-city/",
+          "retrieved_at": "2026-12-08T16:33:16.910327+00:00"
+        }
+      },
+      {
+        "claim": "sale unit apartment: 3,100,000 EGP",
+        "value": {
+          "kind": "sale",
+          "property_type": "apartment",
+          "date": "undated",
+          "price_total": {
+            "value": "3,100,000",
+            "unit": "EGP",
+            "id": "T10-4"
+          },
+          "price_per_m2": null,
+          "down_payment": null,
+          "instalment_years": null,
+          "instalment_amount": null,
+          "size": null,
+          "area": {
+            "value": "New Obour City",
+            "id": "T10-4"
+          },
+          "compound": null,
+          "description": null,
+          "finishing": null,
+          "amenities": null,
+          "interest": null,
+          "record_type": "unit",
+          "title": "111 Apartments for Sale in New Obour City, ...",
+          "source": "https://www.bayut.eg/en/cairo/apartments-for-sale-in-obour-city-new-obour-city/"
+        },
+        "type": "retrieved",
+        "evidence": {
+          "source": "https://www.bayut.eg/en/cairo/apartments-for-sale-in-obour-city-new-obour-city/",
+          "retrieved_at": "2026-12-08T16:33:16.910327+00:00"
+        }
+      }
+    ],
+    "escalations": [],
+    "summary": "",
+    "field_coverage": {
+      "records": 9,
+      "price_total": 7,
+      "price_per_m2": 1,
+      "down_payment": 3,
+      "instalment_years": 3,
+      "instalment_amount": 5,
+      "size": 3,
+      "area": 9,
+      "compound": 2,
+      "description": 6,
+      "finishing": 2,
+      "amenities": 0,
+      "interest": 0
+    },
+    "dropped": [],
+    "vague_questions_removed": [],
+    "class_lean": {
+      "units_used": 10,
+      "units_lowest_offer_excluded": 1,
+      "min_units": 3,
+      "housing_share": 0.5,
+      "category_names_are_placeholders": true,
+      "units": [
+        {
+          "monthly_egp": 0.25,
+          "lowest_offer": false,
+          "fact_id": "C1-5",
+          "source": "https://www.bayut.eg/en/property/details-504498635.html",
+          "from": "fact"
+        },
+        {
+          "monthly_egp": 9750.0,
+          "lowest_offer": true,
+          "fact_id": "T8-1",
+          "source": "https://www.dubizzle.com.eg/en/properties/apartments-duplex-for-sale/janna-6/q-a-m/",
+          "from": "fact"
+        },
+        {
+          "monthly_egp": 16600.0,
+          "lowest_offer": false,
+          "fact_id": "T10-1",
+          "source": "https://www.bayut.eg/en/cairo/2-bedroom-apartments-for-sale-in-obour-city/",
+          "from": "fact"
+        },
+        {
+          "monthly_egp": 18000.0,
+          "lowest_offer": false,
+          "fact_id": "T5-4",
+          "source": "https://www.propertyfinder.eg/en/plp/buy/apartment-for-sale-qalyubia-new-obour-city-citalia-127856418.html",
+          "from": "record"
+        },
+        {
+          "monthly_egp": 19000.0,
+          "lowest_offer": false,
+          "fact_id": "T11-5",
+          "source": "https://www.bayut.eg/en/property/details-503874101.html",
+          "from": "record"
+        },
+        {
+          "monthly_egp": 19900.0,
+          "lowest_offer": false,
+          "fact_id": "T10-3",
+          "source": "https://www.bayut.eg/en/cairo/1-bedroom-apartments-for-sale-in-obour-city-8th-district-obour-city/",
+          "from": "record"
+        },
+        {
+          "monthly_egp": 24045.0,
+          "lowest_offer": false,
+          "fact_id": "T10-2",
+          "source": "https://www.bayut.eg/en/cairo/apartments-for-sale-in-obour-city-new-obour-city-13th-district-new-obour-new-obour-city/",
+          "from": "record"
+        },
+        {
+          "monthly_egp": 32000.0,
+          "lowest_offer": false,
+          "fact_id": "T8-3",
+          "source": "https://www.dubizzle.com.eg/en/properties/apartments-duplex-for-sale/new-obour-city/q-%D9%84%D9%84%D8%A8%D9%8A%D8%B9-%D8%B4%D9%82%D8%A9-%D9%85%D8%AA%D8%B1/",
+          "from": "fact"
+        },
+        {
+          "monthly_egp": 32010.0,
+          "lowest_offer": false,
+          "fact_id": "T10-2",
+          "source": "https://www.bayut.eg/en/cairo/apartments-for-sale-in-obour-city-new-obour-city-13th-district-new-obour-new-obour-city/",
+          "from": "record"
+        },
+        {
+          "monthly_egp": 59000.0,
+          "lowest_offer": false,
+          "fact_id": "C2-2",
+          "source": "https://www.dubizzle.com.eg/en/obour-city/q-i./?page=55",
+          "from": "fact"
+        },
+        {
+          "monthly_egp": 2025000.0,
+          "lowest_offer": false,
+          "fact_id": "T10-4",
+          "source": "https://www.bayut.eg/en/cairo/apartments-for-sale-in-obour-city-new-obour-city/",
+          "from": "fact"
+        }
+      ],
+      "class": {
+        "id": 3,
+        "working_name": "middle"
+      },
+      "also_possible": [
+        1,
+        5
+      ],
+      "confidence": "low",
+      "instalment_monthly_egp": {
+        "low": 0.25,
+        "median": 21972.5,
+        "high": 2025000.0
+      },
+      "income_needed_monthly_egp": {
+        "low": 0,
+        "median": 43945,
+        "high": 4050000
+      },
+      "boundaries_used": [
+        {
+          "id": 1,
+          "range": {
+            "min": 0,
+            "max": 15000
+          },
+          "boundary_status": "sourced"
+        },
+        {
+          "id": 2,
+          "range": {
+            "min": 15000,
+            "max": 25000
+          },
+          "boundary_status": "sourced"
+        },
+        {
+          "id": 3,
+          "range": {
+            "min": 25000,
+            "max": 50000
+          },
+          "boundary_status": "sourced"
+        },
+        {
+          "id": 4,
+          "range": {
+            "min": 50000,
+            "max": 100000
+          },
+          "boundary_status": "provisional: round number chosen from the spread of instalments in the runs, not from any source; to be set by Ali or research"
+        },
+        {
+          "id": 5,
+          "range": {
+            "min": 100000,
+            "max": null
+          },
+          "boundary_status": "open-ended"
+        }
+      ],
+      "assumptions": [
+        "asking-price instalments from developer plans, not paid prices",
+        "the 50% housing share is an assumption, not a rule for developer plans",
+        "income is net monthly income of a family, household size not defined"
+      ]
+    },
+    "compounds_searched": [
+      "Bait El Watan",
+      "ORO Obour City",
+      "Golf City Compound",
+      "Golf City EL Obour",
+      "High City",
+      "Zahrat Al Obour Compound",
+      "Janna",
+      "Azhar Compound",
+      "Wanas"
+    ],
+    "answer_keys": [
+      "compounds",
+      "listings"
+    ],
+    "words_in_facts": {
+      "finishing": {
+        "facts": 22,
+        "ids": [
+          "T1-5",
+          "T2-4",
+          "T3-2",
+          "T6-4",
+          "T9-1",
+          "T9-2",
+          "T9-3",
+          "T9-4"
+        ]
+      },
+      "compound": {
+        "facts": 44,
+        "ids": [
+          "T2-4",
+          "T2-5",
+          "T2-6",
+          "T3-1",
+          "T3-2",
+          "T5-1",
+          "T6-3",
+          "T6-5"
+        ]
+      },
+      "amenities": {
+        "facts": 20,
+        "ids": [
+          "T5-1",
+          "T5-2",
+          "T6-1",
+          "T6-5",
+          "T7-6",
+          "T9-3",
+          "T9-4",
+          "T9-6"
+        ]
+      },
+      "interest": {
+        "facts": 6,
+        "ids": [
+          "C1-1",
+          "C3-4",
+          "C3-5",
+          "C6-3",
+          "C6-4",
+          "C8-5"
+        ]
+      },
+      "instalment": {
+        "facts": 65,
+        "ids": [
+          "T2-1",
+          "T5-3",
+          "T5-4",
+          "T5-5",
+          "T6-2",
+          "T7-6",
+          "T8-1",
+          "T8-2"
+        ]
+      }
+    },
+    "retrieved_facts": {
+      "T1-1": "Apartments For rent - 1K or Less: Best Apartments For rent with 1K or Less, compare with prices and photos between 20 Apartments of different areas. Search using the map and contact the ... (undated)",
+      "T1-2": "Apartments For sale in El Obour - Aqarmap: The number of the Apartments For sale in El Obour is 480 listings. The average price per meter for Apartmentsin El Obour is 21,753 EGP. The average price ... (undated)",
+      "T1-3": "Apartments For rent in El Obour: For rent El Obour, compare with prices and photos between 23 Apartments of different areas. Search by map New El Gedida (undated)",
+      "T1-4": "Apartments For sale in Obour Buildings - Aqarmap: The number of the Apartments For sale in Obour Buildings is 14 listings. ... The average price per meter for Apartmentsin Obour Buildings is 35,662 EGP. (undated)",
+      "T1-5": "Apartment in Bait El Watan 160 M² Semi Finished For sale: Apartments in Bait El Watan with size 160 M² ・ three rooms, two baths. Price Per Meter 23,150 EGP/M² ・ price 3,704,000EGP. Watan, New Obour, ... (Nov 14, 2026)",
+      "T1-6": "Villas For sale - Aqarmap: very close to new cities such as Obour City and New Heliopolis. Apartments with areas ranging from 70 m2 to 187 m2. Apartments areas start from 140 M2 to 190 M ... (undated)",
+      "T2-1": "Apartment for sale in Obour City, 5th District, with a 5-year ...: A 13-acre project, with 84% dedicated to green spaces and services, featuring smart infrastructure in partnership with Vodafone. Apartment area: 120m² 2 Bedrooms 2 Bathrooms 20% down payment and installments up to 5 years. Work is currently underway on-site. For contact and viewing: (Mar 8, 2026)",
+      "T2-2": "Apartment 217 M² For sale in ORO-Obour City - Aqarmap: ORO Obour City is located precisely 4 mins away from Carrefour and 10 mins away from Cairo airport. A residential where you can find extraordinary experiences while having everything around you within reach. (Jul 12, 2026)",
+      "T2-3": "Apartments For sale in El Obour - 483 Apartments ... - Aqarmap: El Oubour Cityis one of the most important second generation cities in Qalyubia Governorate. In 1990, a decision was issued to establish it on a desert land belonging to Al Khanka administrative center. El Oubour is unique, comprehensive and integrated city, because of: the availability of job opportunities, high-end housing, quietness and reasonab... (undated)",
+      "T2-4": "Spacious 3-Bedroom Apartment in Golf City Compound, Obour: Located in the heart of Obour within the well-known Golf City Compound, this semi-finished apartment offers a comfortable living space for families looking for a new home. (undated)",
+      "T2-5": "Apartment 190 M² For sale in High City-El Obour - Cairo: High City Compound is a full-service residential compound characterized by its attractive architectural designs, located in the heart of Obour City, which is one of the largest new cities in Cairo. (Oct 23, 2026)",
+      "T2-6": "Apartments For sale in Compounds in El Obour City - Aqarmap: Best Apartments For sale Compounds in El Obour City, compare with prices and photos between 172 Apartments of different areas. Search Compounds in El Obour City using the map and contact the seller directly. (undated)",
+      "T3-1": "Villas For sale - 4.5M or Less: The compound is located on an area of 200 feddans, distributed among residential units, green areas, facilities, restaurants, opera, and parks. The compound ... (undated)",
+      "T3-2": "Apartments For sale in Jayd Compound - Secon: Lowest price apartment 170m fully finished sale in Compound Jayd 5th Settlement New Cairo ... Zahrat Al Obour Compound, Al Obour City. Secon Nile Towers on ... (undated)",
+      "T4-1": "2 bedroom Apartments for sale in Obour City: 2 bedroom Apartments for sale in Obour City. 92 properties. Featured, Newest, Price (low), Price (high), Beds (least), Beds (most). (undated)",
+      "T5-1": "Book Your Unit Now… 207sqm Apartment in Obour City: A great opportunity to own a 168 sqm apartment with a direct view of the swimming pools inside the only compound in … (Apr 8, 2026)",
+      "T5-2": "Sale in New Obour City: A distinctive apartment for sale in Moment ...: A new residential project built on approximately 28 acres with extensive gardens and landscaping. It features a variety of apartments … (undated)",
+      "T5-3": "Apartments for sale in New Obour City - 659 Flats for sale | Property ...: Search Flats for sale in New Obour City with maps & photos on www.propertyfinder.eg Choose from our 659 Apartments Installment … (undated)",
+      "T5-4": "Apartment for sale in New Obour with a monthly ins: 145 sqm Apartment for sale. Apartment for sale in New Obour with a monthly installment of only 18,000 EGP. *Prime Location:* We … (undated)",
+      "T5-5": "On installment apartments for sale in Obour City , Immdediate delivery: لقطة في جاردينيا العبور الجديدة بسعر مغرررري! (undated)",
+      "T5-6": "Apartments for sale in Obour City - 693 Flats for sale | Property ...: For those with larger budgets, the 7th District and Entertainment Area have apartments for sale from 750,000 EGP and 3,000,000 EGP … (undated)",
+      "T6-1": "3 BR Apartment with Private Garden in New Obour: Balcony and terrace - Built-in wardrobes - Covered parking - Shared pool and children's pool - Shared spa - Clubhouse and green spaces - Retail ... (Nov 19, 2026)",
+      "T6-2": "Apartments for sale in New Obour City: Search Flats for sale in New Obour City with maps & photos on www.propertyfinder.eg✓ Choose from our 629 Apartments✓ Installment Payment Plans available. (undated)",
+      "T6-3": "New & Off-Plan Projects in Obour City | Property Finder: Explore new projects in Obour City from top developers. Choose from 7 off-plan projects on Property Finder. Obour Compound 1 Bed Multiple. City 2 - 3 Beds ... (undated)",
+      "T6-4": "Apartments for sale in High City: Apartment fully finished for sale under market pri. 3. 2. Area: 194 m². Apartment. High City, 5th District, Obour City, Qalyubia. Call WhatsApp. Area insights. (undated)",
+      "T6-5": "2 BR Apartment in New Obour with Private Garden: Double- Clubhouse and green spaces - Retail within compound and mosque - Medical center and shuttle bus - Security, doorman, and CCTV ... (6 days ago)",
+      "T6-6": "3 BR Apartment in Al Obour City with Private Roof: The interior layout includes three bedrooms and two bathrooms, providing a functional base for a household. A dedicated study area is included, ... (Nov 5, 2026)",
+      "T7-1": "Buy & Rent Properties in New Obour City | dubizzle Egypt (OLX): Browse countless properties for sale and rent in New Obour City. Find apartments, villas or commercial properties on dubizzle (OLX) and secure your investment now! (undated)",
+      "T7-2": "Buy & Rent Properties in Obour City | dubizzle Egypt (OLX): Browse countless properties for sale and rent in Obour City. Find apartments, villas or commercial properties on dubizzle (OLX) and secure your investment now! (undated)",
+      "T7-3": "Apartments for Sale in New Obour City | dubizzle Egypt (OLX): Find your new apartment! Browse 196 homes for sale in New Obour City. Secure the best price on dubizzle Egypt (OLX) - The trusted residential real estate hub in Egypt. (undated)",
+      "T7-4": "Apartments for Sale in Obour City | dubizzle Egypt (OLX): Find your new apartment! Browse 1,106 homes for sale in Obour City. Secure the best price on dubizzle Egypt (OLX) - The trusted residential real estate hub in Egypt. (undated)",
+      "T7-5": "3-Bedroom Apartment for Sale in New Obour City | Only EGP 72K ...: Take advantage of this great opportunity in one of the latest residential projects in New Obour City, built on an impressive 30-acre development, offering a modern community and a comfortable lifestyle for families. (undated)",
+      "T7-6": "Obour City - Properties in Obour City | dubizzle Egypt (OLX): Invest in a 125m apartment in Citalia in Al Obour with a garden view on installments over 6 years! Invest in a 125 square meter apartment with a 46 square meter private garden for sale in the Sitalia Compound in New Obour with installments over 7 years! (undated)",
+      "T8-1": "AM in Janna, Obour City - Apartments for Sale: EGP and installments over 96 months. you can pay in installments over 10 years for an 85m apartment with a monthly installment starting from 9,750. (undated)",
+      "T8-2": "Down Payment - Apartments for Sale in Egypt: EGP 5,000,009 Apartment ・ a 12-year installment plan, with installments over 12 years, installments over 10 years. 300,000 EGP down payment and a 15-year ... (undated)",
+      "T8-3": "للبيع شقة متر - Apartments for Sale in New Obour City ...: Monthly Installments of EGP 32K Over 7 Years! 1.5% down payment (EGP 250,950) and installments over 10 years! (undated)",
+      "T8-4": "Apartments for Sale in Obour City - كمبوند بالتقسيط: a 5% down payment and the first installment after one year, payable in installments over 8 years. installments over 10 years and lowest down payment (undated)",
+      "T8-5": "Apartments for Sale in Obour City | dubizzle Egypt (OLX): Elite EGP 2,450,000 Down Payment ・ 8-Year Installment Plan ・ the longest repayment period of up to 9 years with only a 10% down payment. 7-Year Installments ... (undated)",
+      "T8-6": "Apartments for Sale in 6th of October | dubizzle Egypt (OLX): delivery in 3 years and installments over 8 years, 10% down payment, 550,000 and a monthly installment of 50,000. Down Payment EGP 550,000, Installments over ... (undated)",
+      "T9-1": "Apartments for Sale in Obour City | dubizzle Egypt (OLX): Book your unit of 150 meters now in a fully serviced compound … finished with kitchen and dressing room in High City Compound, ready for immediate delivery (undated)",
+      "T9-2": "Hyde Park New Cairo - Apartments for Sale in Orabi, Obour ...: Apartment for sale fully finished in the heart of … 3 beds 3 baths 160 m². Villa-Like Space and Triple View, (undated)",
+      "T9-3": "Apartments for Rent in Obour City - Page 3: 90-square-meter furnished apartment ・ + 2 bathrooms. Super deluxe finishing. Prime garden view. Excellent location close to all services. Fully Furnished ... (undated)",
+      "T9-4": "160 Square Meter Apartments for Sale in Egypt: sale, fully finished, with a Garden and Clubhouse View, Directly Completion. New Obour City, Obour City A. located next to the Sun Capital compound, Zewail ... (undated)",
+      "T9-5": "العبور الجديده in Al Gomhureya St, Santa - Apartment: 2 beds 2 baths 110 m² … 130 m² Apartment for sale in the W (/Wanas) compound, located in the Golden Square area of ​​New Obour City. (undated)",
+      "T9-6": "Zonte M in GCR Golf City, Obour City: Apartment 210 m 3 bedrooms finished Super-lux finishing. Al-Banafsaj 10 (Villas zone), overlooking a large garden in prime location ready for viewing. (undated)",
+      "T10-1": "2 Bedroom Apartments for Sale in Obour City, Cairo: Find 2 Bedroom Apartments for Sale in Obour City, Cairo. 2,000,000 EGP 16,600 monthly / 9 years. At a price per square meter repeated—just 14,000 in the heart ... (undated)",
+      "T10-2": "3 Apartments for Sale in 13th District - New Obour City: Apartments for sale in 13th District - New Obour, New Obour City ; 2,987,600. EGP 32,010 monthly / 7 years · EGP 298,760 ; 2,885,500. EGP 24,045 monthly / 8 years. (undated)",
+      "T10-3": "1 Bedroom Apartments for Sale in 8th District, Obour City: EGP 19,900 monthly / 7 years. Down payment: EGP 295,500. 11. 94 Sq. M. The strongest launch in New Obour, with prices per square meter starting at 19,000. (undated)",
+      "T10-4": "111 Apartments for Sale in New Obour City, ...: Apartments for sale in New Obour City, Obour City ; 3,100,000. 0% Down Payment · 146 Sq. M. ; 2,250,000. EGP 2,025,000 monthly / 8 years. Down payment: EGP 225,000. (undated)",
+      "T10-5": "4 Bedroom Apartments for Sale in Obour City, Cairo: Find 4 Bedroom Apartments for Sale in Obour City, Cairo. EGP 7,900,000 4 … 24,771 Avg. price/Sq. M. (undated)",
+      "T10-6": "3 Bedroom Apartments for Rent in Obour City, Cairo: Find 3 Bedroom Apartments for rent in Obour City, Cairo. EGP 20,000 Monthly 32 165 Sq. M. 24,000 33 200 Sq. 3 bedrooms, 3-piece. Call 1 to 32 185 Sq. M. (undated)",
+      "T11-1": "971 Apartments for Sale in Obour City, Cairo | Bayut Egypt: Browse apartments and flats for sale in Obour City, Cairo with prices, areas, and installment plans. Compare listings from various sellers on Bayut Egypt. (undated)",
+      "T11-2": "1,800,000/EGP apartment for Sale | New Obour City, Obour City ...: 3-Bedroom Apartment for Sale in New Obour City | Only EGP 72K Down Payment | 7-Year Installments (Sep 14, 2026)",
+      "T11-3": "Apartments for sale in District 25, New Obour City: Browse apartments and flats for sale in District 25, New Obour City with prices, areas, and installment plans. Compare listings from various sellers on Bayut Egypt. (undated)",
+      "T11-4": "Apartments for sale in New Obour City, Obour City: Browse apartments and flats for sale in New Obour City, Obour City with prices, areas, and installment plans. Compare listings from various sellers on Bayut Egypt. (undated)",
+      "T11-5": "2,420,000/EGP apartment for Sale | New Obour City, Obour City ...: A fantastic apartment for sale in the heart of New Obour City, with monthly installments of only 19,000 EGP. (undated)",
+      "T11-6": "Apartments for sale in 9th District - New Obour, New Obour City: Apartment for Sale in Obour City – Line 10 Prime Location within an exclusive compound in New Obour City, close to Creative Mall and Al Imam Mosque. Flexible payment plans with installments over 8 years! (undated)",
+      "T12-1": "271 Properties for Sale in New Obour City, Obour City | Bayut ...: Browse residential properties for sale in New Obour City, Obour City. Find apartments, villas, & duplexes with flexible payment plans on Bayut Egypt. (undated)",
+      "T12-2": "1,800,000/EGP apartment for Sale | New Obour City, Obour City ...: Azhar Compound in New Obour. Available for cash or mortgage financing. An elegantly finished apartment equipped with all the details that any family or groom is looking for. To book and view, contact now before the opportunity runs out. (undated)",
+      "T12-3": "1,119 Properties for Sale in Obour City, Cairo | Bayut Egypt: Browse residential properties for sale in Obour City, Cairo. Find apartments, villas, & duplexes with flexible payment plans on Bayut Egypt. (undated)",
+      "T12-4": "Apartments for sale in 9th District - New Obour, New Obour City: Browse apartments and flats for sale in 9th District - New Obour, New Obour City with prices, areas, and installment plans. Compare listings from various sellers on Bayut Egypt. (undated)",
+      "T13-1": "Nawy |Buy, Sell, Rent and Invest in Premium Real Estate in Egypt: Browse properties for sale or rent in Premium compounds in New Cairo, October, North Coast, etc, with fractional investment & mortgage solutions. Find Your Home Now! (undated)",
+      "T13-2": "ناوي: بيع، اشتري، أجر، واستثمر في العقارات في مصر| Nawy: ابحث عن عقارات للبيع أو للإيجار في أرقى كمبوندات القاهرة الجديدة، أكتوبر، الساحل الشمالي وغيرها، مع فرص استثمار جزئي وحلول تمويل عقاري مرنة..احجز عقارك الآن. (undated)",
+      "T13-3": "Properties for Sale in Egypt 15,000+ Properties - Nawy: From apartments, villas and chalets in New Cairo, New Capital & North Coast. Check prices, photos, maps and installment payment plans. (undated)",
+      "T13-4": "دليل أفضل كمبوندات في مصر - وحدات للبيع بأفضل الأسعار - Nawy: ابحث عن منزل أحلامك في دليل كمبوندات مصر من Nawy وتصفح آلاف الوحدات المتاحة للبيع بأفضل الأسعار، وقارن بين كمبوندات القاهرة الجديدة ومدينة السادس من أكتوبر والعاصمة الإدارية الجديدة وغيرها. (undated)",
+      "T13-5": "Best Compounds in Egypt: Your Guide to Luxury Properties - Nawy: Check the top compounds in Egypt, their properties for sale, prices, amenities & photos. Nawy offers an array of compounds in New Cairo, New Capital City, 6th of October City, North Coast, etc. (undated)",
+      "T13-6": "اكتشف أفضل عروض عقارية في مصر والحصرية من ناوي - Nawy: نعلم جيدًا طلبك، لذا نخصص لك هذه الصفحة لنقدم لك أفضل عروض عقارية في مصر، ونؤكد لك أنك ستتمكن من شراء الوحدة التي تحلم بها أيًا كانت مواصفاتها ومميزاتها أو حتى سعرها.. لماذا؟ تابعنا في الفقرة التالية لتتعرف على الإجابة. (undated)",
+      "T14-1": "Talah New Capital Compound, Over 8 Years Installments - Nawy: Talah New Capital Compound boasts a wide variety of duplexes and apartments. The whole compound is designed to offer high-end properties in family buildings with an overlooking pool or a garden. (undated)",
+      "T14-2": "Apartment for sale in Entrada, New Capital City 84829: Apartment for sale in Entrada, New Capital City, Sorouh Developments, with a built-up area of 98 m², 1 bedrooms, 1 bathrooms, semi-finished, with installments up to 12 years, 84829. (undated)",
+      "T14-3": "Nawy Now Mortgage Service: Move Now & Pay Later (Over 7 Years): Nawy Now is a mortgage service with ready-to-move apartments & villas with installments up to 7 years, immediate delivery in elite compounds in New Cairo, New Capital, North Coast, & more. (undated)",
+      "T14-4": "Check out the Best Real Estate Egypt Offers - Nawy: Each unit comes with its distinctive offers, whether payment plans, cash discounts, or cashbacks. They are available for a limited time only, granting those who are looking for their next investment opportunity or new home a perfect opportunity and the most suitable purchasing process for them. (undated)",
+      "T15-1": "Find the top properties for sale in Golf City EL Obour by ...: See prices, amenities, and maps of new and resale homes in Golf City EL Obour by Zaghloul Holdings in Central Cairo. (undated)",
+      "T15-2": "Obour City Egypt: Location, Map, Services, Things to do ...: Among the most popular residential developments in Obour City is Golf City Compound, which offers a wide selection of residential units in a prime location at the entrance of the city. The compound combines comfortable living, green spaces, and essential amenities, making it a preferred destination for both living and investment. (Jun 17, 2026)",
+      "T15-3": "كمبوند جولف سيتي العبور Golf City EL Obour - Nawy: هذا التكامل بين السكن والخدمات والأماكن الحيوية يجعل Golf City El Obour Compound واحدًا من أكثر الكمبوندات المناسبة لحياة يومية منظمة وسهلة. (undated)",
+      "T15-4": "Apartment for sale in OIA Compound, New Capital City 73684: Apartment for sale in OIA Compound, New Capital City, EDGE HOLDING, with a built-up area of 130 m², 2 bedrooms, 3 bathrooms, semi-finished, with installments up to 10 years, 73684. (undated)",
+      "T15-5": "Eastville New Cairo Compound Amenities & Units | Ajna - Nawy: Ajna ensures you will have an exquisite living experience in Eastville New Cairo by including a broad array of amenities in the compound, from social facilities to impeccable security measures. (undated)",
+      "C1-1": "العبور الجديدة بيت الوطن 🏡 🏡 🏡 خالصه الثمن علي الفاصل الرئيسي من خط ...: Bait El Watan is carefully designed with modern layouts that ... down payment up to 10 years of interest-free installments. Amenities ... (undated)",
+      "C1-2": "2 Bedroom Apartments for Sale in Beit Al Watan, New Obour City: Down payment: EGP 211,250. 21. 125 Sq. M. 2-Bedroom Apartment for Sale in New Obour City | EGP 211K Down Payment | Installments Over 6 Years. Canary, New Obour ... (undated)",
+      "C1-3": "بيت الوطن تقسيط - Apartments for Sale in Egypt: Own your unit in the main بيت الوطن (Beit Al-Watan) with immediate delivery, 50% down payment, facilities over a year and a half, double-face apartment, corner ... (undated)",
+      "C1-4": "Sale in Bait Alwatan: 20% Down, 5 Yrs Installments – Beit El Watan: 20% Down, 5 Yrs Installments – Beit El Watan. *** Golden Opportunity to Own Your Dream Apartment – First District, Beit El Watan, New Cairo *** Location: First ... (undated)",
+      "C1-5": "3938181/EGP land for Sale | Beit Al Watan, New Obour City | 10 images: Down payment: EGP 2,499,999. Beit Al Watan, New Obour City, Obour ... Remaining 75%: EGP 3,495,644, pay it in cash or over 3 yearly installments ... (Nov 29, 2026)",
+      "C1-6": "Apartments For sale in Bait El Watan: Apartments For sale in Bait El Watan, New Obour, 177 sqm. 3. Installments. 2,349,000 EGP – 13,271 EGP/m². Down Payment691K EGP. Up to. 2 yrs. and. 6 mos ... (undated)",
+      "C2-1": "شقق للايجار مدينة - Apartments for Rent in Obour City | dubizzle Egypt (OLX): Apartment for rent on the elevated ground floor in Al-Obour City, the first neighborhood for newlyweds, directly on the main street, double face next to the ... (undated)",
+      "C2-2": "I. in Obour City, Classifieds in Obour City - Page 55: EGP 9,660,000Down Payment EGP 8,750,000 · iVilla. 3 beds•3 baths•235 m² ; EGP 59,000Monthly · Apartment. 2 beds•2 baths•140 m² ; EGP 8,373,000Down Payment EGP ... (undated)",
+      "C2-3": "RTM FULLY FINISHED APT UNDER MARKET PRICE FOR SALE: 110 sqm Apartment for sale. Apartment Bedrooms 2 Beds + Maid Bathrooms 3 Baths. Available from 30 Nov 2026. Swimming pools and crystal lagoons ... (6 days ago)",
+      "C2-4": "Oro Obour City Villa · 320 m²: Fully Finished, Semi Finished, Core and Shell, Fully finished with AC ... Down Payment. 10. Pay Over. 5. Completion. 0 2026. Oro Obour City Villa. Size, Type ... (undated)",
+      "C2-5": "Own a Ready-to-Move-In Apartment in PATIO ORO | Property Finder: Discover a fully finished, ready-to-move-in apartment in **PATIO ORO, New Cairo**, 173 sqm * 3 Bedrooms * 3 Bathrooms * Spacious Reception. ... (5 days ago)",
+      "C2-6": "Oro Compound New Capital: 10% down payment and installments over 8 years. 15% reservation down payment and the rest up to 9 years. 20% down payment of the unit and the rest in equal ... (undated)",
+      "C3-1": "Golf City Obour Compound 2026: Ready Units & Prices: Golf City Al-Obour has units ready for immediate handover. What are the payment terms? 50% down payment with instalments up to 24 months. What unit ... (Yes)",
+      "C3-2": "كمبوند جولف سيتي العبور | الأسعار والموقع وأنظمة السداد 2026: كمبوند جولف سيتي العبور – Golf City Compound Obour 2026 ; سعر البداية6٬160٬000 ; المقدم · % ; فترة السداد6 سنوات. (undated)",
+      "C3-3": "Golf City EL Obour | From EGP 6.7M: Calculate your instalment for Golf City EL Obour. Estimate the down payment and monthly instalment from the recorded starting price. Change any value to fit ... (undated)",
+      "C3-4": "Golf City Obour Review 2026 | Prices, Units, Pros & Cons: What is the payment plan in Golf City? 50% down payment and the balance over up to 24 months with no bank interest, with a refundable EGP 50,000 reservation ... (undated)",
+      "C3-5": "Villas and Houses for Sale in GCR Golf City | dubizzle Egypt (OLX): Pay only 10% down payment and inspect your unit on-site in an all-villa project in New Sheraton, with 6 years interest-free installments. Completion StatusOff- ... (undated)",
+      "C3-6": "جولف سيتي العبور: ليس هذا فقط ، ولكن مشروع غولف سيتي يقدم للمقيمين تجربة حياة فريدة من نوعها بسبب الرياضات المفضلة للأرستقراطية وملاعب الجولف العالمية ، والتي تعد من بين النخبة ... (undated)",
+      "C4-1": "New Cairo offers Golf Villa Middle units with extended payment flexibility. • Installments up to 15 years: New Cairo offers Golf Villa Middle units with extended payment flexibility. • Installments up to 15 years. Only 10% down payment • Up to 10 ... (undated)",
+      "C4-2": "🏌️ New Launch – Serviced Apartments *Overlooking the Golf Course* | *NewKairo*: The post details that the units start at KAIRO, have a 5% downpayment, and feature amenities including a golf course, a sports club, a golf ... (undated)",
+      "C4-3": "8M ⚜️ 𝗙𝗨𝗟𝗟𝗬 𝗙𝗜𝗡𝗜𝗦𝗛𝗘𝗗 + 𝗔𝗖𝘀 𝗧𝗪𝗢 𝗕𝗘𝗗𝗥𝗢𝗢𝗠𝗦 𝗔𝗣𝗔𝗥𝗧𝗠𝗘𝗡𝗧 120–130 sqm 5% Downpayment Remaining Over 8 Years ⛳️ 𝗚𝗢𝗟𝗙 𝗩𝗜𝗘𝗪 You: The post details that the units start at KAIRO, have a 5% downpayment, and feature amenities including a golf course, a sports club, a golf ... (undated)",
+      "C4-4": "Dave Thomas Limited Experience luxury and overlooking the last piece of Golf in East Cairo on Suez Road direct. 1BDR Servjced - 1 Bedroom: new development of fully finished golf view townhouses in New Giza. have a 5% downpayment, and feature amenities including a golf course, a ... (undated)",
+      "C4-5": "Obour City - Golf City: Obour City - Golf City Ready villa with a distinctive view of golf and lakes ⛳️ … you can pay in 6 or 12 months installment. Plot Size: 8,600 sq ... (undated)",
+      "C4-6": "Apartments For sale in Golf City Compound - Zaghloul: Best Apartments For sale Golf City Compound - Zaghloul, compare with prices and photos between 8 Apartments of different areas. Search Golf City Compound ... (undated)",
+      "C5-1": "روف للبيع تقسيط - Apartments for Sale in Obour City | dubizzle Egypt (OLX): With only 157,700 EGP, own your apartment now – for a limited time! · PENTHOUSE FOR SALE IN STONE RESIDENCE, 20% down payment and 5-year installments · Cheapest ... (undated)",
+      "C5-2": "Jazeel Residence New Obour City 📍 تم انتهاء عروض التقسيط علي 9 سنوات و ال ...: The post details a 20% discount on the monthly payment for fully finished units, with prices starting at AVG 4,000,000. The offer also includes ... (undated)",
+      "C5-3": "كمبوند هاي سيتي العبور استلام فوري Compound High City El Obour: شركة الصفوة تُطلق هاي سيتي العبور، كمبوند سكني متكامل بموقع مميز، وحدات من 110 متر بأسعار تبدأ من 2330640 جنيه وخطط سداد حتى 6 سنوات. (Nov 22, 2026)",
+      "C5-4": "15 Properties for Sale in High City, Obour City | Bayut Egypt: Browse residential properties for sale in High City, Obour City. Find apartments, villas, & duplexes with flexible payment plans on Bayut Egypt. Fully finished ... (undated)",
+      "C5-5": "كمبوند هاي سيتي العبور High City Obour: يقدم ميريسا Concept سكني عصري مع مساحات خضراء واسعة وبحيرة صناعية، بينما يركز هاي سيتي على تصميمات حديثة ومساحات متوسطة تناسب الأسر الشابة والمستثمرين الباحثين ... (undated)",
+      "C5-6": "Discover Reveal Compound in Obour City, designed around contemporary living and a healthier lifestyle.: -payment plan starting with 15% down payment -installments up to 6 years. amenities: swimming pool, gym, clubhouse. Years fully finished (undated)",
+      "C6-1": "بقسط شهري 20604 جنيه امتلك شقتك 3 غرف نوم في COMUNA RESIDENCE – ...: بقسط شهري 20604 جنيه امتلك شقتك 3 غرف نوم في COMUNA RESIDENCE – NEW OBOUR امتلك وحدتك داخل كمبوند متكامل الخدمات في العبور الجديدة. (undated)",
+      "C6-2": "Apartment for sale in Al-Zuhur Compound immediate delivery ...: A great deal on a 135 sqm apartment for sale with a monthly installment of only 25,000 EGP and installments over 96 months. Lagoon view in the heart of New ... (undated)",
+      "C6-3": "AAHD New Obour Compound: Down Payment: Starting from 10%. Flexible Payment Plans: Installments of up to 8 years with no interest. Entertainment Mall: The project features its first ... (undated)",
+      "C6-4": "Compounds in New Obour City 2026 — Prices & Built Ratio Compared: Ouda's payment terms for Canary are 8 payment plans from 5% down up to 10 years, interest-free. Are there ready-to-deliver compounds in Obour? (Aug 26, 2026)",
+      "C6-5": "كمبوندات العبور والعبور الجديدة | الأسعار وأنظمة السداد 2026: كمبوندات سكنية في العبور والعبور الجديدة تضم شققًا وفللًا وتاون هاوس، مع الأسعار والمطورين ومواعيد التسليم وخطط الحجز والسداد. (undated)",
+      "C6-6": "New & Off-Plan Projects in Obour City | Property Finder: Become a homeowner now. Explore new projects in Obour City from top developers. Choose from 7 off-plan projects on Property Finder. (undated)",
+      "C7-1": "A M - Apartments for Sale in Janna, Obour City | dubizzle Egypt (OLX): 3-Bedroom Apartment for Sale in New Obour City | Only EGP 72K Down Payment | 7-Year Installments. Apartment. 2 beds ... (undated)",
+      "C7-2": "2 Bedroom Residential Properties for Sale in Janna, Obour City: ... Obour, with a 20% down payment and flexible installments over 7 years! Obour ... New Obour, with flexible installments over 3 years. New Obour City ... (undated)",
+      "C7-3": "Buy & Rent Properties in Janna, Obour City | dubizzle Egypt (OLX): An opportunity to own a 178 sqm luxury apartment in the heart of El Obour, with a 20% down payment and the remainder payable over 5 years. Completion Status ... (undated)",
+      "C7-4": "Your New Home Awaits in New Obour City! 🔥 🌿 Own a premium apartment ...: ... Down Payment: 2 million ☑️Installments up to 7 years For Apart. video and payment plan : https://wa.me/201102895966 Call : 01102895966. (undated)",
+      "C7-5": "On installment apartments for sale in Obour City , Immdediate delivery: Down payment: 3,750,000 EGP. +1. Down payment: 3,750,000 EGP. 3. 3. Area: 210 m². Apartment. Al Mushir Abu Ghazaleh St., Golf City, Obour City, Qalyubia. Call (undated)",
+      "C7-6": "Apartment Prices in New Obour City 2026 | Official Ouda List: Canary units start from about EGP 2,000,000 cash (85 m² studio), or EGP 2,859,188 on the 30% down + 10-year plan. Sizes run from 70 to 355 m², with the final ... (undated)",
+      "C8-1": "Buy & Rent Properties in Azzar Compound | dubizzle Egypt (OLX): Apartment for sale in Azzar Compound near Palm Hills New Cairo with a 5% down payment and installments over 8 years in Fifth Settlement | Azzar |. Completion ... (undated)",
+      "C8-2": "19 Apartments for Sale in Azzar Compound, 5th Settlement | Bayut Egypt: Apartment for sale in Azzar Compound near Palm Hills New Cairo with a 5% down payment and installments over 8 years in Fifth Settlement | Azzar |. Azzar ... (undated)",
+      "C8-3": "On Installment Properties & Houses for sale In Azzar, 5th Settlement Compounds: Search On Installment Houses for sale in Azzar, 5th Settlement Compounds with maps & photos on www.propertyfinder.eg✓Installment Payment Plans available✓ ... (undated)",
+      "C8-4": "Azzar Compound New Cairo-The latest payment plans| Iproperty: The space of available units starts from 247 SQM, and up toto 494 SQM. Payment plans, Get your unit with a 5% down payment, and pay the remaining over 6 years. (undated)",
+      "C8-5": "Compounds in New Obour City 2026 — Prices & Built Ratio Compared: Payment is 8 plans from 5 percent down over up to 10 years with no bank interest, a refundable EGP 50,000 reservation deposit, a 8 percent ... (Aug 26, 2026)",
+      "C8-6": "Compound Azzar 2 New Cairo Prices 2026: 15% Down Payment, 5% after 3 months, 10% upon delivery, and the rest in equal installments over 10 years. A 5% Maintenance Deposit is paid before receiving the ... (undated)",
+      "C9-1": "Properties for sale in Egypt: Browse residential properties for sale in Egypt. Find apartments, villas, & duplexes with flexible payment plans on Bayut Egypt. (undated)",
+      "C9-2": "On installment Villas For Sale in Future City With No downpayment | Property Finder EG: Search On installment Villas For Sale in Future City With No downpayment with maps. Finished 5BR Standalone Villa over 12 Years plan ! Fully Finished 4BR Villa ... (undated)",
+      "C9-3": "On Installment Villas for sale In New Cairo City | Property Finder Egypt - Page 18: Search On Installment Houses for sale in New Cairo City with maps. Down payment: 25,641,360 … finished with AC over 10 years. Down payment: 1,700,000 (undated)",
+      "C9-4": "Ever New Cairo: Prices and Payment Plans | As-Home: What payment plans are available in Ever New Cairo? Listed plans start from a 5% down payment, with installments over up to 10 years. How much do homes in ... (undated)",
+      "C9-5": "Units Ever West - Fully Finished & Competitive Prices: In this article we will go over the most important aspects of the Ever West compound. world class amenities and prime location. starting price of 40,000 ... (undated)",
+      "C9-6": "Village Wanas North Coast - Master Group Development 2025: Down payment, 10%. Installments, 7 Years. Unit types, Chalets , Studio for sale ,. Village Wanas North Coast is one of the latest premium coastal developments ... (undated)"
+    },
+    "tool_log": [
+      {
+        "id": "T1",
+        "label": "aqarmap_price",
+        "status": "ok",
+        "n": 6,
+        "error": ""
+      },
+      {
+        "id": "T2",
+        "label": "aqarmap_plan",
+        "status": "ok",
+        "n": 6,
+        "error": ""
+      },
+      {
+        "id": "T3",
+        "label": "aqarmap_details",
+        "status": "ok",
+        "n": 2,
+        "error": ""
+      },
+      {
+        "id": "T4",
+        "label": "property_finder_price",
+        "status": "ok",
+        "n": 1,
+        "error": ""
+      },
+      {
+        "id": "T5",
+        "label": "property_finder_plan",
+        "status": "ok",
+        "n": 6,
+        "error": ""
+      },
+      {
+        "id": "T6",
+        "label": "property_finder_details",
+        "status": "ok",
+        "n": 6,
+        "error": ""
+      },
+      {
+        "id": "T7",
+        "label": "dubizzle_price",
+        "status": "ok",
+        "n": 6,
+        "error": ""
+      },
+      {
+        "id": "T8",
+        "label": "dubizzle_plan",
+        "status": "ok",
+        "n": 6,
+        "error": ""
+      },
+      {
+        "id": "T9",
+        "label": "dubizzle_details",
+        "status": "ok",
+        "n": 6,
+        "error": ""
+      },
+      {
+        "id": "T10",
+        "label": "bayut_price",
+        "status": "ok",
+        "n": 6,
+        "error": ""
+      },
+      {
+        "id": "T11",
+        "label": "bayut_plan",
+        "status": "ok",
+        "n": 6,
+        "error": ""
+      },
+      {
+        "id": "T12",
+        "label": "bayut_details",
+        "status": "ok",
+        "n": 4,
+        "error": ""
+      },
+      {
+        "id": "T13",
+        "label": "nawy_price",
+        "status": "ok",
+        "n": 6,
+        "error": ""
+      },
+      {
+        "id": "T14",
+        "label": "nawy_plan",
+        "status": "ok",
+        "n": 4,
+        "error": ""
+      },
+      {
+        "id": "T15",
+        "label": "nawy_details",
+        "status": "ok",
+        "n": 5,
+        "error": ""
+      },
+      {
+        "id": "C1",
+        "label": "compound_Bait El Watan",
+        "status": "ok",
+        "n": 6,
+        "error": ""
+      },
+      {
+        "id": "C2",
+        "label": "compound_ORO Obour City",
+        "status": "ok",
+        "n": 6,
+        "error": ""
+      },
+      {
+        "id": "C3",
+        "label": "compound_Golf City Compound",
+        "status": "ok",
+        "n": 6,
+        "error": ""
+      },
+      {
+        "id": "C4",
+        "label": "compound_Golf City EL Obour",
+        "status": "ok",
+        "n": 6,
+        "error": ""
+      },
+      {
+        "id": "C5",
+        "label": "compound_High City",
+        "status": "ok",
+        "n": 6,
+        "error": ""
+      },
+      {
+        "id": "C6",
+        "label": "compound_Zahrat Al Obour Compound",
+        "status": "ok",
+        "n": 6,
+        "error": ""
+      },
+      {
+        "id": "C7",
+        "label": "compound_Janna",
+        "status": "ok",
+        "n": 6,
+        "error": ""
+      },
+      {
+        "id": "C8",
+        "label": "compound_Azhar Compound",
+        "status": "ok",
+        "n": 6,
+        "error": ""
+      },
+      {
+        "id": "C9",
+        "label": "compound_Wanas",
+        "status": "ok",
+        "n": 6,
+        "error": ""
+      }
+    ],
+    "cost_usd": 0.0186335
+  }
+}

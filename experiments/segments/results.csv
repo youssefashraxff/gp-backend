@@ -15,3 +15,10 @@ run_at,site_id,prompt_version,model,tools,pattern,evidence_coverage,facts,facts_
 2026-12-07T18:41:51+00:00,site_01,v13,openrouter/anthropic/claude-haiku-5.5,,,1.0,11,0,2,0.0131206,20261207T184151124594__v13__openrouter-anthropic-claude-haiku-5.5__site_01.json,v13: project records
 2026-12-07T19:26:34+00:00,site_01,v14,openrouter/anthropic/claude-haiku-5.5,,,1.0,16,0,0,0.0090779,20261207T192634752432__v14__openrouter-anthropic-claude-haiku-5.5__site_01.json,v14: generic area rule
 2026-12-07T19:32:05+00:00,site_01,v15,openrouter/anthropic/claude-haiku-5.5,,,1.0,13,0,1,0.012325099999999999,20261207T193205118915__v15__openrouter-anthropic-claude-haiku-5.5__site_01.json,v15: compounds first
+2026-12-08T16:10:30+00:00,site_01,v15,openrouter/anthropic/claude-haiku-5.5,,,1.0,17,0,2,0.0134075,20261208T161030953225__v15__openrouter-anthropic-claude-haiku-5.5__site_01.json,class lean added
+2026-12-08T16:23:19+00:00,site_01,v15,openrouter/anthropic/claude-haiku-5.5,,,1.0,10,0,3,0.0128712,20261208T162319171352__v15__openrouter-anthropic-claude-haiku-5.5__site_01.json,class lean added
+2026-12-08T16:28:55+00:00,site_01,v15,openrouter/anthropic/claude-haiku-5.5,,,1.0,6,0,1,0.015958299999999998,20261208T162855478830__v15__openrouter-anthropic-claude-haiku-5.5__site_01.json,number check fix
+2026-12-08T16:35:29+00:00,site_01,v15,openrouter/anthropic/claude-haiku-5.5,,,1.0,9,0,0,0.0186335,20261208T163529733894__v15__openrouter-anthropic-claude-haiku-5.5__site_01.json,number check fix
+2026-12-08T16:46:13+00:00,site_01,v15,openrouter/anthropic/claude-haiku-5.5,,,0.0,0,0,1,0.0185496,20261208T164613355898__v15__openrouter-anthropic-claude-haiku-5.5__site_01.json,number check fix
+2026-12-08T16:51:08+00:00,site_01,v15,openrouter/anthropic/claude-haiku-5.5,,,1.0,19,0,1,0.0177538,20261208T165108687927__v15__openrouter-anthropic-claude-haiku-5.5__site_01.json,number check fix
+2026-12-08T17:14:40+00:00,site_02,v15,openrouter/anthropic/claude-haiku-5.5,,,1.0,12,0,0,0.0143858,20261208T171440674747__v15__openrouter-anthropic-claude-haiku-5.5__site_02.json,"site_02 first run, v15"
