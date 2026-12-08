@@ -51,7 +51,7 @@ PR that updates the agent's section 6 in spec.md to `Status: decided`, with the 
 
 | # | Task | Where | Depends on | Done when |
 |---|---|---|---|---|
-| X0 | **Test set and scoring:** 3–5 fixed test sites (ideally from Ali's past concepts, mixing dense city, new city and desert road), each with what a good output looks like per agent and what must escalate; agent-specific checks added to `scoring.py` | `experiments/test_sites/`, `experiments/shared/scoring.py` | — | The site files are reviewed (with Ali if possible) and `--site all` runs on them |
+| X0 | **Test set and scoring:** 3–5 fixed test sites (ideally from Ali's past concepts, mixing dense city, new city and desert road, plus **one existing place**, e.g. Heaven Beach), each with what a good output looks like per agent and what must escalate; agent-specific checks added to `scoring.py` | `experiments/test_sites/`, `experiments/shared/scoring.py` | — | The site files are reviewed (with Ali if possible) and `--site all` runs on them |
 | X1 | **Site analysis experiment:** OSM + elevation data quality, the computed facts, the summary prompt and model | `experiments/site_analysis/` | X0, A3 | Passes all test sites; spec 6.1 PR opened with the results |
 | X2 | **Market research experiment:** Serper queries, the 6-call limit, synthesis prompt and model | `experiments/market_research/` | X0, A3 | Passes all test sites; spec 6.2 PR opened with the results |
 | X3 | **Gap analysis experiment:** prompt and model over saved Site, Market, Segments and Competitors outputs, no tools | `experiments/gap_analysis/` | X0, first X1, X2, X4 and X5 runs | Passes all test sites; spec 6.3 PR opened with the results |
@@ -75,9 +75,14 @@ Everything else builds on these.
 | A4 | Model access: the shared `openrouter(model)` helper returns a LangChain chat model that calls OpenRouter (one key, one bill, one usage dashboard for all agents); each agent names its own models with it (see section 1, "Agent structure") | `app/shared/llm.py` | P4 | The market research agent and every new agent import the helper from `app/shared/llm.py`; no agent creates its own client |
 | A5 | Evidence helpers: build a `Fact` (with its `Evidence`), and `check_evidence(output)`, which lists every fact without evidence | `app/shared/evidence.py` | A1 | Tests: a complete output passes; a missing source is reported with its path |
 | A6 | The real research graph: six nodes (stubs at first) in the spec order, parallel branches with reducers, `progress_agent` on every node, output in the `research_output` shape, and the Postgres checkpointer. Replaces the current stub | `app/phases/research/graph.py`, `interface.py` | A1, A5, A7 | A run with all stubs finishes and passes `check_evidence`; the progress test sees all six agents in order; the stub's made-up `"share": 0.4` is gone |
+| A8 | Existing place input (spec 5.10): `project_type` and `existing_place` in `concept_input` (gp-schemas PR first), passed through `POST /concept` into the graph state | gp-schemas, `app/api/routes/`, `app/phases/research/` | A1 | A run with `project_type = existing` reaches every agent with the place's name and links; a run without it behaves as today |
 | A7 | Supabase migration: the `escalations` table (matching the escalation schema) and the LangGraph checkpointer tables | `supabase/migrations/` | P5 | The migration applies on a fresh database; a test saves and reads an escalation |
 
 ## 4. The six agents
+
+Both project types run the same base. Site analysis, Competitors, Gap analysis and the
+Supervisor also add their must-have existing-place steps (spec section 5.10), which the
+Seminar 2 demo shows on Heaven Beach.
 
 Each agent replaces its stub node in A6. Its owner first updates the agent's spec section
 (see section 1, "Agent design").
@@ -114,7 +119,7 @@ Agents B1–B6 don't depend on each other's code, so they can be built at the sa
 |---|---|---|---|
 | E1 | **GP UI design system** with the ui-craft skill: brand brief → 3 directions → one is chosen → tokens | — | A direction is chosen; tokens are in `src/styles/` and pass the contrast script |
 | E2 | **App shell:** a left sidebar of chats, the chat in the centre, a right sidebar with Sources and Documents tabs | E1 | Matches the agreed layout; keyboard-navigable; renders well at 320 / 768 / 1024 / 1440 px |
-| E3 | **Site input:** the centred "Enter or drop the location on map" start, Google Maps with satellite view, drop a pin, optional business types, `POST /concept` | E2, A2, P2 | A pin starts a run; the request matches `concept_input`; the map key is restricted |
+| E3 | **Site input:** the centred "Enter or drop the location on map" start, Google Maps with satellite view, drop a pin, optional business types, `POST /concept`; a "New site / Existing place" choice, and for an existing place its name and links | E2, A2, P2, A8 | A pin starts a run; the request matches `concept_input`; the map key is restricted |
 | E4 | **Live progress in the chat** over the WebSocket: which agent is working and its step | E2, A1 | A visible change at least every ~5 s during a run; survives a disconnect and reconnect |
 | E5 | **Summary cards + Sources tab:** one card per agent; clicking a claim opens its source details and a link to the original | E2, D2 | Every claim on a card opens a source (acceptance criterion 4) |
 | E6 | **Escalation question card:** the question, context, choices and free text; send the answer | E4, C3 | Answering resumes the run, and progress continues |
@@ -125,8 +130,8 @@ Agents B1–B6 don't depend on each other's code, so they can be built at the sa
 
 | # | Task | Depends on | Done when |
 |---|---|---|---|
-| F1 | End-to-end test on one fixed recorded site: input → six agents → an escalation answered → an edit → rerun | All of sections 3–6 | The test passes in CI without network |
-| F2 | **Live test with the domain expert:** a site the expert picks, a live escalation, an edit, and the sources clicked | F1, all of section 7 | The four acceptance criteria are checked off in intent.md |
+| F1 | End-to-end test on one fixed recorded site: input → six agents → an escalation answered → an edit → rerun | All of sections 3–6 | The test passes in CI without network; a second run on a fixed recorded existing place gives keep / fix / add with sources |
+| F2 | **Live test with the domain expert:** a site the expert picks, a live escalation, an edit, and the sources clicked; then a run on Heaven Beach | F1, all of section 7 | The five acceptance criteria are checked off in intent.md |
 
 If something must be cut, follow the spec's scope ranking (spec section 4): Could items first,
 then Should. The Must items are never cut, because they are the acceptance criteria.
@@ -142,4 +147,5 @@ then Should. The Must items are never cut, because they are the acceptance crite
 | External APIs change or rate-limit | Flaky runs | Recorded responses in tests; retries and throttling in A3; escalation when a source fails |
 | Experiments never end | The build starts late | X0 fixes what "good" means first; each experiment ends when its agent passes the test sites, not when it's perfect. Time-boxed to the first sprint |
 | Test sites too easy or too few | The chosen design fails on Ali's live site (F2) | Mix site types in X0 (dense city, new city, desert road); include one site with known missing data |
+| Reviews for an existing place are hard to read (Booking/Facebook pages block or need JS) | Few reviews, weak complaint themes | Start with Places + `read_page` (spec Q11); mark weak themes; ask the owner when data is missing |
 | The Supervisor only sees the state | A cited but misread source passes review | Careful sourcing and escalation inside the data-gathering agents (spec section 5.9, layer 2) |

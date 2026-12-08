@@ -1,5 +1,5 @@
 {
-  "_note": "Copy of experiments/tools/web_search/settings/serper_v5.json (the X2 search decision): per checklist group, the Arabic and English site lists and whether results are limited to the last 24 months. app/ never imports experiments/. Change since serper_v5: supply en_sites swaps str.com (paywalled, rarely returns results) for nawy.com (compound details), 2026-12-06.",
+  "_note": "Copy of experiments/tools/web_search/settings/serper_v5.json (the X2 search decision): per checklist group, the Arabic and English site lists and whether results are limited to the last 24 months. app/ never imports experiments/. Change since serper_v5: supply en_sites swaps str.com (paywalled, rarely returns results) for nawy.com (compound details), 2026-12-06. Added 2026-12-07 from Ali's serper_v6 (PR 37), add-ons only: official sites mhuc.gov.eg, newcities.gov.eg, gopp.gov.eg, capmas.gov.eg in Arabic lists, colliers.com in English lists.",
   "groups": {
     "market_division": {
       "ar_sites": [
@@ -12,7 +12,11 @@
         "alborsaanews.com",
         "amwalalghad.com",
         "aqarmap.com.eg",
-        "sis.gov.eg"
+        "sis.gov.eg",
+        "mhuc.gov.eg",
+        "newcities.gov.eg",
+        "gopp.gov.eg",
+        "capmas.gov.eg"
       ],
       "en_sites": [
         "egypttoday.com",
@@ -24,7 +28,8 @@
         "savills.com.eg",
         "jll.com",
         "knightfrank.com",
-        "mped.gov.eg"
+        "mped.gov.eg",
+        "colliers.com"
       ],
       "dated": true
     },
@@ -39,7 +44,11 @@
         "alborsaanews.com",
         "amwalalghad.com",
         "aqarmap.com.eg",
-        "sis.gov.eg"
+        "sis.gov.eg",
+        "mhuc.gov.eg",
+        "newcities.gov.eg",
+        "gopp.gov.eg",
+        "capmas.gov.eg"
       ],
       "en_sites": [
         "egypttoday.com",
@@ -51,7 +60,8 @@
         "savills.com.eg",
         "jll.com",
         "knightfrank.com",
-        "mped.gov.eg"
+        "mped.gov.eg",
+        "colliers.com"
       ],
       "dated": true
     },
@@ -66,7 +76,11 @@
         "alborsaanews.com",
         "amwalalghad.com",
         "aqarmap.com.eg",
-        "sis.gov.eg"
+        "sis.gov.eg",
+        "mhuc.gov.eg",
+        "newcities.gov.eg",
+        "gopp.gov.eg",
+        "capmas.gov.eg"
       ],
       "en_sites": [
         "egypttoday.com",
@@ -78,7 +92,8 @@
         "savills.com.eg",
         "jll.com",
         "knightfrank.com",
-        "mped.gov.eg"
+        "mped.gov.eg",
+        "colliers.com"
       ],
       "dated": true
     },
@@ -105,7 +120,8 @@
         "jll.com",
         "knightfrank.com",
         "egypttoday.com",
-        "enterpriseam.com"
+        "enterpriseam.com",
+        "colliers.com"
       ],
       "dated": true
     },
@@ -120,7 +136,9 @@
         "tripadvisor.com.eg",
         "aqarmap.com.eg",
         "sis.gov.eg",
-        "elwatannews.com"
+        "elwatannews.com",
+        "newcities.gov.eg",
+        "mhuc.gov.eg"
       ],
       "en_sites": [
         "booking.com",
@@ -132,7 +150,8 @@
         "dailynewsegypt.com",
         "zawya.com",
         "enterpriseam.com",
-        "propertyfinder.eg"
+        "propertyfinder.eg",
+        "colliers.com"
       ],
       "dated": false
     },
@@ -147,7 +166,8 @@
         "ahram.org.eg",
         "youm7.com",
         "almasryalyoum.com",
-        "masrawy.com"
+        "masrawy.com",
+        "gopp.gov.eg"
       ],
       "en_sites": [
         "mped.gov.eg",

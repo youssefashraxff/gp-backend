@@ -32,6 +32,8 @@ experiments/market_research/runs/*
 !experiments/market_research/runs/.gitkeep
 experiments/market_research/judge_verdicts.jsonl
 experiments/market_research/spot_checks/
+experiments/competitors/runs/
+experiments/competitors/summary/
 
 # Agent run outputs from scripts/try_*_agent.py: never committed
 /runs/
