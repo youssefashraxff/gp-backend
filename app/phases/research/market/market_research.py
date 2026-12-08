@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Annotated, Literal, TypedDict
 
 from langchain_core.messages import HumanMessage, ToolMessage
-from langchain_openai import ChatOpenAI
+from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field
 
@@ -21,7 +21,8 @@ from langchain.agents.middleware import ToolCallLimitMiddleware
 from langchain_core.tools import tool
 
 
-from app.shared.llm import openrouter
+from app.shared.dedup import DuplicateFilter
+from app.shared.llm import openrouter, openrouter_embeddings
 from app.shared.tools.read_page import read_page as fetch_page
 from app.shared.tools.web_search import search_en_ar
 
@@ -56,6 +57,11 @@ def haiku() -> ChatOpenAI:
 def hydrogen() -> ChatOpenAI:
     # Same setting as X2 round 4's chosen write-up model (openrouter/google/gemini-4-hydrogen@low).
     return openrouter("google/gemini-4-hydrogen", reasoning_effort="low")
+
+
+def text_embedding_3_small() -> OpenAIEmbeddings:
+    # Spec 6.2: compares search results by meaning to drop reposted copies.
+    return openrouter_embeddings("openai/text-embedding-3-small")
 
 
 class Plan(BaseModel):
@@ -122,6 +128,10 @@ def build_planning_graph():
     model); Gemini 4 Hydrogen writes the final result."""
     planner = haiku()
     synthesizer = hydrogen()
+    # Like next_id, it lives with the compiled graph (one graph per run): a result that
+    # repeats a story already returned (the same press release on several sites) is dropped
+    # before the model sees it (spec 6.2, X2 round 6).
+    duplicates = DuplicateFilter(text_embedding_3_small())
 
     async def plan(state: PlanState) -> dict:
         result = await planner.with_structured_output(Plan).ainvoke(
@@ -173,8 +183,9 @@ def build_planning_graph():
             ar_sites=sites["ar_sites"],
             months=24 if sites["dated"] else None,
         )
+        unique = await duplicates.keep(pages)
         results = []
-        for page in pages:
+        for page in unique:
             results.append({"id": f"S{next_id[0]}", **page})
             next_id[0] += 1
         for source in results:
@@ -183,7 +194,9 @@ def build_planning_graph():
         if results:
             text_for_model = json.dumps(results, ensure_ascii=False)
         else:
-            text_for_model = "; ".join(errors) or "No results."
+            text_for_model = "; ".join(errors) or (
+                "Only repeats of results already returned." if pages else "No results."
+            )
 
         # The model reads text_for_model; our code keeps results (the "artifact").
         return text_for_model, results
