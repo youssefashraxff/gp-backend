@@ -13,6 +13,7 @@ from astral import Observer
 from astral.sun import azimuth, noon, sun
 from astral.sun import elevation as sun_elevation
 
+from app.shared.helpers import ask
 from app.shared.tools import ToolResult
 
 CAIRO = ZoneInfo("Africa/Cairo")
@@ -34,9 +35,6 @@ def fact(claim: str, value: Any, kind: str, source: str, retrieved_at: str) -> F
     }
 
 
-# packs one question: the question, reason and answer choices
-def ask(question: str, reason: str, choices: list[str]) -> Escalation:
-    return {"question": question, "reason": reason, "choices": choices}
 
 
 # always returns the zoning and boundary questions
