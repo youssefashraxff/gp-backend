@@ -43,9 +43,8 @@ async def test_zero_pois_stops_graph(monkeypatch):
     assert out["search_radius_m"] is None
     assert out["escalations"]
 
-
 @pytest.mark.asyncio
-async def test_unsupported_business_type_creates_escalation(monkeypatch):
+async def test_free_text_business_types_are_preserved(monkeypatch):
     monkeypatch.setattr(agent, "load_prompt_sections", lambda: ("", "", ""))
     monkeypatch.setattr(
         agent,
@@ -57,11 +56,12 @@ async def test_unsupported_business_type_creates_escalation(monkeypatch):
 
     out = await run({
         "site": {"lat": 30.0, "lng": 31.0},
-        "business_types": ["pharmacy", "gym"],
+        "business_types": ["pharmacy", "gym", "beach resort"],
     })
 
-    assert out["business_types"] == ["pharmacy"]
-    assert any(
-        "gym" in item["reason"]
-        for item in out["escalations"]
-    )
+    assert out["business_types"] == [
+        "pharmacy",
+        "gym",
+        "beach resort",
+    ]
+    assert out["escalations"] == []

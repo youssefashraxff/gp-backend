@@ -1,4 +1,3 @@
-
 """Google Places search tool used by the competitor discovery agent."""
 
 import json
@@ -7,51 +6,14 @@ from typing import Any
 
 from langchain_core.tools import StructuredTool
 
+from app.shared.helpers import ask, haversine_m
 from app.shared.tools.base import ToolRun
 from app.shared.tools.places import places_nearby
-
-from .config import (
-    BUSINESS_CATEGORIES,
-    BROAD_GOOGLE_TYPE_CANDIDATES,
+from .radius import ask
+from ..config import (
     MAX_SEARCH_RADIUS_M,
     MIN_SEARCH_RADIUS_M,
 )
-from .radius import ask
-
-
-def haversine_m(
-    lat1: float,
-    lng1: float,
-    lat2: float,
-    lng2: float,
-) -> float:
-    """Calculate straight-line distance between two coordinates in meters."""
-    earth_radius_m = 6_371_000
-
-    lat1_rad = math.radians(lat1)
-    lat2_rad = math.radians(lat2)
-    delta_lat = math.radians(lat2 - lat1)
-    delta_lng = math.radians(lng2 - lng1)
-
-    a = (
-        math.sin(delta_lat / 2) ** 2
-        + math.cos(lat1_rad)
-        * math.cos(lat2_rad)
-        * math.sin(delta_lng / 2) ** 2
-    )
-
-    return 2 * earth_radius_m * math.asin(math.sqrt(a))
-
-
-def allowed_google_types() -> set[str]:
-    """Return all Google Places types supported by competitor configuration."""
-    types = set(BROAD_GOOGLE_TYPE_CANDIDATES)
-
-    for category in BUSINESS_CATEGORIES.values():
-        types.update(category["google_types"])
-
-    return types
-
 
 def validate_search(
     google_type: str,
@@ -63,9 +25,6 @@ def validate_search(
     max_radius_m: float,
 ) -> str | None:
     """Validate a search request and keep its circle inside the site radius."""
-
-    if google_type not in allowed_google_types():
-        return f"Unsupported Google Places type: {google_type}"
 
     values = [lat, lng, radius_m, site_lat, site_lng, max_radius_m]
 
@@ -132,26 +91,6 @@ def build_places_tool(
         radius_m: float,
     ) -> tuple[str, dict[str, Any]]:
         """Search Google Places for one type around a coordinate."""
-
-        if google_type not in allowed_google_types():
-            escalations.append(
-                ask(
-                    f"How should we search for {google_type} businesses?",
-                    f"{google_type} is not mapped to a supported Google Places type.",
-                    [
-                        "Map it to another Google Places type",
-                        "Use another data source",
-                        "Confirm manually",
-                    ],
-                )
-            )
-            return (
-                json.dumps({
-                    "google_type": google_type,
-                    "message": "Unsupported business type. Escalation recorded.",
-                }, ensure_ascii=False),
-                {},
-            )
 
         error = validate_search(
             google_type=google_type,
@@ -346,10 +285,13 @@ def build_places_tool(
         coroutine=search_nearby_places,
         name="search_nearby_places",
         description=(
-            "Search Google Places for one business type around a coordinate. "
-            "The entire search circle must stay inside the maximum site search "
-            "radius. Do not repeat identical searches. If results are capped, "
-            "search smaller circles in different parts of the allowed area."
+            "Search Google Places for one valid Google Places API (New) Table A "
+            "type. The google_type argument must be an official Table A type, "
+            "not a business concept. Map business concepts to relevant Table A "
+            "types before calling this tool. The entire search circle must stay "
+            "inside the maximum site search radius. Do not repeat identical "
+            "searches. If results are capped, search smaller circles in "
+            "different parts of the allowed area."
         ),
         response_format="content_and_artifact",
     )

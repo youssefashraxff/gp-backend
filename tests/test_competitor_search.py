@@ -10,13 +10,7 @@ MAX_RADIUS = 6000
 SEARCH_RADIUS = 2000
 
 # Google type supported by competitor configuration.
-GOOGLE_TYPE = next(iter(
-    __import__(
-        "app.phases.research.competitor.tools.places",
-        fromlist=["allowed_google_types"],
-    ).allowed_google_types()
-))
-
+GOOGLE_TYPE = "cafe"
 
 def make_search(lat, lng):
     return validate_search(

@@ -2,7 +2,7 @@
 import asyncio
 from pathlib import Path
 from typing import Any, Literal, TypedDict
-
+from datetime import date
 from pydantic import BaseModel, Field
 from langchain.agents import create_agent
 from langchain.agents.middleware import ToolCallLimitMiddleware
@@ -11,15 +11,21 @@ from langgraph.graph import StateGraph, START, END
 
 from app.shared.tools.base import ToolRun
 from app.shared.tools.places import place_details
-from app.shared.schemas_generated.research_output_schema import (
-    AgentOutput,
-    Fact as OutputFact,
+from app.shared.schemas_generated.research_result_schema import (
+    CompetitorsOutput,
+    CompetitorsForType,
+    Competitor,
+    Place,
+    SourcedValue,
+    Swot,
+    Kind4,
+    Method,
+    Kind,
 )
-from .tools.config import BUSINESS_CATEGORIES, MAX_TOOL_CALLS
+from .config import MAX_TOOL_CALLS
 from .tools.places import build_places_tool
 from .tools.radius import competitor_radius, ask
-from .tools.inventory import build_inventory
-from .tools.reviews import make_reviews_node
+from .reviews import make_reviews_node
 
 PROMPT_FILE = Path(__file__).parent / "prompts" / "analysis_v1.md"
 
@@ -44,16 +50,15 @@ class CompetitorState(TypedDict, total=False):
     inventory: list[dict[str, Any]]
     review_research: list[dict[str, Any]]
     review_sources: list[dict[str, Any]]
-    output: AgentOutput
+    output: CompetitorsOutput
 
 
 class BusinessClassification(BaseModel):
     business_type: str
-    status: Literal["relevant", "not_relevant", "uncertain"]
+    kind: Literal["direct", "substitute", "uncertain"]
     confidence: float = Field(ge=0, le=1)
     reason: str
     evidence: list[str]
-
 
 class ClassifiedBusiness(BaseModel):
     place_id: str
@@ -83,39 +88,19 @@ def load_prompt_sections() -> tuple[str, str, str]:
 
 
 def normalize_business_types(business_types: list[str]) -> list[str]:
-    """Normalize names and aliases once, before the agent starts searching."""
-    aliases = {
-        "padel": "padel courts",
-        "arcade": "arcade / kids activities",
-        "kids activities": "arcade / kids activities",
-    }
-
+    """Normalize whitespace and remove duplicates without restricting categories."""
     normalized = []
+    seen = set()
 
     for business_type in business_types:
-        key = business_type.strip().lower()
-        key = aliases.get(key, key)
+        cleaned = business_type.strip()
+        key = cleaned.casefold()
 
-        if key in BUSINESS_CATEGORIES and key not in normalized:
-            normalized.append(key)
+        if cleaned and key not in seen:
+            normalized.append(cleaned)
+            seen.add(key)
 
     return normalized
-
-
-def unsupported_business_types(business_types: list[str]) -> list[str]:
-    """Return requested types that cannot be mapped to a configured category."""
-    aliases = {
-        "padel",
-        "arcade",
-        "kids activities",
-    }
-    valid = set(BUSINESS_CATEGORIES) | aliases
-
-    return [
-        item
-        for item in business_types
-        if item.strip().lower() not in valid
-    ]
 
 
 async def calculate_radius(state: CompetitorState) -> dict[str, Any]:
@@ -355,57 +340,220 @@ Businesses:
 
     return classify
 
-
 async def build_inventory_node(state: CompetitorState) -> dict[str, Any]:
-    inventory = build_inventory(
-        businesses=state.get("businesses", []),
-        classifications=state.get("classifications", []),
-    )
+    classifications = {
+        item["place_id"]: item.get("classifications", [])
+        for item in state.get("classifications", [])
+        if item.get("place_id")
+    }
+
+    inventory = [
+        {
+            **business,
+            "classifications": classifications.get(
+                business.get("place_id"), []
+            ),
+        }
+        for business in state.get("businesses", [])
+    ]
+
     return {"inventory": inventory}
 
 
 async def build_output_node(state: CompetitorState) -> dict[str, Any]:
-    """Build a deterministic summary. No LLM is used for this step."""
+    """Build the schema-compliant competitor research output."""
     businesses = state.get("businesses", [])
-    radius = state.get("search_radius_m")
-    facts = state.get("facts", [])
+    inventory = state.get("inventory", [])
+    review_research = state.get("review_research", [])
+    review_sources = state.get("review_sources", [])
 
-    groups: dict[str, int] = {}
-    for business in businesses:
-        group = business.get("discovered_with_type") or "unclassified"
-        groups[group] = groups.get(group, 0) + 1
+    today = date.today()
 
-    if radius is None:
-        summary = (
-            "Competitor discovery could not be completed because "
-            "a search radius was not established."
-        )
-    elif not businesses:
-        summary = (
-            f"The selected competitor search radius was {radius} m. "
-            "No businesses were verified by the searches performed."
-        )
-    else:
-        group_summary = ", ".join(
-            f"{name}: {count}"
-            for name, count in sorted(groups.items())
-        )
-        summary = (
-            f"The selected competitor search radius was {radius} m. "
-            f"{len(businesses)} unique businesses were discovered. "
-            f"Results by searched category: {group_summary}."
+    source_map = {
+        source.get("id"): source
+        for source in review_sources
+        if source.get("id")
+    }
+
+    business_map = {
+        business.get("place_id"): business
+        for business in businesses
+        if business.get("place_id")
+    }
+
+    review_map = {
+        review.get("place_id"): review
+        for review in review_research
+        if review.get("place_id")
+    }
+
+    def make_value(
+        value: Any,
+        source: str,
+        method: Method,
+        confidence: float,
+        kind: Kind,
+    ) -> SourcedValue:
+        return SourcedValue(
+            value=value,
+            source=source,
+            retrieved_at=today,
+            method=method,
+            confidence=max(0.0, min(1.0, confidence)),
+            kind=kind,
         )
 
-    output_facts = [
-        OutputFact.model_validate(
-            fact.model_dump() if hasattr(fact, "model_dump") else fact
+    def unavailable(label: str) -> SourcedValue:
+        return make_value(
+            value=f"{label} not available from collected evidence.",
+            source="expert",
+            method=Method.expert_answer,
+            confidence=0.0,
+            kind=Kind.assumption,
         )
-        for fact in facts
+
+    def research_value(
+        finding: dict[str, Any] | None,
+        default_label: str,
+    ) -> SourcedValue:
+        if not finding:
+            return unavailable(default_label)
+
+        value = finding.get("value")
+        source_ids = finding.get("source_ids", [])
+        confidence = finding.get("confidence", 0.0)
+
+        source = next(
+            (
+                source_map[source_id].get("url")
+                for source_id in source_ids
+                if source_id in source_map
+                and source_map[source_id].get("url")
+            ),
+            None,
+        )
+
+        if not source or not value or not source_ids:
+            return unavailable(default_label)
+
+        return make_value(
+            value=value,
+            source=source,
+            method=Method.web_search,
+            confidence=confidence,
+            kind=Kind.fact,
+        )
+
+    def make_swot(research: dict[str, Any]) -> Swot:
+        swot_data = research.get("swot") or {}
+
+        def convert_findings(items: list[dict[str, Any]]) -> list[SourcedValue]:
+            return [
+                research_value(item, "SWOT finding")
+                for item in items
+                if item.get("value")
+                and item.get("source_ids")
+            ]
+
+        return Swot(
+            strengths=convert_findings(swot_data.get("strengths", [])),
+            weaknesses=convert_findings(swot_data.get("weaknesses", [])),
+            opportunities=convert_findings(swot_data.get("opportunities", [])),
+            threats=convert_findings(swot_data.get("threats", [])),
+        )
+
+    grouped: dict[str, list[Competitor]] = {}
+
+    for item in inventory:
+        place_id = item.get("place_id")
+        business = business_map.get(place_id, item)
+
+        name = business.get("name") or "Unknown business"
+        lat = business.get("lat")
+        lng = business.get("lng")
+
+        if lat is None or lng is None:
+            continue
+
+        review = review_map.get(place_id, {})
+        research = review.get("structured_research") or {}
+
+        place_url = (
+            f"https://www.google.com/maps/search/?api=1"
+            f"&query_place_id={place_id}"
+        )
+
+        rating = business.get("rating")
+        review_count = business.get("review_count")
+
+        rating_value = (
+            make_value(
+                rating,
+                place_url,
+                Method.google_places,
+                1.0,
+                Kind.fact,
+            )
+            if rating is not None
+            else unavailable("Rating")
+        )
+
+        count_value = (
+            make_value(
+                review_count,
+                place_url,
+                Method.google_places,
+                1.0,
+                Kind.fact,
+            )
+            if review_count is not None
+            else unavailable("Review count")
+        )
+
+        for classification in item.get("classifications", []):
+            kind = classification.get("kind")
+
+            if kind not in ("direct", "substitute"):
+                continue
+
+            business_type = classification.get(
+                "business_type", "unknown"
+            )
+
+            competitor = Competitor(
+                name=name,
+                kind=Kind4(kind),
+                location=Place(
+                    lat=lat,
+                    lng=lng,
+                    address=business.get("address"),
+                ),
+                rating=rating_value,
+                review_count=count_value,
+                review_themes=[],
+                popular_times=research_value(
+                    research.get("popular_times"),
+                    "Popular times",
+                ),
+                 history=research_value(
+                    research.get("history"),
+                    "Business history",
+                ),
+                swot=make_swot(research),
+            )
+
+            grouped.setdefault(business_type, []).append(competitor)
+
+    by_business_type = [
+        CompetitorsForType(
+            business_type=business_type,
+            competitors=competitors,
+        )
+        for business_type, competitors in sorted(grouped.items())
     ]
 
-    output = AgentOutput(
-        summary=summary,
-        facts=output_facts,
+    output = CompetitorsOutput(
+        by_business_type=by_business_type,
     )
 
     return {"output": output}
@@ -467,27 +615,12 @@ def create_competitor_analysis(llm):
     async def run(inputs: CompetitorInput):
         original_types = inputs.get("business_types", [])
         normalized = normalize_business_types(original_types)
-        unsupported = unsupported_business_types(original_types)
-
         result = await graph.ainvoke({
             **inputs,
             "business_types": normalized,
         })
 
-        if unsupported:
-            result.setdefault("escalations", []).extend([
-                ask(
-                    f"How should we research {item}?",
-                    f"Unsupported business category: {item}.",
-                    [
-                        "Map to an existing category",
-                        "Use another data source",
-                        "Confirm manually",
-                    ],
-                )
-                for item in unsupported
-            ])
 
         return result
-
     return run
+

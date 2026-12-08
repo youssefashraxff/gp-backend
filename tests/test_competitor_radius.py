@@ -1,7 +1,7 @@
 import pytest
 from app.shared.tools.base import ToolRun, result
 from app.phases.research.competitor.tools import radius
-from app.phases.research.competitor.tools.config import (
+from app.phases.research.competitor.config import (
     DENSE_MIN,
     RADIUS_BY_DENSITY_M,
     SUBURBAN_MIN,

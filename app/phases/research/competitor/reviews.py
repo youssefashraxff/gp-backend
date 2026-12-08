@@ -1,10 +1,12 @@
 
-"""Research customer reviews and reputation for discovered competitors."""
+"""Research history, SWOT, and popular times for discovered competitors."""
 
 import json
 import re
 from datetime import date
 from typing import Any
+
+from pydantic import BaseModel, Field
 
 from langchain.agents import create_agent
 from langchain.agents.middleware import ToolCallLimitMiddleware
@@ -14,16 +16,38 @@ from langchain_core.tools import tool
 from app.shared.tools.read_page import read_page as fetch_page
 from app.shared.tools.web_search import search_en_ar
 
+
 LATIN = re.compile(r"[A-Za-z]")
 
 EN_SITES = ["tripadvisor.com", "facebook.com", "instagram.com", "reddit.com"]
 AR_SITES = ["facebook.com", "instagram.com", "tripadvisor.com"]
 
 
+class ResearchFinding(BaseModel):
+    value: str
+    source_ids: list[str] = Field(default_factory=list)
+    confidence: float = Field(default=0.0, ge=0.0, le=1.0)
+
+
+class CompetitorSWOT(BaseModel):
+    strengths: list[ResearchFinding] = Field(default_factory=list)
+    weaknesses: list[ResearchFinding] = Field(default_factory=list)
+    opportunities: list[ResearchFinding] = Field(default_factory=list)
+    threats: list[ResearchFinding] = Field(default_factory=list)
+
+
+class CompetitorResearch(BaseModel):
+    history: ResearchFinding
+    popular_times: ResearchFinding
+    swot: CompetitorSWOT
+
+
 def make_reviews_node(llm, reviews_prompt: str):
     async def reviews_node(state: Any) -> dict[str, Any]:
         reviews = []
         all_sources = []
+
+        structured_llm = llm.with_structured_output(CompetitorResearch)
 
         for business in state.get("businesses", []):
             name = business.get("name", "Unknown business")
@@ -34,7 +58,8 @@ def make_reviews_node(llm, reviews_prompt: str):
                 reviews.append({
                     "place_id": None,
                     "business_name": name,
-                    "research": "Review research skipped: missing place_id.",
+                    "research": "Research skipped: missing place_id.",
+                    "structured_research": None,
                     "source_ids": [],
                 })
                 continue
@@ -45,7 +70,7 @@ def make_reviews_node(llm, reviews_prompt: str):
 
             @tool(response_format="content_and_artifact", parse_docstring=True)
             async def search(en: str, ar: str):
-                """Search for customer reviews and reputation in Egypt.
+                """Search for competitor information in Egypt.
 
                 Args:
                     en: Short English Google search query.
@@ -84,11 +109,11 @@ def make_reviews_node(llm, reviews_prompt: str):
 
             @tool(parse_docstring=True)
             async def read_review_page(source_id: str, focus: str) -> str:
-                """Read a review page when its search snippet needs more detail.
+                """Read a source page for relevant competitor information.
 
                 Args:
                     source_id: A source ID returned by search, such as R1.
-                    focus: What review information to look for.
+                    focus: What information to look for.
                 """
                 source = known_sources.get(source_id)
                 if not source:
@@ -138,15 +163,47 @@ def make_reviews_node(llm, reviews_prompt: str):
                 f"Location: {location}\n"
                 f"Place ID: {place_id}\n"
                 f"Today: {date.today().isoformat()}\n\n"
-                "Use the search and page-reading tools. Cite findings using "
-                "source IDs. Distinguish actual customer feedback from "
-                "promotional content. If evidence is unavailable, say so; "
-                "do not invent reviews, ratings, or dates."
+                "Use the search and page-reading tools. Focus only on "
+                "history, popular times, and SWOT. Cite findings using "
+                "source IDs. Do not invent information."
             )
 
             result = await agent.ainvoke({
                 "messages": [HumanMessage(content=task)]
             })
+
+            research_text = (
+                str(result["messages"][-1].content)
+                if result.get("messages")
+                else ""
+            )
+
+            structured_research = await structured_llm.ainvoke(
+                f"""
+                Convert the competitor research below into the required
+                structured format.
+
+                Competitor: {name}
+                Location: {location}
+
+                Research:
+                {research_text}
+
+                Available sources:
+                {json.dumps(list(known_sources.values()), ensure_ascii=False)}
+
+                Rules:
+                - Use only findings supported by the research and sources.
+                - Use only the provided source IDs.
+                - Include source IDs for every supported finding.
+                - Never invent facts, dates, or source IDs.
+                - If history or popular times are unavailable, say so
+                  explicitly, use an empty source_ids list, and set
+                  confidence to 0.
+                - Do not invent SWOT findings. Leave unsupported SWOT
+                  categories empty.
+                """
+            )
 
             sources = []
             for message in result["messages"]:
@@ -158,11 +215,8 @@ def make_reviews_node(llm, reviews_prompt: str):
             reviews.append({
                 "place_id": place_id,
                 "business_name": name,
-                "research": (
-                    str(result["messages"][-1].content)
-                    if result.get("messages")
-                    else ""
-                ),
+                "research": research_text,
+                "structured_research": structured_research.model_dump(),
                 "source_ids": list(dict.fromkeys(
                     source["id"] for source in sources if source.get("id")
                 )),

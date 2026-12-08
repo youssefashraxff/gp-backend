@@ -3,6 +3,7 @@
 from datetime import datetime, timezone
 from typing import Any
 
+from app.shared.helpers import ask
 from app.shared.tools.base import ToolRun
 from app.shared.tools.osm import osm_around
 from app.shared.schemas_generated.evidence_schema import (
@@ -13,25 +14,13 @@ from app.shared.schemas_generated.evidence_schema import (
     Source,
 )
 
-from .config import (
+from ..config import (
     DENSITY_PROBE_RADIUS_M,
     DENSE_MIN,
     SUBURBAN_MIN,
     RADIUS_BY_DENSITY_M,
 )
 
-
-def ask(
-    question: str,
-    reason: str,
-    choices: list[str],
-) -> dict[str, Any]:
-    """Create an escalation requiring human input."""
-    return {
-        "question": question,
-        "reason": reason,
-        "choices": choices,
-    }
 
 
 def computable_fact(

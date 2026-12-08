@@ -115,7 +115,7 @@ async def test_competitor_workflow_without_network(monkeypatch):
                     classifications=[
                         BusinessClassification(
                             business_type="pharmacy",
-                            status="relevant",
+                            kind="direct",
                             confidence=0.95,
                             reason="Matches the target category.",
                             evidence=["Business name and Google type"],
@@ -202,8 +202,7 @@ async def test_competitor_workflow_without_network(monkeypatch):
 
     # Classification
     assert out["classifications"][0]["place_id"] == "place_1"
-    assert out["classifications"][0]["classifications"][0]["status"] == "relevant"
-
+    assert out["classifications"][0]["classifications"][0]["kind"] == "direct"
     # Inventory
     assert len(out["inventory"]) == 1
     assert out["inventory"][0]["classifications"][0]["business_type"] == "pharmacy"
