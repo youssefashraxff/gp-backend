@@ -1,4 +1,3 @@
-from datetime import UTC, datetime
 from typing import Annotated
 from uuid import uuid4
 
@@ -14,8 +13,6 @@ from app.shared.schemas_generated import phase_result_schema
 from app.shared.schemas_generated.concept_schema import (
     Concept,
     ConceptInput,
-    ConceptStatus,
-    PhaseName,
 )
 
 router = APIRouter()
@@ -27,6 +24,8 @@ async def start_concept(
     client: Annotated[Client, Depends(get_temporal_client)],
 ) -> Concept:
     concept_id = f"c_{uuid4().hex}"
+    # Saved first: the run's escalations and results belong to this row.
+    concept = db.create_concept(concept_id, concept_input)
 
     try:
         await client.start_workflow(
@@ -41,14 +40,7 @@ async def start_concept(
             detail="Could not start the concept. Please try again.",
         ) from error
 
-    # saving into DB
-    return Concept(
-        concept_id=concept_id,
-        input=concept_input,
-        status=ConceptStatus.created,
-        current_phase=PhaseName.research,
-        created_at=datetime.now(UTC),
-    )
+    return concept
 
 
 @router.get("/concept/{concept_id}/phase/{phase}/pdf")

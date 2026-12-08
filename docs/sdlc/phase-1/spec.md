@@ -126,6 +126,7 @@ The backend heartbeat also renames its fields: `phase_step_agent`, `phase_percen
 | `POST /concept` | Start a run (now accepts `business_types`) | exists, small change |
 | `WS /ws/concept/{concept_id}` | Progress events, including escalation events | exists, renamed fields |
 | `GET /concept/{concept_id}/phase/research` | Latest research result (all fields, with evidence) | new |
+| `GET /concept/{concept_id}/escalations` | The open questions (one pause can ask several) | new |
 | `GET /concept/{concept_id}/escalation/{escalation_id}` | The escalation question, context and choices | new |
 | `POST /concept/{concept_id}/escalation/{escalation_id}/answer` | The expert's answer → Temporal signal | new |
 | `PATCH /concept/{concept_id}/phase/research/field/{field_path}` | Edit a field → new version + rerun of its dependents | new |
@@ -150,6 +151,26 @@ expert's signal. The design:
    same thread (`thread_id = concept_id + ":research"`).
 6. The graph continues from the paused node. The answer becomes an `expert` fact, with the
    escalation id as its source.
+
+**Payloads (decided 2026-12-08):**
+
+- **One pause per agent, with all its questions.** The interrupt payload is an envelope:
+  `{type: "escalations", agent, escalations: [{field, escalation}]}`, where `escalation` is the
+  shared `escalation` row (status `open`) and `field` is the agent's key for the question
+  (`zoning`, `terrain`, ...).
+- **The graph never writes to the database:** LangGraph re-runs a paused node from its first
+  line on resume, so a write there would run twice and could overwrite the expert's answer.
+  `run_phase` / `resume_phase` save the rows (ignoring rows that already exist).
+- **`field` is a database column only** (`escalations.field`), not in the shared schema: the
+  frontend doesn't need it; a rerun uses it to find an earlier answer
+  (`app/shared/hitl/db_store.py`). The `escalation_id` is stable:
+  `<concept_id>:<phase>:<agent>:<field>`.
+- **Resume:** `Command(resume={"answers": [{escalation_id, answer}]})`, one answer per question,
+  checked against the questions asked. `POST …/answer` takes one answer at a time: it saves it
+  (a second answer gets 409) and signals `{escalation_id, answer}`; the workflow resumes once
+  every question of the pause has an answer.
+- **WebSocket:** while waiting, `progress_status = waiting_for_expert` and `escalation_id` is the
+  first open question; the frontend lists them all with `GET /concept/{id}/escalations`.
 
 **Checkpointer (decided, Q2):** a Postgres checkpointer on the Supabase database, so a
 paused run survives a worker restart (NFR-4).
@@ -373,13 +394,16 @@ So the spec always says how each agent actually works.
 - **Escalation:** zoning and the exact plot boundary are always escalated in v1 (no reliable
   source). Also escalates if OSM returns nothing around the pin, a tool fails, or the model
   skips a tool.
-- **How it escalates:** after the summary and its checks, every open question goes through
+- **How it escalates:** after the agent's summary, every open question goes through
   `should_escalate()` (`app/shared/hitl/`), keyed by a field name (`zoning`, `plot_boundary`,
   `access_roads`, `major_road`, `local_access`, `land_use`, `terrain`, `sun`, `drive_times`).
   A field the expert already answered (the answer store) becomes an `expert` fact without
-  asking. Every other question is sent as a gp-schemas `escalation` through `interrupt()`,
-  one question per pause (`site/escalation.py`); `Command(resume=answer)` turns the answer into
-  an `expert` fact sourced to its escalation id. The summary is not rewritten after answers.
+  asking. All the other questions are sent together in ONE `interrupt()` (the envelope in
+  section 5.4, `site/escalation.py`); each answer becomes an `expert` fact sourced to its
+  escalation id. When there is at least one expert fact, one
+  more cheap-model call (`prompts/summarise_with_answers_v1.md`) rewrites the summary over all
+  facts, so answered questions become cited statements; the checks run on that final summary.
+  The agent's first summary is kept as `draft_summary`.
 - **Drive times:** asked at a few fixed departure times (Sunday morning and evening peak,
   Friday midday) and reported as a range: in the A3 experiment, traffic changed them by
   8–27 %. Origins come from the places customers would travel from (e.g. nearby cities).

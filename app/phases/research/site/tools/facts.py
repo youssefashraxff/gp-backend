@@ -50,6 +50,7 @@ def ask(
 
 
 # always returns the zoning and boundary questions
+# zoning and plot_boundary are field names
 def always_ask() -> list[Escalation]:
     """No tool has a reliable source for these (spec 6.1: zoning is always escalated)."""
     return [

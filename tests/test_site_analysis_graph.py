@@ -1,5 +1,4 @@
-from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
-from langchain_core.messages import AIMessage
+import pytest
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
@@ -7,44 +6,22 @@ from langgraph.types import Command
 from app.phases.research.site import site_analysis
 from app.shared.hitl import InMemoryExpertAnswerStore
 from app.shared.schemas_generated.escalation_schema import Escalation
-
-SITE = {"name": "Test", "lat": 30.3, "lng": 31.5}
-CONCEPT = "c-1"
-# get_sun is the only tool called: 2 always-asked + 3 skipped tools = 5 questions
-FIELDS = ["zoning", "plot_boundary", "access_roads", "terrain", "drive_times"]
-
-
-class FakeModel(GenericFakeChatModel):
-    def bind_tools(self, tools, **kwargs):
-        return self
-
-
-def sun_only_model() -> FakeModel:
-    call = {"name": "get_sun", "args": {}, "id": "1"}
-    return FakeModel(
-        messages=iter(
-            [
-                AIMessage(content="", tool_calls=[call]),
-                AIMessage(content="- Sun data. [F1, F2]"),
-            ]
-        )
-    )
+from tests.site_fakes import CONCEPT, DRAFT, FIELDS, FINAL, SITE, sun_only_model
 
 
 def config(thread: str = "t1") -> RunnableConfig:
     return {"configurable": {"thread_id": thread}}
 
 
-async def run_answering(graph, cfg, answers: dict[str, str]) -> tuple[dict, list[dict]]:
-    """Start the graph, then answer every pause from `answers` (by field)."""
-    asked = []
-    out = await graph.ainvoke({"site": SITE, "concept_id": CONCEPT}, cfg)
-    while out.get("__interrupt__"):
-        esc = out["__interrupt__"][0].value
-        asked.append(esc)
-        field = esc["escalation_id"].rsplit(":", 1)[1]
-        out = await graph.ainvoke(Command(resume=answers[field]), cfg)
-    return out, asked
+def esc_id(field: str) -> str:
+    return f"{CONCEPT}:research:site_analysis:{field}"
+
+
+def resume_all(answers: dict[str, str]) -> Command:
+    """The resume value: one answer per escalation id."""
+    return Command(
+        resume={"answers": [{"escalation_id": esc_id(f), "answer": a} for f, a in answers.items()]}
+    )
 
 
 async def test_model_chooses_tools_and_skipped_ones_escalate():
@@ -55,45 +32,68 @@ async def test_model_chooses_tools_and_skipped_ones_escalate():
     assert out["tools_chosen"] == ["get_sun"]
     assert len(out["facts"]) == 2
     assert [e["field"] for e in out["escalations"]] == FIELDS
-    assert out["checks"]["passed"]
     # every question went through should_escalate() and was logged
     assert [row["field"] for row in out["escalation_log"]] == FIELDS
     assert all(row["action"] == "ask_human" for row in out["escalation_log"])
-    # the graph is paused on the first question
+    # ONE pause for all five questions
     assert len(out["__interrupt__"]) == 1
 
 
-async def test_pause_payload_is_a_valid_escalation():
+async def test_one_pause_carries_every_question_as_a_valid_escalation():
     graph = site_analysis.build_site_graph(sun_only_model(), checkpointer=InMemorySaver())
 
     out = await graph.ainvoke({"site": SITE, "concept_id": CONCEPT}, config())
-    esc = Escalation.model_validate(out["__interrupt__"][0].value)
+    envelope = out["__interrupt__"][0].value
 
-    assert esc.escalation_id == f"{CONCEPT}:research:site_analysis:zoning"
-    assert esc.agent == "site_analysis"
-    assert esc.question == "What is the zoning / permitted use of this plot?"
-    assert 2 <= len(esc.choices) <= 4
-    assert len(esc.context) == 2  # the sun facts found so far, with their sources
-    assert esc.status == "open"
+    assert envelope["type"] == "escalations" and envelope["agent"] == "site_analysis"
+    assert [item["field"] for item in envelope["escalations"]] == FIELDS
+    rows = [Escalation.model_validate(item["escalation"]) for item in envelope["escalations"]]
+    zoning = rows[0]
+    assert zoning.escalation_id == esc_id("zoning")
+    assert zoning.question == "What is the zoning / permitted use of this plot?"
+    assert all(2 <= len(r.choices) <= 4 and r.status == "open" for r in rows)
+    assert len(zoning.context) == 2  # the sun facts found so far, with their sources
 
 
-async def test_answers_resume_one_by_one_and_become_expert_facts():
-    store = InMemoryExpertAnswerStore()
+async def test_one_resume_answers_everything_and_rewrites_the_summary():
     model = sun_only_model()
-    graph = site_analysis.build_site_graph(model, store=store, checkpointer=InMemorySaver())
+    graph = site_analysis.build_site_graph(model, checkpointer=InMemorySaver())
     answers = {f: f"answer for {f}" for f in FIELDS}
 
-    out, asked = await run_answering(graph, config(), answers)
+    await graph.ainvoke({"site": SITE, "concept_id": CONCEPT}, config())
+    out = await graph.ainvoke(resume_all(answers), config())
 
-    assert [e["escalation_id"].rsplit(":", 1)[1] for e in asked] == FIELDS
     assert "__interrupt__" not in out and out["to_ask"] == []
     expert = [f for f in out["facts"] if f["type"] == "expert"]
     assert [f["value"] for f in expert] == list(answers.values())
-    assert expert[0]["evidence"]["source"] == f"{CONCEPT}:research:site_analysis:zoning"
+    assert expert[0]["evidence"]["source"] == esc_id("zoning")
     assert [a["status"] for a in out["expert_answers"]] == ["answered"] * 5
-    assert out["summary"] == "- Sun data. [F1, F2]"  # analyse was not re-run on resume
-    saved = store.get(CONCEPT, "zoning")
-    assert saved is not None and saved.value == "answer for zoning"
+    # the final summary is rewritten with the answers, and it passes the checks
+    assert out["draft_summary"] == DRAFT
+    assert out["summary"] == FINAL
+    assert out["checks"]["passed"]
+    final_prompt = model.prompts[-1][-1].content
+    assert (
+        "F3: What is the zoning / permitted use of this plot? Expert answer: answer for zoning"
+        in final_prompt
+    )
+    assert "Still unknown:\n(none)" in final_prompt
+
+
+async def test_the_result_has_the_research_output_shape():
+    graph = site_analysis.build_site_graph(sun_only_model(), checkpointer=InMemorySaver())
+    await graph.ainvoke({"site": SITE, "concept_id": CONCEPT}, config())
+    out = await graph.ainvoke(resume_all({f: "x" for f in FIELDS}), config())
+
+    agent_out = site_analysis.agent_output(out)
+
+    assert agent_out["summary"] == FINAL
+    assert len(agent_out["facts"]) == 7  # same order as the F-numbers in the summary
+    assert agent_out["facts"][2]["evidence"]["source"] == {
+        "kind": "escalation",
+        "ref": esc_id("zoning"),
+        "title": None,
+    }
 
 
 async def test_stored_answers_are_reused_without_asking():
@@ -110,15 +110,21 @@ async def test_stored_answers_are_reused_without_asking():
     assert all(row["action"] == "proceed" for row in out["escalation_log"])
     expert = [f for f in out["facts"] if f["type"] == "expert"]
     assert [f["evidence"]["source"] for f in expert] == [f"old-{f}" for f in FIELDS]
+    assert out["summary"] == FINAL  # stored answers also go into the final summary
 
 
-async def test_empty_answer_is_rejected():
+@pytest.mark.parametrize(
+    ("resume", "message"),
+    [
+        ("Commercial", "answers"),  # not the {"answers": [...]} shape
+        ({"answers": [{"escalation_id": esc_id("zoning"), "answer": "  "}]}, "non-empty"),
+        ({"answers": [{"escalation_id": "nope", "answer": "x"}]}, "unknown escalation"),
+        ({"answers": [{"escalation_id": esc_id("zoning"), "answer": "x"}]}, "No answer for"),
+    ],
+)
+async def test_bad_answers_are_rejected(resume, message):
     graph = site_analysis.build_site_graph(sun_only_model(), checkpointer=InMemorySaver())
     await graph.ainvoke({"site": SITE, "concept_id": CONCEPT}, config())
 
-    try:
-        await graph.ainvoke(Command(resume="   "), config())
-    except ValueError as exc:
-        assert "non-empty" in str(exc)
-    else:
-        raise AssertionError("an empty answer must not be accepted")
+    with pytest.raises(ValueError, match=message):
+        await graph.ainvoke(Command(resume=resume), config())

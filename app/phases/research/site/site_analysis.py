@@ -9,14 +9,14 @@ from typing import Any, NotRequired, TypedDict
 from langchain.agents import create_agent
 from langchain.agents.middleware import ModelCallLimitMiddleware
 from langchain_core.language_models.chat_models import BaseChatModel
-from langchain_core.messages import AIMessage, HumanMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_core.tools import StructuredTool
 from langchain_openai import ChatOpenAI
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Checkpointer
 
 from app.phases.research.site.checks import check_summary
-from app.phases.research.site.escalation import make_ask_node, make_decide_node, next_step
+from app.phases.research.site.escalation import ask_node, make_decide_node, next_step, schema_fact
 from app.phases.research.site.tools.facts import (
     CAIRO,
     always_ask,
@@ -29,10 +29,13 @@ from app.phases.research.site.tools.facts import (
 from app.phases.research.site.tools.travel import travel_facts
 from app.shared.hitl import ExpertAnswerStore
 from app.shared.llm import openrouter
+from app.shared.schemas_generated.research_output_schema import AgentOutput
 from app.shared.tools import ToolRun, elevation, osm_around
 
 MAX_TURNS = 7
 PROMPT = Path(__file__).parent / "prompts" / "analyse_v2.md"
+# Rewrites the summary once the expert has answered (same format and rules as analyse_v2).
+FINAL_PROMPT = Path(__file__).parent / "prompts" / "summarise_with_answers_v1.md"
 
 # The model reads these descriptions to decide what to call.
 TOOLS = {
@@ -114,7 +117,8 @@ class SiteState(TypedDict):
     concept_id: NotRequired[str]
     facts: list  # tool facts, then the experts' answers as "expert" facts
     escalations: list  # every open question the agent raised
-    summary: str
+    summary: str  # the final summary, with the expert's answers when there are any
+    draft_summary: NotRequired[str]  # the agent's summary before any question was answered
     tools_chosen: list
     checks: dict
     to_ask: NotRequired[list]  # questions still waiting for the expert
@@ -132,7 +136,7 @@ def build_site_graph(
     store: ExpertAnswerStore | None = None,
     checkpointer: Checkpointer = None,
 ):
-    """`store`: expert answers given before, reused instead of asking again.
+    """`store`: expert answers given before, reused instead of asking again (read only).
     `checkpointer`: needed to pause for the expert (interrupt). Leave it None when this graph
     is a subgraph: it then uses the parent graph's checkpointer."""
     llm = model or flash_lite()
@@ -165,21 +169,54 @@ def build_site_graph(
             "facts": ledger.facts,
             "escalations": ledger.escalations + skipped,
             "summary": replies[-1].text.strip(),
+            "draft_summary": replies[-1].text.strip(),
             "tools_chosen": called,
         }
+
+    async def summarise(state: SiteState) -> dict:
+        """Rewrite the summary over ALL facts, so the expert's answers replace the "?" lines.
+        Nothing answered (no expert fact) -> the agent's summary stays as it is."""
+        if not any(f["type"] == "expert" for f in state["facts"]):
+            return {}
+        answered = {f.get("field") for f in state["facts"] if f["type"] == "expert"}
+        numbered = "\n".join(f"F{i}: {f['claim']}" for i, f in enumerate(state["facts"], 1))
+        still_open = [e["question"] for e in state["escalations"] if e["field"] not in answered]
+        unknown = "\n".join(f"- {q}" for q in still_open) or "(none)"
+        task = (
+            f"Site: {state['site']['name']}\n\nFacts:\n{numbered}\n\n"
+            f"Still unknown:\n{unknown}\n\nYour earlier summary:\n{state['summary']}"
+        )
+        reply = await llm.ainvoke(
+            [SystemMessage(FINAL_PROMPT.read_text(encoding="utf-8")), HumanMessage(task)]
+        )
+        return {"summary": reply.text.strip()}
 
     def check(state: SiteState) -> dict:
         return {"checks": check_summary(state["summary"], state["facts"])}
 
     builder = StateGraph(SiteState, input_schema=SiteInput)
     builder.add_node("analyse", analyse)
-    builder.add_node("check", check)
     builder.add_node("decide_escalations", make_decide_node(store))
-    builder.add_node("ask_expert", make_ask_node(store))
+    builder.add_node("ask_expert", ask_node)
+    builder.add_node("summarise", summarise)
+    builder.add_node("check", check)
     builder.add_edge(START, "analyse")
-    builder.add_edge("analyse", "check")
-    builder.add_edge("check", "decide_escalations")
-    # Ask the queued questions one at a time: each pause is one interrupt.
-    builder.add_conditional_edges("decide_escalations", next_step, ["ask_expert", END])
-    builder.add_conditional_edges("ask_expert", next_step, ["ask_expert", END])
+    builder.add_edge("analyse", "decide_escalations")
+    # All queued questions are asked in one pause (one interrupt), then the summary is rewritten.
+    builder.add_conditional_edges("decide_escalations", next_step, ["ask_expert", "summarise"])
+    builder.add_edge("ask_expert", "summarise")
+    # The checks run on the final summary, against every fact it may cite.
+    builder.add_edge("summarise", "check")
+    builder.add_edge("check", END)
     return builder.compile(checkpointer=checkpointer)
+
+
+def agent_output(result: dict[str, Any]) -> dict[str, Any]:
+    """The finished site result in the research output shape, `{summary, facts}`.
+
+    The facts keep their order: the summary cites them by position as F1, F2, ..."""
+    output = AgentOutput(
+        summary=result["summary"],
+        facts=[schema_fact(f).model_dump(mode="json") for f in result["facts"]],  # type: ignore[misc]
+    )
+    return output.model_dump(mode="json")

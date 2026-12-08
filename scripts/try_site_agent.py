@@ -3,8 +3,8 @@
 Usage (from the gp-backend root folder):
     python -m scripts.try_site_agent experiments/test_sites/site_01.json
 
-The agent pauses for every question it escalates; type the expert's answer (a choice number
-or your own text) to resume it.
+The agent pauses once with all the questions it escalates; type the expert's answer to each
+(a choice number or your own text) and it resumes with all of them.
 """
 
 import argparse
@@ -20,17 +20,21 @@ from langgraph.types import Command
 from app.phases.research.site.site_analysis import build_site_graph
 
 
-def ask_in_terminal(result: dict) -> str:
-    esc = result["__interrupt__"][0].value
-    print(f"\nQUESTION: {esc['question']}\n  why: {esc['reason']}")
-    for i, choice in enumerate(esc["choices"], 1):
-        print(f"  {i}. {choice}")
-    answer = ""
-    while not answer:
-        answer = input("answer> ").strip()
-    if answer.isdigit() and 1 <= int(answer) <= len(esc["choices"]):
-        return esc["choices"][int(answer) - 1]
-    return answer
+def ask_in_terminal(result: dict) -> dict:
+    """Ask every question of the pause, then return the resume value with all answers."""
+    answers = []
+    for item in result["__interrupt__"][0].value["escalations"]:
+        esc = item["escalation"]
+        print(f"\nQUESTION: {esc['question']}\n  why: {esc['reason']}")
+        for i, choice in enumerate(esc["choices"], 1):
+            print(f"  {i}. {choice}")
+        answer = ""
+        while not answer:
+            answer = input("answer> ").strip()
+        if answer.isdigit() and 1 <= int(answer) <= len(esc["choices"]):
+            answer = esc["choices"][int(answer) - 1]
+        answers.append({"escalation_id": esc["escalation_id"], "answer": answer})
+    return {"answers": answers}
 
 
 async def main(input_file: Path) -> None:
