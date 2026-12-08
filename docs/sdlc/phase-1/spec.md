@@ -382,23 +382,44 @@ So the spec always says how each agent actually works.
   a small recorded OSM cache; a recorded Routes response; "empty OSM → escalates"; the
   summary checks.
 
-### 6.2 Market research · Owner: TBD · Status: draft
+### 6.2 Market research · Owner: TBD · Status: decided
 
 | Fact | Type | Produced by | Source |
 |---|---|---|---|
-| Market trends for the area and the business types | retrieved | web search tool | URLs |
-| Relevance to Egypt Vision 2030 and the tourism strategy | retrieved | web search (official sources first) | URLs |
-| Local demand signals | retrieved (**Could**) | community/social tool | post URLs |
+| Market trends, projects, prices, supply and demand for the area and the business types | retrieved | `search` tool (shared `search_en_ar`: English + Arabic Google searches on trusted site lists per checklist group, X2) | URLs |
+| Relevance to Egypt Vision 2030 and the tourism strategy | retrieved | `search` (official sites first in the site lists) | URLs |
+| Detail cut off in a snippet | retrieved | `read_page` tool (the page's paragraphs about one focus) | URL |
+| What the area seems to lack (`market_gaps`) | LLM over the facts above | strong model | the source ids it cites |
 | Market summary | LLM over the facts above | strong model | the facts it cites |
 
-- **Pattern:** single tool-calling agent (row 4). Which searches to run depends on what
-  earlier searches return. **Stop rule:** at most 6 tool calls; at the limit, return what it
-  has, with gaps marked, and escalate if a business type has no sources.
-- **Escalation:** sources conflict on a key fact, or a business type has no sources.
-- **Model:** cheap tier for writing search queries; strong tier for the final synthesis,
-  because it has to reconcile several sources.
-- **Tests:** recorded search responses; "conflicting sources → escalates"; every summary
-  sentence cites a fact.
+- **Pattern:** planning (as built in `app/phases/research/market/market_research.py`): plan →
+  solve each subproblem in order → synthesize. The cheap model splits the checklist
+  (`prompts/checklist_v4.md`) into at most 7 subproblems, then solves them one by one with a
+  tool-calling loop; each subproblem sees the answers before it. The strong model writes the
+  result. Decided as built (like 6.1) instead of the single tool-calling agent first drafted
+  here: the checklist has 14 items across 6 groups, and solving them in order lets later
+  searches build on earlier answers.
+- **Stop rule:** at most 7 subproblems; per subproblem at most 3 `search` and 3 `read_page`
+  calls (`ToolCallLimitMiddleware`), then it answers with what it has.
+- **Duplicate removal:** `search` drops a result whose title + snippet means nearly the same
+  (embedding cosine >= 0.85, `app/shared/dedup.py`) as one already returned in this run, so the
+  same press release reposted on several sites reaches the models once. Only that rule: no
+  trust ranking, keyword dropping or source cap, because X2 round 6 (PR 37) showed those
+  dropped sources the model cited, while dedup alone kept every unique source with the same
+  facts and support rate.
+- **Escalation:** an `[expert-only]` checklist item whose answer would change the
+  recommendation; conflicting sources or a missing key fact; a developer/client plan, a rule
+  that could block the concept, or same-type facilities in the site's compound (asked as
+  "include, complement or compete?"). Each is one question with 2–4 choices.
+- **Code checks:** Arabic queries must be in Arabic script (rejected before any search); a fact
+  must cite at least one source id returned in this run, otherwise it is dropped and listed as a
+  research gap.
+- **Model:** cheap tier `anthropic/claude-haiku-5.5` plans and solves; strong tier
+  `google/gemini-4-hydrogen` (reasoning effort low) synthesizes, both through `openrouter()`.
+  Embeddings: `openai/text-embedding-3-small` through `openrouter_embeddings()`. Prompts:
+  `plan_v4`, `solve_v4`, `synthesize_v6`.
+- **Tests:** recorded search responses; the Arabic-script check; facts without a valid source
+  are dropped; duplicate results are removed across searches.
 
 ### 6.3 Gap analysis · Owner: TBD · Status: draft
 
