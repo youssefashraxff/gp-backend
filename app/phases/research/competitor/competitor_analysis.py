@@ -535,10 +535,12 @@ async def build_output_node(state: CompetitorState) -> dict[str, Any]:
                     research.get("popular_times"),
                     "Popular times",
                 ),
+                 promise=unavailable("Promise"),
                  history=research_value(
                     research.get("history"),
                     "Business history",
                 ),
+                barriers=[],
                 swot=make_swot(research),
             )
 

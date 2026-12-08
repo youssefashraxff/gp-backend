@@ -1,4 +1,3 @@
-
 from pydantic import BaseModel
 import pytest
 
@@ -15,8 +14,7 @@ from app.phases.research.competitor.competitor_analysis import (
 )
 
 from app.phases.research.competitor.tools import places as places_tools
-from app.phases.research.competitor.tools import reviews as reviews_tools
-
+from app.phases.research.competitor import reviews as reviews_tools
 
 class FakeModel(GenericFakeChatModel):
     structured: BaseModel | None = None
@@ -216,5 +214,6 @@ async def test_competitor_workflow_without_network(monkeypatch):
     assert len(out["review_sources"]) == 1
     assert out["review_sources"][0]["url"] == "https://example.com/reviews"
 
-    assert out["output"].summary
-    assert len(out["output"].facts) > 0
+    assert out["output"].by_business_type
+    assert out["output"].by_business_type[0].business_type == "pharmacy"
+    assert out["output"].by_business_type[0].competitors

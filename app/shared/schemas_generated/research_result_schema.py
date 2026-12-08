@@ -245,7 +245,9 @@ class Competitor(BaseModel):
     review_count: SourcedValue
     review_themes: list[Theme]
     popular_times: SourcedValue
+    promise: SourcedValue
     history: SourcedValue
+    barriers: list[SourcedValue]
     swot: Swot
 
 
