@@ -101,6 +101,16 @@ def years_for(text, item):
     return distinct.pop() if len(distinct) == 1 else None
 
 
+def confidence_of(category_ids):
+    """High if lowest and highest units are in the same category, medium if
+    1-2 categories apart, low if 3-4 apart."""
+    order = [c["id"] for c in BANDS["categories"]]
+    steps = order.index(category_ids["high"]) - order.index(category_ids["low"])
+    if steps == 0:
+        return "high"
+    return "medium" if steps <= 2 else "low"
+
+
 def category_of(income):
     for category in BANDS["categories"]:
         top = category["monthly_net_income_egp"]["max"]
@@ -224,7 +234,7 @@ def classify(records, known, area):
         "class": {"id": pick["id"], "working_name": pick["working_name"]},
         "class_is_from": "standard instalment",
         "also_possible": [c for c in spans if c != pick["id"]],
-        "confidence": "medium" if len(spans) == 1 else "low",
+        "confidence": confidence_of(standard["category_ids"]),
         "standard": standard,
         "advertised_for_comparison": advertised,
         "boundaries_used": [

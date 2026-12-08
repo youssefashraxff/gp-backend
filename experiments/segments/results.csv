@@ -22,3 +22,4 @@ run_at,site_id,prompt_version,model,tools,pattern,evidence_coverage,facts,facts_
 2026-12-08T16:46:13+00:00,site_01,v15,openrouter/anthropic/claude-haiku-5.5,,,0.0,0,0,1,0.0185496,20261208T164613355898__v15__openrouter-anthropic-claude-haiku-5.5__site_01.json,number check fix
 2026-12-08T16:51:08+00:00,site_01,v15,openrouter/anthropic/claude-haiku-5.5,,,1.0,19,0,1,0.0177538,20261208T165108687927__v15__openrouter-anthropic-claude-haiku-5.5__site_01.json,number check fix
 2026-12-08T17:14:40+00:00,site_02,v15,openrouter/anthropic/claude-haiku-5.5,,,1.0,12,0,0,0.0143858,20261208T171440674747__v15__openrouter-anthropic-claude-haiku-5.5__site_02.json,"site_02 first run, v15"
+2026-12-08T18:17:26+00:00,site_02,v15,openrouter/anthropic/claude-haiku-5.5,,,1.0,11,0,3,0.0110006,20261208T181726291723__v15__openrouter-anthropic-claude-haiku-5.5__site_02.json,"site_02 first run, v15"
