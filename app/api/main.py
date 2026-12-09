@@ -7,6 +7,8 @@ Routes:
 - WS /ws/concept/{concept_id}: polls the workflow's progress from Temporal
   and pushes a ProgressEvent to the browser whenever it changes.
 - GET /concept/{concept_id}/phase/{phase}/pdf: the phase's latest result as a PDF.
+- GET /concept/{concept_id}/escalations, GET and POST .../escalation/{escalation_id}[/answer]:
+  the questions an agent asks the expert, and the expert's answers (spec 5.4).
 - GET /health: liveness check.
 """
 
@@ -18,6 +20,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from temporalio.client import Client
 
 from app.api.routes.concepts import router as concepts_router
+from app.api.routes.escalations import router as escalations_router
 from app.api.websocket import router as websocket_router
 from app.shared.settings import settings
 
@@ -32,7 +35,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="Concept Development GP API", lifespan=lifespan)  # type: ignore
+# these adds that three routers to the app
+# so their endpoints are available at /concept, /escalations, and /ws/concept.
 app.include_router(concepts_router)
+app.include_router(escalations_router)
 app.include_router(websocket_router)
 app.add_middleware(
     CORSMiddleware,
