@@ -1,3 +1,4 @@
+import asyncio
 from typing import Any
 
 from temporalio import activity
@@ -80,10 +81,21 @@ async def mark_escalations(escalation_ids: list[str], status: str) -> None:
     db.mark_escalations(escalation_ids, EscalationStatus(status))
 
 
-# function to save result (Supabase task fills in its body)
 @activity.defn
-async def save_phase_result(result: dict):
+async def save_phase_result(result: dict) -> dict[str, Any]:
+    """Save a finished phase result as a new version in `phase_results` (db.save_phase_result
+    picks the next version number). Returns the saved result, with its real version.
 
-    activity.logger.info(f"Saving result for concept {result['concept_id']}")
+    Safe to retry: if the newest saved version already has the same status and fields (Temporal
+    retried after a save that worked), it is returned instead of saving a copy."""
+    new = PhaseResult.model_validate(result)
+    activity.logger.info(f"Saving {new.phase.value} result for concept {new.concept_id}")
 
-    return True
+    latest = await asyncio.to_thread(db.get_latest_phase_result, new.concept_id, new.phase)
+    if latest is not None and latest.status == new.status and latest.fields == new.fields:
+        return latest.model_dump(mode="json")
+
+    saved = await asyncio.to_thread(
+        db.save_phase_result, new.concept_id, new.phase, new.status, new.fields, new.built_from
+    )
+    return saved.model_dump(mode="json")
