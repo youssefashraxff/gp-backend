@@ -18,6 +18,7 @@ async def main(input_file: Path) -> None:
     site = data.get("site", data)  # market input shape, or a flat test site file
     started_at = datetime.now()
     result = await build_site_graph().ainvoke({"site": site})
+
     run_folder = Path("runs") / "site"
     run_folder.mkdir(parents=True, exist_ok=True)
     run_file = run_folder / f"{input_file.stem}_{started_at.strftime('%Y-%m-%d_%H-%M-%S')}.json"

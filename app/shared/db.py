@@ -67,7 +67,7 @@ def _row_to_phase_result(row: dict[str, Any]) -> PhaseResult:
     data = {k: v for k, v in row.items() if k != "id"}
     return PhaseResult(**data)
 
-""""CONCEPT MANAGEMENT FUNCTIONS"""
+# --- concept management functions ---
 
 def create_concept(concept_id: str, concept_input: ConceptInput) -> Concept:
     """Create a new concept row in the database with the given concept_id and input."""
