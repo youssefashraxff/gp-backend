@@ -13,7 +13,7 @@ from astral import Observer
 from astral.sun import azimuth, noon, sun
 from astral.sun import elevation as sun_elevation
 
-from app.shared.helpers import ask
+from app.shared.helpers import ask as shared_ask
 from app.shared.tools import ToolResult
 
 CAIRO = ZoneInfo("Africa/Cairo")
@@ -36,20 +36,34 @@ def fact(claim: str, value: Any, kind: str, source: str, retrieved_at: str) -> F
 
 
 
+# packs one question: the field it is about, the question, reason and answer choices.
+# The dict is built by the shared ask() (app/shared/helpers.py), so every agent's questions
+# have the same shape; the site always names the field first.
+# `field` is the key should_escalate() logs and the expert-answer store looks answers up by.
+# `human_only`: no public source can ever answer it (spec 6.1: zoning, plot boundary).
+def ask(
+    field: str, question: str, reason: str, choices: list[str], *, human_only: bool = False
+) -> Escalation:
+    return shared_ask(question, reason, choices, field=field, human_only=human_only)
 
 # always returns the zoning and boundary questions
+# zoning and plot_boundary are field names
 def always_ask() -> list[Escalation]:
     """No tool has a reliable source for these (spec 6.1: zoning is always escalated)."""
     return [
         ask(
+            "zoning",
             "What is the zoning / permitted use of this plot?",
             "No public record of zoning or building regulations.",
             ["Commercial", "Mixed use", "Not confirmed yet"],
+            human_only=True,
         ),
         ask(
+            "plot_boundary",
             "Where are the exact plot boundary and entrances?",
             "We only have a map pin, not a cadastral boundary.",
             ["I will send the plan", "A survey is needed"],
+            human_only=True,
         ),
     ]
 
@@ -60,7 +74,7 @@ def road_facts(res: ToolResult) -> tuple[list[Fact], list[Escalation]]:
     choices = ["I know the access roads", "A site visit is needed"]
     if res.status != "ok":
         reason = res.error or "OpenStreetMap has nothing mapped around the pin."
-        return [], [ask("Which roads give access to the site?", reason, choices)]
+        return [], [ask("access_roads", "Which roads give access to the site?", reason, choices)]
 
     data, at, source = res.data, res.retrieved_at, res.source
     facts: list[Fact] = []
@@ -81,7 +95,12 @@ def road_facts(res: ToolResult) -> tuple[list[Fact], list[Escalation]]:
         )
     else:
         escalations.append(
-            ask("Is there a major road near the site?", "None mapped within 3 km.", choices)
+            ask(
+                "major_road",
+                "Is there a major road near the site?",
+                "None mapped within 3 km.",
+                choices,
+            )
         )
 
     roads = data["roads"]
@@ -110,7 +129,12 @@ def road_facts(res: ToolResult) -> tuple[list[Fact], list[Escalation]]:
         )
     else:
         escalations.append(
-            ask("How is the site reached locally?", "No road mapped within 1 km.", choices)
+            ask(
+                "local_access",
+                "How is the site reached locally?",
+                "No road mapped within 1 km.",
+                choices,
+            )
         )
 
     inside = [a["name"] for a in data["inside"] if a["name"]]
@@ -127,6 +151,7 @@ def road_facts(res: ToolResult) -> tuple[list[Fact], list[Escalation]]:
     else:
         escalations.append(
             ask(
+                "land_use",
                 "What are the surrounding land uses?",
                 "Land use is not mapped here. This does not mean the land is empty.",
                 ["Residential", "Commercial", "Undeveloped", "Mixed"],
@@ -180,7 +205,10 @@ def terrain_facts(res: ToolResult) -> tuple[list[Fact], list[Escalation]]:
     if res.status != "ok" or len(res.data) != GRID_SIZE * GRID_SIZE:
         reason = res.error or "The elevation service returned incomplete data."
         question = ask(
-            "Is the plot flat or sloped?", reason, ["Flat", "Sloped", "A survey is needed"]
+            "terrain",
+            "Is the plot flat or sloped?",
+            reason,
+            ["Flat", "Sloped", "A survey is needed"],
         )
         return [], [question]
 
