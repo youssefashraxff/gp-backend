@@ -49,7 +49,7 @@ def make_reviews_node(llm, reviews_prompt: str):
 
         structured_llm = llm.with_structured_output(CompetitorResearch)
 
-        for business in state.get("businesses", []):
+        for business in state.get("review_candidates", []):
             name = business.get("name", "Unknown business")
             place_id = business.get("place_id")
             location = business.get("address") or business.get("vicinity") or ""
@@ -89,6 +89,12 @@ def make_reviews_node(llm, reviews_prompt: str):
                     ar_sites=AR_SITES,
                     months=24,
                 )
+
+                print(f"\n[REVIEW SEARCH] {name}")
+                print(f"English query: {en}")
+                print(f"Arabic query: {ar}")
+                print(f"Pages returned: {len(pages)}")
+                print(f"Errors: {errors}")
 
                 results = []
                 for page in pages:

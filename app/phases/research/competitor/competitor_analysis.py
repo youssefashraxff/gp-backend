@@ -26,6 +26,7 @@ from .config import MAX_TOOL_CALLS
 from .tools.places import build_places_tool
 from .tools.radius import competitor_radius, ask
 from .reviews import make_reviews_node
+from .review_selection import review_selection_node
 
 PROMPT_FILE = Path(__file__).parent / "prompts" / "analysis_v1.md"
 
@@ -48,6 +49,8 @@ class CompetitorState(TypedDict, total=False):
     enrichment_issues: list[dict[str, Any]]
     classifications: list[dict[str, Any]]
     inventory: list[dict[str, Any]]
+    review_candidates: list[dict[str, Any]]
+    review_selection_summary: dict[str, int]
     review_research: list[dict[str, Any]]
     review_sources: list[dict[str, Any]]
     output: CompetitorsOutput
@@ -142,19 +145,26 @@ def route_after_radius(state: CompetitorState) -> str:
     return "stop" if state.get("search_radius_m") is None else "continue"
 
 
+
 def make_discovery_node(llm, discovery_prompt: str):
     async def discover(state: CompetitorState) -> dict[str, Any]:
         site = state.get("site")
         radius = state.get("search_radius_m")
+        business_types = state.get("business_types", [])
 
+        # 1. Validate the site and search radius.
         if not site or radius is None:
             return {
                 "businesses": [],
-                "discovery_summary": "Discovery skipped because site coordinates or search radius are unavailable.",
+                "discovery_summary": (
+                    "Discovery skipped because site coordinates "
+                    "or search radius are unavailable."
+                ),
                 "discovery_log": [],
                 "facts": state.get("facts", []),
             }
 
+        # 2. Prepare the Google Places tools.
         run = ToolRun()
 
         tools, businesses, escalations, discovery_facts = build_places_tool(
@@ -164,6 +174,7 @@ def make_discovery_node(llm, discovery_prompt: str):
             run=run,
         )
 
+        # 3. Create the discovery agent.
         agent = create_agent(
             llm,
             tools=tools,
@@ -176,27 +187,80 @@ def make_discovery_node(llm, discovery_prompt: str):
             ],
         )
 
+        # 4. Choose the discovery mode.
+        if business_types:
+            discovery_instruction = f"""
+MODE: SPECIFIC BUSINESS DISCOVERY
+
+The user requested these business types:
+{business_types}
+
+Find existing businesses matching the requested types.
+Search for each relevant business type using the available tools.
+Do not search for unrelated categories.
+"""
+        else:
+            discovery_instruction = """
+MODE: GENERAL COMMERCIAL AREA DISCOVERY
+
+The user did not specify business types.
+
+Your task is to discover the existing commercial environment
+around the site.
+
+Do not ask the user to provide business types.
+Do not stop discovery because the business types list is empty.
+
+Search for a diverse range of existing commercial categories,
+including:
+
+- Restaurants and cafes
+- Fast food and takeaway
+- Supermarkets and grocery stores
+- Retail shops and shopping centres
+- Pharmacies and healthcare services
+- Gyms and sports facilities
+- Education and childcare
+- Beauty salons and personal care
+- Entertainment and leisure
+- Other relevant commercial services
+
+Use the available Google Places tools to discover businesses
+within the maximum search radius.
+"""
+
+        # 5. Ask the agent to discover businesses.
         result = await agent.ainvoke({
             "messages": [
                 HumanMessage(content=f"""
 Site: {site}
-Target business types: {state.get("business_types", [])}
+
 Maximum search radius: {radius} meters.
 
-Discover businesses around this site.
-Do not repeat identical searches. If a search is capped, split the
-remaining area into smaller, different search circles.
+{discovery_instruction}
+
+Discovery rules:
+- Use the available Google Places tools.
+- Do not repeat identical searches.
+- Keep searches within the maximum search radius.
+- If a search is capped, split the remaining area into
+  smaller, different search circles.
+- Do not invent businesses or search results.
 """)
             ]
         })
 
+        # 6. Extract the agent's final response.
         messages = result.get("messages", [])
 
+        summary = (
+            str(messages[-1].content) if messages else ""
+        )
+
+        # 7. Return the discovery results to the graph state.
         return {
             "businesses": list(businesses.values()),
-            "discovery_summary": (
-                str(messages[-1].content) if messages else ""
-            ),
+            "discovery_summary": summary,
             "discovery_log": run.log,
             "escalations": state.get("escalations", []) + escalations,
             "facts": state.get("facts", []) + discovery_facts,
@@ -594,6 +658,7 @@ def build_competitor_graph(
         make_classification_node(llm, classification_prompt),
     )
     workflow.add_node("inventory", build_inventory_node)
+    workflow.add_node("review_selection", review_selection_node)
     workflow.add_node("reviews", make_reviews_node(llm, reviews_prompt))
     workflow.add_node("build_output", build_output_node)
 
@@ -609,7 +674,8 @@ def build_competitor_graph(
     workflow.add_edge("discovery", "enrichment")
     workflow.add_edge("enrichment", "classification")
     workflow.add_edge("classification", "inventory")
-    workflow.add_edge("inventory", "reviews")
+    workflow.add_edge("inventory", "review_selection")
+    workflow.add_edge("review_selection", "reviews")
     workflow.add_edge("reviews", "build_output")
     workflow.add_edge("build_output", END)
 
