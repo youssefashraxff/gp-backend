@@ -22,6 +22,8 @@ dependencies = [
   "arabic-reshaper>=3.0",  # joins Arabic letters for the PDF
   "python-bidi>=0.6",  # right-to-left order for Arabic in the PDF
   "trafilatura>=2.0",  # page text for the market agent's read_page tool
+  "langgraph-checkpoint-postgres>=2.0",  # paused runs survive a worker restart (spec 5.4)
+  "psycopg[binary]>=3.2",  # Postgres driver for the checkpointer
 ]
 
 [project.optional-dependencies]

@@ -1,12 +1,15 @@
-from datetime import UTC, datetime
+"""This file, app/api/routes/concepts.py, is the FastAPI entry point for 
+creating a concept run and downloading phase results."""
+
 from typing import Annotated
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
-from temporalio.client import Client
+from temporalio.client import Client # temporal client for workflow orchestration
 from temporalio.service import RPCError
 
 from app.api.deps import get_temporal_client
+# This is the Temporal task queue name.
 from app.orchestrator.constants import TASK_QUEUE
 from app.shared import db
 from app.shared.pdf import phase_pdf
@@ -14,21 +17,26 @@ from app.shared.schemas_generated import phase_result_schema
 from app.shared.schemas_generated.concept_schema import (
     Concept,
     ConceptInput,
-    ConceptStatus,
-    PhaseName,
 )
 
+# Router Creation
 router = APIRouter()
 
-
+# sends 202 because the concept is created and the workflow is started,
+# but the workflow runs asynchronously. (long-running workflow this fits temporal)
 @router.post("/concept", status_code=status.HTTP_202_ACCEPTED)
 async def start_concept(
     concept_input: ConceptInput,
     client: Annotated[Client, Depends(get_temporal_client)],
 ) -> Concept:
+    # uuid4().hex generates a unique concept-id for every new concept
     concept_id = f"c_{uuid4().hex}"
+    # Saved first: the run's escalations and results belong to this row.
+    concept = db.create_concept(concept_id, concept_input)
 
     try:
+        # The API is telling temporal to start a workflow for this concept, 
+        # with the concept_id and input as arguments.
         await client.start_workflow(
             "ConceptWorkflow",
             args=[concept_id, concept_input.model_dump(mode="json")],
@@ -41,14 +49,7 @@ async def start_concept(
             detail="Could not start the concept. Please try again.",
         ) from error
 
-    # saving into DB
-    return Concept(
-        concept_id=concept_id,
-        input=concept_input,
-        status=ConceptStatus.created,
-        current_phase=PhaseName.research,
-        created_at=datetime.now(UTC),
-    )
+    return concept
 
 
 @router.get("/concept/{concept_id}/phase/{phase}/pdf")

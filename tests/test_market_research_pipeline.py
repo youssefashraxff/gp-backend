@@ -199,7 +199,9 @@ def test_frozen_evidence_reuses_the_same_sources(layer, tmp_path: Path) -> None:
     lay, _ = layer
     first = run_pipeline(SITE, variant(stop_after="search"), FakeLLM(QUESTIONS), lay)
     saved = tmp_path / "20261129T100000000000__x__site_01.json"
-    saved.write_text(json.dumps({"site_id": "site_01", "output": first}, ensure_ascii=False))
+    saved.write_text(
+        json.dumps({"site_id": "site_01", "output": first}, ensure_ascii=False), encoding="utf-8"
+    )
     out = run_pipeline(SITE, variant(evidence_from=str(saved)), FakeLLM(SYNTHESIS), lay)
     assert out["evidence_pack"] == first["evidence_pack"] and lay.serper_requests == 6
     assert out["variant"]["key"].startswith("A[frozen]")

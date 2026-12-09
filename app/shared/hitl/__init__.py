@@ -1,4 +1,5 @@
-"""Human-in-the-loop (HITL) escalation decision logic and expert-answer store."""
+"""Human-in-the-loop (HITL): the escalation decision, the expert-answer store, and the shared
+pause/resume flow every agent uses (`escalation.py`)."""
 
 from app.shared.hitl.decide import (
     DEFAULT_STRATEGY,
@@ -11,10 +12,30 @@ from app.shared.hitl.decide import (
     is_grounded_fact,
     should_escalate,
 )
+from app.shared.hitl.escalation import (
+    INTERRUPT_TYPE,
+    EscalationPlan,
+    EscalationRequest,
+    EscalationState,
+    Escalator,
+    ExpertAnswer,
+    answered_rows,
+    route_if_questions,
+    validate_answers,
+)
 from app.shared.hitl.store import ExpertAnswerStore, InMemoryExpertAnswerStore, expert_fact
 
 __all__ = [
     "DEFAULT_STRATEGY",
+    "INTERRUPT_TYPE",
+    "EscalationPlan",
+    "EscalationRequest",
+    "EscalationState",
+    "Escalator",
+    "ExpertAnswer",
+    "answered_rows",
+    "route_if_questions",
+    "validate_answers",
     "DecisionLogEntry",
     "EscalationAction",
     "EscalationContext",

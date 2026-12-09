@@ -7,6 +7,7 @@ so the app lifespan (which connects to Temporal) never runs.
 
 import asyncio
 from collections.abc import Iterator
+from datetime import UTC, datetime
 from typing import Any, cast
 
 import pytest
@@ -18,8 +19,11 @@ from temporalio.service import RPCError, RPCStatusCode
 from app.api import websocket as websocket_module
 from app.api.deps import get_temporal_client
 from app.api.main import app
+from app.api.routes import concepts as concepts_module
 from app.orchestrator.constants import TASK_QUEUE
 from app.shared.schemas_generated.concept_input_schema import ConceptInput
+from app.shared.schemas_generated.concept_schema import Concept, ConceptStatus, PhaseName
+from app.shared.schemas_generated.concept_schema import ConceptInput as SavedInput
 from app.shared.schemas_generated.progress_event_schema import ProgressEvent
 from tests.temporal_fakes import description, pending_activity
 
@@ -92,6 +96,25 @@ def fake_client() -> Iterator[FakeTemporalClient]:
 
 
 @pytest.fixture(autouse=True)
+def saved_concepts(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """POST /concept saves the concept row; record it instead of writing to Supabase."""
+    saved: list[str] = []
+
+    def fake_create_concept(concept_id: str, concept_input: SavedInput) -> Concept:
+        saved.append(concept_id)
+        return Concept(
+            concept_id=concept_id,
+            input=concept_input,
+            status=ConceptStatus.created,
+            current_phase=PhaseName.research,
+            created_at=datetime.now(UTC),
+        )
+
+    monkeypatch.setattr(concepts_module.db, "create_concept", fake_create_concept)
+    return saved
+
+
+@pytest.fixture(autouse=True)
 def fast_polling(monkeypatch: pytest.MonkeyPatch) -> None:
     # Poll every 10 ms instead of 1.5 s so the tests run fast.
     monkeypatch.setattr(websocket_module, "POLL_SECONDS", 0.01)
@@ -103,12 +126,15 @@ def client(fake_client: FakeTemporalClient) -> TestClient:
     return TestClient(app)
 
 
-def test_post_concept_starts_workflow(client: TestClient, fake_client: FakeTemporalClient) -> None:
+def test_post_concept_starts_workflow(
+    client: TestClient, fake_client: FakeTemporalClient, saved_concepts: list[str]
+) -> None:
     response = client.post("/concept", json=VALID_INPUT)
 
     assert response.status_code == 202
     concept_id = response.json()["concept_id"]
     assert concept_id.startswith("c_")
+    assert saved_concepts == [concept_id]  # the row exists before the run starts
 
     assert len(fake_client.calls) == 1
     args, kwargs = fake_client.calls[0]
