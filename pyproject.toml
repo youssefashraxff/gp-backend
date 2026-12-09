@@ -9,10 +9,19 @@ dependencies = [
   "pydantic>=2.7",
   "temporalio>=1.7",
   "langgraph>=0.2",
+  "langchain>=1.0",  # create_agent and its middleware (e.g. ToolCallLimitMiddleware)
   "langchain-core>=0.3",
+  "langchain-openai>=0.3",  # chat models through OpenRouter's OpenAI-compatible API
   "supabase>=2.5",
   "pydantic-settings>=2.16.3",
   "httpx>=0.27",
+  "astral>=3.2",
+  "tzdata; sys_platform == 'win32'",
+  "opentelemetry-api<1.46",
+  "reportlab>=4.0",  # phase results as PDF (app/shared/pdf.py)
+  "arabic-reshaper>=3.0",  # joins Arabic letters for the PDF
+  "python-bidi>=0.6",  # right-to-left order for Arabic in the PDF
+  "trafilatura>=2.0",  # page text for the market agent's read_page tool
 ]
 
 [project.optional-dependencies]
@@ -54,3 +63,5 @@ exclude = ["schemas", "app/shared/schemas_generated", ".venv"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
+
+ 

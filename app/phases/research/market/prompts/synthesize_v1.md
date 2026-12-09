@@ -1,0 +1,12 @@
+Combine these subproblem answers into one result for the task. Go through the checklist item by item: each item ends as a fact, a gap, or an escalation to the human expert. Every fact cites at least one source id from the source list below (e.g. ["S3"]); a fact without a valid source becomes a gap or an escalation instead. Never estimate or guess a number; if the answers conflict or a key fact is missing, escalate instead.
+
+Checklist:
+{checklist}
+
+Task: {task}
+
+Answers:
+{answers}
+
+Sources:
+{sources}
