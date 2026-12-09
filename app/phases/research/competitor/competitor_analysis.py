@@ -484,6 +484,7 @@ async def build_output_node(state: CompetitorState) -> dict[str, Any]:
         )
 
         rating = business.get("rating")
+        price_level = business.get("price_level")
         review_count = business.get("review_count")
 
         rating_value = (
@@ -496,6 +497,18 @@ async def build_output_node(state: CompetitorState) -> dict[str, Any]:
             )
             if rating is not None
             else unavailable("Rating")
+        )
+
+        price_level_value = (
+            make_value(
+                price_level,
+                place_url,
+                Method.google_places,
+                1.0,
+                Kind.fact,
+            )
+            if price_level is not None
+            else None
         )
 
         count_value = (
@@ -529,6 +542,7 @@ async def build_output_node(state: CompetitorState) -> dict[str, Any]:
                     address=business.get("address"),
                 ),
                 rating=rating_value,
+                price_level=price_level_value,
                 review_count=count_value,
                 review_themes=[],
                 popular_times=research_value(

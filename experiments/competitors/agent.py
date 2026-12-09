@@ -1,4 +1,3 @@
-
 """Autonomous business discovery agent for Competitors (X5)."""
 
 import asyncio
@@ -230,49 +229,42 @@ discovered businesses are relevant to the requested project types.
 """
     else:
         discovery_mode = """
-DISCOVERY MODE: GENERAL COMMERCIAL AREA ANALYSIS
+DISCOVERY MODE: GENERAL AREA EXPLORATION
 
 No project business types were provided.
 
 This means you must NOT stop or skip discovery.
 
-Your task is to investigate the existing commercial environment
-around the site and discover the businesses and activities
-already operating in the surrounding area.
+Your task is to investigate the surrounding environment
+around the proposed site.
 
-Explore relevant Google Places types that can reveal the area's
-commercial activity. Depending on the location, these may include:
+Explore the existing places, facilities, organizations,
+services, and activities in the surrounding area.
 
-- Cafes and coffee shops.
-- Restaurants and food businesses.
-- Pharmacies and healthcare-related businesses.
-- Supermarkets and grocery stores.
-- Convenience stores.
-- Shopping malls and retail locations.
-- Gyms and sports facilities.
-- Entertainment and leisure venues.
-- Children's activities and family entertainment.
-- Other relevant commercial businesses.
-
-This list is illustrative, NOT a fixed search sequence or a
-mandatory list of searches.
+Do not assume that the area is primarily commercial.
+Determine what types of places are present based on
+the location and the results of your searches.
 
 You must independently decide:
 - Which Google Places types are relevant to this location.
 - Which types deserve more search coverage.
 - Whether additional searches are likely to discover useful places.
+- Whether the surrounding area has different types of places
+  that deserve investigation.
 - When the available discovery coverage is sufficient.
 
-Do not assume that every discovered business is a confirmed
-competitor of a particular project type. There is no specified
-target project category in this mode.
+Do not rely on a predefined list of business categories.
+Do not follow a fixed search sequence.
+Do not assume that every discovered place is a business
+or a competitor.
 
-The final output should preserve all discovered businesses so
-the reporting stage can group them by their Google Places types
-and present them as potential local competitors or commercial
-destinations.
+There is no specified target project category in this mode.
 
-Do not classify businesses against invented project categories.
+The final output should preserve all discovered places
+so the reporting stage can organize them by their Google
+Places types and describe the surrounding environment.
+
+Do not classify places against invented project categories.
 """
 
     return f"""
