@@ -242,6 +242,7 @@ class Competitor(BaseModel):
     kind: Kind4
     location: Place
     rating: SourcedValue
+    price_level: SourcedValue | None = None
     review_count: SourcedValue
     review_themes: list[Theme]
     popular_times: SourcedValue
