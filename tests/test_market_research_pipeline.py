@@ -549,3 +549,176 @@ def test_reasoning_budget_is_sent_only_when_set(monkeypatch) -> None:
     assert variant(reasoning_max_tokens=2000).key().endswith("|synthesis_v1|reason2000]")
     assert variant(max_tokens=16000).key().endswith("|synthesis_v1|max16000]")
     assert "reason" not in variant().key() and "max" not in variant().key()  # keys unchanged
+
+
+# --- round 4/5 fixes: strict Arabic check, turn controls, agent_v3/v4, judge spot-check ------
+
+
+def test_arabic_query_check_and_strict_guard(layer) -> None:
+    from experiments.market_research import run_all
+    from experiments.market_research.metrics import is_arabic_query
+
+    assert is_arabic_query("أسعار المحلات العبور الجديدة 2026") is True
+    assert is_arabic_query("مدينة obour الجديدة") is False
+    assert is_arabic_query("New Obour City") is False and is_arabic_query("") is False
+
+    lay, calls = layer
+    mixed = {"group": "prices", "en": "New Obour shop prices", "ar": "مدينة obour الجديدة"}
+    # Without guard: mixed query runs and fails arabic_ok
+    out_raw = run_pipeline(
+        SITE,
+        variant(pattern="tools", query_prompt="agent_v3", stop_after="search"),
+        FakeLLM(),
+        lay,
+        tool_llm=FakeToolLLM([call(mixed)], []),
+    )
+    assert compute({"site_id": "site_01", "output": out_raw})["arabic_ok"] is False
+
+    # With strict_arabic guard: mixed query is rejected without burning call_limit or Serper
+    calls.clear()
+    out = run_pipeline(
+        SITE,
+        variant(
+            pattern="tools",
+            query_prompt="agent_v4_waves",
+            call_limit=1,
+            stop_after="search",
+            max_calls_per_turn=3,
+            strict_arabic=True,
+        ),
+        FakeLLM(),
+        lay,
+        tool_llm=FakeToolLLM([call(mixed, "bad")], [call(PRICES, "good")], []),
+    )
+    m = compute({"site_id": "site_01", "output": out})
+    assert m["gate_ok"] is True and m["arabic_ok"] is True
+    assert m["questions"] == 1 and m["invalid_tool_calls"] == 1 and len(calls) == 3
+    assert run_all._parse_strict_arabic(out["variant"]["key"]) is True
+    assert "obour" not in pipeline.fill_prompt("agent_v4_waves", variant()).lower()
+
+
+def test_turn_controls_and_parallel_flag(layer, monkeypatch) -> None:
+    from experiments.market_research import run_all
+    from experiments.shared import llm
+
+    bodies: list[dict[str, Any]] = []
+    monkeypatch.setattr(
+        llm,
+        "_post",
+        lambda m, b: (bodies.append(b) or {"choices": [{"message": {"content": "ok"}}]}, 0.1, "or"),
+    )
+    llm.chat_tools("openrouter/anthropic/claude-haiku-5.5", [], [], parallel_tool_calls=False)
+    llm.chat_tools("openrouter/anthropic/claude-haiku-5.5", [], [])
+    assert bodies[0]["parallel_tool_calls"] is False and "parallel_tool_calls" not in bodies[1]
+
+    # Per-turn cap (max_calls_per_turn=1) rejects excess calls without burning call_limit
+    lay, _ = layer
+    q1, q2 = {**PRICES, "en": "q1"}, {**MALLS, "en": "q2"}
+    out = run_pipeline(
+        SITE,
+        variant(
+            pattern="tools",
+            query_prompt="agent_v3",
+            call_limit=2,
+            stop_after="search",
+            parallel_tool_calls=False,
+            max_calls_per_turn=1,
+        ),
+        FakeLLM(),
+        lay,
+        tool_llm=FakeToolLLM([call(q1, "a"), call(q2, "b")], [call(q2, "c")], []),
+    )
+    m = compute({"site_id": "site_01", "output": out})
+    assert m["questions"] == 2 and m["over_limit_calls"] == 1 and m["gate_ok"] is True
+    assert run_all._parse_turn_controls(out["variant"]["key"]) == (False, 1)
+
+    seen: list[Variant] = []
+    monkeypatch.setattr(run_all, "_run", lambda v, suite, step: seen.append(v))
+    suite = json.loads(
+        (Path(run_all.HERE) / "suites" / "suite_round5_search.json").read_text(encoding="utf-8")
+    )
+    run_all.step_1(suite)
+    assert [(v.query_prompt, v.parallel_tool_calls, v.max_calls_per_turn) for v in seen] == [
+        ("agent_v3", False, 1),
+        ("agent_v3_waves", None, 3),
+    ]
+
+
+def test_judge_verdicts_and_spot_check_export_score(tmp_path: Path) -> None:
+    import csv
+
+    from experiments.market_research.judge import append_verdicts, judge_run_detailed
+    from experiments.market_research.spot_check import (
+        export_spot_check,
+        format_score_report,
+        score_spot_check,
+    )
+
+    run = {
+        "site_id": "site_01",
+        "output": {
+            "variant": {"key": "A[frozen] B[fake/strong|synthesis_v2]"},
+            "evidence_pack": [
+                {
+                    "id": "S1",
+                    "title": "Prices",
+                    "date": "Nov 2026",
+                    "snippet": "145,000 EGP/m2",
+                    "url": "https://ex.com/1",
+                }
+            ],
+            "facts": [
+                {
+                    "id": "F1",
+                    "group": "prices",
+                    "claim": "Price 145,000",
+                    "value": "145,000",
+                    "valid_source_ids": ["S1"],
+                },
+                {
+                    "id": "F2",
+                    "group": "supply",
+                    "claim": "50 malls",
+                    "value": "50",
+                    "valid_source_ids": ["S1"],
+                },
+            ],
+        },
+    }
+    fake_judge = FakeLLM(
+        {
+            "verdicts": [
+                {"id": "F1", "verdict": "supported", "why": "Exact match"},
+                {"id": "F2", "verdict": "unsupported", "why": "Not in snippet"},
+            ]
+        },
+        # site_01 lists expected facts, so the judge also makes the recall call.
+        {"found": []},
+    )
+    summary, verdicts = judge_run_detailed(run, "fake/judge", llm=fake_judge, output_file="r1.json")
+    assert summary["supported"] == 1 and summary["unsupported"] == 1
+
+    vf = tmp_path / "judge_verdicts.jsonl"
+    append_verdicts(verdicts, vf)
+    csv_p, md_p, key_p = export_spot_check(verdicts_file=vf, out_dir=tmp_path / "sc", name="t")
+    assert (
+        csv_p.exists()
+        and md_p.exists()
+        and "judge_verdict" not in csv_p.read_text(encoding="utf-8")
+    )
+
+    key = json.loads(key_p.read_text(encoding="utf-8"))
+    with csv_p.open(encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    for r in rows:
+        r["expert_verdict"] = "supported" if key[r["sample_id"]]["fact_id"] == "F1" else "partial"
+    with csv_p.open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        w.writeheader()
+        w.writerows(rows)
+
+    res = score_spot_check(csv_p, key_p)
+    assert (res["reviewed"], res["exact_agreement"], res["binary_agreement"]) == (2, 0.5, 1.0)
+    assert res["cohen_kappa"] == pytest.approx(0.333, abs=0.001)
+    report = format_score_report(res)
+    assert "Confusion Matrix" in report and "Cohen's κ" in report

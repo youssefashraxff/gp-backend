@@ -1,6 +1,8 @@
 import sys
 
 import httpx
+import pytest
+from langchain_core.embeddings import Embeddings
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage
 from langchain_core.runnables import RunnableLambda
@@ -26,6 +28,36 @@ class FakeModel(GenericFakeChatModel):
 
     def with_structured_output(self, schema, **kwargs):  # type: ignore[override]
         return RunnableLambda(lambda _: self.structured)
+
+
+class FakeEmbeddings(Embeddings):
+    """Recorded-style vectors: every text points a new way (no duplicates), except texts in
+    `copies`, which point the same way as the text they copy."""
+
+    def __init__(self, copies: dict[str, str] | None = None) -> None:
+        self.copies = copies or {}
+        self.directions: dict[str, int] = {}
+        self.calls = 0
+
+    def _vector(self, text: str) -> list[float]:
+        self.calls += 1
+        key = self.copies.get(text) or f"{text}#{self.calls}"
+        index = self.directions.setdefault(key, len(self.directions))
+        return [1.0 if i == index else 0.0 for i in range(64)]
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        return [self._vector(t) for t in texts]
+
+    def embed_query(self, text: str) -> list[float]:
+        return self._vector(text)
+
+    async def aembed_documents(self, texts: list[str]) -> list[list[float]]:
+        return self.embed_documents(texts)  # no thread hop, so parallel searches keep order
+
+
+@pytest.fixture(autouse=True)
+def no_real_embeddings(monkeypatch):
+    monkeypatch.setattr(agent, "text_embedding_3_small", lambda: FakeEmbeddings())
 
 
 def searches(*queries: str, ar: str = "بحث") -> AIMessage:
@@ -87,6 +119,40 @@ async def test_three_searches_per_subproblem_unique_ids_and_fact_check(monkeypat
     assert [s["subproblem"] for s in out["sources"]] == ["part A"] * 6 + ["part B"] * 2
     assert [f.claim for f in out["output"].facts] == ["ok"]
     assert any("S99" in g and "bad" in g for g in out["output"].gaps)
+
+
+async def test_search_drops_a_story_already_returned(monkeypatch):
+    async def fake_search(text: str, lang="en", sites=None, months=None):
+        if sites is not None:
+            return result("web_search", "fake", {"text": text}, [])
+        hit = {"url": f"https://{text}.eg", "title": text, "snippet": "launch", "date": None}
+        return result("web_search", "fake", {"text": text}, [hit])
+
+    haiku = FakeModel(
+        structured=Plan(subproblems=["part A"]),
+        messages=iter(
+            [searches("ahram"), searches("youm7"), searches("nawy"), AIMessage(content="A")]
+        ),
+    )
+    hydrogen = FakeModel(
+        messages=iter([]),
+        structured=Synthesis(facts=[], escalations=[], gaps=[], market_gaps=[], summary="s"),
+    )
+    # youm7 reposted ahram's story; nawy is a different one.
+    embeddings = FakeEmbeddings(
+        copies={"youm7 launch": "ahram launch", "ahram launch": "ahram launch"}
+    )
+    monkeypatch.setattr(agent, "haiku", lambda: haiku)
+    monkeypatch.setattr(agent, "hydrogen", lambda: hydrogen)
+    monkeypatch.setattr(agent, "text_embedding_3_small", lambda: embeddings)
+    monkeypatch.setattr(search_module, "web_search", fake_search)
+
+    out = await build_planning_graph().ainvoke({"task": "big task"})
+
+    assert [(s["id"], s["url"]) for s in out["sources"]] == [
+        ("S1", "https://ahram.eg"),
+        ("S2", "https://nawy.eg"),
+    ]
 
 
 async def test_mixed_script_arabic_is_rejected_before_searching(monkeypatch):

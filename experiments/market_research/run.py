@@ -75,8 +75,9 @@ def run_variant(v: Variant, site_id: str, repeat: int = 1, notes: str = "") -> d
         agent=AGENT,
         prompt_version=f"{v.query_prompt}+{v.synthesis_prompt}",
         model=f"{v.query_model} -> {v.synthesis_model}",
-        tools="serper_v5 (3 searches per question)",
+        tools=f"{v.search_strategy} (3 searches per question)",
         pattern=f"{v.pattern}, limit {v.call_limit}"
+        + (", preprocessed" if v.preprocess else "")
         + (", frozen evidence" if v.evidence_from else ""),
         notes=notes,
     )
@@ -102,11 +103,43 @@ def main() -> None:
     p.add_argument("--query-prompt", default="queries_v1")
     p.add_argument("--synthesis-model", default="")
     p.add_argument("--synthesis-prompt", default="synthesis_v1")
-    p.add_argument("--pattern", choices=["plan", "loop"], default="plan")
+    p.add_argument("--pattern", choices=["plan", "loop", "tools"], default="plan")
     p.add_argument("--call-limit", type=int, default=6)
     p.add_argument("--search-mode", choices=["cache", "live", "replay"], default="cache")
     p.add_argument("--stop-after", choices=["search", "synthesis"], default="synthesis")
     p.add_argument("--evidence-from", default=None)
+    p.add_argument("--checklist", default="checklist_v1")
+    p.add_argument(
+        "--no-parallel-tools",
+        action="store_true",
+        help="Send parallel_tool_calls=false (one tool call per turn at provider level)",
+    )
+    p.add_argument(
+        "--max-calls-per-turn",
+        type=int,
+        default=None,
+        help="Cap tool calls executed in a single turn (e.g. 1 for sequential, 3 for 2-wave)",
+    )
+    p.add_argument(
+        "--strict-arabic",
+        action="store_true",
+        help="Reject web_search calls whose `ar` contains Latin letters before calling Serper",
+    )
+    p.add_argument(
+        "--search-strategy",
+        default="serper_v5",
+        help="Serper settings file in tools/web_search/settings/ (e.g. serper_v5, serper_v6)",
+    )
+    p.add_argument(
+        "--dedup-queries",
+        action="store_true",
+        help="Reject near-duplicate Wave-2 queries via cosine similarity (>= 0.88)",
+    )
+    p.add_argument(
+        "--preprocess",
+        action="store_true",
+        help="Filter, rank, deduplicate, and budget-cap the evidence pack before Stage B",
+    )
     p.add_argument("--repeats", type=int, default=1)
     p.add_argument("--notes", default="")
     a = p.parse_args()
@@ -121,6 +154,13 @@ def main() -> None:
         a.search_mode,
         a.stop_after,
         a.evidence_from,
+        checklist=a.checklist,
+        parallel_tool_calls=False if a.no_parallel_tools else None,
+        max_calls_per_turn=a.max_calls_per_turn,
+        strict_arabic=a.strict_arabic,
+        search_strategy=a.search_strategy,
+        preprocess=a.preprocess,
+        dedup_queries=a.dedup_queries,
     )
     for site_id in site_ids(a.site):
         for repeat in range(1, a.repeats + 1):

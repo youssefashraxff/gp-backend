@@ -18,9 +18,17 @@ RELEVANCE = load_relevance()
 # Test site -> keyword set in tools/web_search/relevance.json ("place"). Add new sites here.
 PLACE_KEYS = {"site_01": "new_obour", "site_02": "new_obour"}
 _ARABIC = re.compile("[؀-ۿ]")
+_LATIN = re.compile(r"[A-Za-z]")
 _NUMBER = re.compile(r"\d[\d,.]*")
 # Arabic-Indic digits and separators -> ASCII, so "٤٥٬٠٠٠" matches "45,000"
 _AR_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩٬٫", "0123456789,.")
+
+
+def is_arabic_query(text: str) -> bool:
+    """True when `text` uses Arabic script with no Latin letters (catches mixed-script
+    queries such as 'مدينة obour الجديدة'). Digits and punctuation are allowed."""
+    return bool(_ARABIC.search(text or "")) and not bool(_LATIN.search(text or ""))
+
 
 METRIC_COLUMNS = [
     # gates
@@ -49,6 +57,10 @@ METRIC_COLUMNS = [
     "parallel_turns",
     "agent_turns",
     "stop_reason",
+    # preprocessor (when Variant.preprocess=True)
+    "pre_sources_kept",
+    "pre_dups_removed",
+    "pre_token_reduction",
     # stage B: what it made of the sources
     "facts",
     "facts_citable_source",
@@ -153,6 +165,7 @@ def compute(run: dict[str, Any]) -> dict[str, Any]:
 
     steps = [t for t in out.get("trace") or [] if "input_tokens" in t]
     summary = next((t for t in out.get("trace") or [] if t.get("step") == "search_summary"), {})
+    pre = next((t for t in out.get("trace") or [] if t.get("step") == "preprocess"), {})
     synthesized = v["stop_after"] == "synthesis"
 
     gate_errors = not out.get("error")
@@ -172,7 +185,7 @@ def compute(run: dict[str, Any]) -> dict[str, Any]:
         "serper_requests": out.get("serper_requests", ""),
         "groups_covered": len({q["question"]["group"] for q in questions} & set(GROUPS)),
         "duplicate_questions": summary.get("duplicates", ""),
-        "arabic_ok": all(_ARABIC.search(q["question"]["ar"]) for q in questions)
+        "arabic_ok": all(is_arabic_query(q["question"]["ar"]) for q in questions)
         if questions
         else "",
         "sources": len(pack),
@@ -190,6 +203,9 @@ def compute(run: dict[str, Any]) -> dict[str, Any]:
         "parallel_turns": summary.get("parallel_turns", ""),
         "agent_turns": summary.get("agent_turns", ""),
         "stop_reason": summary.get("stop", ""),
+        "pre_sources_kept": pre.get("kept_count", ""),
+        "pre_dups_removed": pre.get("duplicates_removed", ""),
+        "pre_token_reduction": pre.get("token_reduction", ""),
         "facts": len(facts) if synthesized else "",
         "facts_citable_source": _ratio(
             sum(any(by_id[i]["citable_type"] for i in f["valid_source_ids"]) for f in facts),

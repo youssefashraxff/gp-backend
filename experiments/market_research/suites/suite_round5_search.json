@@ -1,0 +1,43 @@
+{
+  "name": "x2_suite_5_search_fixes",
+  "description": "Round 5 search fixes: compare Haiku with agent_v3 (strict Arabic script + 1 search per turn via parallel_tool_calls=false and max_calls_per_turn=1) against agent_v3_waves (strict Arabic script + 2-wave 3+3 via max_calls_per_turn=3) at the decided call limit of 6, then run Hydrogen and Luna synthesis_v2 on the winning 6-search sources.",
+  "sites": "all",
+  "repeats": 3,
+  "checklist": "checklist_v1",
+
+  "step_1_tool_use": {
+    "question": "Does 1-search-per-turn (agent_v3) or 2-wave adaptive search (agent_v3_waves, 3+3) produce better coverage, Arabic query cleanliness, and speed/cost with Haiku at 6 calls?",
+    "models": [
+      "openrouter/anthropic/claude-haiku-5.5"
+    ],
+    "prompts": ["agent_v3", "agent_v3_waves"],
+    "pattern": "tools",
+    "call_limit": 6,
+    "prompt_turn_modes": {
+      "agent_v3": {"parallel_tool_calls": false, "max_calls_per_turn": 1},
+      "agent_v3_waves": {"max_calls_per_turn": 3}
+    }
+  },
+
+  "step_2_call_limit": {
+    "question": "Call limit is already settled at 6; keep step 2 pinned to 6 if run.",
+    "model": "auto",
+    "prompt": "auto",
+    "call_limits": [6]
+  },
+
+  "step_3_synthesis": {
+    "question": "Final write-up check on the winning 6-search sources (fixes round 4's 8-search source pool).",
+    "evidence_from": "auto",
+    "models": [
+      "openrouter/google/gemini-4-hydrogen@low",
+      "openrouter/openai/gpt-6-luna"
+    ],
+    "prompts": ["synthesis_v2"]
+  },
+
+  "step_4_judge": {
+    "question": "Judge facts against sources and save per-fact verdicts to judge_verdicts.jsonl for expert spot-checking.",
+    "models": ["openrouter/anthropic/claude-sonnet-5.5"]
+  }
+}
