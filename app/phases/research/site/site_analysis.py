@@ -4,32 +4,42 @@ import asyncio
 import json
 from datetime import datetime
 from pathlib import Path
-from typing import Any, TypedDict
+from typing import Any, NotRequired, TypedDict
 
 from langchain.agents import create_agent
 from langchain.agents.middleware import ModelCallLimitMiddleware
 from langchain_core.language_models.chat_models import BaseChatModel
-from langchain_core.messages import AIMessage, HumanMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_core.tools import StructuredTool
 from langchain_openai import ChatOpenAI
 from langgraph.graph import END, START, StateGraph
+from langgraph.types import Checkpointer
 
 from app.phases.research.site.checks import check_summary
 from app.phases.research.site.tools.facts import (
     CAIRO,
     always_ask,
+    answer_fact,
     ask,
     grid_points,
     road_facts,
+    schema_fact,
     sun_facts,
     terrain_facts,
 )
 from app.phases.research.site.tools.travel import travel_facts
+from app.shared.hitl.escalation import AnswerLookup, Escalator
 from app.shared.llm import openrouter
+from app.shared.schemas_generated.escalation_schema import PhaseName
+from app.shared.schemas_generated.research_output_schema import AgentOutput
 from app.shared.tools import ToolRun, elevation, osm_around
 
 MAX_TURNS = 7
+# the shared "ask the expert" flow; ids look like <concept_id>:research:site_analysis:<field>
+ESCALATOR = Escalator(phase=PhaseName.research, agent="site_analysis")
 PROMPT = Path(__file__).parent / "prompts" / "analyse_v2.md"
+# Rewrites the summary once the expert has answered (same format and rules as analyse_v2).
+FINAL_PROMPT = Path(__file__).parent / "prompts" / "summarise_with_answers_v1.md"
 
 # The model reads these descriptions to decide what to call.
 TOOLS = {
@@ -43,6 +53,13 @@ IF_SKIPPED = {
     "get_terrain": "Is the plot flat or sloped?",
     "get_sun": "How is the plot oriented to the sun?",
     "get_travel_times": "What are the predicted drive times to nearby areas?",
+}
+# The same field names the tools use when they fail, so one stored answer covers both.
+SKIPPED_FIELD = {
+    "get_map_data": "access_roads",
+    "get_terrain": "terrain",
+    "get_sun": "sun",
+    "get_travel_times": "drive_times",
 }
 
 
@@ -96,13 +113,16 @@ def langchain_tools(ledger: Ledger) -> list:
 
 class SiteInput(TypedDict):
     site: dict[str, Any]
+    concept_id: NotRequired[str]  # keys the expert answers; the site name is used if missing
 
 
 class SiteState(TypedDict):
     site: dict[str, Any]
-    facts: list
-    escalations: list
-    summary: str
+    concept_id: NotRequired[str]
+    facts: list  # tool facts, then the experts' answers as "expert" facts
+    escalations: list  # every open question the agent raised
+    summary: str  # the final summary, with the expert's answers when there are any
+    to_ask: NotRequired[list]  # questions waiting for the expert: {field, escalation}
     tools_chosen: list
     checks: dict
 
@@ -111,7 +131,15 @@ def flash_lite() -> ChatOpenAI:
     return openrouter("google/gemini-3.5-flash-lite")
 
 
-def build_site_graph(model: BaseChatModel | None = None):
+def build_site_graph(
+    model: BaseChatModel | None = None,
+    *,
+    lookup: AnswerLookup | None = None,
+    checkpointer: Checkpointer = None,
+):
+    """`lookup`: finds answers the expert gave before, reused instead of asking again.
+    `checkpointer`: needed to pause for the expert (interrupt). Leave it None when this graph
+    is a subgraph: it then uses the parent graph's checkpointer."""
     llm = model or flash_lite()
 
     async def analyse(state: SiteState) -> dict:
@@ -130,6 +158,7 @@ def build_site_graph(model: BaseChatModel | None = None):
         called = [c["name"] for m in replies for c in m.tool_calls]
         skipped = [
             ask(
+                SKIPPED_FIELD[n],
                 IF_SKIPPED[n],
                 f"The agent did not call {n}.",
                 ["I know this", "A site visit is needed"],
@@ -144,13 +173,55 @@ def build_site_graph(model: BaseChatModel | None = None):
             "tools_chosen": called,
         }
 
+    async def summarise(state: SiteState) -> dict:
+        """Rewrite the summary over ALL facts, so the expert's answers replace the "?" lines.
+        Nothing answered (no expert fact) -> the agent's summary stays as it is."""
+        if not any(f["type"] == "expert" for f in state["facts"]):
+            return {}
+        answered = {f.get("field") for f in state["facts"] if f["type"] == "expert"}
+        numbered = "\n".join(f"F{i}: {f['claim']}" for i, f in enumerate(state["facts"], 1))
+        still_open = [e["question"] for e in state["escalations"] if e["field"] not in answered]
+        unknown = "\n".join(f"- {q}" for q in still_open) or "(none)"
+        task = (
+            f"Site: {state['site']['name']}\n\nFacts:\n{numbered}\n\n"
+            f"Still unknown:\n{unknown}\n\nYour earlier summary:\n{state['summary']}"
+        )
+        reply = await llm.ainvoke(
+            [SystemMessage(FINAL_PROMPT.read_text(encoding="utf-8")), HumanMessage(task)]
+        )
+        return {"summary": reply.text.strip()}
+
     def check(state: SiteState) -> dict:
         return {"checks": check_summary(state["summary"], state["facts"])}
 
     builder = StateGraph(SiteState, input_schema=SiteInput)
     builder.add_node("analyse", analyse)
+    decide_node, ask_node = ESCALATOR.nodes(lookup, to_fact=answer_fact, to_schema=schema_fact)
+    builder.add_node("decide_escalations", decide_node)
+    builder.add_node("ask_expert", ask_node)
+    builder.add_node("summarise", summarise)
     builder.add_node("check", check)
     builder.add_edge(START, "analyse")
-    builder.add_edge("analyse", "check")
+    builder.add_edge("analyse", "decide_escalations")
+    # All queued questions are asked in one pause (one interrupt), then the summary is rewritten.
+    builder.add_conditional_edges(
+        "decide_escalations",
+        lambda state: "ask_expert" if state.get("to_ask") else "summarise",
+        ["ask_expert", "summarise"],
+    )
+    builder.add_edge("ask_expert", "summarise")
+    # The checks run on the final summary, against every fact it may cite.
+    builder.add_edge("summarise", "check")
     builder.add_edge("check", END)
-    return builder.compile()
+    return builder.compile(checkpointer=checkpointer)
+
+
+def agent_output(result: dict[str, Any]) -> dict[str, Any]:
+    """The finished site result in the research output shape, `{summary, facts}`.
+
+    The facts keep their order: the summary cites them by position as F1, F2, ..."""
+    output = AgentOutput(
+        summary=result["summary"],
+        facts=[schema_fact(f).model_dump(mode="json") for f in result["facts"]],  # type: ignore[misc]
+    )
+    return output.model_dump(mode="json")

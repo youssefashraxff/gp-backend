@@ -1,3 +1,5 @@
+import asyncio
+
 import pytest
 from temporalio import activity
 from temporalio.testing import WorkflowEnvironment
@@ -28,7 +30,7 @@ async def test_concept_workflow():
         @activity.defn(name="save_phase_result")
         async def fake_save_phase_result(result: dict):
             calls.append(("save_phase_result", result["phase"]))
-            return True
+            return {**result, "version": 1}
 
         # start a worker to exectue
         async with Worker(
@@ -54,4 +56,111 @@ async def test_concept_workflow():
                 "current_phase": "research",
                 "status": "done",
                 "step": "completed",
+                "escalation_ids": [],
             }
+
+
+# --- escalation: wait for the expert, then resume (plan C2) ------------------------------
+
+ESCALATIONS = [{"escalation_id": "e-zoning"}, {"escalation_id": "e-boundary"}]
+
+
+def escalation_activities(calls: list):
+    """Fake activities: run_phase pauses with two questions, resume_phase finishes."""
+
+    @activity.defn(name="run_phase")
+    async def fake_run_phase(concept_id: str, phase: str, inputs: dict):
+        calls.append(("run_phase", phase))
+        return {"status": "waiting_for_expert", "escalations": ESCALATIONS}
+
+    @activity.defn(name="resume_phase")
+    async def fake_resume_phase(concept_id: str, phase: str, answers: dict):
+        calls.append(("resume_phase", answers))
+        return {"concept_id": concept_id, "phase": phase, "status": "done"}
+
+    @activity.defn(name="mark_escalations")
+    async def fake_mark_escalations(escalation_ids: list, status: str):
+        calls.append(("mark_escalations", escalation_ids, status))
+
+    @activity.defn(name="save_phase_result")
+    async def fake_save_phase_result(result: dict):
+        calls.append(("save_phase_result", result["phase"]))
+        return {**result, "version": 1}
+
+    return [fake_run_phase, fake_resume_phase, fake_mark_escalations, fake_save_phase_result]
+
+
+async def wait_until_waiting(handle) -> dict:
+    """Poll the progress query until the workflow waits for the expert."""
+    for _ in range(100):
+        progress = await handle.query(ConceptWorkflow.progress)
+        if progress["status"] == "waiting_for_expert":
+            return progress
+        await asyncio.sleep(0.05)
+    raise AssertionError("the workflow never waited for the expert")
+
+
+@pytest.mark.asyncio
+async def test_answers_resume_the_phase_from_the_pause():
+    async with await WorkflowEnvironment.start_time_skipping() as env:
+        calls: list = []
+        async with Worker(
+            env.client,
+            task_queue=TASK_QUEUE,
+            workflows=[ConceptWorkflow],
+            activities=escalation_activities(calls),
+        ):
+            handle = await env.client.start_workflow(
+                ConceptWorkflow.run,
+                args=["C002", {}],
+                id="test-escalation-answered",
+                task_queue=TASK_QUEUE,
+            )
+            progress = await wait_until_waiting(handle)
+            assert progress["escalation_ids"] == ["e-zoning", "e-boundary"]
+
+            await handle.signal(
+                ConceptWorkflow.expert_answer, {"escalation_id": "e-zoning", "answer": "Commercial"}
+            )
+            await handle.signal(
+                ConceptWorkflow.expert_answer, {"escalation_id": "e-boundary", "answer": "Plan"}
+            )
+            await handle.result()
+
+            assert calls == [
+                ("run_phase", "research"),
+                ("resume_phase", {"e-zoning": "Commercial", "e-boundary": "Plan"}),
+                ("save_phase_result", "research"),
+            ]
+            assert (await handle.query(ConceptWorkflow.progress))["status"] == "done"
+
+
+@pytest.mark.asyncio
+async def test_no_answer_reminds_then_times_out():
+    async with await WorkflowEnvironment.start_time_skipping() as env:
+        calls: list = []
+        async with Worker(
+            env.client,
+            task_queue=TASK_QUEUE,
+            workflows=[ConceptWorkflow],
+            activities=escalation_activities(calls),
+        ):
+            handle = await env.client.start_workflow(
+                ConceptWorkflow.run,
+                args=["C003", {}],
+                id="test-escalation-timed-out",
+                task_queue=TASK_QUEUE,
+            )
+            # Only one of the two questions is ever answered.
+            await handle.signal(
+                ConceptWorkflow.expert_answer, {"escalation_id": "e-zoning", "answer": "Commercial"}
+            )
+            await handle.result()  # the test clock skips the 30 min and 24 h timers
+
+            assert calls == [
+                ("run_phase", "research"),
+                ("mark_escalations", ["e-boundary"], "reminded"),
+                ("mark_escalations", ["e-boundary"], "timed_out"),
+            ]
+            progress = await handle.query(ConceptWorkflow.progress)
+            assert progress["status"] == "failed" and progress["step"] == "expert_timed_out"

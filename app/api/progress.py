@@ -16,7 +16,7 @@ from app.shared.schemas_generated.progress_event_schema import ProgressEvent
 # Only this activity reports progress; save_phase_result never heartbeats.
 PROGRESS_ACTIVITY = "run_phase"
 
-
+# builds the event the WebSocket sends to the browser. It reads the workflow's progress query.
 def build_event(concept_id: str, query: dict, heartbeat: dict | None) -> ProgressEvent:
     """Combine the workflow query and the latest heartbeat into one ProgressEvent."""
     if heartbeat:
@@ -25,6 +25,9 @@ def build_event(concept_id: str, query: dict, heartbeat: dict | None) -> Progres
     else:
         step = query["step"]
         percent = None
+    # While waiting for the expert: the first open question. The frontend lists all of them
+    # with GET /concept/{concept_id}/escalations (one pause can ask several).
+    waiting_on = query.get("escalation_ids") or []
     return ProgressEvent(
         concept_id=concept_id,
         progress_phase=query["current_phase"],
@@ -32,7 +35,7 @@ def build_event(concept_id: str, query: dict, heartbeat: dict | None) -> Progres
         progress_step=step,
         progress_agent=None,
         progress_percent=percent,
-        escalation_id=None,
+        escalation_id=waiting_on[0] if waiting_on else None,
         timestamp=datetime.now(UTC),
     )
 

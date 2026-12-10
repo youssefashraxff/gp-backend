@@ -102,7 +102,7 @@ Agents B1–B6 don't depend on each other's code, so they can be built at the sa
 
 | # | Task | Where | Depends on | Done when |
 |---|---|---|---|---|
-| C1 | Escalation helper: build the payload (question, context with sources, 2–4 choices), save it, then call `interrupt()` | `app/shared/hitl/` | A6, A7 | A test node escalates and the escalation row is saved |
+| C1 | Escalation helper: build the payload (question, context with sources, 2–4 choices) and call `interrupt()`; `run_phase` saves the rows (the graph never writes to the database, spec 5.4) | `app/shared/hitl/` | A6, A7 | A test node escalates and the escalation row is saved |
 | C2 | Workflow: `waiting_for_expert`, the `expert_answer` signal, a reminder after 30 min, stop after 24 h, and a `resume_phase` activity using `Command(resume=…)` | `app/orchestrator/` | C1 | Temporal tests with the fakes: an answer resumes from the paused node, not from the start; no answer → reminded → `timed_out` |
 | C3 | Routes: `GET /concept/{id}/escalation/{escalation_id}` and `POST …/answer` | `app/api/routes/` | C2 | API tests: get the question; the answer sends the signal; a second answer is rejected |
 

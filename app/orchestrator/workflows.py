@@ -11,14 +11,38 @@ Phase order (a phase starts only after the previous one is done):
 """
 
 from datetime import timedelta  # for timeouts
+from typing import Any
 
 from temporalio import workflow
 from temporalio.common import RetryPolicy  # for return policy
 
 with workflow.unsafe.imports_passed_through():  # making sure no heavy imports
-    from app.orchestrator.activities import run_phase, save_phase_result
+    from app.orchestrator.activities import (
+        mark_escalations,
+        resume_phase,
+        run_phase,
+        save_phase_result,
+    )
 
 PHASE_ORDER: tuple[str, ...] = ("research", "brand_design", "visuals", "investment")
+
+# Escalation timers (spec 5.4, Q4; plan C2). Workflow timers cost nothing while waiting.
+REMIND_AFTER = timedelta(minutes=30)
+GIVE_UP_AFTER = timedelta(hours=24)
+
+# The phase activities (run_phase, resume_phase) share these limits.
+PHASE_ACTIVITY = {
+    # 10 3shan fi ai model and research not too short and not too long
+    "start_to_close_timeout": timedelta(minutes=10),
+    # ye3mel singal eno lesa sha8al
+    "heartbeat_timeout": timedelta(minutes=2),
+    "retry_policy": RetryPolicy(
+        # yegrab kol ad eh
+        initial_interval=timedelta(seconds=3),
+        maximum_interval=timedelta(seconds=15),
+        maximum_attempts=3,
+    ),
+}
 
 
 # defining that this class will be a workflow
@@ -30,6 +54,10 @@ class ConceptWorkflow:
         self.current_phase = PHASE_ORDER[0]
         self.status = "queued"
         self.step = "starting"
+        # The questions the run is waiting on, and every answer received (by escalation id).
+        # Answers are kept even if they arrive before the run starts waiting for them.
+        self.pending: list[str] = []
+        self.answers: dict[str, str] = {}
 
     @workflow.run  # entry point for the workflow
     async def run(self, concept_id: str, inputs: dict):
@@ -41,19 +69,23 @@ class ConceptWorkflow:
                 self.step = "running"
                 # executing the run_phase activity
                 result = await workflow.execute_activity(
-                    run_phase,
-                    args=[concept_id, phase, inputs],
-                    # 10 3shan fi ai model and research not too short and not too long
-                    start_to_close_timeout=timedelta(minutes=10),
-                    # ye3mel singal eno lesa sha8al
-                    heartbeat_timeout=timedelta(minutes=2),
-                    retry_policy=RetryPolicy(
-                        # yegrab kol ad eh
-                        initial_interval=timedelta(seconds=3),
-                        maximum_interval=timedelta(seconds=15),
-                        maximum_attempts=3,
-                    ),
+                    run_phase, args=[concept_id, phase, inputs], **PHASE_ACTIVITY
                 )
+                # An agent paused to ask the expert: wait, then resume from the checkpoint.
+                # Loop, because the resumed phase can pause again with new questions.
+                while result["status"] == "waiting_for_expert":
+                    answers = await self._wait_for_expert(
+                        [e["escalation_id"] for e in result["escalations"]]
+                    )
+                    if answers is None:  # no answer in time: the run stops (decided, Q4)
+                        self.status = "failed"
+                        self.step = "expert_timed_out"
+                        return
+                    self.status = "running"
+                    self.step = "running"
+                    result = await workflow.execute_activity(
+                        resume_phase, args=[concept_id, phase, answers], **PHASE_ACTIVITY
+                    )
                 # save_phase_result never heartbeats, so the query is the only
                 # place the API can see that we're saving.
                 self.step = "saving"
@@ -81,10 +113,56 @@ class ConceptWorkflow:
             self.step = "failed"
             raise
 
+    async def _wait_for_expert(self, escalation_ids: list[str]) -> dict[str, str] | None:
+        """Wait until every question has an answer. A reminder after REMIND_AFTER; None after
+        GIVE_UP_AFTER (the open escalations are then marked timed_out)."""
+        self.pending = escalation_ids
+        self.status = "waiting_for_expert"
+        self.step = "waiting_for_expert"
+
+        def all_answered() -> bool:
+            return all(e in self.answers for e in self.pending)
+
+        def still_open() -> list[str]:
+            return [e for e in self.pending if e not in self.answers]
+
+        try:
+            await workflow.wait_condition(all_answered, timeout=REMIND_AFTER)
+        except TimeoutError:
+            await workflow.execute_activity(
+                mark_escalations,
+                args=[still_open(), "reminded"],
+                start_to_close_timeout=timedelta(minutes=1),
+            )
+            self.step = "expert_reminded"
+            try:
+                await workflow.wait_condition(all_answered, timeout=GIVE_UP_AFTER - REMIND_AFTER)
+            except TimeoutError:
+                await workflow.execute_activity(
+                    mark_escalations,
+                    args=[still_open(), "timed_out"],
+                    start_to_close_timeout=timedelta(minutes=1),
+                )
+                self.pending = []
+                return None
+
+        answers = {e: self.answers[e] for e in self.pending}
+        self.pending = []
+        return answers
+
+    @workflow.signal
+    def expert_answer(self, answer: dict[str, Any]) -> None:
+        """Sent by POST /concept/{id}/escalation/{escalation_id}/answer:
+        {"escalation_id": ..., "answer": ...}."""
+        # The first answer counts (the API already rejects a second one).
+        self.answers.setdefault(answer["escalation_id"], answer["answer"])
+
     @workflow.query
     def progress(self) -> dict:
         return {
             "current_phase": self.current_phase,
             "status": self.status,
             "step": self.step,
+            # The open questions while waiting for the expert (else empty).
+            "escalation_ids": list(self.pending),
         }
