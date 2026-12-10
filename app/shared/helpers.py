@@ -9,24 +9,13 @@ def ask(
     question: str,
     reason: str,
     choices: list[str],
-    *,
-    field: str | None = None,
-    human_only: bool = False,
 ) -> dict[str, Any]:
-    """Create an escalation requiring human input.
-
-    `field`: the agent's key for the question (e.g. "zoning", "cafe_search"). It is REQUIRED to
-    escalate through the shared module (app/shared/hitl/escalation.py): it is saved in the
-    escalations table, should_escalate() decides and logs by it, and the expert-answer store
-    finds earlier answers by it. It is optional here only so existing callers keep working
-    until they add it.
-    `human_only`: no public source can ever answer it (e.g. zoning), so it is always asked."""
-    item: dict[str, Any] = {"question": question, "reason": reason, "choices": choices}
-    if field is not None:
-        item = {"field": field, **item, "human_only": human_only}
-    elif human_only:
-        item["human_only"] = True
-    return item
+    """Create an escalation requiring human input."""
+    return {
+        "question": question,
+        "reason": reason,
+        "choices": choices,
+    }
 
 
 def haversine_m(

@@ -18,7 +18,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import Checkpointer
 
 from app.phases.research.site.site_analysis import SiteInput, agent_output, build_site_graph
-from app.shared.hitl import ExpertAnswerStore
+from app.shared.hitl.escalation import AnswerLookup
 from app.shared.phase_contract import ProgressCallback
 
 
@@ -44,13 +44,13 @@ def build_research_graph(
     on_progress: ProgressCallback | None = None,
     *,
     checkpointer: Checkpointer = None,
-    store: ExpertAnswerStore | None = None,
+    lookup: AnswerLookup | None = None,
     site_model: BaseChatModel | None = None,
 ):
     """`checkpointer`: needed for the site agent to pause for the expert.
-    `store`: answers the expert gave before (read only). `site_model`: for tests."""
+    `lookup`: finds answers the expert gave before. `site_model`: for tests."""
     # No checkpointer of its own: it uses this graph's (checkpointer=None in a subgraph).
-    site_graph = build_site_graph(site_model, store=store)
+    site_graph = build_site_graph(site_model, lookup=lookup)
 
     def report(step: str, percent: int) -> None:
         if on_progress is not None:

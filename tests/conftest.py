@@ -10,9 +10,9 @@ from tests.site_fakes import sun_only_model
 @pytest.fixture(autouse=True)
 def no_real_database(monkeypatch: pytest.MonkeyPatch):
     """Tests never touch the real Supabase or Postgres, even when .env has their keys:
-    no answer store (nothing answered before) and the in-memory checkpointer.
-    A test that needs a store or the database passes its own fake."""
-    monkeypatch.setattr(research, "_answer_store", lambda: None)
+    no answer lookup (nothing answered before) and the in-memory checkpointer.
+    A test that needs earlier answers passes its own lookup."""
+    monkeypatch.setattr(research, "_answer_lookup", lambda: None)
     monkeypatch.setattr(checkpointer, "_database_url", lambda: "")
 
 

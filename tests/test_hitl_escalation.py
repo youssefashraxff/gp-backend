@@ -1,211 +1,101 @@
-"""The shared escalation flow (app/shared/hitl/escalation.py) in an agent that is NOT shaped like
-site analysis: its facts are gp-schemas Facts, and its questions come with candidate values."""
+"""The shared "ask the expert" flow (app/shared/hitl/escalation.py). The pause and resume
+inside a real graph are covered by tests/test_site_analysis_graph.py."""
 
 from datetime import UTC, datetime
-from typing import Any, NotRequired
+from typing import Any
 
 import pytest
-from langchain_core.runnables import RunnableConfig
-from langgraph.checkpoint.memory import InMemorySaver
-from langgraph.graph import END, START, StateGraph
-from langgraph.types import Command
 
-from app.shared.helpers import ask
-from app.shared.hitl import (
-    INTERRUPT_TYPE,
-    EscalationRequest,
-    EscalationState,
-    Escalator,
-    InMemoryExpertAnswerStore,
-    answered_rows,
-    route_if_questions,
-    validate_answers,
-)
+from app.shared.hitl.escalation import Escalator, should_escalate, validate_answers
 from app.shared.schemas_generated.escalation_schema import Escalation, PhaseName
 from app.shared.schemas_generated.evidence_schema import Evidence, Fact, FactType, Kind, Source
 
 CONCEPT = "c-9"
 ESCALATOR = Escalator(phase=PhaseName.research, agent="market_research")
-NOW = datetime(2026, 12, 1, tzinfo=UTC)
 
 
-def url_fact(label: str, value: Any, url: str) -> Fact:
+def url_fact(value: Any, unit: str | None = None) -> Fact:
     return Fact(
-        label=label,
+        label="average rent",
         value=value,
+        unit=unit,
         evidence=Evidence(
             fact_type=FactType.retrieved,
-            source=Source(kind=Kind.url, ref=url, title=None),
-            retrieved_at=NOW,
+            source=Source(kind=Kind.url, ref="https://a.example", title=None),
+            retrieved_at=datetime(2026, 12, 1, tzinfo=UTC),
         ),
     )
 
 
-RENT_A = url_fact("average rent", 900, "https://a.example/rent")
-RENT_B = url_fact("average rent", 1400, "https://b.example/rent")
-FOOTFALL = url_fact("footfall", "high", "https://c.example/footfall")
+@pytest.mark.parametrize(
+    ("candidates", "ask"),
+    [
+        ([], True),  # no source
+        ([url_fact(900, "EGP")], False),
+        ([url_fact(1200, "m"), url_fact(1200.0, "m")], False),  # same number
+        ([url_fact(" High "), url_fact("high")], False),
+        ([url_fact(900, "EGP"), url_fact(1400, "EGP")], True),  # sources disagree
+        ([url_fact(5, "km"), url_fact(5, "min")], True),  # same number, other unit
+    ],
+)
+def test_should_escalate(candidates, ask):
+    assert should_escalate(candidates) is ask
 
 
-def requests() -> list[EscalationRequest]:
-    return [
-        # two sources disagree -> ask
-        EscalationRequest(
-            field="avg_rent",
-            question="Which average rent per m2 should we use for this area?",
-            reason="Two sources disagree.",
-            choices=["900 EGP", "1400 EGP"],
-            candidates=[RENT_A, RENT_B],
-        ),
-        # one grounded source -> proceed
-        EscalationRequest(
-            field="footfall",
-            question="How busy is the street?",
-            reason="-",
-            choices=["a", "b"],
-            candidates=[FOOTFALL],
-        ),
-        # grounded but thin -> keep it, with a flag
-        EscalationRequest(
-            field="vacancy",
-            question="What is the vacancy rate here?",
-            reason="-",
-            choices=["a", "b"],
-            candidates=[url_fact("vacancy", "8%", "https://d.example")],
-            unverified=True,
-            unverified_note="One old report only.",
-        ),
-        # duplicate field -> ignored
-        EscalationRequest(field="avg_rent", question="again?", reason="-", choices=["a", "b"]),
+def question(field: str, **extra) -> dict:
+    return {
+        "field": field,
+        "question": f"What is the {field}?",
+        "reason": "-",
+        "choices": ["a", "b"],
+        **extra,
+    }
+
+
+def test_decide_reuses_earlier_answers_and_queues_the_rest_once():
+    def lookup(concept_id: str, field: str) -> dict | None:
+        if field != "zoning":
+            return None
+        return {
+            "answer": "Commercial",
+            "escalation_id": "old",
+            "answered_at": "2026-12-01T00:00:00+00:00",
+        }
+
+    reused, to_ask = ESCALATOR.decide(
+        [
+            question("zoning"),
+            question("avg_rent"),
+            question("avg_rent"),  # same field again: asked once
+            question("footfall", candidates=[url_fact("high")]),  # one source: proceed
+        ],
+        concept_id=CONCEPT,
+        context=[url_fact("high")],
+        lookup=lookup,
+    )
+
+    assert [(a.field, a.value, a.escalation_id) for a in reused] == [
+        ("zoning", "Commercial", "old")
     ]
-
-
-def test_decide_sorts_questions_by_outcome():
-    plan = ESCALATOR.decide(requests(), concept_id=CONCEPT, site_name="Plot 7", context=[FOOTFALL])
-
-    assert [item["field"] for item in plan.to_ask] == ["avg_rent"]
-    row = Escalation.model_validate(plan.to_ask[0]["escalation"])
+    assert [item["field"] for item in to_ask] == ["avg_rent"]
+    row = Escalation.model_validate(to_ask[0]["escalation"])
     assert row.escalation_id == f"{CONCEPT}:research:market_research:avg_rent"
-    assert row.agent == "market_research" and row.phase == "research"
-    assert len(row.context) == 1
-    assert plan.proceed == ["footfall"]
-    assert plan.flagged == [{"field": "vacancy", "note": "One old report only."}]
-    assert [r["field"] for r in plan.log] == ["avg_rent", "footfall", "vacancy"]
-    assert [r["action"] for r in plan.log] == ["ask_human", "proceed", "assume_and_flag"]
-
-
-def test_stored_answers_are_reused_and_become_schema_facts():
-    store = InMemoryExpertAnswerStore()
-    store.save_answer(CONCEPT, "avg_rent", "1100 EGP", escalation_id="old-rent")
-
-    plan = ESCALATOR.decide(requests(), concept_id=CONCEPT, site_name="Plot 7", store=store)
-
-    assert plan.to_ask == []
-    [answer] = plan.reused
-    assert answer.reused and answer.value == "1100 EGP"
-    assert answer.as_fact("average rent").evidence.source.ref == "old-rent"
-
-
-def test_the_phase_can_be_any_phase():
-    visuals = Escalator(phase=PhaseName.visuals, agent="renderer")
-    assert visuals.escalation_id("c", "style") == "c:visuals:renderer:style"
-
-
-# --- a tiny agent graph that pauses once and resumes -------------------------------------
-
-
-class MarketState(EscalationState):
-    facts: list  # gp-schemas Fact dicts
-    flags: NotRequired[list]
-
-
-def build_graph(store=None):
-    def decide(state: MarketState) -> dict:
-        plan = ESCALATOR.decide(
-            requests(),
-            concept_id=CONCEPT,
-            site_name="Plot 7",
-            context=[Fact.model_validate(f) for f in state["facts"]],
-            store=store,
-        )
-        reused = [a.as_fact().model_dump(mode="json") for a in plan.reused]
-        return {
-            "facts": state["facts"] + reused,
-            "to_ask": plan.to_ask,
-            "flags": plan.flagged,
-            "escalation_log": plan.log,
-        }
-
-    def ask(state: MarketState) -> dict:
-        answers = ESCALATOR.ask(state.get("to_ask", []))
-        new = [a.as_fact().model_dump(mode="json") for a in answers]
-        return {
-            "to_ask": [],
-            "facts": state["facts"] + new,
-            "expert_answers": answered_rows(answers),
-        }
-
-    builder = StateGraph(MarketState)
-    builder.add_node("decide", decide)
-    builder.add_node("ask_expert", ask)
-    builder.add_node("write", lambda state: {})
-    builder.add_edge(START, "decide")
-    builder.add_conditional_edges("decide", route_if_questions("ask_expert", "write"))
-    builder.add_edge("ask_expert", "write")
-    builder.add_edge("write", END)
-    return builder.compile(checkpointer=InMemorySaver())
-
-
-CONFIG: RunnableConfig = {"configurable": {"thread_id": "m1"}}
-RENT_ID = f"{CONCEPT}:research:market_research:avg_rent"
-
-
-async def test_one_pause_then_the_answer_becomes_an_expert_fact():
-    graph = build_graph()
-    start = MarketState(facts=[FOOTFALL.model_dump(mode="json")])
-
-    paused = await graph.ainvoke(start, CONFIG)
-    envelope = paused["__interrupt__"][0].value
-    assert envelope["type"] == INTERRUPT_TYPE and envelope["agent"] == "market_research"
-    assert [item["field"] for item in envelope["escalations"]] == ["avg_rent"]
-
-    resume = {"answers": [{"escalation_id": RENT_ID, "answer": " 1400 EGP "}]}
-    out = await graph.ainvoke(Command(resume=resume), CONFIG)
-
-    expert = [
-        Fact.model_validate(f) for f in out["facts"] if f["evidence"]["fact_type"] == "expert"
-    ]
-    assert [(f.value, f.evidence.source.ref) for f in expert] == [("1400 EGP", RENT_ID)]
-    assert out["expert_answers"][0]["status"] == "answered"
-    assert out["to_ask"] == []
-
-
-async def test_no_questions_means_no_pause():
-    store = InMemoryExpertAnswerStore()
-    store.save_answer(CONCEPT, "avg_rent", "1100 EGP", escalation_id="old-rent")
-
-    out = await build_graph(store).ainvoke(MarketState(facts=[]), CONFIG)
-
-    assert "__interrupt__" not in out
-    assert out["facts"][0]["value"] == "1100 EGP"
+    assert row.status == "open" and len(row.context) == 1
 
 
 def test_ask_with_nothing_queued_does_not_pause():
     assert ESCALATOR.ask([]) == []  # no interrupt(): safe outside a graph
 
 
-QUEUED = [
-    {
-        "field": "avg_rent",
-        "escalation": {"escalation_id": "e1", "allow_free_text": False, "choices": ["A", "B"]},
-    }
-]
+QUEUED = [{"field": "avg_rent", "escalation": {"escalation_id": "e1"}}]
 
 
 @pytest.mark.parametrize(
     ("resume", "message"),
     [
         ("A", "answers"),
-        ({"answers": [{"escalation_id": "e1", "answer": "C"}]}, "one of"),
+        ({"answers": [{"escalation_id": "e1", "answer": "  "}]}, "non-empty"),
+        ({"answers": [{"escalation_id": "e2", "answer": "A"}]}, "unknown escalation"),
         ({"answers": [{"escalation_id": "e1", "answer": "A"}] * 2}, "Two answers"),
         ({"answers": []}, "No answer for"),
     ],
@@ -215,29 +105,7 @@ def test_bad_answers_are_rejected(resume, message):
         validate_answers(resume, QUEUED)
 
 
-# --- every question needs a field ----------------------------------------------------------
-
-
-def test_shared_ask_adds_the_field_when_given():
-    item = ask("Can we find nearby cafes?", "Places failed.", ["Retry", "Manual"], field="cafes")
-
-    assert item["field"] == "cafes" and item["human_only"] is False
-    # without a field the old shape stays, so existing callers keep working until they add it
-    assert set(ask("Q?", "-", ["a", "b"])) == {"question", "reason", "choices"}
-
-
-def test_a_question_without_a_field_is_refused_with_a_clear_message():
-    competitors = Escalator(phase=PhaseName.research, agent="competitors")
-    no_field = ask("Can we find nearby cafes?", "Places failed.", ["Retry", "Manual"])
-
-    with pytest.raises(ValueError, match="has no `field`"):
-        competitors.decide([no_field], concept_id=CONCEPT, site_name="Plot 7")
-
-
-def test_a_question_dict_with_a_field_escalates():
-    competitors = Escalator(phase=PhaseName.research, agent="competitors")
-    item = ask("Can we find nearby cafes?", "Places failed.", ["Retry", "Manual"], field="cafes")
-
-    plan = competitors.decide([item], concept_id=CONCEPT, site_name="Plot 7")
-
-    assert plan.to_ask[0]["escalation"]["escalation_id"] == f"{CONCEPT}:research:competitors:cafes"
+def test_good_answers_are_trimmed():
+    assert validate_answers({"answers": [{"escalation_id": "e1", "answer": " A "}]}, QUEUED) == {
+        "e1": "A"
+    }

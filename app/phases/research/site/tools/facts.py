@@ -35,19 +35,12 @@ def fact(claim: str, value: Any, kind: str, source: str, retrieved_at: str) -> F
     }
 
 
+# One question; `field` is the agent's key for it, used to find an earlier answer.
+def ask(field: str, question: str, reason: str, choices: list[str]) -> Escalation:
+    return {"field": field, **shared_ask(question, reason, choices)}
 
-# packs one question: the field it is about, the question, reason and answer choices.
-# The dict is built by the shared ask() (app/shared/helpers.py), so every agent's questions
-# have the same shape; the site always names the field first.
-# `field` is the key should_escalate() logs and the expert-answer store looks answers up by.
-# `human_only`: no public source can ever answer it (spec 6.1: zoning, plot boundary).
-def ask(
-    field: str, question: str, reason: str, choices: list[str], *, human_only: bool = False
-) -> Escalation:
-    return shared_ask(question, reason, choices, field=field, human_only=human_only)
 
 # always returns the zoning and boundary questions
-# zoning and plot_boundary are field names
 def always_ask() -> list[Escalation]:
     """No tool has a reliable source for these (spec 6.1: zoning is always escalated)."""
     return [
@@ -56,14 +49,12 @@ def always_ask() -> list[Escalation]:
             "What is the zoning / permitted use of this plot?",
             "No public record of zoning or building regulations.",
             ["Commercial", "Mixed use", "Not confirmed yet"],
-            human_only=True,
         ),
         ask(
             "plot_boundary",
             "Where are the exact plot boundary and entrances?",
             "We only have a map pin, not a cadastral boundary.",
             ["I will send the plan", "A survey is needed"],
-            human_only=True,
         ),
     ]
 

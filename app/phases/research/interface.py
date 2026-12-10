@@ -9,15 +9,15 @@ the expert (spec 5.4). The paused graph is kept in the checkpointer under the th
 `<concept_id>:research`, so resume() can continue it in another activity or worker.
 """
 
-import os
 from typing import Any
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.runnables import RunnableConfig
 from langgraph.types import Command
 
-from app.shared.hitl import INTERRUPT_TYPE, ExpertAnswerStore
+from app.shared import db
 from app.shared.hitl.checkpointer import open_checkpointer
+from app.shared.hitl.escalation import INTERRUPT_TYPE, AnswerLookup
 from app.shared.phase_contract import PhaseOutcome, ProgressCallback, WaitingForExpert
 from app.shared.settings import settings
 
@@ -28,9 +28,6 @@ NAME: str = "research"
 # Research reads only the concept input, Research depends on zero output fields from earlier phases.
 READS: tuple[str, ...] = ()
 
-# The interrupt payload type every agent uses for "questions for the expert" (shared HITL).
-ESCALATIONS = INTERRUPT_TYPE
-
 # Tests set this to a fake chat model; None means the site agent's real model.
 site_model: BaseChatModel | None = None
 
@@ -39,13 +36,9 @@ def thread_config(concept_id: str) -> RunnableConfig:
     return {"configurable": {"thread_id": f"{concept_id}:{NAME}"}}
 
 
-def _answer_store() -> ExpertAnswerStore | None:
+def _answer_lookup() -> AnswerLookup | None:
     """Earlier answers from the escalations table, when the database is configured."""
-    if not (os.environ.get("SUPABASE_URL") or settings.supabase_url):
-        return None
-    from app.shared.hitl.db_store import DatabaseExpertAnswerStore
-
-    return DatabaseExpertAnswerStore()
+    return db.latest_answer if settings.supabase_url else None
 
 
 def _outcome(result: dict[str, Any]) -> PhaseOutcome:
@@ -64,7 +57,7 @@ def _waiting(interrupts) -> WaitingForExpert:
         escalations=[
             item
             for pending in interrupts
-            if isinstance(pending.value, dict) and pending.value.get("type") == ESCALATIONS
+            if isinstance(pending.value, dict) and pending.value.get("type") == INTERRUPT_TYPE
             for item in pending.value["escalations"]
         ]
     )
@@ -83,7 +76,7 @@ async def run(
     config = thread_config(concept_id)
     async with open_checkpointer() as checkpointer:
         graph = build_research_graph(
-            on_progress, checkpointer=checkpointer, store=_answer_store(), site_model=site_model
+            on_progress, checkpointer=checkpointer, lookup=_answer_lookup(), site_model=site_model
         )
         snapshot = await graph.aget_state(config)
         if snapshot.interrupts:
@@ -107,7 +100,7 @@ async def resume(
     config = thread_config(concept_id)
     async with open_checkpointer() as checkpointer:
         graph = build_research_graph(
-            on_progress, checkpointer=checkpointer, store=_answer_store(), site_model=site_model
+            on_progress, checkpointer=checkpointer, lookup=_answer_lookup(), site_model=site_model
         )
         snapshot = await graph.aget_state(config)
         if not snapshot.interrupts:

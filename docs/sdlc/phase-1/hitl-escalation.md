@@ -100,7 +100,7 @@ sequenceDiagram
 | **One pause per agent, with all its questions** | The expert answers once instead of being interrupted for each question. |
 | **The graph never writes to the database** | LangGraph re-runs a paused node from its first line on resume. A write inside the graph would run twice and could overwrite the expert's answer. The activities and the API write instead. The graph only *reads* (earlier answers). |
 | **`decide` and `ask` are separate nodes** | Same reason: the node that pauses is re-run on resume, so nothing costly (LLM, APIs) may come before `ask()` in that node. |
-| **Every question needs a `field`** | It is the agent's short, stable key for the question (`zoning`, `drive_times`, ...). It is saved in the table, `should_escalate()` logs by it, and earlier answers are found by it. A question without a `field` is refused. |
+| **Every question needs a `field`** | It is the agent's short, stable key for the question (`zoning`, `drive_times`, ...). It is saved in the table, and earlier answers are found by it. |
 | **`field` is a database column only** | The frontend doesn't need it, so it is not in the shared escalation schema. |
 | **We don't make a field from the question text** | Wording changes would lose earlier answers, text with changing values never matches, and cut-off text can give two questions the same field (a wrong answer reused). |
 | **Stable `escalation_id`: `<concept_id>:<phase>:<agent>:<field>`** | A retried node and the expert's answer always refer to the same question. |
@@ -112,7 +112,8 @@ sequenceDiagram
 | **Postgres checkpointer** (`DATABASE_URL`) | A run can wait hours, so the paused graph must survive a worker restart. Without `DATABASE_URL`, an in-memory checkpointer is used (local runs and tests only). |
 | **FastAPI makes the `concept_id`** | The same id is needed at once by the workflow, the escalation ids, the URLs and the database rows. In the database the column is `id`; in the schema it is `concept_id`. |
 | **`save_phase_result` saves a new version each time, and is safe to retry** | Old versions are kept. If Temporal retries after a save that worked, the newest version is returned instead of saving a copy. |
-| **Tests never use the real Supabase or Postgres** | `tests/conftest.py` turns them off even when `.env` has the keys. Real checks are separate scripts (section 8). |
+| **Tests never use the real Supabase or Postgres** | `tests/conftest.py` turns them off even when `.env` has the keys. |
+| **The decision is one small function** | `should_escalate(candidates)` asks when there is no source or the sources disagree (spec FR-7). The three escalation papers (ARIA, DiverseAgentEntropy, supervised uncertainty) plug in there later, so no agent changes when they arrive. |
 
 ---
 
@@ -120,14 +121,10 @@ sequenceDiagram
 
 | File | What it does |
 |---|---|
-| `app/shared/hitl/decide.py` | `should_escalate()`: proceed / assume and flag / ask the human; writes the question and 2–4 choices; logs every decision. The rules sit behind `EscalationStrategy`, so a trained scorer can replace them later. |
-| `app/shared/hitl/store.py` | `ExpertAnswerStore` interface, in-memory store, `expert_fact()`. |
-| `app/shared/hitl/db_store.py` | `DatabaseExpertAnswerStore`: earlier answers from `escalations`. |
-| `app/shared/hitl/escalation.py` | **`Escalator(phase, agent)`**: `decide()` and `ask()`, used by every agent. |
+| `app/shared/hitl/escalation.py` | **`Escalator(phase, agent)`**: `decide()` (reuse an earlier answer, or queue the question via `should_escalate()`) and `ask()` (one pause), used by every agent. |
 | `app/shared/hitl/checkpointer.py` | The LangGraph checkpointer (Postgres or in memory). |
-| `app/shared/helpers.py` | The shared `ask(question, reason, choices, field=..., human_only=...)`. |
 | `app/shared/phase_contract.py` | `WaitingForExpert`, `PhaseOutcome`, `run()` and `resume()`. |
-| `app/shared/db.py` | Concept, phase result and escalation functions. |
+| `app/shared/db.py` | Concept, phase result and escalation functions (`latest_answer()` finds an earlier answer). |
 | `app/phases/research/site/escalation.py` | The site agent's small adapter on the shared `Escalator` (example for other agents). |
 | `app/phases/research/graph.py` | The research graph; the site agent is a real node, the others are still the stub. |
 | `app/phases/research/interface.py` | `run()` / `resume()` for the research phase. |
@@ -176,15 +173,8 @@ start-up when `DATABASE_URL` is set. Not in our migrations: the library owns the
 
 **Automated (CI):** `pytest` and `pyright`. The tests use fakes: no network, no real database.
 
-**Real checks (scripts):**
-
-| Script | What it checks | Command |
-|---|---|---|
-| `scripts/check_escalations_db.py` | The `escalations` table on the real Supabase: save, retry without duplicate, read, answer once, find the answer by field. Same for every agent; run once after the migration. | `python -m scripts.check_escalations_db` |
-| `scripts/check_research_pause_db.py` | The research phase with the real model, tools and Supabase, without Temporal: pause → questions saved → answered in the database → resume → answers are expert facts → result saved. `--rerun` also checks that stored answers are reused. Works for every agent connected to the research graph. | `python -m scripts.check_research_pause_db experiments/test_sites/site_01.json --rerun` |
-| `scripts/try_site_agent.py` | The site agent alone; asks the questions in the terminal. No database. | `python -m scripts.try_site_agent experiments/test_sites/site_01.json` |
-
-Both `check_` scripts delete their test concept at the end.
+**Try the site agent alone** (asks the questions in the terminal, no database):
+`python -m scripts.try_site_agent experiments/test_sites/site_01.json`
 
 **Full end-to-end test (API + worker + Temporal):**
 1. `docker compose up -d` (Temporal; UI on http://localhost:8233).
@@ -199,60 +189,34 @@ Both `check_` scripts delete their test concept at the end.
 
 The site agent is the example: `app/phases/research/site/escalation.py`.
 
-**1. Give every question a `field`.** Short, stable, describing *what is unknown* (not what
-went wrong), so one stored answer covers every case that asks the same thing:
+**1. Give every question a `field`**: short, stable, describing *what is unknown*, so one
+stored answer covers every case that asks the same thing:
 
 ```python
-from app.shared.helpers import ask
-
-ask("Can we confirm the surrounding area's density?", reason, choices, field="area_density")
-ask("Is the zoning confirmed?", reason, choices, field="zoning", human_only=True)
+{"field": "area_density", **ask("Can we confirm the area's density?", reason, choices)}
 ```
 
-Once these names are saved in the database, changing them means earlier answers are not found.
+Add `"candidates": [fact_a, fact_b]` when the agent found values: it then asks only if they
+disagree. Once field names are saved in the database, changing them loses earlier answers.
 
-**2. Make one `Escalator` for the agent:**
+**2. One `Escalator` and two nodes** (separate, so the costly work is never re-run on resume):
 
 ```python
-from app.shared.hitl import Escalator
-from app.shared.schemas_generated.escalation_schema import PhaseName
-
 ESCALATOR = Escalator(phase=PhaseName.research, agent="competitors")
-```
 
-**3. Add two nodes** (separate, so the costly work is never re-run on resume):
-
-```python
 def decide_node(state):  # cheap: runs once
-    plan = ESCALATOR.decide(
-        state["escalations"],              # the question dicts from ask()
-        concept_id=state["concept_id"],
-        site_name=state["site"]["name"],
-        context=my_facts_as_schema_facts,  # what the expert sees with the question
-        store=store,                       # earlier answers (None in tests)
+    reused, to_ask = ESCALATOR.decide(
+        state["escalations"], concept_id=state["concept_id"], context=facts, lookup=lookup
     )
-    reused = [a.as_fact() for a in plan.reused]  # answered before: no question
-    return {"to_ask": plan.to_ask, "escalation_log": plan.log, ...}
+    return {"to_ask": to_ask, ...}  # turn `reused` answers into your facts
 
 def ask_node(state):  # re-run from its first line on resume: nothing costly here
     answers = ESCALATOR.ask(state["to_ask"])  # the graph pauses here
-    new_facts = [a.as_fact() for a in answers]  # or convert to your own fact format
-    return {"to_ask": [], "expert_answers": answered_rows(answers), ...}
+    return {"to_ask": [], ...}  # turn `answers` into your facts
 ```
 
-Route with `route_if_questions("ask_expert", "<your next node>")`. Add the state keys with
-`EscalationState` (`to_ask`, `expert_answers`, `escalation_log`).
-
-If a question comes with candidate facts (for example two sources that disagree), pass an
-`EscalationRequest(..., candidates=[fact_a, fact_b])`: `should_escalate()` then decides between
-proceed, assume-and-flag and ask.
-
-**4. Make your agent a real node of the research graph** (`app/phases/research/graph.py`),
-replacing the stub, like `site_analysis`. Pass the parent's checkpointer (`checkpointer=None`
-when it is a subgraph).
-
-**5. Test it:** your own graph tests with a fake model, then
-`python -m scripts.check_research_pause_db experiments/test_sites/site_01.json --rerun`.
+**3. Make your agent a real node of the research graph** (`app/phases/research/graph.py`),
+like `site_analysis`, with `checkpointer=None` (it uses the parent's).
 
 Don't write to the database from your agent: the activities and the API do it.
 
@@ -282,7 +246,7 @@ Supabase project (SQL editor, or `supabase db push` if the team uses the CLI).
 | **Concept status** | `concepts.status` is never updated (stays `created`). Needs an activity calling `db.update_concept_status`, and a team decision: after research, `awaiting_approval` or `completed`? |
 | **Other research agents** | Market, segments, competitors and gaps are still the stub in the research graph (their owners connect them, section 9). |
 | **Competitors `field`** | A patch adds `field=` to all competitors questions (`area_density`, `site_coordinates`, `competitors_<type>`, `competitors_<type>_skipped`). To be agreed with the competitors owner. |
-| **The scorer** | `should_escalate()` uses rules for now; the trained scorer plugs in behind `EscalationStrategy` without changing any agent. |
+| **The papers** | `should_escalate()` is the spec FR-7 rule for now. Next: a disagreement score (DiverseAgentEntropy), a trained scorer (supervised uncertainty) filling `scorer_score`, and saving every decision as training data. All plug into `should_escalate()`. |
 
 ---
 

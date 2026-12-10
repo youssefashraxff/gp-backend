@@ -4,9 +4,8 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
 from app.phases.research.site import site_analysis
-from app.shared.hitl import InMemoryExpertAnswerStore
 from app.shared.schemas_generated.escalation_schema import Escalation
-from tests.site_fakes import CONCEPT, DRAFT, FIELDS, FINAL, SITE, sun_only_model
+from tests.site_fakes import CONCEPT, FIELDS, FINAL, SITE, sun_only_model
 
 
 def config(thread: str = "t1") -> RunnableConfig:
@@ -32,9 +31,6 @@ async def test_model_chooses_tools_and_skipped_ones_escalate():
     assert out["tools_chosen"] == ["get_sun"]
     assert len(out["facts"]) == 2
     assert [e["field"] for e in out["escalations"]] == FIELDS
-    # every question went through should_escalate() and was logged
-    assert [row["field"] for row in out["escalation_log"]] == FIELDS
-    assert all(row["action"] == "ask_human" for row in out["escalation_log"])
     # ONE pause for all five questions
     assert len(out["__interrupt__"]) == 1
 
@@ -67,9 +63,7 @@ async def test_one_resume_answers_everything_and_rewrites_the_summary():
     expert = [f for f in out["facts"] if f["type"] == "expert"]
     assert [f["value"] for f in expert] == list(answers.values())
     assert expert[0]["evidence"]["source"] == esc_id("zoning")
-    assert [a["status"] for a in out["expert_answers"]] == ["answered"] * 5
     # the final summary is rewritten with the answers, and it passes the checks
-    assert out["draft_summary"] == DRAFT
     assert out["summary"] == FINAL
     assert out["checks"]["passed"]
     final_prompt = model.prompts[-1][-1].content
@@ -97,17 +91,21 @@ async def test_the_result_has_the_research_output_shape():
 
 
 async def test_stored_answers_are_reused_without_asking():
-    store = InMemoryExpertAnswerStore()
-    for f in FIELDS:
-        store.save_answer(CONCEPT, f, f"known {f}", escalation_id=f"old-{f}")
+    def lookup(concept_id: str, field: str) -> dict:
+        assert concept_id == CONCEPT
+        return {
+            "answer": f"known {field}",
+            "escalation_id": f"old-{field}",
+            "answered_at": "2026-12-01T00:00:00+00:00",
+        }
+
     graph = site_analysis.build_site_graph(
-        sun_only_model(), store=store, checkpointer=InMemorySaver()
+        sun_only_model(), lookup=lookup, checkpointer=InMemorySaver()
     )
 
     out = await graph.ainvoke({"site": SITE, "concept_id": CONCEPT}, config())
 
     assert "__interrupt__" not in out
-    assert all(row["action"] == "proceed" for row in out["escalation_log"])
     expert = [f for f in out["facts"] if f["type"] == "expert"]
     assert [f["evidence"]["source"] for f in expert] == [f"old-{f}" for f in FIELDS]
     assert out["summary"] == FINAL  # stored answers also go into the final summary

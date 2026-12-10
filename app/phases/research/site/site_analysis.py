@@ -27,7 +27,7 @@ from app.phases.research.site.tools.facts import (
     terrain_facts,
 )
 from app.phases.research.site.tools.travel import travel_facts
-from app.shared.hitl import EscalationState, ExpertAnswerStore
+from app.shared.hitl.escalation import AnswerLookup
 from app.shared.llm import openrouter
 from app.shared.schemas_generated.research_output_schema import AgentOutput
 from app.shared.tools import ToolRun, elevation, osm_around
@@ -112,16 +112,13 @@ class SiteInput(TypedDict):
     concept_id: NotRequired[str]  # keys the expert answers; the site name is used if missing
 
 
-class SiteState(EscalationState):
-    """The shared escalation keys (to_ask, expert_answers, escalation_log) come from
-    EscalationState (app/shared/hitl/escalation.py)."""
-
+class SiteState(TypedDict):
     site: dict[str, Any]
     concept_id: NotRequired[str]
     facts: list  # tool facts, then the experts' answers as "expert" facts
     escalations: list  # every open question the agent raised
     summary: str  # the final summary, with the expert's answers when there are any
-    draft_summary: NotRequired[str]  # the agent's summary before any question was answered
+    to_ask: NotRequired[list]  # questions waiting for the expert: {field, escalation}
     tools_chosen: list
     checks: dict
 
@@ -133,10 +130,10 @@ def flash_lite() -> ChatOpenAI:
 def build_site_graph(
     model: BaseChatModel | None = None,
     *,
-    store: ExpertAnswerStore | None = None,
+    lookup: AnswerLookup | None = None,
     checkpointer: Checkpointer = None,
 ):
-    """`store`: expert answers given before, reused instead of asking again (read only).
+    """`lookup`: finds answers the expert gave before, reused instead of asking again.
     `checkpointer`: needed to pause for the expert (interrupt). Leave it None when this graph
     is a subgraph: it then uses the parent graph's checkpointer."""
     llm = model or flash_lite()
@@ -169,7 +166,6 @@ def build_site_graph(
             "facts": ledger.facts,
             "escalations": ledger.escalations + skipped,
             "summary": replies[-1].text.strip(),
-            "draft_summary": replies[-1].text.strip(),
             "tools_chosen": called,
         }
 
@@ -196,7 +192,7 @@ def build_site_graph(
 
     builder = StateGraph(SiteState, input_schema=SiteInput)
     builder.add_node("analyse", analyse)
-    builder.add_node("decide_escalations", make_decide_node(store))
+    builder.add_node("decide_escalations", make_decide_node(lookup))
     builder.add_node("ask_expert", ask_node)
     builder.add_node("summarise", summarise)
     builder.add_node("check", check)
