@@ -196,13 +196,13 @@ def test_websocket_sends_only_changes_then_closes_when_done(
         ProgressEvent.model_validate(event)
 
 
-def test_websocket_event_carries_heartbeat_step_and_percent(
+def test_websocket_event_carries_heartbeat_agent_step_and_percent(
     client: TestClient, fake_client: FakeTemporalClient
 ) -> None:
     fake_client.handle = FakeWorkflowHandle(
         [
-            tick("running", heartbeat={"step": "market_research", "percent": 25}),
-            tick("running", heartbeat={"step": "gaps", "percent": 100}),
+            tick("running", heartbeat=hb("market_research", "started", 0)),
+            tick("running", heartbeat=hb("gap_analysis", "done", 83)),
             tick("done", step="completed"),
         ]
     )
@@ -210,11 +210,15 @@ def test_websocket_event_carries_heartbeat_step_and_percent(
     with client.websocket_connect("/ws/concept/c_test") as websocket:
         events = [websocket.receive_json() for _ in range(3)]
 
-    assert [(e["progress_step"], e["progress_percent"]) for e in events] == [
-        ("market_research", 25),
-        ("gaps", 100),
-        ("completed", None),
+    assert [(e["progress_agent"], e["progress_step"], e["progress_percent"]) for e in events] == [
+        ("market_research", "started", 0),
+        ("gap_analysis", "done", 83),
+        (None, "completed", None),
     ]
+
+
+def hb(agent: str, step: str, percent: int) -> dict[str, Any]:
+    return {"phase_step_agent": agent, "phase_step": step, "phase_percent": percent}
 
 
 def test_websocket_unknown_concept_sends_error_and_closes_4404(
@@ -332,3 +336,44 @@ def test_cors_rejects_unknown_origin(client: TestClient) -> None:
     response = client.get("/health", headers={"Origin": "https://example.com"})
 
     assert "access-control-allow-origin" not in response.headers
+
+
+# --- GET /concept/{id}/phase/{phase} (plan D2) ---------------------------------------------
+
+
+def test_get_phase_returns_the_latest_result(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.shared import db
+    from app.shared.schemas_generated.phase_result_schema import (
+        FieldValue,
+        PhaseResult,
+        PhaseStatus,
+    )
+    from app.shared.schemas_generated.phase_result_schema import PhaseName as ResultPhase
+
+    market = {"summary": "s", "facts": []}
+    result = PhaseResult(
+        concept_id="c_1",
+        phase=ResultPhase.research,
+        version=3,
+        status=PhaseStatus.done,
+        built_from=[],
+        fields={"market": FieldValue(value=market, content_hash="h")},
+        created_at=datetime.now(UTC),
+    )
+    asked = []
+    monkeypatch.setattr(db, "get_latest_phase_result", lambda c, p: asked.append((c, p)) or result)
+
+    response = TestClient(app).get("/concept/c_1/phase/research")
+
+    assert response.status_code == 200
+    assert asked == [("c_1", ResultPhase.research)]
+    body = response.json()
+    assert body["version"] == 3 and body["fields"]["market"]["value"] == market
+
+
+def test_get_phase_404_without_result(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.shared import db
+
+    monkeypatch.setattr(db, "get_latest_phase_result", lambda c, p: None)
+
+    assert TestClient(app).get("/concept/c_1/phase/research").status_code == 404

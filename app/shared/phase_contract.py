@@ -5,7 +5,7 @@ into another phase's agents, graphs or helpers.
 
 Each interface.py exposes:
   NAME   -- the phase name
-  READS  -- declared field dependencies, e.g. "research.target_segments"
+  READS  -- declared field dependencies, e.g. "research.segments"
             (checked against the reads recorded at run time)
   run()    -- runs the phase's LangGraph and returns its output fields, or WaitingForExpert
               when an agent paused to ask the expert (spec 5.4)
@@ -17,10 +17,11 @@ from dataclasses import dataclass
 from typing import Any, Protocol
 
 PhaseOutput = dict[str, Any]
-# A function the phase calls to report progress, e.g. to Temporal. The first arg is a step name,
-# the second is a percent (0-100). The phase may call it multiple times per step
-# and may call it with the same step name multiple times.
-ProgressCallback = Callable[[str, int], None]
+# A function the phase calls to report progress, e.g. to Temporal: (agent, step, percent).
+# The agent is the progress_agent name (spec 5.8, e.g. "market_research"), the step what it is
+# doing (e.g. "started", "done"), the percent the phase's progress (0-100). Agents run in
+# parallel, so calls from different agents interleave, and a resumed node reports again.
+ProgressCallback = Callable[[str, str, int], None]
 
 
 @dataclass(frozen=True)

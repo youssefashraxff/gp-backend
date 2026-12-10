@@ -4,6 +4,8 @@ import pytest
 
 from app.phases.research import graph as research_graph
 from app.phases.research import interface as research
+from app.phases.research.market.market_research import Synthesis
+from app.shared import db
 from app.shared.hitl import checkpointer
 from app.shared.schemas_generated.research_result_schema import CompetitorsOutput
 from tests.site_fakes import sun_only_model
@@ -30,6 +32,43 @@ def no_real_competitor_agent(monkeypatch: pytest.MonkeyPatch):
         return run
 
     monkeypatch.setattr(research_graph, "create_competitor_analysis", fake_agent)
+
+
+class FinishedAgent:
+    """An agent graph that finishes at once with a fixed final state (no LLM or APIs)."""
+
+    def __init__(self, final: dict) -> None:
+        self.final = final
+        self.inputs: list[dict] = []
+
+    async def ainvoke(self, inputs, config=None):
+        self.inputs.append(inputs)
+        return self.final
+
+
+EMPTY_MARKET = {
+    "output": Synthesis(facts=[], escalations=[], gaps=[], market_gaps=[], summary="No market."),
+    "sources": [],
+}
+EMPTY_SEGMENTS = {"output": {"by_business_type": []}}
+
+
+@pytest.fixture(autouse=True)
+def no_real_market_or_segments(monkeypatch: pytest.MonkeyPatch) -> dict[str, FinishedAgent]:
+    """The research phase gets Market and Segments agents that find nothing. A test can
+    replace them, or read what they were given (`.inputs`)."""
+    agents = {"market": FinishedAgent(EMPTY_MARKET), "segments": FinishedAgent(EMPTY_SEGMENTS)}
+    monkeypatch.setattr(research_graph, "build_planning_graph", lambda **kw: agents["market"])
+    monkeypatch.setattr(research_graph, "build_segments_graph", lambda **kw: agents["segments"])
+    return agents
+
+
+@pytest.fixture(autouse=True)
+def concept_statuses(monkeypatch: pytest.MonkeyPatch) -> list[tuple]:
+    """The concepts table's status updates, in memory (no Supabase)."""
+    calls: list[tuple] = []
+    monkeypatch.setattr(db, "update_concept_status", lambda *args: calls.append(args))
+    return calls
 
 
 @pytest.fixture

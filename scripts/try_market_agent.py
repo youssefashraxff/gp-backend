@@ -11,23 +11,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-from app.phases.research.market.market_research import build_planning_graph
-
-
-def build_task(site_input: dict) -> str:
-    """Turn the structured input into a short task: only what a real user enters."""
-    site = site_input["site"]
-    lines = [f"Site: {site['name']} ({site['lat']}, {site['lng']})"]
-
-    business_types = site_input.get("business_types", [])
-    if business_types:
-        lines.append("Business types: " + ", ".join(business_types))
-
-    preferences = site_input.get("preferences")
-    if preferences:
-        lines.append(f"Preferences: {preferences}")
-
-    return "\n".join(lines)
+from app.phases.research.market.market_research import build_planning_graph, task_from_input
 
 
 async def run_once(graph, task: str, input_file: Path, run_number: int) -> dict:
@@ -100,7 +84,7 @@ def summarize(run_log: dict) -> str:
 
 async def main(input_file: Path, runs: int) -> None:
     site_input = json.loads(input_file.read_text(encoding="utf-8"))
-    task = build_task(site_input)
+    task = task_from_input(site_input)
     print("Task sent to the agent:\n" + task)
 
     graph = build_planning_graph()

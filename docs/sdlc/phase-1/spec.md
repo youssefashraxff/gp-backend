@@ -19,16 +19,16 @@ The user drops a pin on a map and can name the business types they're considerin
 agents research the site:
 
 ```
-Site analysis ──┐
-                ├─► Segments ──┐
-Market research ┘              ├─► Gap analysis ─► Supervisor ─► Research result
-Competitors ───────────────────┘
+Site analysis ─────────────────┐
+Market research ───────────────┼─► Gap analysis ─► Supervisor ─► Research result
+Competitors ──► Segments ──────┘
 ```
 
-Site analysis, Market research and Competitors start together. Segments starts when Site and
-Market finish, because it builds on their facts. Gap analysis runs last among the research
-agents, so it compares demand (site, market, segments) against the supply that already
-exists around the site (competitors) before it names a gap.
+Site analysis, Market research and Competitors start together. Segments starts when
+Competitors finishes, because it reads what Competitors found around the site (section 6.4).
+Gap analysis runs last among the research agents, so it compares demand (site, market,
+segments) against the supply that already exists around the site (competitors) before it
+names a gap.
 
 The system handles **two kinds of project** (section 5.10): a **new concept** on an empty
 site, and an **existing place to re-innovate** (e.g. Heaven Beach, Ain Sokhna). Both run
@@ -183,19 +183,20 @@ as memory in later runs and used as training data for the scorer.
 Dependencies inside Phase 1:
 
 ```
-site_analysis ─┬─► segments ─┐
-market ────────┘              ├─► gaps ─► supervisor_review, recommended_business_types
-competitors ──────────────────┘
+site_analysis ───────────────┐
+market ──────────────────────┼─► gaps ─► supervisor_review, recommended_business_types
+competitors ─► segments ─────┘
 ```
 
-(Gap also reads `site_analysis` and `market` directly.) Competitors reads only the concept
-input (the pin and the business types the user named), so an edit to Site or Market doesn't
-rerun it.
+(Gap also reads `competitors` directly.) Competitors reads only the concept input (the pin
+and the business types the user named), and Segments reads only Competitors' result
+(section 6.4), so an edit to Site or Market reruns neither of them.
 
 | Field edited | Reruns |
 |---|---|
-| `site_analysis` or `market` | segments → gaps → supervisor |
-| `segments` or `competitors` | gaps → supervisor |
+| `site_analysis` or `market` | gaps → supervisor |
+| `competitors` | segments → gaps → supervisor |
+| `segments` | gaps → supervisor |
 | `gaps` | supervisor |
 | `supervisor_review` / `recommended_business_types` | nothing |
 
@@ -224,18 +225,19 @@ running. Every rerun saves a new version.
 
 | Field | Produced by | Read by (in Phase 1) | Read by (later phases) |
 |---|---|---|---|
-| `site_analysis` | Site analysis | segments, gaps | brand_design, investment |
-| `market` | Market research | segments, gaps | brand_design, investment |
+| `site_analysis` | Site analysis | gaps | brand_design, investment |
+| `market` | Market research | gaps | brand_design, investment |
 | `segments` | Segments | gaps | brand_design, visuals |
-| `competitors` | Competitors | gaps | brand_design, investment |
+| `competitors` | Competitors | segments, gaps | brand_design, investment |
 | `gaps` | Gap analysis | supervisor | brand_design |
 | `supervisor_review` + `recommended_business_types` | Supervisor | — | brand_design |
 
 Research `READS` stays `()`: it reads only the concept input.
 
-**Graph state:** the parallel branches (Site + Market + Competitors, then Segments running
-while Competitors may still be busy) each write
-their own key, so they don't collide. The keys that several nodes append to (`escalations`,
+**Graph state:** the parallel branches (Site + Market + Competitors, then Segments after
+Competitors) each write their own key, so they don't collide. Competitors also writes
+`competitor_places` (the businesses it found and its radius), Segments' input, which stays in
+the state and is not saved. The keys that several nodes append to (`escalations`,
 `supervisor_feedback`) use a list reducer (`Annotated[list[...], operator.add]`).
 
 ### 5.8 Progress steps
@@ -271,8 +273,8 @@ section 1 show **order**, not who can see what. So the Supervisor reads the whol
 2. It routes back to the flagged agent(s). Each agent reads the feedback addressed to it.
 3. The flagged agent **and everything that depends on it** rerun, using the table in
    section 5.5. A parallel sibling whose inputs didn't change does **not** rerun (fixing
-   Site reruns Segments and Gap but not Competitors; fixing Segments reruns Gap but not
-   Competitors; fixing Gaps reruns neither).
+   Site reruns Gap but not Competitors or Segments; fixing Competitors reruns Segments and
+   Gap; fixing Segments reruns Gap but not Competitors; fixing Gaps reruns neither).
 4. The Supervisor reviews again. Stop rule: at most 2 rounds (section 6.6).
 
 **Where the state lives.** The state is a normal Python `TypedDict` in memory. We don't
