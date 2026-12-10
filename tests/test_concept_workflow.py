@@ -85,7 +85,7 @@ def escalation_activities(calls: list):
     @activity.defn(name="save_phase_result")
     async def fake_save_phase_result(result: dict):
         calls.append(("save_phase_result", result["phase"]))
-        return True
+        return {**result, "version": 1}
 
     return [fake_run_phase, fake_resume_phase, fake_mark_escalations, fake_save_phase_result]
 
