@@ -47,6 +47,7 @@ async def test_competitor_workflow_without_network(monkeypatch):
                     "lng": 31.001,
                     "address": "Test Street",
                     "primary_type": "pharmacy",
+                    "business_status": "OPERATIONAL",  
                     "rating": 4.2,
                     "review_count": 50,
                 }
