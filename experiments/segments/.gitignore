@@ -1,0 +1,5 @@
+runs/
+audience_runs/
+audience_inputs/
+comparisons/*
+!comparisons/all_models.md

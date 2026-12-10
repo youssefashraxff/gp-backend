@@ -1,0 +1,222 @@
+{
+  "retrieved_on": "2026-12-08",
+  "note": "Official income limits and the housing share of income, each with its source. Where sources differ, both are kept and not merged. class_label is empty on purpose: the project's class names and where each begins must come from Ali or the team. No public source with A / B+ / B / C1 / C2 / D income limits was found.",
+  "income_bands": [
+    {
+      "id": "shf_low",
+      "programme": "Social Housing Fund (Housing for All Egyptians), low income",
+      "class_label": null,
+      "monthly_net_income_egp": {
+        "min": 3500,
+        "max_individual": 12000,
+        "max_family": 15000
+      },
+      "status": "current in the 2025/2026 announcements read; limits change by phase",
+      "sources": [
+        {
+          "url": "https://blogs.realestate.gov.eg/news/steps-and-timeline-for-booking-apartments-from-the-ministry-of-housing-in-2025/",
+          "publisher": "Social Housing Fund blog (realestate.gov.eg)",
+          "says": "low income: maximum 12,000 EGP a month for individuals and 15,000 for families"
+        },
+        {
+          "url": "https://blogs.realestate.gov.eg/news/how-to-get-a-residential-apartment-with-a-down-payment-of-50000-egp-housing-for-all-egyptians-6/",
+          "publisher": "Social Housing Fund blog (realestate.gov.eg)",
+          "says": "minimum net monthly income for low-income individuals is 3,500 EGP"
+        }
+      ]
+    },
+    {
+      "id": "shf_middle",
+      "programme": "Social Housing Fund (Housing for All Egyptians), middle income",
+      "class_label": null,
+      "monthly_net_income_egp": {
+        "min": 12000,
+        "max_individual": 20000,
+        "max_family": 25000
+      },
+      "status": "current in the 2025/2026 announcements read; limits change by phase",
+      "sources": [
+        {
+          "url": "https://blogs.realestate.gov.eg/news/new-mortgage-terms-announced-for-egypts-low-and-middle-income-housing-units/",
+          "publisher": "Social Housing Fund blog (realestate.gov.eg)",
+          "says": "middle income: minimum 12,000 EGP a month; maximum 20,000 for individuals and 25,000 for families"
+        }
+      ]
+    },
+    {
+      "id": "cbe_middle_8pct_current",
+      "programme": "Central Bank of Egypt mortgage initiative at 8%, middle income (as offered by banks)",
+      "class_label": null,
+      "monthly_net_income_egp": {
+        "max_individual": 40000,
+        "max_family": 50000
+      },
+      "status": "current on bank pages read; confirm the date on the bank page",
+      "sources": [
+        {
+          "url": "https://www.fabmisr.com.eg/en/personal-banking/loans/Home-Loan-middle-income",
+          "publisher": "First Abu Dhabi Bank Misr",
+          "says": "maximum income 40,000 EGP for individuals and 50,000 EGP for families"
+        },
+        {
+          "url": "https://www.ca-egypt.com/en/personal-banking/finance-your-needs/housing-finance-program-cbe-initiative/",
+          "publisher": "Credit Agricole Egypt",
+          "says": "net monthly income of an unmarried person up to 40,000 EGP"
+        }
+      ]
+    },
+    {
+      "id": "cbe_2021_low",
+      "programme": "CBE mortgage initiative launched July 2021, low income",
+      "class_label": null,
+      "monthly_net_income_egp": {
+        "max_individual": 4500,
+        "max_family": 6000
+      },
+      "status": "superseded: launch values from 2021",
+      "sources": [
+        {
+          "url": "https://english.ahram.org.eg/NewsParis/417093.aspx",
+          "publisher": "Ahram Online",
+          "says": "low income: maximum net monthly income 4,500 EGP unmarried and 6,000 EGP household"
+        }
+      ]
+    },
+    {
+      "id": "cbe_2021_middle",
+      "programme": "CBE mortgage initiative launched July 2021, middle income",
+      "class_label": null,
+      "monthly_net_income_egp": {
+        "max_individual": 10000,
+        "max_family": 14000
+      },
+      "status": "superseded: launch values from 2021",
+      "sources": [
+        {
+          "url": "https://english.ahram.org.eg/NewsParis/417093.aspx",
+          "publisher": "Ahram Online",
+          "says": "middle income: maximum net monthly income 10,000 EGP for a single person and 14,000 EGP for a family"
+        }
+      ]
+    }
+  ],
+  "above_all_bands": "No official band was found above 50,000 EGP a month (the CBE 8% initiative ceiling for families). A household that needs more than that to afford the instalment is above every subsidised programme.",
+  "housing_share_of_income": [
+    {
+      "id": "cbe_personal_housing_loan",
+      "value": 0.4,
+      "applies_to": "monthly instalment of a personal housing loan, as a share of total monthly income",
+      "sources": [
+        {
+          "url": "https://www.dailynewsegypt.com/?p=717153",
+          "publisher": "Daily News Egypt",
+          "says": "the CBE kept the maximum for personal housing loans at 40% of total monthly income while raising consumer loans to 50%; the date was not shown in the text read"
+        },
+        {
+          "url": "https://www.ca-egypt.com/en/personal-banking/finance-your-needs/housing-finance-program-cbe-initiative/",
+          "publisher": "Credit Agricole Egypt",
+          "says": "monthly instalment up to 40% of net monthly income"
+        }
+      ]
+    },
+    {
+      "id": "mortgage_scheme_50",
+      "value": 0.5,
+      "applies_to": "maximum instalment of mortgage finance schemes, as a share of the buyer's income",
+      "sources": [
+        {
+          "url": "https://www.agbi.com/?p=160932",
+          "publisher": "AGBI",
+          "says": "the maximum instalment limit for mortgage finance schemes was raised to 50% of the buyer's income, from 40%, according to a local media report; who set it is not shown in the part read, so confirm on the page"
+        }
+      ]
+    },
+    {
+      "id": "cbe_directive_2022",
+      "value": 0.5,
+      "applies_to": "cap on the ratio of monthly loan instalments to monthly income, including mortgage loans",
+      "sources": [
+        {
+          "url": "https://regalert.today/document/0296a45c-d679-4144-9646-5d201461487c",
+          "publisher": "RegAlert summary of a CBE directive dated 2022-04-28",
+          "says": "the directives cap monthly loan instalments at 50% of the borrower's monthly income, including mortgage loans"
+        }
+      ]
+    }
+  ],
+  "leads_not_used": [
+    {
+      "what": "CAPMAS HIECS 2019/2020, Table 1-1: share of households by annual household income group",
+      "url": "https://censusinfo.capmas.gov.eg/Metadata-ar-v4.2/index.php/catalog/1773/download/5679",
+      "why_not_used": "2019/2020 values, before the large price and exchange-rate changes since; the table text could not be read from the search result"
+    },
+    {
+      "what": "Euromonitor, Income and Expenditure: Egypt (social classes overview)",
+      "url": "https://www.euromonitor.com/income-and-expenditure-egypt/report",
+      "why_not_used": "paid report; its class income limits are not visible"
+    }
+  ],
+  "chosen_housing_share": {
+    "value": 0.5,
+    "chosen_by": "project owner",
+    "reason": "most instalments are assumed to follow the CBE 50% cap; developer plans are not themselves capped, so treat it as an assumption",
+    "source_ids": [
+      "mortgage_scheme_50",
+      "cbe_directive_2022"
+    ]
+  },
+  "income_basis": "monthly net income of a family (married applicant, couple income); household size is not defined in the sources and is not a family of 4",
+  "categories": [
+    {
+      "id": 1,
+      "working_name": "low",
+      "monthly_net_income_egp": {
+        "min": 0,
+        "max": 15000
+      },
+      "upper_boundary_source": "shf_low family maximum",
+      "boundary_status": "sourced"
+    },
+    {
+      "id": 2,
+      "working_name": "lower_middle",
+      "monthly_net_income_egp": {
+        "min": 15000,
+        "max": 25000
+      },
+      "upper_boundary_source": "shf_middle family maximum",
+      "boundary_status": "sourced"
+    },
+    {
+      "id": 3,
+      "working_name": "middle",
+      "monthly_net_income_egp": {
+        "min": 25000,
+        "max": 50000
+      },
+      "upper_boundary_source": "cbe_middle_8pct_current family maximum",
+      "boundary_status": "sourced"
+    },
+    {
+      "id": 4,
+      "working_name": "upper_middle",
+      "monthly_net_income_egp": {
+        "min": 50000,
+        "max": 100000
+      },
+      "upper_boundary_source": "none",
+      "boundary_status": "provisional: round number chosen from the spread of instalments in the runs, not from any source; to be set by Ali or research"
+    },
+    {
+      "id": 5,
+      "working_name": "upper",
+      "monthly_net_income_egp": {
+        "min": 100000,
+        "max": null
+      },
+      "upper_boundary_source": "none",
+      "boundary_status": "open-ended"
+    }
+  ],
+  "category_names_note": "working_name values are placeholders; replace them with the project's class names."
+}
