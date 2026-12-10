@@ -121,11 +121,12 @@ sequenceDiagram
 
 | File | What it does |
 |---|---|
-| `app/shared/hitl/escalation.py` | **`Escalator(phase, agent)`**: `decide()` (reuse an earlier answer, or queue the question via `should_escalate()`) and `ask()` (one pause), used by every agent. |
+| `app/shared/hitl/decide.py` | **`should_escalate()`**: the one central decision. The escalation papers are added here. |
+| `app/shared/hitl/escalation.py` | **`Escalator(phase, agent)`**: `decide()` (reuse an earlier answer, or queue the question), `ask()` (one pause) and `nodes()` (the two graph nodes). Every agent imports it. |
 | `app/shared/hitl/checkpointer.py` | The LangGraph checkpointer (Postgres or in memory). |
 | `app/shared/phase_contract.py` | `WaitingForExpert`, `PhaseOutcome`, `run()` and `resume()`. |
 | `app/shared/db.py` | Concept, phase result and escalation functions (`latest_answer()` finds an earlier answer). |
-| `app/phases/research/site/escalation.py` | The site agent's small adapter on the shared `Escalator` (example for other agents). |
+| `app/phases/research/site/site_analysis.py` | Example user: `ESCALATOR.nodes(...)` with the site's `answer_fact` / `schema_fact` (in `site/tools/facts.py`). |
 | `app/phases/research/graph.py` | The research graph; the site agent is a real node, the others are still the stub. |
 | `app/phases/research/interface.py` | `run()` / `resume()` for the research phase. |
 | `app/orchestrator/activities.py` | `run_phase`, `resume_phase`, `mark_escalations`, `save_phase_result`. |
@@ -187,10 +188,11 @@ start-up when `DATABASE_URL` is set. Not in our migrations: the library owns the
 
 ## 9. How to connect another agent
 
-The site agent is the example: `app/phases/research/site/escalation.py`.
+Everything is in `app/shared/hitl/`; an agent only imports it. The site agent is the example
+(`site/site_analysis.py`).
 
 **1. Give every question a `field`**: short, stable, describing *what is unknown*, so one
-stored answer covers every case that asks the same thing:
+stored answer covers every case that asks the same thing. Keep them in `state["escalations"]`:
 
 ```python
 {"field": "area_density", **ask("Can we confirm the area's density?", reason, choices)}
@@ -199,21 +201,20 @@ stored answer covers every case that asks the same thing:
 Add `"candidates": [fact_a, fact_b]` when the agent found values: it then asks only if they
 disagree. Once field names are saved in the database, changing them loses earlier answers.
 
-**2. One `Escalator` and two nodes** (separate, so the costly work is never re-run on resume):
+**2. Add the two shared nodes** to your graph:
 
 ```python
+from app.shared.hitl.escalation import Escalator
+
 ESCALATOR = Escalator(phase=PhaseName.research, agent="competitors")
-
-def decide_node(state):  # cheap: runs once
-    reused, to_ask = ESCALATOR.decide(
-        state["escalations"], concept_id=state["concept_id"], context=facts, lookup=lookup
-    )
-    return {"to_ask": to_ask, ...}  # turn `reused` answers into your facts
-
-def ask_node(state):  # re-run from its first line on resume: nothing costly here
-    answers = ESCALATOR.ask(state["to_ask"])  # the graph pauses here
-    return {"to_ask": [], ...}  # turn `answers` into your facts
+decide_node, ask_node = ESCALATOR.nodes(lookup, to_fact=my_answer_fact, to_schema=my_schema_fact)
+builder.add_node("decide_escalations", decide_node)
+builder.add_node("ask_expert", ask_node)  # pauses here; runs after "decide_escalations" if
+                                          # state["to_ask"] is not empty
 ```
+
+`to_fact` turns an expert answer into one of your facts; `to_schema` turns one of your facts
+into a gp-schemas Fact (what the expert sees).
 
 **3. Make your agent a real node of the research graph** (`app/phases/research/graph.py`),
 like `site_analysis`, with `checkpointer=None` (it uses the parent's).

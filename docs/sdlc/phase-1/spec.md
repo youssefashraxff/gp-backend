@@ -400,7 +400,7 @@ So the spec always says how each agent actually works.
   A field the expert already answered (`db.latest_answer`) becomes an `expert` fact without
   asking. All the other questions are sent together in ONE `interrupt()` (the envelope in
   section 5.4; the shared `Escalator` in `app/shared/hitl/escalation.py`, adapted to the site
-  agent's facts in `site/escalation.py`); each answer becomes an `expert` fact sourced to its
+  agent's facts with `answer_fact` / `schema_fact` in `site/tools/facts.py`); each answer becomes an `expert` fact sourced to its
   escalation id. When there is at least one expert fact, one
   more cheap-model call (`prompts/summarise_with_answers_v1.md`) rewrites the summary over all
   facts, so answered questions become cited statements; the checks run on that final summary.

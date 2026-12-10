@@ -21,11 +21,13 @@ logger = logging.getLogger(__name__)
 
 _memory = InMemorySaver()  # one per process, so run_phase and resume_phase share it locally
 
+
 # Determine whether PostgreSQL is configured.
 def _database_url() -> str:
     """This function checks whether a database connection URL has been configured."""
     """DATABASE_URL, or "" when it is unset or empty (an empty line in .env)."""
     return settings.database_url.get_secret_value() if settings.database_url else ""
+
 
 # Select and provide the appropriate checkpointer based on the configuration.
 @asynccontextmanager
@@ -41,6 +43,7 @@ async def open_checkpointer() -> AsyncIterator[BaseCheckpointSaver]:
     # Establish the database connection
     async with AsyncPostgresSaver.from_conn_string(url) as saver:
         yield saver
+
 
 # Initialize the persistent checkpoint infrastructure.
 async def setup_checkpointer() -> None:

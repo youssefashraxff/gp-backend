@@ -1,7 +1,8 @@
-"""The shared "ask the expert" flow (spec 5.4): every agent uses it to pause once for the expert.
+"""The shared "ask the expert" flow (spec 5.4): every agent imports it to pause once for the expert.
 
-    decide(): for each question, reuse an earlier answer, or queue it (should_escalate()).
+    decide(): for each question, reuse an earlier answer, or queue it (decide.should_escalate()).
     ask():    one interrupt() with all queued questions; returns the checked answers.
+    nodes():  the two graph nodes built from them, for an agent's graph.
 
 decide() and ask() must sit in DIFFERENT graph nodes, and nothing costly may come before ask()
 in its node: LangGraph re-runs the paused node from its first line on resume.
@@ -17,6 +18,7 @@ from typing import Any
 
 from langgraph.types import interrupt
 
+from app.shared.hitl.decide import should_escalate
 from app.shared.schemas_generated.escalation_schema import Escalation, PhaseName, Status
 from app.shared.schemas_generated.evidence_schema import Fact
 
@@ -25,22 +27,6 @@ INTERRUPT_TYPE = "escalations"
 
 # (concept_id, field) -> the newest answered escalation row, or None (db.latest_answer).
 AnswerLookup = Callable[[str, str], dict[str, Any] | None]
-
-
-def _same(a: Fact, b: Fact) -> bool:
-    """Same value and unit. Numbers compare as numbers, so 1200 and 1200.0 agree."""
-    if a.unit != b.unit:
-        return False
-    if isinstance(a.value, int | float) and isinstance(b.value, int | float):
-        return abs(a.value - b.value) <= 1e-9 * max(abs(a.value), abs(b.value), 1)
-    return str(a.value).strip().lower() == str(b.value).strip().lower()
-
-
-def should_escalate(candidates: Sequence[Fact] = ()) -> bool:
-    """Spec FR-7, until the trained scorer replaces it: ask when there is no source, or when
-    the sources disagree. The papers' checks (disagreement score, trained scorer) plug in here.
-    shortcut: 1.2 km vs 1200 m counts as a conflict; convert units if an agent needs it."""
-    return not candidates or any(not _same(candidates[0], c) for c in candidates[1:])
 
 
 @dataclass(frozen=True)
@@ -131,6 +117,33 @@ class Escalator:
             )
             for item in to_ask
         ]
+
+    def nodes(
+        self,
+        lookup: AnswerLookup | None,
+        *,
+        to_fact: Callable[[ExpertAnswer], Any],
+        to_schema: Callable[[Any], Fact],
+    ):
+        """(decide_node, ask_node) for an agent's graph. They read the state keys `escalations`
+        (the agent's questions), `facts`, `concept_id` (or `site.name` in local runs) and
+        `to_ask`. `to_fact` turns an answer into one of the agent's facts; `to_schema` turns
+        one of its facts into a gp-schemas Fact (the context the expert sees)."""
+
+        def decide_node(state: Any) -> dict[str, Any]:
+            reused, to_ask = self.decide(
+                state["escalations"],
+                concept_id=state.get("concept_id") or state["site"]["name"],
+                context=[to_schema(f) for f in state["facts"]],
+                lookup=lookup,
+            )
+            return {"facts": state["facts"] + [to_fact(a) for a in reused], "to_ask": to_ask}
+
+        def ask_node(state: Any) -> dict[str, Any]:
+            answers = self.ask(state["to_ask"])  # the graph pauses here until resumed
+            return {"to_ask": [], "facts": state["facts"] + [to_fact(a) for a in answers]}
+
+        return decide_node, ask_node
 
 
 def validate_answers(resume: Any, queued: list[dict[str, Any]]) -> dict[str, str]:

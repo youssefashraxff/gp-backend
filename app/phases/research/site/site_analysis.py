@@ -16,23 +16,27 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import Checkpointer
 
 from app.phases.research.site.checks import check_summary
-from app.phases.research.site.escalation import ask_node, make_decide_node, next_step, schema_fact
 from app.phases.research.site.tools.facts import (
     CAIRO,
     always_ask,
+    answer_fact,
     ask,
     grid_points,
     road_facts,
+    schema_fact,
     sun_facts,
     terrain_facts,
 )
 from app.phases.research.site.tools.travel import travel_facts
-from app.shared.hitl.escalation import AnswerLookup
+from app.shared.hitl.escalation import AnswerLookup, Escalator
 from app.shared.llm import openrouter
+from app.shared.schemas_generated.escalation_schema import PhaseName
 from app.shared.schemas_generated.research_output_schema import AgentOutput
 from app.shared.tools import ToolRun, elevation, osm_around
 
 MAX_TURNS = 7
+# the shared "ask the expert" flow; ids look like <concept_id>:research:site_analysis:<field>
+ESCALATOR = Escalator(phase=PhaseName.research, agent="site_analysis")
 PROMPT = Path(__file__).parent / "prompts" / "analyse_v2.md"
 # Rewrites the summary once the expert has answered (same format and rules as analyse_v2).
 FINAL_PROMPT = Path(__file__).parent / "prompts" / "summarise_with_answers_v1.md"
@@ -192,14 +196,19 @@ def build_site_graph(
 
     builder = StateGraph(SiteState, input_schema=SiteInput)
     builder.add_node("analyse", analyse)
-    builder.add_node("decide_escalations", make_decide_node(lookup))
+    decide_node, ask_node = ESCALATOR.nodes(lookup, to_fact=answer_fact, to_schema=schema_fact)
+    builder.add_node("decide_escalations", decide_node)
     builder.add_node("ask_expert", ask_node)
     builder.add_node("summarise", summarise)
     builder.add_node("check", check)
     builder.add_edge(START, "analyse")
     builder.add_edge("analyse", "decide_escalations")
     # All queued questions are asked in one pause (one interrupt), then the summary is rewritten.
-    builder.add_conditional_edges("decide_escalations", next_step, ["ask_expert", "summarise"])
+    builder.add_conditional_edges(
+        "decide_escalations",
+        lambda state: "ask_expert" if state.get("to_ask") else "summarise",
+        ["ask_expert", "summarise"],
+    )
     builder.add_edge("ask_expert", "summarise")
     # The checks run on the final summary, against every fact it may cite.
     builder.add_edge("summarise", "check")

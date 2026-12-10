@@ -14,6 +14,9 @@ from astral.sun import azimuth, noon, sun
 from astral.sun import elevation as sun_elevation
 
 from app.shared.helpers import ask as shared_ask
+from app.shared.hitl.escalation import ExpertAnswer
+from app.shared.schemas_generated.evidence_schema import Evidence, FactType, Kind, Source
+from app.shared.schemas_generated.evidence_schema import Fact as SchemaFact
 from app.shared.tools import ToolResult
 
 CAIRO = ZoneInfo("Africa/Cairo")
@@ -33,6 +36,31 @@ def fact(claim: str, value: Any, kind: str, source: str, retrieved_at: str) -> F
         "type": kind,
         "evidence": {"source": source, "retrieved_at": retrieved_at},
     }
+
+
+_SOURCE_KIND = {"retrieved": Kind.api, "computable": Kind.function, "expert": Kind.escalation}
+
+
+# a site fact as a gp-schemas Fact (what the expert sees, and the research output)
+def schema_fact(site_fact: Fact) -> SchemaFact:
+    kind = site_fact["type"]
+    return SchemaFact(
+        label=site_fact["claim"],
+        value=site_fact["value"],
+        evidence=Evidence(
+            fact_type=FactType(kind),
+            source=Source(kind=_SOURCE_KIND[kind], ref=site_fact["evidence"]["source"], title=None),
+            retrieved_at=site_fact["evidence"]["retrieved_at"],
+        ),
+    )
+
+
+# the expert's answer as a site fact, sourced to its escalation (spec 5.4 step 6);
+# `field` lets the final summary drop the "?" line it answers
+def answer_fact(answer: ExpertAnswer) -> Fact:
+    claim = f"{answer.question} Expert answer: {answer.value}"
+    found = fact(claim, answer.value, "expert", answer.escalation_id, answer.answered_at)
+    return {**found, "field": answer.field}
 
 
 # One question; `field` is the agent's key for it, used to find an earlier answer.
