@@ -38,7 +38,11 @@ MAX_ROWS = 6  # results kept per search
 ATTEMPTS = 3
 MAX_REVIEWS_SHOWN = 3
 REVIEW_CHARS = 150
-CAP = {"low": "low", "medium": "medium", "high": "medium"}  # never "high": it is an inference
+CAP = {
+    "low": "low",
+    "medium": "medium",
+    "high": "medium",
+}  # never "high": it is an inference
 KINDS = {"fact", "inference"}
 
 
@@ -52,9 +56,13 @@ def place_lines(data):
             refs[ref] = place
             parts = [ref, place["name"]]
             if "rating" in place:
-                parts.append(f"rating {place['rating']} ({place.get('review_count', 0)} reviews)")
+                parts.append(
+                    f"rating {place['rating']} ({place.get('review_count', 0)} reviews)"
+                )
             if "price_level" in place:
-                parts.append("price level " + place["price_level"].replace("PRICE_LEVEL_", ""))
+                parts.append(
+                    "price level " + place["price_level"].replace("PRICE_LEVEL_", "")
+                )
             if "distance_km" in place:
                 parts.append(f"{place['distance_km']} km")
             if "area" in place:
@@ -133,8 +141,13 @@ def housing_signal(lean):
     return "\n".join(lines), picked
 
 
-def build_user(data, places_text, known, searches_used, round_no, final_only, housing=None):
-    facts = "\n".join(f"{i} [{f['source']}]: {f['claim']}" for i, f in known.items()) or "none yet"
+def build_user(
+    data, places_text, known, searches_used, round_no, final_only, housing=None
+):
+    facts = (
+        "\n".join(f"{i} [{f['source']}]: {f['claim']}" for i, f in known.items())
+        or "none yet"
+    )
     left = max(0, MAX_SEARCHES - searches_used)
     if final_only:
         budget = "No searches are left. Give the final answer now."
@@ -155,15 +168,22 @@ def build_user(data, places_text, known, searches_used, round_no, final_only, ho
 
 def ask(model, system, user):
     """One model reply as JSON: (reply, cost). A reply with no JSON is asked again."""
-    cost, last_error = 0.0, None
+    cost = 0.0
+    last_error: LLMError | None = None
     for attempt in range(1, ATTEMPTS + 1):
-        reply = chat(model, system, user, max_tokens=16000, temperature=0 if attempt > 1 else None)
+        reply = chat(
+            model,
+            system,
+            user,
+            max_tokens=16000,
+            temperature=0 if attempt > 1 else None,
+        )
         cost += reply.cost_usd or 0.0
         try:
             return parse_json(reply.text), cost
         except LLMError as error:
             last_error = LLMError(f"{error}. Reply starts: {reply.text[:300]!r}")
-    raise last_error
+    raise last_error or LLMError("The model gave no usable reply")
 
 
 async def search_facts(queries, round_no, seen):
@@ -171,7 +191,9 @@ async def search_facts(queries, round_no, seen):
     result 2). Returns facts and a log."""
     results = await asyncio.gather(
         *(
-            web_search(q["query"], lang=q["lang"] if q.get("lang") in ("en", "ar") else "en")
+            web_search(
+                q["query"], lang=q["lang"] if q.get("lang") in ("en", "ar") else "en"
+            )
             for q in queries
         )
     )
@@ -181,7 +203,9 @@ async def search_facts(queries, round_no, seen):
     ) as client:
         for n, (query, res) in enumerate(zip(queries, results, strict=True), 1):
             items = (res.data or [])[:MAX_ROWS] if res.status == "ok" else []
-            urls = await asyncio.gather(*(real_url(i["url"] or "", client) for i in items))
+            urls = await asyncio.gather(
+                *(real_url(i["url"] or "", client) for i in items)
+            )
             kept = 0
             for item, url in zip(items, urls, strict=True):
                 key = (page_key(url), item["snippet"]) if url else None
@@ -221,11 +245,18 @@ def clean_statements(statements, allowed, dropped):
         ids = valid_ids(item.get("based_on"), allowed)
         text = (item.get("text") or "").strip()
         if not text or not ids or item.get("kind") not in KINDS:
-            dropped.append({"text": text, "why": "no text, no valid kind, or no id that exists"})
+            dropped.append(
+                {"text": text, "why": "no text, no valid kind, or no id that exists"}
+            )
             continue
-        confidence = CAP.get(item.get("confidence"), "low")
+        confidence = CAP.get(str(item.get("confidence")), "low")
         kept.append(
-            {"text": text, "kind": item["kind"], "based_on": ids, "confidence": confidence}
+            {
+                "text": text,
+                "kind": item["kind"],
+                "based_on": ids,
+                "confidence": confidence,
+            }
         )
     return kept
 
@@ -235,9 +266,17 @@ def about(ids, refs, known):
     out = []
     for i in ids:
         if i in refs:
-            out.append({"id": i, "place": refs[i]["name"], "place_id": refs[i].get("id")})
+            out.append(
+                {"id": i, "place": refs[i]["name"], "place_id": refs[i].get("id")}
+            )
         elif i in known:
-            out.append({"id": i, "source": known[i]["source"], "claim": known[i]["claim"][:300]})
+            out.append(
+                {
+                    "id": i,
+                    "source": known[i]["source"],
+                    "claim": known[i]["claim"][:300],
+                }
+            )
         else:
             out.append({"id": i})
     return out
@@ -246,7 +285,10 @@ def about(ids, refs, known):
 def clean_group(items, allowed, dropped):
     """A list of {label..., statements} groups with their statements cleaned."""
     return [
-        {**item, "statements": clean_statements(item.get("statements"), allowed, dropped)}
+        {
+            **item,
+            "statements": clean_statements(item.get("statements"), allowed, dropped),
+        }
         for item in items or []
         if isinstance(item, dict)
     ]
@@ -263,7 +305,9 @@ def check(final, refs, known, extra_ids=()):
             continue
         statements = clean_statements(item.get("statements"), allowed, dropped)
         if statements:
-            well_known.append({**item, "name": refs[item["ref"]]["name"], "statements": statements})
+            well_known.append(
+                {**item, "name": refs[item["ref"]]["name"], "statements": statements}
+            )
 
     audience = final.get("audience") or {}
     gender = audience.get("gender") or {}
@@ -274,7 +318,9 @@ def check(final, refs, known, extra_ids=()):
             "lean": gender.get("lean") or "not enough evidence",
             "statements": clean_statements(gender.get("statements"), allowed, dropped),
         },
-        "household_types": clean_group(audience.get("household_types"), allowed, dropped),
+        "household_types": clean_group(
+            audience.get("household_types"), allowed, dropped
+        ),
         "lifestyle_and_spending": clean_group(
             audience.get("lifestyle_and_spending"), allowed, dropped
         ),
@@ -348,7 +394,9 @@ async def analyse(data, model, prompt_version, class_lean=None, housing_source=N
             final = reply.get("final", reply)
             break
         if final_only:
-            raise LLMError(f"No final answer after the last round. Reply keys: {sorted(reply)}")
+            raise LLMError(
+                f"No final answer after the last round. Reply keys: {sorted(reply)}"
+            )
         asked = reply.get("searches") or []
         queries = [q for q in asked if isinstance(q, dict) and q.get("query")]
         queries = queries[: min(MAX_PER_ROUND, MAX_SEARCHES - used)]
@@ -395,7 +443,9 @@ def slug(text):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--site", required=True, help="name of a file in audience_inputs/")
+    parser.add_argument(
+        "--site", required=True, help="name of a file in audience_inputs/"
+    )
     parser.add_argument("--model", required=True)
     parser.add_argument("--prompt", default="audience_v4")
     parser.add_argument(
@@ -403,7 +453,9 @@ if __name__ == "__main__":
         default=None,
         help="a file in runs/ from the instalment step; default: the newest run of this site",
     )
-    parser.add_argument("--no-housing", action="store_true", help="leave the housing signal out")
+    parser.add_argument(
+        "--no-housing", action="store_true", help="leave the housing signal out"
+    )
     parser.add_argument("--notes", default="")
     arguments = parser.parse_args()
 
@@ -413,7 +465,9 @@ if __name__ == "__main__":
         found = find_housing_run(arguments.site)
         housing_path = Path(arguments.housing_run) if arguments.housing_run else found
     print(f"Housing signal from: {housing_path or 'none (no run found)'}")
-    result = asyncio.run(agent(arguments.site, arguments.model, arguments.prompt, housing_path))
+    result = asyncio.run(
+        agent(arguments.site, arguments.model, arguments.prompt, housing_path)
+    )
     record = {
         "site_id": arguments.site,
         "model": arguments.model,
@@ -424,7 +478,10 @@ if __name__ == "__main__":
     }
     RUNS.mkdir(exist_ok=True)
     stamp = started.strftime("%Y%m%dT%H%M%S")
-    path = RUNS / f"{stamp}__{arguments.prompt}__{slug(arguments.model)}__{arguments.site}.json"
+    path = (
+        RUNS
+        / f"{stamp}__{arguments.prompt}__{slug(arguments.model)}__{arguments.site}.json"
+    )
     path.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
 
     print(f"Saved {path}")

@@ -47,7 +47,8 @@ def ask(model, system, site, known):
         f"Site: {site['name']} ({site['lat']}, {site['lng']})\n"
         f"Area searched: {area_name(site)}\nFacts:\n{listed}"
     )
-    best, cost, last_error = None, 0.0, None
+    best, cost = None, 0.0
+    last_error: LLMError | None = None
     for attempt in range(1, ATTEMPTS + 1):
         reply = chat(
             model,
@@ -72,7 +73,7 @@ def ask(model, system, site, known):
         if NEEDED_KEYS <= set(answer):
             return answer, cost, attempt
     if best is None:
-        raise last_error
+        raise last_error or LLMError("The model gave no usable reply")
     return best, cost, ATTEMPTS
 
 
