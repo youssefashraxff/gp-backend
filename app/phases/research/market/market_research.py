@@ -4,25 +4,30 @@ Not tied to any research agent yet; models are fixed: Haiku plans and solves (wi
 search), Hydrogen synthesizes.
 """
 
+import hashlib
 import json
 import operator
 import re
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
-from typing import Annotated, Literal, TypedDict
-
-from langchain_core.messages import HumanMessage, ToolMessage
-from langchain_openai import ChatOpenAI, OpenAIEmbeddings
-from langgraph.graph import END, START, StateGraph
-from pydantic import BaseModel, Field
+from typing import Annotated, Any, Literal, NotRequired, TypedDict
 
 from langchain.agents import create_agent
 from langchain.agents.middleware import ToolCallLimitMiddleware
+from langchain_core.messages import HumanMessage, ToolMessage
 from langchain_core.tools import tool
-
+from langchain_openai import ChatOpenAI, OpenAIEmbeddings
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import Checkpointer
+from pydantic import BaseModel, Field
 
 from app.shared.dedup import DuplicateFilter
+from app.shared.hitl.escalation import AnswerLookup, Escalator, ExpertAnswer
 from app.shared.llm import openrouter, openrouter_embeddings
+from app.shared.schemas_generated.escalation_schema import PhaseName
+from app.shared.schemas_generated.evidence_schema import Evidence, FactType, Kind, Source
+from app.shared.schemas_generated.evidence_schema import Fact as SchemaFact
+from app.shared.schemas_generated.research_output_schema import AgentOutput
 from app.shared.tools.read_page import read_page as fetch_page
 from app.shared.tools.web_search import search_en_ar
 
@@ -36,6 +41,8 @@ Group = Literal[
     "strategy_fit", "market_division", "area_projects", "demand_seasonality", "supply", "prices"
 ]
 LATIN = re.compile(r"[A-Za-z]")
+NON_SLUG = re.compile(r"[^a-z0-9]+")
+ESCALATOR = Escalator(phase=PhaseName.research, agent="market_research")
 
 
 def prompt(name: str) -> str:
@@ -48,6 +55,7 @@ CHECKLIST = prompt("checklist_v4")
 PLAN = prompt("plan_v4")
 SOLVE = prompt("solve_v4")
 SYNTHESIZE = prompt("synthesize_v6")
+RESYNTHESIZE = prompt("resynthesize_v1")
 
 
 def haiku() -> ChatOpenAI:
@@ -73,6 +81,7 @@ class Plan(BaseModel):
 
 class PlanInput(TypedDict):
     task: str
+    concept_id: NotRequired[str]  # keys earlier expert answers; falls back to task hash if missing
 
 
 class Fact(BaseModel):
@@ -115,17 +124,131 @@ class Synthesis(BaseModel):
 
 class PlanState(TypedDict):
     task: str
+    concept_id: NotRequired[str]
     subproblems: list[str]
     # operator.add appends each solve step's answers and sources to the lists.
     answers: Annotated[list[dict[str, str]], operator.add]
     sources: Annotated[list[dict], operator.add]
     search_calls: int
     output: Synthesis
+    to_ask: NotRequired[list[dict[str, Any]]]  # queued for the expert: {field, escalation}
+    expert_sources: NotRequired[list[dict[str, Any]]]  # E1, E2... sourced to escalation ids
 
 
-def build_planning_graph():
-    """Haiku plans and solves the subproblems one by one in plan order (it is X2's search
-    model); Gemini 4 Hydrogen writes the final result."""
+# ---- escalation helpers (spec 5.4, 6.2) ------------------------------------------------------
+
+
+def _field(question: str) -> str:
+    """Stable snake_case key for one question; hash suffix keeps Arabic questions unique."""
+    text = question.strip()
+    digest = hashlib.sha1(text.encode("utf-8")).hexdigest()[:6]
+    slug = NON_SLUG.sub("_", text.lower()).strip("_")[:36].rstrip("_")
+    return f"{slug}_{digest}" if slug else f"market_{digest}"
+
+
+def _choices(choices: list[str]) -> list[str]:
+    """Escalation schema requires 2-4 choices: trim extras, pad if the model returned fewer."""
+    seen = list(dict.fromkeys(c.strip() for c in choices if c and c.strip()))[:4]
+    for fallback in ("Confirmed", "Not confirmed yet"):
+        if len(seen) < 2 and fallback not in seen:
+            seen.append(fallback)
+    return seen
+
+
+def _parsed_time(raw: str | None) -> datetime:
+    if raw:
+        try:
+            dt = datetime.fromisoformat(raw.strip().replace("Z", "+00:00"))
+            return dt if dt.tzinfo is not None else dt.replace(tzinfo=UTC)
+        except ValueError:
+            pass
+    return datetime.now(UTC)
+
+
+def _schema_fact(fact: Fact, sources: dict[str, dict[str, Any]]) -> SchemaFact | None:
+    """One market Fact as a gp-schemas Fact (retrieved URL or expert escalation)."""
+    for sid in fact.source_ids:
+        src = sources.get(sid)
+        if not src:
+            continue
+        if "escalation_id" in src:
+            return SchemaFact(
+                label=src["field"],
+                value=fact.claim,
+                evidence=Evidence(
+                    fact_type=FactType.expert,
+                    source=Source(kind=Kind.escalation, ref=src["escalation_id"], title=None),
+                    retrieved_at=_parsed_time(src.get("retrieved_at")),
+                ),
+            )
+        if src.get("url"):
+            return SchemaFact(
+                label=fact.business_type or "general",
+                value=fact.claim,
+                evidence=Evidence(
+                    fact_type=FactType.retrieved,
+                    source=Source(kind=Kind.url, ref=src["url"], title=src.get("title") or None),
+                    retrieved_at=_parsed_time(src.get("date")),
+                ),
+            )
+    return None
+
+
+def _apply_answers(
+    output: Synthesis, expert_sources: list[dict[str, Any]], answers: list[ExpertAnswer]
+) -> tuple[Synthesis, list[dict[str, Any]]]:
+    """Turn expert answers into E# facts and drop the answered questions from output."""
+    if not answers:
+        return output, expert_sources
+    facts = list(output.facts)
+    sources = list(expert_sources)
+    answered_fields = {a.field for a in answers}
+    for answer in answers:
+        eid = f"E{len(sources) + 1}"
+        sources.append(
+            {
+                "id": eid,
+                "field": answer.field,
+                "escalation_id": answer.escalation_id,
+                "retrieved_at": answer.answered_at,
+            }
+        )
+        facts.append(
+            Fact(
+                claim=f"{answer.question} Expert answer: {answer.value}",
+                source_ids=[eid],
+                business_type="general",
+            )
+        )
+    remaining = [e for e in output.escalations if _field(e.question) not in answered_fields]
+    return output.model_copy(update={"facts": facts, "escalations": remaining}), sources
+
+
+def agent_output(result: dict[str, Any]) -> dict[str, Any]:
+    """The finished market result in the research output shape, `{summary, facts}`."""
+    synthesis = result["output"]
+    sources = {
+        s["id"]: s
+        for s in [*result.get("sources", []), *result.get("expert_sources", [])]
+        if "id" in s
+    }
+    facts = [
+        sf.model_dump(mode="json")
+        for f in synthesis.facts
+        if (sf := _schema_fact(f, sources)) is not None
+    ]
+    return AgentOutput(summary=synthesis.summary, facts=facts).model_dump(mode="json")  # type: ignore[arg-type]
+
+
+def build_planning_graph(
+    *,
+    lookup: AnswerLookup | None = None,
+    checkpointer: Checkpointer = None,
+):
+    """Haiku plans, solves, and rewrites the summary after expert answers; Hydrogen synthesizes.
+
+    `lookup`: finds answers the expert gave before, reused instead of asking again.
+    `checkpointer`: needed to pause for the expert; leave None when used as a subgraph."""
     planner = haiku()
     synthesizer = hydrogen()
     # Like next_id, it lives with the compiled graph (one graph per run): a result that
@@ -297,16 +420,78 @@ def build_planning_graph():
         ]
         return {"output": result.model_copy(update={"facts": kept, "gaps": result.gaps + dropped})}
 
+    def decide_escalations(state: PlanState) -> dict:
+        output = state["output"]
+        if not output.escalations:
+            return {"to_ask": [], "expert_sources": state.get("expert_sources", [])}
+        sources = {s["id"]: s for s in state.get("sources", []) if "id" in s}
+        context = [sf for f in output.facts if (sf := _schema_fact(f, sources)) is not None]
+        questions = [
+            {
+                "field": _field(e.question),
+                "question": e.question,
+                "reason": "Missing or project-specific market information.",
+                "choices": _choices(e.choices),
+            }
+            for e in output.escalations
+        ]
+        concept_id = state.get("concept_id") or _field(state["task"])
+        reused, to_ask = ESCALATOR.decide(
+            questions, concept_id=concept_id, context=context, lookup=lookup
+        )
+        updated, expert_sources = _apply_answers(
+            output, state.get("expert_sources", []), reused
+        )
+        return {"output": updated, "expert_sources": expert_sources, "to_ask": to_ask}
+
+    def ask_expert(state: PlanState) -> dict:
+        answers = ESCALATOR.ask(state.get("to_ask", []))  # pauses here until resumed
+        updated, expert_sources = _apply_answers(
+            state["output"], state.get("expert_sources", []), answers
+        )
+        return {"output": updated, "expert_sources": expert_sources, "to_ask": []}
+
+    async def resynthesize(state: PlanState) -> dict:
+        """Rewrite only the summary once expert answers exist; verified facts stay in code."""
+        if not state.get("expert_sources"):
+            return {}
+        output = state["output"]
+        numbered = "\n".join(f"F{i}: {f.claim}" for i, f in enumerate(output.facts, 1))
+        still_open = "\n".join(f"- {e.question}" for e in output.escalations) or "(none)"
+        reply = await planner.ainvoke(
+            [
+                HumanMessage(
+                    RESYNTHESIZE.format(
+                        task=state["task"],
+                        earlier_summary=output.summary,
+                        facts=numbered or "(none)",
+                        still_open=still_open,
+                    )
+                )
+            ]
+        )
+        return {"output": output.model_copy(update={"summary": reply.text.strip()})}
+
     builder = StateGraph(PlanState, input_schema=PlanInput)
     builder.add_node("plan", plan)
     builder.add_node("solve", solve)
     builder.add_node("synthesize", synthesize)
+    builder.add_node("decide_escalations", decide_escalations)
+    builder.add_node("ask_expert", ask_expert)
+    builder.add_node("resynthesize", resynthesize)
     builder.add_edge(START, "plan")
     # After plan and after each solve: solve the next subproblem, or synthesize when all are done.
     builder.add_conditional_edges("plan", next_step, ["solve", "synthesize"])
     builder.add_conditional_edges("solve", next_step, ["solve", "synthesize"])
-    builder.add_edge("synthesize", END)
-    return builder.compile()
+    builder.add_edge("synthesize", "decide_escalations")
+    builder.add_conditional_edges(
+        "decide_escalations",
+        lambda state: "ask_expert" if state.get("to_ask") else "resynthesize",
+        ["ask_expert", "resynthesize"],
+    )
+    builder.add_edge("ask_expert", "resynthesize")
+    builder.add_edge("resynthesize", END)
+    return builder.compile(checkpointer=checkpointer)
 
 
 if __name__ == "__main__":

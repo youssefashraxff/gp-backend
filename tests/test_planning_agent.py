@@ -5,11 +5,21 @@ import pytest
 from langchain_core.embeddings import Embeddings
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage
-from langchain_core.runnables import RunnableLambda
+from langchain_core.runnables import RunnableConfig, RunnableLambda
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.types import Command
 from pydantic import BaseModel
 
 from app.phases.research.market import market_research as agent
-from app.phases.research.market.market_research import Fact, Plan, Synthesis, build_planning_graph
+from app.phases.research.market.market_research import (
+    Escalation,
+    Fact,
+    Plan,
+    Synthesis,
+    agent_output,
+    build_planning_graph,
+)
+from app.shared.schemas_generated.research_output_schema import AgentOutput
 from app.shared.tools.base import result
 from app.shared.tools.web_search import page_key, real_url
 
@@ -279,3 +289,123 @@ def test_summarize_counts_and_gap_ids():
         == "facts=1  escalations=0  gaps=2  market_gaps=0  gap ids: SU1, MD1 (gym)"
     )
     assert summarize({"steps": []}) == "no synthesis step"
+
+
+async def test_market_escalates_once_and_resumes_without_rerunning_search(monkeypatch):
+    search_calls = 0
+
+    async def fake_search(text: str, **kwargs):
+        nonlocal search_calls
+        search_calls += 1
+        hit = {
+            "url": "https://nawy.com/obour",
+            "title": "Prices",
+            "snippet": "80k/m2",
+            "date": "2026-05-01",
+        }
+        return result("web_search", "fake", {"text": text}, [hit])
+
+    question = "Does the developer plan to build a competing cafe?"
+    haiku = FakeModel(
+        structured=Plan(subproblems=["PR1"]),
+        messages=iter(
+            [
+                searches("prices"),
+                AIMessage(content="Found prices [S1]."),
+                AIMessage(content="Units average 80k/m2 [F1], complementing the plan [F2]."),
+            ]
+        ),
+    )
+    hydrogen = FakeModel(
+        messages=iter([]),
+        structured=Synthesis(
+            facts=[Fact(claim="Units average 80k/m2.", source_ids=["S1"], business_type="general")],
+            escalations=[
+                Escalation(question=question, choices=["Include", "Complement", "Compete"])
+            ],
+            gaps=[],
+            market_gaps=[],
+            summary="Units average 80k/m2 [F1].",
+        ),
+    )
+    monkeypatch.setattr(search_module, "web_search", fake_search)
+    monkeypatch.setattr(agent, "haiku", lambda: haiku)
+    monkeypatch.setattr(agent, "hydrogen", lambda: hydrogen)
+
+    graph = build_planning_graph(checkpointer=InMemorySaver())
+    config: RunnableConfig = {"configurable": {"thread_id": "c_1:market"}}
+    paused = await graph.ainvoke({"task": "Site: Obour", "concept_id": "c_1"}, config)
+
+    envelope = paused["__interrupt__"][0].value
+    assert envelope["type"] == "escalations" and envelope["agent"] == "market_research"
+    esc_id = envelope["escalations"][0]["escalation"]["escalation_id"]
+    assert esc_id.startswith("c_1:research:market_research:")
+
+    calls_before = search_calls
+    done = await graph.ainvoke(
+        Command(resume={"answers": [{"escalation_id": esc_id, "answer": "Complement"}]}), config
+    )
+
+    assert "__interrupt__" not in done
+    assert search_calls == calls_before  # resumed from ask_expert, did not re-run solve
+    assert done["output"].escalations == []
+    assert [f.source_ids for f in done["output"].facts] == [["S1"], ["E1"]]
+    assert "[F2]" in done["output"].summary
+    validated = AgentOutput.model_validate(agent_output(done))
+    assert [f.evidence.fact_type.value for f in validated.facts] == ["retrieved", "expert"]
+    assert validated.facts[1].evidence.source.ref == esc_id
+
+
+async def test_market_reuses_earlier_answer_without_pausing(monkeypatch):
+    question = "Does the coastal setback rule apply?"
+    field = agent._field(question)
+    esc_id = f"c_2:research:market_research:{field}"
+
+    def fake_lookup(concept_id: str, f: str):
+        if (concept_id, f) == ("c_2", field):
+            return {
+                "escalation_id": esc_id,
+                "answer": "Exempt",
+                "answered_at": "2026-12-01T10:00:00+00:00",
+            }
+        return None
+
+    async def fake_search(text: str, **kwargs):
+        return result("web_search", "fake", {"text": text}, [])
+
+    haiku = FakeModel(
+        structured=Plan(subproblems=["SF1"]),
+        messages=iter(
+            [AIMessage(content="Done."), AIMessage(content="Plot is exempt from setback [F1].")]
+        ),
+    )
+    hydrogen = FakeModel(
+        messages=iter([]),
+        structured=Synthesis(
+            facts=[],
+            escalations=[Escalation(question=question, choices=["Applies", "Exempt"])],
+            gaps=[],
+            market_gaps=[],
+            summary="No findings.",
+        ),
+    )
+    monkeypatch.setattr(search_module, "web_search", fake_search)
+    monkeypatch.setattr(agent, "haiku", lambda: haiku)
+    monkeypatch.setattr(agent, "hydrogen", lambda: hydrogen)
+
+    graph = build_planning_graph(lookup=fake_lookup, checkpointer=InMemorySaver())
+    out = await graph.ainvoke(
+        {"task": "Site: Sokhna", "concept_id": "c_2"},
+        {"configurable": {"thread_id": "c_2:market"}},
+    )
+
+    assert "__interrupt__" not in out
+    assert out["output"].escalations == []
+    assert "Exempt" in out["output"].facts[0].claim
+    assert AgentOutput.model_validate(agent_output(out)).facts[0].evidence.source.ref == esc_id
+
+
+def test_market_field_and_choices_handle_arabic_and_bounds():
+    assert agent._field("هل يوجد قرار إزالة؟") != agent._field("هل المطور لديه خطة؟")
+    assert len(agent._choices(["Only one"])) == 2
+    assert len(agent._choices(["A", "B", "C", "D", "E"])) == 4

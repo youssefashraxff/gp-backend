@@ -11,7 +11,12 @@ import json
 from datetime import datetime
 from pathlib import Path
 
+from langchain_core.runnables import RunnableConfig
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.types import Command
+
 from app.phases.research.market.market_research import build_planning_graph
+from scripts.try_site_agent import ask_in_terminal
 
 
 def build_task(site_input: dict) -> str:
@@ -40,31 +45,41 @@ async def run_once(graph, task: str, input_file: Path, run_number: int) -> dict:
     }
     print(f"\n########## RUN {run_number} ##########")
 
-    async for update in graph.astream({"task": task}, stream_mode="updates"):
-        for node_name, node_output in update.items():
-            print(f"\n===== {node_name} =====")
+    config: RunnableConfig = {
+        "configurable": {"thread_id": f"{input_file.stem}:market:{run_number}"}
+    }
+    payload: dict | Command = {"task": task, "concept_id": input_file.stem}
+    while True:
+        paused = None
+        async for update in graph.astream(payload, config, stream_mode="updates"):
+            for node_name, node_output in update.items():
+                if node_name == "__interrupt__":
+                    paused = {"__interrupt__": node_output}
+                    continue
+                print(f"\n===== {node_name} =====")
 
-            if node_name == "plan":
-                number = 1
-                for subproblem in node_output["subproblems"]:
-                    print(f"{number}. {subproblem}")
-                    number += 1
-                saved_output = node_output
+                if node_name == "plan":
+                    for number, subproblem in enumerate(node_output["subproblems"], 1):
+                        print(f"{number}. {subproblem}")
+                    saved_output = node_output
 
-            elif node_name == "solve":
-                answer = node_output["answers"][0]
-                print(f"Subproblem: {answer['subproblem']}")
-                print(f"Sources found: {len(node_output['sources'])}")
-                saved_output = node_output
+                elif node_name == "solve":
+                    answer = node_output["answers"][0]
+                    print(f"Subproblem: {answer['subproblem']}")
+                    print(f"Sources found: {len(node_output['sources'])}")
+                    saved_output = node_output
 
-            elif node_name == "synthesize":
-                synthesis = node_output["output"]
-                saved_output = {"output": synthesis.model_dump()}
+                elif node_output and "output" in node_output:
+                    saved_output = {**node_output, "output": node_output["output"].model_dump()}
 
-            else:
-                saved_output = node_output
+                else:
+                    saved_output = node_output
 
-            run_log["steps"].append({"node": node_name, "output": saved_output})
+                run_log["steps"].append({"node": node_name, "output": saved_output})
+
+        if not paused:
+            break
+        payload = Command(resume=ask_in_terminal(paused))
 
     run_folder = Path("runs") / "market"
     run_folder.mkdir(parents=True, exist_ok=True)
@@ -79,7 +94,7 @@ def summarize(run_log: dict) -> str:
     """One line per run: counts and which checklist ids ended up as gaps."""
     final_output = None
     for step in run_log["steps"]:
-        if step["node"] == "synthesize":
+        if step["node"] in ("synthesize", "resynthesize") and step["output"]:
             final_output = step["output"]["output"]
 
     if final_output is None:
@@ -103,7 +118,7 @@ async def main(input_file: Path, runs: int) -> None:
     task = build_task(site_input)
     print("Task sent to the agent:\n" + task)
 
-    graph = build_planning_graph()
+    graph = build_planning_graph(checkpointer=InMemorySaver())
     summaries = []
     for run_number in range(1, runs + 1):
         run_log = await run_once(graph, task, input_file, run_number)
