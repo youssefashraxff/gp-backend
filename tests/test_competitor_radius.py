@@ -76,4 +76,5 @@ async def test_zero_pois_escalates_and_returns_no_radius(monkeypatch):
 
     assert selected is None
     assert len(escalations) == 1
-    assert set(escalations[0]) == {"question", "reason", "choices"}
+    assert set(escalations[0]) == {"field", "question", "reason", "choices"}
+    assert escalations[0]["field"] == "area_density"
