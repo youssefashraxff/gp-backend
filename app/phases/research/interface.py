@@ -30,6 +30,8 @@ READS: tuple[str, ...] = ()
 
 # Tests set this to a fake chat model; None means the site agent's real model.
 site_model: BaseChatModel | None = None
+# Tests set this to a fake chat model; None means the competitor agent's real model.
+competitor_model: BaseChatModel | None = None
 
 
 def thread_config(concept_id: str) -> RunnableConfig:
@@ -76,7 +78,11 @@ async def run(
     config = thread_config(concept_id)
     async with open_checkpointer() as checkpointer:
         graph = build_research_graph(
-            on_progress, checkpointer=checkpointer, lookup=_answer_lookup(), site_model=site_model
+            on_progress,
+            checkpointer=checkpointer,
+            lookup=_answer_lookup(),
+            site_model=site_model,
+            competitor_model=competitor_model,
         )
         snapshot = await graph.aget_state(config)
         if snapshot.interrupts:
@@ -100,7 +106,11 @@ async def resume(
     config = thread_config(concept_id)
     async with open_checkpointer() as checkpointer:
         graph = build_research_graph(
-            on_progress, checkpointer=checkpointer, lookup=_answer_lookup(), site_model=site_model
+            on_progress,
+            checkpointer=checkpointer,
+            lookup=_answer_lookup(),
+            site_model=site_model,
+            competitor_model=competitor_model,
         )
         snapshot = await graph.aget_state(config)
         if not snapshot.interrupts:

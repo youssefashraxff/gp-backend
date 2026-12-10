@@ -8,7 +8,7 @@ from tests.site_fakes import FIELDS, FINAL
 INPUTS = {"site": {"name": "Giza", "lat": 30.3, "lng": 31.5}}
 STUB_FIELDS = {
     "target_segments": [{"name": "Young families", "share": 0.4}],
-    "competitors": [],
+    "competitors": {"by_business_type": []},
     "gaps": [],
     "site_constraints": {},
 }

@@ -9,7 +9,6 @@ from langchain_core.tools import StructuredTool
 from app.shared.helpers import ask, haversine_m
 from app.shared.tools.base import ToolRun
 from app.shared.tools.places import places_nearby
-from .radius import ask
 from ..config import (
     MAX_SEARCH_RADIUS_M,
     MIN_SEARCH_RADIUS_M,
