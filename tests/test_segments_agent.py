@@ -9,6 +9,7 @@ from langchain_core.messages import AIMessage
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
+from pydantic import SecretStr
 
 from app.phases.research.segments import audience as aud
 from app.phases.research.segments import gather, segment_analysis
@@ -19,6 +20,7 @@ from app.phases.research.segments.segment_analysis import (
     build_segments_graph,
     class_from_answer,
 )
+from app.shared.settings import settings
 from app.shared.tools.base import result
 
 CONCEPT = "c1"
@@ -241,6 +243,8 @@ def test_class_is_taken_from_an_answer_only_when_it_names_one():
     assert class_from_answer("A field check is needed") is None
 
 
-def test_the_models_go_through_openrouter():
+def test_the_models_go_through_openrouter(monkeypatch):
+    # CI has no key: a fake one is enough, nothing is called.
+    monkeypatch.setattr(settings, "openrouter_api_key", SecretStr("test-key"))
     assert segment_analysis.sonnet().model_name == "anthropic/claude-sonnet-5.5"
     assert segment_analysis.hydrogen().model_name == "google/gemini-4-hydrogen"
