@@ -18,7 +18,7 @@ from app.shared.schemas_generated.research_result_schema import (
     Place,
     SourcedValue,
     Swot,
-    Kind4,
+    Kind5,
     Method,
     Kind,
 )
@@ -535,7 +535,7 @@ async def build_output_node(state: CompetitorState) -> dict[str, Any]:
 
             competitor = Competitor(
                 name=name,
-                kind=Kind4(kind),
+                kind=Kind5(kind),
                 location=Place(
                     lat=lat,
                     lng=lng,

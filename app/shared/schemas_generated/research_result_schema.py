@@ -212,11 +212,125 @@ class SegmentsForType(BaseModel):
     social_themes: list[Theme]
 
 
+class Kind4(StrEnum):
+    fact = 'fact'
+    inference = 'inference'
+
+
+class Confidence(StrEnum):
+    low = 'low'
+    medium = 'medium'
+
+
+class AudienceStatement(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    text: str
+    kind: Kind4 = Field(
+        ...,
+        description="fact = copied from a cited source; inference = the model's reasoning from cited places or facts.",
+    )
+    based_on: list[str] = Field(
+        ...,
+        description='Ids of the places, web facts or housing signal the statement rests on.',
+        min_length=1,
+    )
+    confidence: Confidence
+
+
+class AudienceGroup(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    label: str
+    statements: list[AudienceStatement]
+
+
+class Lean(StrEnum):
+    mixed = 'mixed'
+    mostly_male = 'mostly male'
+    mostly_female = 'mostly female'
+    not_enough_evidence = 'not enough evidence'
+
+
+class Gender(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    lean: Lean
+    statements: list[AudienceStatement]
+
+
+class Agreement(StrEnum):
+    agrees = 'agrees'
+    partly = 'partly'
+    disagrees = 'disagrees'
+    no_housing_signal = 'no housing signal'
+
+
+class HousingFit(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    agreement: Agreement
+    statements: list[AudienceStatement]
+
+
+class Audience(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    summary: str
+    age_groups: list[AudienceGroup]
+    gender: Gender
+    household_types: list[AudienceGroup]
+    lifestyle_and_spending: list[AudienceGroup]
+    housing_fit: HousingFit
+
+
+class IncomeRange(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    low: float
+    median: float
+    high: float
+
+
+class Confidence1(StrEnum):
+    high = 'high'
+    medium = 'medium'
+    low = 'low'
+    unknown = 'unknown'
+
+
+class ClassLean(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    class_id: int | None = Field(
+        ..., description='Null when fewer than 3 usable instalment units were found.', ge=1, le=5
+    )
+    category: str | None = Field(
+        ..., description='Working name of the category, e.g. upper_middle.'
+    )
+    confidence: Confidence1
+    units_used: int = Field(..., ge=0)
+    reference_plan_years: float | None
+    income_needed_monthly_egp: IncomeRange | None = Field(
+        ..., description='Monthly instalment divided by the 50% housing share, computed in code.'
+    )
+    assumptions: list[str]
+
+
 class SegmentsOutput(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
     by_business_type: list[SegmentsForType]
+    class_lean: ClassLean | None = None
+    audience: Audience | None = None
 
 
 class Swot(BaseModel):
@@ -229,7 +343,7 @@ class Swot(BaseModel):
     threats: list[SourcedValue]
 
 
-class Kind4(StrEnum):
+class Kind5(StrEnum):
     direct = 'direct'
     substitute = 'substitute'
 
@@ -239,7 +353,7 @@ class Competitor(BaseModel):
         extra='forbid',
     )
     name: str
-    kind: Kind4
+    kind: Kind5
     location: Place
     rating: SourcedValue
     price_level: SourcedValue | None = None
