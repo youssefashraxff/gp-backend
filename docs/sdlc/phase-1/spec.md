@@ -478,28 +478,49 @@ So the spec always says how each agent actually works.
 - **Model:** strong tier: this is the main reasoning step.
 - **Tests:** "a gap without evidence is rejected"; a fixed input gives a stable structure.
 
-### 6.4 Segments · Owner: TBD · Status: draft
+### 6.4 Segments · Owner: TBD · Status: decided
 
 | Fact | Type | Produced by | Source |
 |---|---|---|---|
-| Who lives, works or passes near the site | retrieved | web search, Places (nearby universities, offices, residential) | URLs / API |
-| Population and demographic figures | retrieved, or **human-only** when no source exists | search → escalation | URL / escalation id |
-| Segment profile: who they are and what they spend time and money on | LLM over the facts above | strong model | cited facts |
-| Segment size or share | retrieved or expert **only**, never estimated | — | source |
+| Asking prices, instalments and plan lengths of apartments for sale in the area | retrieved | fixed searches on five property sites (`search`), read by the strong model | URLs (each value must be written in the fact it cites) |
+| Standard monthly instalment, income needed, class lean (1–5) and its confidence | computable | `classify.py` over the facts above (only arithmetic in the agent; bands from `class_bands.json`) | function name + the cited facts |
+| Who the surrounding places serve: age groups, gender lean, household types, lifestyle and spending, and whether this agrees with the housing signal | LLM reasoning over the Competitors places, the housing signal (H1) and the web facts it asked for | strong model | place ids (P…), web fact ids (S…), H1 |
+| Segment size or share | retrieved or expert **only**, never estimated; this agent does not produce one | — | — |
 
-- **Pattern:** single tool-calling agent (row 4), stop rule: at most 5 tool calls.
-- **Escalation:** demographic figures with no source. In Egypt these are often missing, so
-  this is the most likely live escalation for AC-2.
-- **Note:** the current stub returns `"share": 0.4`. That's exactly the kind of estimated
-  number FR-5 forbids; the real agent must replace it with a sourced value or an escalation.
-- **Input and order:** runs its own research, with its own prompt and its own searches. It
-  reads `site_analysis` + `market` from the state as context (e.g. the universities and
-  offices Site found nearby, the demand signals Market found) to decide what to search for,
-  so it starts after those two finish (Competitors may still be running). It cites its own
-  sources; facts it takes from Site or Market keep their original evidence. It runs before Gap, so it doesn't
-  match segments to gaps; Gap does that (section 6.3).
-- **Model:** cheap tier for search; strong tier for the segment profiles.
-- **Tests:** "no demographic source → escalates"; "no share without evidence".
+- **Pattern (decided from X4, instead of the single tool-calling agent first drafted here):** a
+  fixed workflow with one agent step. Fixed steps in code: 15 property-site searches → read →
+  one search per compound found → read again → checks → class lean. Then the agent step: the
+  model reads the Competitors places and the class lean and may ask for web searches **once**;
+  code runs them; the model gives the final answer; code checks it. The model never calculates
+  and never chooses the property searches.
+- **Input and order:** the site, plus the Competitors result (`businesses`, `search_radius_m`,
+  `summaries`) passed in by the caller; it does not run Competitors itself. It starts after
+  Competitors finishes (the draft said after Site and Market: Segments no longer reads them).
+  It runs before Gap.
+- **Stop rule:** at most 15 + 12 property searches; at most 12 compound names; the model reads
+  twice (a reply without `compounds` and `listings` is asked again, at most 3 calls per read);
+  in the audience step one round of at most 16 searches.
+- **Code checks:** a field counts only if what it says is in the fact it cites (text as written;
+  numbers: every number is in the fact, and the period must not be only other periods); a
+  monthly amount below 1,000 EGP is a misread; a number cut off by "..." is not read; a plan
+  whose total (amount × years × 12) is over twice the largest price is rejected; a second
+  reading from total prices (`price_check`) lowers the confidence one step when it points to
+  another class; fewer than 3 usable sale units gives no class; an audience statement needs a
+  kind (fact or inference), text and at least one id that exists, and its confidence never goes
+  above medium.
+- **Escalation:** (1) no class (fewer than 3 usable units) → asks for the class; (2) no housing
+  price found; (3) no audience statement backed by an id; (4) a question the model raised about
+  ids it cites. Each is one question with 2–4 choices; the expert's answer is kept as an `expert`
+  fact. Demographic figures are not retrieved by this agent, so no share is estimated.
+- **Output:** `SegmentsOutput` of gp-schemas: `class_lean` and `audience`; `by_business_type`
+  stays empty until the per-type profiles (a later task) exist.
+- **Model:** through `openrouter()`: strong tier `anthropic/claude-sonnet-5.5` reads the listings
+  (X4 model comparison: the only model with a stable class on both test sites);
+  `google/gemini-4-hydrogen` (reasoning effort low) writes the audience (the only one that
+  searched). Prompts: `v15` (listings), `audience_v4`.
+- **Tests:** "no usable instalment → asks for the class"; "no audience statement without a
+  valid id"; "small numbers and cut-off numbers are not read"; "total over price is rejected";
+  the model's searches are limited to one round; the expert's class becomes the output.
 
 ### 6.5 Competitors · Owner: TBD · Status: draft
 
