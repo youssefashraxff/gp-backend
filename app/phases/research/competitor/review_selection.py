@@ -1,7 +1,7 @@
 """Select businesses that qualify for review research."""
 
 import math
-from typing import Any
+from typing import Any, TypedDict
 
 
 MIN_RATING = 3.0
@@ -29,10 +29,10 @@ def select_review_candidates(
             continue
 
         # Filter 2: Rating must be greater than 3.0.
-        rating = business.get("rating")
+        raw_rating = business.get("rating")
 
         try:
-            rating = float(rating)
+            rating = float(raw_rating) if raw_rating is not None else math.nan
         except (TypeError, ValueError):
             rejected_rating += 1
             continue
@@ -53,8 +53,14 @@ def select_review_candidates(
     return selected, summary
 
 
+class ReviewSelectionState(TypedDict, total=False):
+    """The part of the competitor graph state this node reads."""
+
+    inventory: list[dict[str, Any]]
+
+
 async def review_selection_node(
-    state: dict[str, Any],
+    state: ReviewSelectionState,
 ) -> dict[str, Any]:
     """Select eligible businesses from the complete inventory."""
 

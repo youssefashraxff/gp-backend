@@ -60,7 +60,7 @@ def _ratio(a: float, b: float) -> float | str:
 
 
 def _f1(p: float | str, r: float | str) -> float | str:
-    if p == "" or r == "":
+    if isinstance(p, str) or isinstance(r, str):  # "" means the score could not be computed
         return ""
     return round(2 * p * r / (p + r), 3) if p + r else 0.0
 
