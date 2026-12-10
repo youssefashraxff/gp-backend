@@ -3,7 +3,6 @@
 from datetime import datetime, timezone
 from typing import Any
 
-from app.shared.helpers import ask
 from app.shared.tools.base import ToolRun
 from app.shared.tools.osm import osm_around
 from app.shared.schemas_generated.evidence_schema import (
@@ -14,6 +13,7 @@ from app.shared.schemas_generated.evidence_schema import (
     Source,
 )
 
+from ..escalation import ask_density
 from ..config import (
     DENSITY_PROBE_RADIUS_M,
     DENSE_MIN,
@@ -108,14 +108,8 @@ async def competitor_radius(
     # 2. Handle OSM errors.
     if osm.status == "error":
         escalations.append(
-            ask(
-                "Can we confirm the surrounding area's density?",
+            ask_density(
                 osm.error or "OSM request failed.",
-                [
-                    "Retry the OSM request",
-                    "Review the OSM cache",
-                    "Provide local area information",
-                ],
             )
         )
         return None, facts, escalations, run.log
@@ -123,19 +117,13 @@ async def competitor_radius(
     # 3. Handle empty results.
     if osm.status == "empty":
         escalations.append(
-            ask(
-                "Can we confirm the surrounding area's density?",
+            ask_density(
                 (
                     f"OSM returned no mapped data within the "
                     f"{DENSITY_PROBE_RADIUS_M} m measurement radius. "
                     "OSM coverage may be incomplete; this does not "
                     "prove that the area is empty."
                 ),
-                [
-                    "Review the OSM cache",
-                    "Provide local area information",
-                    "A site visit is needed",
-                ],
             )
         )
         return None, facts, escalations, run.log
@@ -143,14 +131,8 @@ async def competitor_radius(
     # 4. Validate the response.
     if not isinstance(osm.data, dict):
         escalations.append(
-            ask(
-                "Can we confirm the surrounding area's density?",
+            ask_density(
                 "OSM returned missing or unexpected data.",
-                [
-                    "Review the OSM response",
-                    "Retry the OSM request",
-                    "Provide local area information",
-                ],
             )
         )
         return None, facts, escalations, run.log
@@ -159,13 +141,8 @@ async def competitor_radius(
 
     if not isinstance(pois, list):
         escalations.append(
-            ask(
-                "Can we confirm the surrounding area's density?",
+            ask_density(
                 "OSM returned an invalid POI list.",
-                [
-                    "Review the OSM response",
-                    "Rebuild the OSM cache",
-                ],
             )
         )
         return None, facts, escalations, run.log
@@ -177,18 +154,12 @@ async def competitor_radius(
         measurement_km = DENSITY_PROBE_RADIUS_M / 1000
 
         escalations.append(
-            ask(
-                "Can we confirm the surrounding area's density?",
+            ask_density(
                 (
                     f"No POIs are mapped within the {measurement_km:g} km "
                     "measurement radius. OSM coverage may be incomplete; "
                     "this does not prove that the area is empty."
                 ),
-                [
-                    "Review the OSM cache",
-                    "Provide local area information",
-                    "A site visit is needed",
-                ],
             )
         )
         return None, facts, escalations, run.log

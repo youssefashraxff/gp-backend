@@ -8,18 +8,47 @@ but a paused run is lost when that worker stops.
 
 from __future__ import annotations
 
+import inspect
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from enum import Enum
 
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
+from pydantic import BaseModel
 
+from app.shared import schemas_generated
+from app.shared.schemas_generated import (
+    escalation_schema,
+    evidence_schema,
+    research_output_schema,
+    research_result_schema,
+)
 from app.shared.settings import settings
 
 logger = logging.getLogger(__name__)
 
-_memory = InMemorySaver()  # one per process, so run_phase and resume_phase share it locally
+
+def _schema_types() -> list[type]:
+    """Every gp-schemas model and enum. Agents keep them in their state (the competitor agent's
+    facts are gp-schemas Facts), so a paused graph must be able to load them back. LangGraph
+    warns about unlisted types and will block them in a future version."""
+    modules = (escalation_schema, evidence_schema, research_output_schema, research_result_schema)
+    return [
+        obj
+        for module in modules
+        for _, obj in inspect.getmembers(module, inspect.isclass)
+        if obj.__module__.startswith(schemas_generated.__name__)
+        and issubclass(obj, BaseModel | Enum)
+    ]
+
+
+# The safe types LangGraph already allows, plus ours.
+SERDE = JsonPlusSerializer(allowed_msgpack_modules=None).with_msgpack_allowlist(_schema_types())
+
+_memory = InMemorySaver(serde=SERDE)  # one per process: run_phase and resume_phase share it locally
 
 
 # Determine whether PostgreSQL is configured.
@@ -41,7 +70,7 @@ async def open_checkpointer() -> AsyncIterator[BaseCheckpointSaver]:
     from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 
     # Establish the database connection
-    async with AsyncPostgresSaver.from_conn_string(url) as saver:
+    async with AsyncPostgresSaver.from_conn_string(url, serde=SERDE) as saver:
         yield saver
 
 

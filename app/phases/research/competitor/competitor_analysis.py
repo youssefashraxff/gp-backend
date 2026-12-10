@@ -1,14 +1,22 @@
-"""Competitor analysis workflow."""
+"""Competitor analysis workflow.
+
+radius -> (ask the expert if the radius is unknown) -> discovery -> enrichment -> classification
+-> inventory -> (ask the expert about business types with no competitor) -> reviews -> output.
+The two pauses are explained in escalation.py.
+"""
 import asyncio
 from pathlib import Path
-from typing import Any, Literal, TypedDict
+from typing import Any, Literal, NotRequired, TypedDict
 from datetime import date
 from pydantic import BaseModel, Field
 from langchain.agents import create_agent
 from langchain.agents.middleware import ToolCallLimitMiddleware
 from langchain_core.messages import HumanMessage
 from langgraph.graph import StateGraph, START, END
+from langgraph.types import Checkpointer
 
+from app.shared.hitl.escalation import AnswerLookup, ExpertAnswer
+from app.shared.llm import openrouter
 from app.shared.tools.base import ToolRun
 from app.shared.tools.places import place_details
 from app.shared.schemas_generated.research_result_schema import (
@@ -24,24 +32,39 @@ from app.shared.schemas_generated.research_result_schema import (
 )
 from .config import MAX_TOOL_CALLS
 from .tools.places import build_places_tool
-from .tools.radius import competitor_radius, ask
+from .tools.radius import choose_radius, competitor_radius, computable_fact
 from .reviews import make_reviews_node
 from .review_selection import review_selection_node
+from .escalation import (
+    AREA_DENSITY,
+    ESCALATOR,
+    SITE_COORDINATES,
+    answer_fact,
+    ask,
+    ask_missing_type,
+    density_from_answer,
+)
 
 PROMPT_FILE = Path(__file__).parent / "prompts" / "analysis_v1.md"
 
 class CompetitorInput(TypedDict):
     site: dict[str, Any]
     business_types: list[str]
+    concept_id: NotRequired[str]  # keys the expert's answers; local runs may leave it out
 
 
 class CompetitorState(TypedDict, total=False):
+    concept_id: str
     site: dict[str, Any]
     business_types: list[str]
     search_radius_m: int | None
     businesses: list[dict[str, Any]]
-    facts: list[Any]
-    escalations: list[dict[str, Any]]
+    facts: list[Any]  # gp-schemas Facts; the expert's answers are added as "expert" facts
+    radius_facts: list[Any]  # the radius and its inputs: the context the expert sees
+    escalations: list[dict[str, Any]]  # every question the agent raised: {field, question, ...}
+    radius_questions: list[dict[str, Any]]  # pause 1: why the radius is unknown
+    to_ask: list[dict[str, Any]]  # queued for the expert by the Escalator: {field, escalation}
+    search_issues: list[dict[str, Any]]  # problems of single Places searches (not questions)
     radius_log: list[dict[str, Any]]
     discovery_log: list[dict[str, Any]]
     details_log: list[dict[str, Any]]
@@ -110,19 +133,23 @@ async def calculate_radius(state: CompetitorState) -> dict[str, Any]:
     site = state.get("site")
 
     if not site or site.get("lat") is None or site.get("lng") is None:
+        questions = [
+            ask(
+                SITE_COORDINATES,
+                "Can we confirm the site's coordinates?",
+                "Competitor analysis cannot calculate a search radius without valid site latitude and longitude.",
+                [
+                    "I will send the coordinates",
+                    "Check the site location data",
+                ],
+            )
+        ]
         return {
             "search_radius_m": None,
             "facts": [],
-            "escalations": [
-                ask(
-                    "Can we confirm the site's coordinates?",
-                    "Competitor analysis cannot calculate a search radius without valid site latitude and longitude.",
-                    [
-                        "Provide valid site coordinates",
-                        "Check the site location data",
-                    ],
-                )
-            ],
+            "radius_facts": [],
+            "escalations": questions,
+            "radius_questions": questions,
             "radius_log": [],
         }
 
@@ -136,14 +163,142 @@ async def calculate_radius(state: CompetitorState) -> dict[str, Any]:
     return {
         "search_radius_m": radius_m,
         "facts": facts,
+        "radius_facts": facts,
         "escalations": escalations,
+        "radius_questions": escalations,
         "radius_log": log,
     }
 
 
 def route_after_radius(state: CompetitorState) -> str:
+    if state.get("search_radius_m") is not None:
+        return "continue"
+    return "ask" if state.get("radius_questions") else "stop"
+
+
+def route_after_radius_answer(state: CompetitorState) -> str:
     return "stop" if state.get("search_radius_m") is None else "continue"
 
+
+def radius_from_answers(
+    state: CompetitorState, answers: list[ExpertAnswer]
+) -> dict[str, Any]:
+    """The expert's answers as facts and, when they name a density, the radius it gives.
+    Coordinates given as free text are not parsed: the run then stops (no radius)."""
+    update: dict[str, Any] = {
+        "facts": state.get("facts", []) + [answer_fact(a) for a in answers],
+    }
+    for answer in answers:
+        density = density_from_answer(answer.value) if answer.field == AREA_DENSITY else None
+        if density is None:
+            continue
+        radius_m = choose_radius(density)
+        radius_fact = computable_fact(
+            label=(
+                f"Maximum competitor search radius: {radius_m} m "
+                f"(area density: {density}, from the expert's answer)."
+            ),
+            value={"density": density, "radius_m": radius_m, "radius_km": radius_m / 1000},
+            source=f"choose_radius({answer.escalation_id})",
+            retrieved_at=answer.answered_at,
+        )
+        update["search_radius_m"] = radius_m
+        update["facts"] = update["facts"] + [radius_fact]
+        update["radius_facts"] = state.get("radius_facts", []) + [radius_fact]
+    return update
+
+
+def make_radius_escalation_nodes(lookup: AnswerLookup | None):
+    """Pause 1: decide (reuse an earlier answer, or queue) and ask, in two nodes: LangGraph
+    re-runs the paused node from its first line, so nothing may come before ask()."""
+
+    def decide_radius(state: CompetitorState) -> dict[str, Any]:
+        reused, to_ask = ESCALATOR.decide(
+            state.get("radius_questions", []),
+            concept_id=concept_key(state),
+            lookup=lookup,
+        )
+        return {**radius_from_answers(state, reused), "to_ask": to_ask}
+
+    def ask_radius(state: CompetitorState) -> dict[str, Any]:
+        answers = ESCALATOR.ask(state.get("to_ask", []))  # the graph pauses here
+        return {**radius_from_answers(state, answers), "to_ask": []}
+
+    return decide_radius, ask_radius
+
+
+def missing_business_types(state: CompetitorState) -> list[str]:
+    """The requested business types with no direct or substitute competitor."""
+    found = {
+        str(c.get("business_type", "")).casefold()
+        for item in state.get("inventory", [])
+        for c in item.get("classifications", [])
+        if c.get("kind") in ("direct", "substitute")
+    }
+    return [t for t in state.get("business_types", []) if t.casefold() not in found]
+
+
+NEAREST_SHOWN = 5
+
+
+def nearest_places(state: CompetitorState) -> list[Any]:
+    """The discovery facts of the NEAREST_SHOWN closest places found (any type)."""
+    found = [
+        f
+        for f in state.get("facts", [])
+        if isinstance(getattr(f, "value", None), dict)
+        and "distance_from_site_m" in f.value
+    ]
+    found.sort(key=lambda f: f.value["distance_from_site_m"])
+    return found[:NEAREST_SHOWN]
+
+
+def make_type_escalation_nodes(lookup: AnswerLookup | None):
+    """Pause 2 (spec 6.5): a requested business type with zero competitors. The expert sees
+    the radius facts and the nearest places found, not every place and review collected."""
+
+    def decide_types(state: CompetitorState) -> dict[str, Any]:
+        questions = [
+            ask_missing_type(t, state.get("search_radius_m") or 0, state.get("search_issues", []))
+            for t in missing_business_types(state)
+        ]
+        reused, to_ask = ESCALATOR.decide(
+            questions,
+            concept_id=concept_key(state),
+            context=state.get("radius_facts", []) + nearest_places(state),
+            lookup=lookup,
+        )
+        return {
+            "escalations": state.get("escalations", []) + questions,
+            "facts": state.get("facts", []) + [answer_fact(a) for a in reused],
+            "to_ask": to_ask,
+        }
+
+    def ask_types(state: CompetitorState) -> dict[str, Any]:
+        answers = ESCALATOR.ask(state.get("to_ask", []))  # the graph pauses here
+        return {"to_ask": [], "facts": state.get("facts", []) + [answer_fact(a) for a in answers]}
+
+    return decide_types, ask_types
+
+
+def route_after_enrichment(state: CompetitorState) -> str:
+    """No business types: there is nothing to classify against, so the run keeps only the
+    places found (general commercial-area mode of the discovery prompt) and skips
+    classification, the business-type questions and the reviews."""
+    return "classify" if state.get("business_types") else "places_only"
+
+
+def route_to_expert(state: CompetitorState) -> str:
+    return "ask" if state.get("to_ask") else "skip"
+
+
+def concept_key(state: CompetitorState) -> str:
+    """The concept the answers belong to. Local runs without one use the coordinates."""
+    concept_id = state.get("concept_id")
+    if concept_id:
+        return concept_id
+    site = state.get("site") or {}
+    return f"local_{site.get('lat')}_{site.get('lng')}"
 
 
 def make_discovery_node(llm, discovery_prompt: str):
@@ -262,7 +417,8 @@ Discovery rules:
             "businesses": list(businesses.values()),
             "discovery_summary": summary,
             "discovery_log": run.log,
-            "escalations": state.get("escalations", []) + escalations,
+            # Problems of single searches: shown in the business-type question, not asked.
+            "search_issues": state.get("search_issues", []) + escalations,
             "facts": state.get("facts", []) + discovery_facts,
         }
 
@@ -644,10 +800,20 @@ def build_competitor_graph(
     discovery_prompt: str,
     classification_prompt: str,
     reviews_prompt: str,
+    *,
+    lookup: AnswerLookup | None = None,
+    checkpointer: Checkpointer = None,
 ):
-    workflow = StateGraph(CompetitorState)
+    """`lookup`: finds answers the expert gave before, reused instead of asking again.
+    `checkpointer`: needed to pause for the expert. Leave it None when this graph is a
+    subgraph: it then uses the parent graph's checkpointer."""
+    workflow = StateGraph(CompetitorState, input_schema=CompetitorInput)
+    decide_radius, ask_radius = make_radius_escalation_nodes(lookup)
+    decide_types, ask_types = make_type_escalation_nodes(lookup)
 
     workflow.add_node("radius", calculate_radius)
+    workflow.add_node("decide_radius_escalations", decide_radius)
+    workflow.add_node("ask_expert_radius", ask_radius)
     workflow.add_node(
         "discovery",
         make_discovery_node(llm, discovery_prompt),
@@ -658,6 +824,8 @@ def build_competitor_graph(
         make_classification_node(llm, classification_prompt),
     )
     workflow.add_node("inventory", build_inventory_node)
+    workflow.add_node("decide_type_escalations", decide_types)
+    workflow.add_node("ask_expert_types", ask_types)
     workflow.add_node("review_selection", review_selection_node)
     workflow.add_node("reviews", make_reviews_node(llm, reviews_prompt))
     workflow.add_node("build_output", build_output_node)
@@ -668,41 +836,90 @@ def build_competitor_graph(
         route_after_radius,
         {
             "stop": "build_output",
+            "ask": "decide_radius_escalations",
+            "continue": "discovery",
+        },
+    )
+    # Pause 1: only when the radius is unknown. A density answer gives the radius.
+    workflow.add_conditional_edges(
+        "decide_radius_escalations",
+        lambda state: "ask" if state.get("to_ask") else route_after_radius_answer(state),
+        {
+            "ask": "ask_expert_radius",
+            "stop": "build_output",
+            "continue": "discovery",
+        },
+    )
+    workflow.add_conditional_edges(
+        "ask_expert_radius",
+        route_after_radius_answer,
+        {
+            "stop": "build_output",
             "continue": "discovery",
         },
     )
     workflow.add_edge("discovery", "enrichment")
-    workflow.add_edge("enrichment", "classification")
+    workflow.add_conditional_edges(
+        "enrichment",
+        route_after_enrichment,
+        {
+            "classify": "classification",
+            "places_only": "build_output",
+        },
+    )
     workflow.add_edge("classification", "inventory")
-    workflow.add_edge("inventory", "review_selection")
+    # Pause 2: one question per requested business type with no competitor (spec 6.5).
+    # It uses the full inventory; review_selection then picks which places get web research.
+    workflow.add_edge("inventory", "decide_type_escalations")
+    workflow.add_conditional_edges(
+        "decide_type_escalations",
+        route_to_expert,
+        {
+            "ask": "ask_expert_types",
+            "skip": "review_selection",
+        },
+    )
+    workflow.add_edge("ask_expert_types", "review_selection")
     workflow.add_edge("review_selection", "reviews")
     workflow.add_edge("reviews", "build_output")
     workflow.add_edge("build_output", END)
 
-    return workflow.compile()
+    return workflow.compile(checkpointer=checkpointer)
 
 
-def create_competitor_analysis(llm):
+def competitor_llm():
+    """The model for discovery, classification and reviews (spec 6.5: cheap tier)."""
+    return openrouter("anthropic/claude-haiku-5-5")
+
+
+def create_competitor_analysis(
+    llm=None,
+    *,
+    lookup: AnswerLookup | None = None,
+    checkpointer: Checkpointer = None,
+):
+    """The competitor graph with its prompts, and a run() that normalizes the business types.
+    To pause for the expert, pass a checkpointer here (or none inside a parent graph) and a
+    config with a thread_id to run()."""
     discovery_prompt, classification_prompt, reviews_prompt = (
         load_prompt_sections()
     )
 
     graph = build_competitor_graph(
-        llm=llm,
+        llm=llm if llm is not None else competitor_llm(),
         discovery_prompt=discovery_prompt,
         classification_prompt=classification_prompt,
         reviews_prompt=reviews_prompt,
+        lookup=lookup,
+        checkpointer=checkpointer,
     )
 
-    async def run(inputs: CompetitorInput):
+    async def run(inputs: CompetitorInput, config: Any = None):
         original_types = inputs.get("business_types", [])
         normalized = normalize_business_types(original_types)
-        result = await graph.ainvoke({
-            **inputs,
-            "business_types": normalized,
-        })
+        return await graph.ainvoke(
+            {**inputs, "business_types": normalized},
+            config,
+        )
 
-
-        return result
     return run
-
