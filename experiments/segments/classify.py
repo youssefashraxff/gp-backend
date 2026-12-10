@@ -13,8 +13,14 @@ import re
 import statistics
 from pathlib import Path
 
-BANDS = json.loads((Path(__file__).parent / "class_bands.json").read_text(encoding="utf-8"))
-MIN_UNITS = 3  # below this many sale units with a monthly instalment the answer is "unknown"
+BANDS = json.loads(
+    (Path(__file__).parent / "class_bands.json").read_text(encoding="utf-8")
+)
+MIN_UNITS = (
+    3  # below this many sale units with a monthly instalment the answer is "unknown"
+)
+MIN_PRICE = 100_000  # a number this large in a fact may be a price (EGP)
+MAX_TOTAL_VS_PRICE = 2  # a plan may add interest, but not more than double the price
 
 NUM = r"(\d[\d,]*(?:\.\d+)?)\s*(k|thousand)?"
 # "32K monthly", "102,462EGP/month", "139,616 quarterly", "1,200,000 per year"
@@ -36,8 +42,34 @@ LOW_OFFER = re.compile(r"starting|starts?|\bfrom\b|lowest", re.I)
 RENT = re.compile(r"\brent(al|ing)?\b|إيجار", re.I)
 INSTALMENT = re.compile(r"install?ment|instal|تقسيط|قسط", re.I)
 PERIOD_DIVISOR = {"month": 1, "quarter": 3, "year": 12}
-WORD_PERIOD = {"monthly": "month", "quarterly": "quarter", "yearly": "year", "annually": "year"}
-GENERIC_WORDS = {"new", "city", "district", "el", "al", "the", "of", "and", "compound", "area"}
+WORD_PERIOD = {
+    "monthly": "month",
+    "quarterly": "quarter",
+    "yearly": "year",
+    "annually": "year",
+}
+GENERIC_WORDS = {
+    "new",
+    "city",
+    "district",
+    "el",
+    "al",
+    "the",
+    "of",
+    "and",
+    "compound",
+    "area",
+}
+
+
+def cut_off(digits, text, end):
+    """Is the number that ends at `end` in `text` cut short? A snippet that stops in the middle
+    of a figure ("from EGP 10, ...", "from EGP 10...", or a value that ends "EGP 10,") shows
+    only part of it. Such a number is not read: guessing the rest would be an estimate."""
+    rest = text[end:]
+    if re.match(r"\s*(\.\.\.|…)", rest):
+        return True
+    return digits.endswith(",") and not rest.strip()
 
 
 def to_number(digits, kilo):
@@ -47,7 +79,44 @@ def to_number(digits, kilo):
 YEARS = re.compile(r"(\d+(?:\.\d+)?)\s*[- ]?\s*(years?|yrs?|months?|سنوات|سنة)", re.I)
 MAX_PLAN_YEARS = 30
 # "delivered in 3 years", "handover within 2 years": time to delivery, not a payment plan
-DELIVERY = re.compile(r"deliver|handover|hand over|receiv|ready in|completion|within|built", re.I)
+DELIVERY = re.compile(
+    r"deliver|handover|hand over|receiv|ready in|completion|within|built", re.I
+)
+
+
+DOWN_PAYMENT = re.compile(r"down\s*payment|deposit|مقدم", re.I)
+
+
+def price_numbers(text):
+    """Numbers in `text` that may be a price: large, and not an instalment amount or a down
+    payment (those would make the check pass or fail for the wrong reason)."""
+    skip = [m.span() for m in AFTER.finditer(text)] + [
+        m.span() for m in BEFORE.finditer(text)
+    ]
+    skip += [(m.end(), m.end() + 25) for m in DOWN_PAYMENT.finditer(text)]
+    prices = []
+    for m in re.finditer(NUM, text):
+        inside = any(start <= m.start() < end for start, end in skip)
+        value = to_number(m.group(1), m.group(2))
+        if not inside and value >= MIN_PRICE and not cut_off(m.group(1), text, m.end()):
+            prices.append(value)
+    return prices
+
+
+def total_check(amount, years, text):
+    """Is the monthly amount possible next to the prices written in the same text?
+    Over the whole plan it must not come to more than MAX_TOTAL_VS_PRICE times the largest price
+    in the text. Otherwise it is probably not a monthly instalment (for example the amount left
+    after the down payment, written next to the word monthly).
+    Returns "ok", "too large", "no plan length to check" or "no price to check against"."""
+    if not years:
+        return "no plan length to check"
+    prices = price_numbers(text)
+    if not prices:
+        return "no price to check against"
+    return (
+        "too large" if amount * years * 12 > MAX_TOTAL_VS_PRICE * max(prices) else "ok"
+    )
 
 
 def plan_years(text):
@@ -69,10 +138,14 @@ def monthly_amounts(text):
     ("46,538 monthly or 139,616 quarterly")."""
     found = {"month": [], "quarter": [], "year": []}
     for m in AFTER.finditer(text):
+        if cut_off(m.group(1), text, m.start(1) + len(m.group(1))):
+            continue
         period = (m.group(3) or WORD_PERIOD[m.group(4).lower()]).lower()
         low = bool(LOW_OFFER.search(text[max(0, m.start() - 25) : m.end()]))
         found[period].append((to_number(m.group(1), m.group(2)), low, m.end()))
     for m in BEFORE.finditer(text):
+        if cut_off(m.group(1), text, m.end()):
+            continue
         low = bool(LOW_OFFER.search(text[max(0, m.start() - 25) : m.end()]))
         found["month"].append((to_number(m.group(1), m.group(2)), low, m.end()))
     for period in ("month", "quarter", "year"):
@@ -134,8 +207,9 @@ def collect_units(records, known, area):
     """{(source, rounded amount): unit} from the model's records and from the facts."""
     units, words = {}, area_words(area)
 
-    def add(item, years, fact_id, origin):
+    def add(item, years, fact_id, origin, price_text=""):
         fact = known.get(fact_id)
+        text = (fact["claim"] if fact else "") + " " + price_text
         key = (fact["source"] if fact else fact_id, round(item["amount"]))
         unit = units.setdefault(
             key,
@@ -146,22 +220,34 @@ def collect_units(records, known, area):
                 "fact_id": fact_id,
                 "source": fact["source"] if fact else None,
                 "from": origin,
+                "total_check": total_check(item["amount"], years, text),
             },
         )
         if unit["plan_years"] is None and years:
             unit["plan_years"] = years
+            unit["total_check"] = total_check(item["amount"], years, text)
 
     for record in records:  # what the model wrote and the checks accepted
         value = record["value"]
         field = value.get("instalment_amount")
-        if value.get("kind") != "sale" or value.get("record_type") != "unit" or not field:
+        if (
+            value.get("kind") != "sale"
+            or value.get("record_type") != "unit"
+            or not field
+        ):
             continue
         written = value.get("instalment_years")
         lengths = plan_years(str(written["value"])) if written else []
         for item in monthly_amounts(str(field["value"])):
             years = lengths[0][0] if lengths else years_for(str(field["value"]), item)
-            add(item, years, field["id"], "record")
-    for fact_id, fact in known.items():  # what the facts say, whether or not the model used it
+            price = value.get("price_total")
+            add(
+                item, years, field["id"], "record", str(price["value"]) if price else ""
+            )
+    for (
+        fact_id,
+        fact,
+    ) in known.items():  # what the facts say, whether or not the model used it
         text = fact["claim"]
         if RENT.search(text) and not INSTALMENT.search(text):
             continue
@@ -184,11 +270,15 @@ def classify(records, known, area):
     """
     share = BANDS["chosen_housing_share"]["value"]
     units = collect_units(records, known, area)
-    candidates = [u for u in units if not u["lowest_offer"]]
+    too_large = [u for u in units if u["total_check"] == "too large"]
+    candidates = [
+        u for u in units if not u["lowest_offer"] and u["total_check"] != "too large"
+    ]
     with_years = [u for u in candidates if u["plan_years"]]
     result = {
         "units_found": len(units),
-        "units_lowest_offer_excluded": len(units) - len(candidates),
+        "units_lowest_offer_excluded": sum(1 for u in units if u["lowest_offer"]),
+        "units_rejected_total_over_price": len(too_large),
         "units_without_plan_years": len(candidates) - len(with_years),
         "units_used": len(with_years),
         "min_units": MIN_UNITS,
@@ -199,14 +289,26 @@ def classify(records, known, area):
     for record in records:
         value = record["value"]
         field = value.get("instalment_years")
-        if value.get("record_type") == "project" and field and plan_years(str(field["value"])):
+        if (
+            value.get("record_type") == "project"
+            and field
+            and plan_years(str(field["value"]))
+        ):
             project_years.append(plan_years(str(field["value"]))[0][0])
     all_years = [u["plan_years"] for u in with_years] + project_years
     reference = statistics.median(all_years) if len(all_years) >= MIN_UNITS else None
     result["reference_plan_years"] = reference
-    result["plan_lengths_seen"] = {"units": len(with_years), "projects": len(project_years)}
+    result["plan_lengths_seen"] = {
+        "units": len(with_years),
+        "projects": len(project_years),
+    }
     for unit in units:
-        usable = not unit["lowest_offer"] and unit["plan_years"] and reference
+        usable = (
+            not unit["lowest_offer"]
+            and unit["total_check"] != "too large"
+            and unit["plan_years"]
+            and reference
+        )
         unit["monthly_standard_egp"] = (
             round(unit["monthly_advertised_egp"] * unit["plan_years"] / reference)
             if usable
@@ -220,7 +322,11 @@ def classify(records, known, area):
         low, median, high = min(values), statistics.median(values), max(values)
         needed = {"low": low / share, "median": median / share, "high": high / share}
         return {
-            "monthly_egp": {"low": round(low), "median": round(median), "high": round(high)},
+            "monthly_egp": {
+                "low": round(low),
+                "median": round(median),
+                "high": round(high),
+            },
             "income_needed_monthly_egp": {k: round(v) for k, v in needed.items()},
             "category_ids": {k: category_of(v)["id"] for k, v in needed.items()},
         }
@@ -228,7 +334,9 @@ def classify(records, known, area):
     standard = summary([u["monthly_standard_egp"] for u in with_years])
     advertised = summary([u["monthly_advertised_egp"] for u in with_years])
     spans = sorted(set(standard["category_ids"].values()))
-    pick = next(c for c in BANDS["categories"] if c["id"] == standard["category_ids"]["median"])
+    pick = next(
+        c for c in BANDS["categories"] if c["id"] == standard["category_ids"]["median"]
+    )
     return {
         **result,
         "class": {"id": pick["id"], "working_name": pick["working_name"]},

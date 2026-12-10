@@ -73,10 +73,20 @@ async def collect(plan, prefix, seen):
     async with httpx.AsyncClient(
         follow_redirects=False, timeout=15.0, headers={"User-Agent": "Mozilla/5.0"}
     ) as client:
-        for n, ((label, _, _), res) in enumerate(zip(plan, results, strict=True), 1):
-            items = (res.data or [])[:MAX_ROWS] if res.status == "ok" else []
-            # Google gives redirect links; a fact must cite the real page.
-            urls = await asyncio.gather(*(real_url(i["url"] or "", client) for i in items))
+        # Google gives redirect links; a fact must cite the real page. Every link of every
+        # search is resolved at once, not one search after the other.
+        kept_items = [
+            (res.data or [])[:MAX_ROWS] if res.status == "ok" else [] for res in results
+        ]
+        flat = await asyncio.gather(
+            *(real_url(i["url"] or "", client) for items in kept_items for i in items)
+        )
+        position = 0
+        for n, ((label, _, _), res, items) in enumerate(
+            zip(plan, results, kept_items, strict=True), 1
+        ):
+            urls = flat[position : position + len(items)]
+            position += len(items)
             kept = 0
             for item, url in zip(items, urls, strict=True):
                 # The same page may come back for another query with a different snippet:

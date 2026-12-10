@@ -23,3 +23,39 @@ run_at,site_id,prompt_version,model,tools,pattern,evidence_coverage,facts,facts_
 2026-12-08T16:51:08+00:00,site_01,v15,openrouter/anthropic/claude-haiku-5.5,,,1.0,19,0,1,0.0177538,20261208T165108687927__v15__openrouter-anthropic-claude-haiku-5.5__site_01.json,number check fix
 2026-12-08T17:14:40+00:00,site_02,v15,openrouter/anthropic/claude-haiku-5.5,,,1.0,12,0,0,0.0143858,20261208T171440674747__v15__openrouter-anthropic-claude-haiku-5.5__site_02.json,"site_02 first run, v15"
 2026-12-08T18:17:26+00:00,site_02,v15,openrouter/anthropic/claude-haiku-5.5,,,1.0,11,0,3,0.0110006,20261208T181726291723__v15__openrouter-anthropic-claude-haiku-5.5__site_02.json,"site_02 first run, v15"
+2026-12-09T18:50:48+00:00,site_01,v15,openrouter/anthropic/claude-haiku-5.5,,,1.0,15,0,0,0.039108199999999996,20261209T185048857258__v15__openrouter-anthropic-claude-haiku-5.5__site_01.json,"total-vs-price check, new confidence rule"
+2026-12-09T19:02:09+00:00,site_01,v15,openrouter/anthropic/claude-haiku-5.5,,,1.0,6,0,0,0.0387473,20261209T190209150592__v15__openrouter-anthropic-claude-haiku-5.5__site_01.json,"total-vs-price check, new confidence rule"
+2026-12-09T19:17:34+00:00,site_01,v15,openrouter/anthropic/claude-sonnet-5.5,,,1.0,25,0,0,0.308438,20261209T191734940791__v15__openrouter-anthropic-claude-sonnet-5.5__site_01.json,"same prompt, stronger model"
+2026-12-09T20:17:16+00:00,site_01,v15,openrouter/anthropic/claude-haiku-5.5,,,1.0,21,0,0,0.056232599999999994,20261209T201716927486__v15__openrouter-anthropic-claude-haiku-5.5__site_01.json,smoke
+2026-12-09T20:29:56+00:00,site_01,v15,openrouter/anthropic/claude-haiku-5.5,,,1.0,19,0,1,0.0242977,20261209T202956368609__v15__openrouter-anthropic-claude-haiku-5.5__site_01.json,seg1
+2026-12-09T21:23:33+00:00,site_01,v15,openrouter/anthropic/claude-haiku-5.5,,,1.0,15,0,0,0.04885830000000001,20261209T212333846333__v15__openrouter-anthropic-claude-haiku-5.5__site_01.json,seg1
+2026-12-09T21:27:26+00:00,site_01,v15,openrouter/anthropic/claude-haiku-5.5,,,1.0,18,0,2,0.0131084,20261209T212726822382__v15__openrouter-anthropic-claude-haiku-5.5__site_01.json,seg1
+2026-12-09T21:34:56+00:00,site_01,v15,openrouter/anthropic/claude-haiku-5.5,,,1.0,22,0,0,0.05644199999999999,20261209T213456766023__v15__openrouter-anthropic-claude-haiku-5.5__site_01.json,seg1
+2026-12-09T22:02:49+00:00,site_01,v15,openrouter/anthropic/claude-haiku-5.5,,,1.0,19,0,0,0.0190023,20261209T220249047783__v15__openrouter-anthropic-claude-haiku-5.5__site_01.json,seg2
+2026-12-09T22:02:52+00:00,site_01,v15,openrouter/anthropic/claude-haiku-5.5,,,1.0,19,0,1,0.0174305,20261209T220252267735__v15__openrouter-anthropic-claude-haiku-5.5__site_01.json,seg2
+2026-12-09T22:03:05+00:00,site_01,v15,openrouter/anthropic/claude-haiku-5.5,,,1.0,19,0,2,0.0173417,20261209T220305679622__v15__openrouter-anthropic-claude-haiku-5.5__site_01.json,seg2
+2026-12-09T22:21:08+00:00,site_01,v15,openrouter/anthropic/claude-sonnet-5.5,,,1.0,22,0,0,0.245112,20261209T222108135378__v15__openrouter-anthropic-claude-sonnet-5.5__site_01.json,seg2
+2026-12-09T22:21:36+00:00,site_01,v15,openrouter/anthropic/claude-sonnet-5.5,,,1.0,20,0,1,0.23564799999999997,20261209T222136201937__v15__openrouter-anthropic-claude-sonnet-5.5__site_01.json,seg2
+2026-12-09T22:22:01+00:00,site_01,v15,openrouter/anthropic/claude-sonnet-5.5,,,1.0,26,0,0,0.30968799999999996,20261209T222201309250__v15__openrouter-anthropic-claude-sonnet-5.5__site_01.json,seg2
+2026-12-09T22:25:08+00:00,site_01,v15,openrouter/google/gemini-4-hydrogen@low,,,1.0,26,0,1,0.166533,20261209T222508954419__v15__openrouter-google-gemini-4-hydrogen-low__site_01.json,seg2
+2026-12-09T22:26:51+00:00,site_01,v15,openrouter/google/gemini-4-hydrogen@low,,,1.0,30,0,1,0.205266,20261209T222651766283__v15__openrouter-google-gemini-4-hydrogen-low__site_01.json,seg2
+2026-12-09T22:28:20+00:00,site_01,v15,openrouter/google/gemini-4-hydrogen@low,,,1.0,37,0,0,0.2124165,20261209T222820934257__v15__openrouter-google-gemini-4-hydrogen-low__site_01.json,seg2
+2026-12-09T22:29:15+00:00,site_01,v15,openrouter/openai/gpt-oss-120b,,,1.0,13,0,1,0.0087109,20261209T222915221263__v15__openrouter-openai-gpt-oss-120b__site_01.json,seg2
+2026-12-09T22:30:25+00:00,site_01,v15,openrouter/openai/gpt-oss-120b,,,1.0,14,0,0,0.00465988,20261209T223025694245__v15__openrouter-openai-gpt-oss-120b__site_01.json,seg2
+2026-12-09T22:34:12+00:00,site_01,v15,openrouter/openai/gpt-oss-120b,,,0.0,0,0,1,0.00745204,20261209T223412806400__v15__openrouter-openai-gpt-oss-120b__site_01.json,seg2
+2026-12-09T22:46:50+00:00,site_02,v15,openrouter/anthropic/claude-haiku-5.5,,,1.0,20,0,2,0.015258,20261209T224650396089__v15__openrouter-anthropic-claude-haiku-5.5__site_02.json,s2cmp
+2026-12-09T22:47:00+00:00,site_02,v15,openrouter/anthropic/claude-haiku-5.5,,,1.0,22,0,0,0.0186736,20261209T224700421870__v15__openrouter-anthropic-claude-haiku-5.5__site_02.json,s2cmp
+2026-12-09T22:47:21+00:00,site_02,v15,openrouter/anthropic/claude-haiku-5.5,,,1.0,17,0,2,0.0161538,20261209T224721130963__v15__openrouter-anthropic-claude-haiku-5.5__site_02.json,s2cmp
+2026-12-09T22:50:01+00:00,site_02,v15,openrouter/anthropic/claude-sonnet-5.5,,,1.0,26,0,1,0.232508,20261209T225001550920__v15__openrouter-anthropic-claude-sonnet-5.5__site_02.json,s2cmp
+2026-12-09T22:50:07+00:00,site_02,v15,openrouter/anthropic/claude-sonnet-5.5,,,1.0,21,0,0,0.184992,20261209T225007909977__v15__openrouter-anthropic-claude-sonnet-5.5__site_02.json,s2cmp
+2026-12-09T22:51:09+00:00,site_02,v15,openrouter/anthropic/claude-sonnet-5.5,,,1.0,26,0,0,0.258914,20261209T225109885390__v15__openrouter-anthropic-claude-sonnet-5.5__site_02.json,s2cmp
+2026-12-09T22:54:02+00:00,site_02,v15,openrouter/google/gemini-4-hydrogen@low,,,1.0,28,0,0,0.1695345,20261209T225402178323__v15__openrouter-google-gemini-4-hydrogen-low__site_02.json,s2cmp
+2026-12-09T22:54:17+00:00,site_02,v15,openrouter/google/gemini-4-hydrogen@low,,,1.0,23,0,0,0.16641,20261209T225417625331__v15__openrouter-google-gemini-4-hydrogen-low__site_02.json,s2cmp
+2026-12-09T22:54:38+00:00,site_02,v15,openrouter/google/gemini-4-hydrogen@low,,,1.0,19,0,2,0.1399305,20261209T225438915722__v15__openrouter-google-gemini-4-hydrogen-low__site_02.json,s2cmp
+2026-12-09T22:57:11+00:00,site_02,v15,openrouter/openai/gpt-oss-120b,,,1.0,10,0,0,0.00748072,20261209T225711647098__v15__openrouter-openai-gpt-oss-120b__site_02.json,s2cmp
+2026-12-09T22:58:17+00:00,site_02,v15,openrouter/openai/gpt-oss-120b,,,1.0,10,0,1,0.004532145,20261209T225817370832__v15__openrouter-openai-gpt-oss-120b__site_02.json,s2cmp
+2026-12-09T23:10:50+00:00,site_03,v15,openrouter/anthropic/claude-sonnet-5.5,,,1.0,19,0,0,0.227588,20261209T231050157577__v15__openrouter-anthropic-claude-sonnet-5.5__site_03.json,s3cmp
+2026-12-09T23:13:53+00:00,site_03,v15,openrouter/google/gemini-4-hydrogen@low,,,1.0,29,0,0,0.17946299999999998,20261209T231353237510__v15__openrouter-google-gemini-4-hydrogen-low__site_03.json,s3cmp
+2026-12-09T23:13:55+00:00,site_03,v15,openrouter/google/gemini-4-hydrogen@low,,,1.0,25,0,0,0.15136650000000001,20261209T231355553327__v15__openrouter-google-gemini-4-hydrogen-low__site_03.json,s3cmp
+2026-12-09T23:15:49+00:00,site_03,v15,openrouter/google/gemini-4-hydrogen@low,,,1.0,30,0,0,0.17799900000000002,20261209T231549784017__v15__openrouter-google-gemini-4-hydrogen-low__site_03.json,s3cmp
+2026-12-09T23:21:23+00:00,site_04,v15,openrouter/google/gemini-4-hydrogen@low,,,1.0,31,0,0,0.185334,20261209T232123099047__v15__openrouter-google-gemini-4-hydrogen-low__site_04.json,s4cmp
