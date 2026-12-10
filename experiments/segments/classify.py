@@ -20,6 +20,7 @@ MIN_UNITS = (
     3  # below this many sale units with a monthly instalment the answer is "unknown"
 )
 MIN_PRICE = 100_000  # a number this large in a fact may be a price (EGP)
+MIN_MONTHLY = 1_000  # a monthly instalment below this is a misread ("monthly 10% down", "monthly 1 bedroom")
 MAX_TOTAL_VS_PRICE = 2  # a plan may add interest, but not more than double the price
 
 NUM = r"(\d[\d,]*(?:\.\d+)?)\s*(k|thousand)?"
@@ -149,11 +150,13 @@ def monthly_amounts(text):
         low = bool(LOW_OFFER.search(text[max(0, m.start() - 25) : m.end()]))
         found["month"].append((to_number(m.group(1), m.group(2)), low, m.end()))
     for period in ("month", "quarter", "year"):
-        if found[period]:
-            return [
-                {"amount": a / PERIOD_DIVISOR[period], "low": low, "end": end}
-                for a, low, end in found[period]
-            ]
+        kept = [
+            {"amount": a / PERIOD_DIVISOR[period], "low": low, "end": end}
+            for a, low, end in found[period]
+            if a / PERIOD_DIVISOR[period] >= MIN_MONTHLY
+        ]
+        if kept:
+            return kept
     return []
 
 
@@ -201,6 +204,58 @@ def area_words(area):
 def about_area(fact, words):
     text = f"{fact['claim']} {fact['source']}".lower()
     return not words or any(w in text for w in words)
+
+
+def price_of(field):
+    """The total price written in a record's price_total field, or None. A number cut short or
+    below MIN_PRICE is not a price."""
+    text = str(field["value"]) if field else ""
+    for m in re.finditer(NUM, text):
+        value = to_number(m.group(1), m.group(2))
+        if value >= MIN_PRICE and not cut_off(m.group(1), text, m.end()):
+            return value
+    return None
+
+
+def price_check(records, reference, share):
+    """A second reading of the class from total prices, with no new assumption:
+        income needed = total price / (reference plan years x 12) / housing share
+    It spreads the whole price over the reference plan and ignores the down payment, so it
+    reads a little high. Each (source, price) counts once. Needs MIN_UNITS prices."""
+    prices = {}
+    for record in records:
+        value = record["value"]
+        if value.get("kind") != "sale" or value.get("record_type") != "unit":
+            continue
+        price = price_of(value.get("price_total"))
+        if price:
+            prices[(value.get("source"), round(price))] = price
+    result = {"records_used": len(prices), "min_records": MIN_UNITS, "class": None}
+    if len(prices) < MIN_UNITS:
+        return result
+    incomes = [p / (reference * 12) / share for p in prices.values()]
+    low, median, high = min(incomes), statistics.median(incomes), max(incomes)
+    pick = category_of(median)
+    return {
+        **result,
+        "income_needed_monthly_egp": {
+            "low": round(low),
+            "median": round(median),
+            "high": round(high),
+        },
+        "category_ids": {
+            "low": category_of(low)["id"],
+            "median": pick["id"],
+            "high": category_of(high)["id"],
+        },
+        "class": {"id": pick["id"], "working_name": pick["working_name"]},
+        "note": "total price over the reference plan; ignores the down payment, so it reads a little high",
+    }
+
+
+def lower_confidence(confidence):
+    """One step down: high to medium, medium to low. Low and unknown stay."""
+    return {"high": "medium", "medium": "low"}.get(confidence, confidence)
 
 
 def collect_units(records, known, area):
@@ -337,12 +392,21 @@ def classify(records, known, area):
     pick = next(
         c for c in BANDS["categories"] if c["id"] == standard["category_ids"]["median"]
     )
+    confidence = confidence_of(standard["category_ids"])
+    check_price = price_check(records, reference, share)
+    check_price["agrees"] = (
+        check_price["class"]["id"] == pick["id"] if check_price["class"] else None
+    )
+    if check_price["agrees"] is False:  # the two readings disagree: less sure
+        confidence = lower_confidence(confidence)
     return {
         **result,
         "class": {"id": pick["id"], "working_name": pick["working_name"]},
         "class_is_from": "standard instalment",
         "also_possible": [c for c in spans if c != pick["id"]],
-        "confidence": confidence_of(standard["category_ids"]),
+        "confidence": confidence,
+        "confidence_from_instalments": confidence_of(standard["category_ids"]),
+        "price_check": check_price,
         "standard": standard,
         "advertised_for_comparison": advertised,
         "boundaries_used": [
