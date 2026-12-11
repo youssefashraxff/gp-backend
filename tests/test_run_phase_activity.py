@@ -85,6 +85,11 @@ async def test_resume_phase_returns_the_hashed_result(fake_site_model, concept_i
     ]
     assert heartbeats[-1]["phase_percent"] == 100
     assert len(saved_rows) == 5  # resuming saved nothing new
+    # The run log: every step, in order, in the result and in the last heartbeat.
+    logged = [(e["phase_step_agent"], e["phase_step"]) for e in result["events"]]
+    assert logged == steps
+    assert heartbeats[-1]["events"] == result["events"]
+    assert all(e["type"] == "progress" and e["t"] for e in result["events"])
 
 
 # --- save_phase_result -----------------------------------------------------------------------
@@ -193,8 +198,8 @@ async def test_the_last_heartbeat_repeats_while_an_agent_works(monkeypatch):
         await asyncio.sleep(0.05)  # a long search: no progress reported
         return {}
 
-    await env.run(activities._with_heartbeats, slow_phase)
+    _, events = await env.run(activities._with_heartbeats, slow_phase)
 
     sent = {"phase_step_agent": "market_research", "phase_step": "started", "phase_percent": 0}
-    assert heartbeats[0] == sent
-    assert len(heartbeats) >= 3 and all(h == sent for h in heartbeats)
+    assert len(heartbeats) >= 3
+    assert all({k: h[k] for k in sent} == sent and h["events"] == events for h in heartbeats)

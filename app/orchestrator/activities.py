@@ -1,6 +1,7 @@
 import asyncio
 import contextlib
 from collections.abc import Awaitable, Callable
+from datetime import UTC, datetime
 from typing import Any
 
 from temporalio import activity
@@ -27,27 +28,40 @@ HEARTBEAT_EVERY = 30.0
 
 
 class _Progress:
-    """Sends each progress report as a heartbeat, and keeps the last one to repeat it."""
+    """Sends each progress report as a heartbeat, and keeps the last one to repeat it.
+
+    It also keeps every report as a run-log entry (`events`, gp-schemas RunEvent). The heartbeat
+    carries the whole list, so the WebSocket sees every agent start and finish even when it
+    polls less often than agents report (or Temporal throttles the heartbeats). The list is
+    also returned with the activity's result, and the workflow keeps it for the whole run."""
 
     def __init__(self) -> None:
         self.last: dict[str, Any] = {}
+        self.events: list[dict[str, Any]] = []
 
     def __call__(self, agent: str, step: str, percent: int) -> None:
         self.last = {"phase_step_agent": agent, "phase_step": step, "phase_percent": percent}
-        activity.heartbeat(self.last)
+        self.events.append({"type": "progress", "t": datetime.now(UTC).isoformat(), **self.last})
+        activity.heartbeat(self._details())
+
+    def _details(self) -> dict[str, Any] | None:
+        return {**self.last, "events": list(self.events)} if self.last else None
 
     async def repeat(self) -> None:
         while True:
             await asyncio.sleep(HEARTBEAT_EVERY)
-            activity.heartbeat(self.last or None)
+            activity.heartbeat(self._details())
 
 
-async def _with_heartbeats(work: Callable[[_Progress], Awaitable[PhaseOutcome]]) -> PhaseOutcome:
-    """Run a phase with the progress callback, repeating its last heartbeat in the background."""
+async def _with_heartbeats(
+    work: Callable[[_Progress], Awaitable[PhaseOutcome]],
+) -> tuple[PhaseOutcome, list[dict[str, Any]]]:
+    """Run a phase with the progress callback, repeating its last heartbeat in the background.
+    Returns the outcome and the run-log entries it reported."""
     progress = _Progress()
     repeat = asyncio.create_task(progress.repeat())
     try:
-        return await work(progress)
+        return await work(progress), progress.events
     finally:
         repeat.cancel()
         with contextlib.suppress(asyncio.CancelledError):
@@ -103,10 +117,11 @@ async def run_phase(concept_id: str, phase: str, inputs: dict):
     activity.logger.info(f"Running phase {phase} for concept {concept_id}")
     await asyncio.to_thread(_set_concept_status, concept_id, ConceptStatus.in_progress, phase)
     phase_interface = PHASE_REGISTRY[phase]
-    outcome = await _with_heartbeats(
+    outcome, events = await _with_heartbeats(
         lambda progress: phase_interface.run(concept_id, inputs, on_progress=progress)
     )
-    return _result(concept_id, phase, outcome)
+    # "events" is the run log for the WebSocket; the workflow takes it out before saving.
+    return {**_result(concept_id, phase, outcome), "events": events}
 
 
 @activity.defn
@@ -115,10 +130,10 @@ async def resume_phase(concept_id: str, phase: str, answers: dict[str, str]):
     Returns the same as run_phase: the result, or new questions if it paused again."""
     activity.logger.info(f"Resuming phase {phase} for concept {concept_id}")
     phase_interface = PHASE_REGISTRY[phase]
-    outcome = await _with_heartbeats(
+    outcome, events = await _with_heartbeats(
         lambda progress: phase_interface.resume(concept_id, answers, on_progress=progress)
     )
-    return _result(concept_id, phase, outcome)
+    return {**_result(concept_id, phase, outcome), "events": events}
 
 
 @activity.defn
