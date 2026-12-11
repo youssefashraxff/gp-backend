@@ -31,7 +31,7 @@ from app.phases.research.competitor.competitor_analysis import (
     create_competitor_analysis,
 )
 from app.phases.research.competitor.escalation import answered_types
-from app.phases.research.feedback import FeedbackItem, FeedbackState, feedback_for
+from app.phases.research.feedback import FeedbackState, feedback_for
 from app.phases.research.gap import gap_analysis as gap
 from app.phases.research.market import market_research as market
 from app.phases.research.market.market_research import build_planning_graph
@@ -94,7 +94,7 @@ def site_name(inputs: dict[str, Any]) -> str:
 
 
 def site_input(
-    concept_id: str, inputs: dict[str, Any], feedback: list[FeedbackItem] | None = None
+    concept_id: str, inputs: dict[str, Any], feedback: list[dict[str, Any]] | None = None
 ) -> SiteInput:
     """The site agent's input from the concept input."""
     site = inputs["site"]
@@ -108,7 +108,7 @@ def site_input(
 
 
 def competitor_input(
-    concept_id: str, inputs: dict[str, Any], feedback: list[FeedbackItem] | None = None
+    concept_id: str, inputs: dict[str, Any], feedback: list[dict[str, Any]] | None = None
 ) -> CompetitorInput:
     """The competitor agent's input from the concept input."""
     site = inputs["site"]
@@ -123,7 +123,7 @@ def competitor_input(
 
 
 def market_input(
-    concept_id: str, inputs: dict[str, Any], feedback: list[FeedbackItem] | None = None
+    concept_id: str, inputs: dict[str, Any], feedback: list[dict[str, Any]] | None = None
 ) -> market.PlanInput:
     """The market agent's input: a short task text built from the concept input."""
     out = market.PlanInput(concept_id=concept_id, task=market.task_from_input(inputs))
@@ -133,7 +133,7 @@ def market_input(
 
 
 def segments_input(
-    state: ResearchState, feedback: list[FeedbackItem] | None = None
+    state: ResearchState, feedback: list[dict[str, Any]] | None = None
 ) -> SegmentsInput:
     """The segments agent's input: the site and what Competitors found around it."""
     site = state["inputs"]["site"]

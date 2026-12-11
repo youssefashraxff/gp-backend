@@ -98,12 +98,13 @@ REPAIR: dict[str, tuple[str, list[str]]] = {
 }
 
 
-def feedback_for(state: Any, agent: str) -> list[FeedbackItem]:
+def feedback_for(state: Any, agent: str) -> list[dict[str, Any]]:
     """This agent's feedback from the current round only ([] on a first run): the items of
-    earlier rounds were already handled by the earlier reruns."""
+    earlier rounds were already handled by the earlier reruns. Each item has the
+    `FeedbackItem` shape; it is typed as a plain dict because the state stores it as one."""
     current = state.get("rerun_round", 0)
     return [
-        item  # type: ignore[misc]
+        item
         for item in state.get("supervisor_feedback", [])
         if item.get("agent") == agent and item.get("round") == current
     ]

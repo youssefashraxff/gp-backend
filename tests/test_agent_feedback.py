@@ -90,14 +90,17 @@ def test_every_kind_has_a_repair_instruction():
 
 def test_inputs_carry_feedback_only_on_a_rerun():
     items = [item("x", "fix it")]
-    for build in (site_input, competitor_input, market_input):
-        assert "supervisor_feedback" not in build("c1", INPUTS)
-        assert build("c1", INPUTS, items)["supervisor_feedback"] == items
-    state = {"concept_id": "c1", "inputs": INPUTS}
-    assert "supervisor_feedback" not in segments_input(state)  # type: ignore[arg-type]
-    assert segments_input(state, items)["supervisor_feedback"] == items  # type: ignore[arg-type]
+    assert "supervisor_feedback" not in site_input("c1", INPUTS)
+    assert site_input("c1", INPUTS, items).get("supervisor_feedback") == items
+    assert "supervisor_feedback" not in competitor_input("c1", INPUTS)
+    assert competitor_input("c1", INPUTS, items).get("supervisor_feedback") == items
+    assert "supervisor_feedback" not in market_input("c1", INPUTS)
+    assert market_input("c1", INPUTS, items).get("supervisor_feedback") == items
+    state: Any = {"concept_id": "c1", "inputs": INPUTS}
+    assert "supervisor_feedback" not in segments_input(state)
+    assert segments_input(state, items).get("supervisor_feedback") == items
     assert "supervisor_feedback" not in gap_input(state)
-    assert gap_input(state, items)["supervisor_feedback"] == items
+    assert gap_input(state, items).get("supervisor_feedback") == items
 
 
 # ------------------------------------------------------------------ the prompts
@@ -105,11 +108,13 @@ def test_inputs_carry_feedback_only_on_a_rerun():
 
 async def test_gap_prompt_gets_the_feedback(no_real_gap_model):
     graph = build_gap_graph(no_real_gap_model)  # type: ignore[arg-type]
-    await graph.ainvoke({"inputs": INPUTS})
-    await graph.ainvoke({"inputs": INPUTS, "supervisor_feedback": [item("gap", "drop gyms")]})
-    first, rerun = no_real_gap_model.prompts
-    assert "Supervisor" not in first
-    assert rerun.startswith(first) and "drop gyms" in rerun
+    first: Any = {"inputs": INPUTS}
+    rerun: Any = {"inputs": INPUTS, "supervisor_feedback": [item("gap", "drop gyms")]}
+    await graph.ainvoke(first)
+    await graph.ainvoke(rerun)
+    first_prompt, rerun_prompt = no_real_gap_model.prompts
+    assert "Supervisor" not in first_prompt
+    assert rerun_prompt.startswith(first_prompt) and "drop gyms" in rerun_prompt
 
 
 class CapturingClassifier:
@@ -224,7 +229,7 @@ async def test_site_prompt_gets_the_feedback():
     model = sun_only_model()
     model.prompts.clear()
     graph = build_site_graph(model, checkpointer=InMemorySaver())
-    rerun = {"site": SITE, "supervisor_feedback": [item("site_analysis", "check the zoning")]}
+    rerun: Any = {"site": SITE, "supervisor_feedback": [item("site_analysis", "check the zoning")]}
     await graph.ainvoke(rerun, {"configurable": {"thread_id": "t-site"}})  # pauses for the expert
     first_prompt = " ".join(str(m.content) for m in model.prompts[0])
     assert "check the zoning" in first_prompt
