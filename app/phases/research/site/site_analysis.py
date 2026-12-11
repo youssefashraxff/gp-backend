@@ -43,7 +43,11 @@ FINAL_PROMPT = Path(__file__).parent / "prompts" / "summarise_with_answers_v1.md
 
 # The model reads these descriptions to decide what to call.
 TOOLS = {
-    "get_map_data": "Roads, nearest major road, land use and points of interest around the pin.",
+    "get_map_data": (
+        "Roads, nearest major road, land use and points of interest around the pin, plus "
+        "the main roads and named landmarks (compounds, malls, universities, hospitals) "
+        "within 5 km."
+    ),
     "get_terrain": "Ground height and slope around the pin.",
     "get_sun": "Sunrise, sunset and midday sun height on 21 June and 21 December.",
     "get_travel_times": "Predicted driving time and distance from the pin to major areas.",

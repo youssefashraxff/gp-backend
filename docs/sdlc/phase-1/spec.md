@@ -374,6 +374,7 @@ So the spec always says how each agent actually works.
 |---|---|---|---|
 | Nearby roads, road types, access points, land use, points of interest | retrieved | `get_map_data`: OSM tool (local copy of Geofabrik's Egypt extract, Q10) | data date + query |
 | Distance to main roads and to the coastline (OSM `natural=coastline`) | computable | `get_map_data`: geometry function on OSM data | function name |
+| Named main roads (motorway to secondary) and named landmarks within 5 km (compounds, business areas, malls, universities, hospitals, cinemas, venues), closest first, one per name | computable | `get_map_data`: `main_roads()` / `landmarks()` on OSM data | function name |
 | Totals and counts (e.g. road segments within 1 km) | computable | the tool that returns the facts, never the model | function name |
 | Sun path / orientation through the year | computable | `get_sun`: `astral` | function name |
 | Terrain / elevation, slope | retrieved / computable | `get_terrain`: Google Elevation API (Q6) + grid maths | API + query |

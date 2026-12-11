@@ -4,7 +4,9 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
 from app.phases.research.site import site_analysis
+from app.phases.research.site.tools.facts import road_facts
 from app.shared.schemas_generated.escalation_schema import Escalation
+from app.shared.tools import ToolResult
 from tests.site_fakes import CONCEPT, FIELDS, FINAL, SITE, sun_only_model
 
 
@@ -126,3 +128,24 @@ async def test_bad_answers_are_rejected(resume, message):
 
     with pytest.raises(ValueError, match=message):
         await graph.ainvoke(Command(resume=resume), config())
+
+
+def test_road_facts_list_main_roads_and_landmarks_by_kind() -> None:
+    data = {
+        "inside": [],
+        "nearest_major_road": None,
+        "roads": [],
+        "landuse": {},
+        "pois": [],
+        "main_roads": [{"name": "South 90", "highway": "primary", "distance_m": 300}],
+        "landmarks": [
+            {"name": "Mivida", "kind": "compound", "distance_m": 1500},
+            {"name": "Point 90", "kind": "mall", "distance_m": 4800},
+        ],
+    }
+    res = ToolResult("osm_around", "OSM", {}, "2026-12-11T00:00:00+00:00", "ok", data)
+    facts, _ = road_facts(res)
+    claims = [f["claim"] for f in facts]
+    assert "Main roads within 5 km, closest first: South 90 (primary, 300 m)" in claims
+    assert any("compound (1 mapped)" in c and "Mivida (1500 m)" in c for c in claims)
+    assert any("mall (1 mapped)" in c and "Point 90 (4800 m)" in c for c in claims)

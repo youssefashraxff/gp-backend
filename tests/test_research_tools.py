@@ -258,6 +258,56 @@ async def test_osm_outside_coverage_or_no_cache_is_an_error(osm_cache: Path, mon
     assert "no OSM cache" in (await osm_around(30.0, 31.0)).error
 
 
+def _road(name: str, highway: str, lat: float) -> dict[str, Any]:
+    coords = [[lat, 31.0], [lat, 31.02]]
+    return {"tags": {"highway": highway, "name": name}, "bbox": osm._bbox(coords), "coords": coords}
+
+
+def test_main_roads_and_landmarks_are_named_deduped_and_closest_first() -> None:
+    square = [[29.99, 30.99], [29.99, 31.01], [30.01, 31.01], [30.01, 30.99]]
+    far_square = [[30.03, 31.0], [30.03, 31.002], [30.032, 31.002], [30.032, 31.0]]
+    cache = {
+        "roads": [
+            _road("Ring Road", "trunk", 30.009),  # ~1 km north
+            _road("Ring Road", "trunk", 30.02),  # another piece, farther: dropped
+            _road("Side Street", "residential", 30.001),  # not a main road
+            _road("Far Road", "primary", 30.1),  # ~11 km: outside 5 km
+        ],
+        "areas": [
+            {
+                "tags": {"landuse": "residential", "name": "Home Compound"},
+                "bbox": osm._bbox(square),
+                "rings": [{"outer": square, "inner": []}],
+            },
+            {
+                "tags": {"landuse": "commercial", "name": "Biz Park"},
+                "bbox": osm._bbox(far_square),
+                "rings": [{"outer": far_square, "inner": []}],
+            },
+            {
+                "tags": {"landuse": "farmland", "name": "Fields"},
+                "bbox": osm._bbox(square),
+                "rings": [{"outer": square, "inner": []}],
+            },
+        ],
+        "pois": [
+            {"tags": {"shop": "mall", "name": "Big Mall"}, "lat": 30.02, "lng": 31.0},
+            {"tags": {"amenity": "university", "name": "Uni"}, "lat": 30.04, "lng": 31.0},
+            {"tags": {"amenity": "cafe", "name": "Bean"}, "lat": 30.001, "lng": 31.0},
+        ],
+    }
+    roads = osm.main_roads(cache, 30.0, 31.01, 5000)
+    assert [r["name"] for r in roads] == ["Ring Road"] and 950 < roads[0]["distance_m"] < 1050
+    marks = osm.landmarks(cache, 30.0, 31.0, 5000)
+    assert [(m["name"], m["kind"]) for m in marks] == [
+        ("Home Compound", "compound"),  # the pin is inside: 0 m
+        ("Big Mall", "mall"),
+        ("Biz Park", "business area"),
+        ("Uni", "university"),
+    ]
+    assert marks[0]["distance_m"] == 0
+
+
 def test_distance_uses_segments_not_vertices() -> None:
     lat = 30.0 + 100 / 111_320.0  # 100 m north of the middle of a 2 km road
     assert 95 < osm.distance_m(lat, 31.01, [[30.0, 31.0], [30.0, 31.02]]) < 105
