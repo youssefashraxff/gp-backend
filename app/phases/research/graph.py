@@ -18,7 +18,7 @@ Shared state, not hand-offs (spec 5.9): each node returns only its own key.
 """
 
 from collections.abc import Callable
-from typing import Any, NotRequired, TypedDict
+from typing import Any, NotRequired
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.runnables import RunnableConfig
@@ -30,6 +30,8 @@ from app.phases.research.competitor.competitor_analysis import (
     CompetitorInput,
     create_competitor_analysis,
 )
+from app.phases.research.competitor.escalation import answered_types
+from app.phases.research.feedback import FeedbackItem, FeedbackState, feedback_for
 from app.phases.research.gap import gap_analysis as gap
 from app.phases.research.market import market_research as market
 from app.phases.research.market.market_research import build_planning_graph
@@ -61,7 +63,7 @@ OUTPUT_FIELDS = (
 )
 
 
-class ResearchState(TypedDict):
+class ResearchState(FeedbackState):
     concept_id: str
     inputs: dict[str, Any]
     site_analysis: NotRequired[dict[str, Any]]  # {summary, facts}
@@ -70,6 +72,9 @@ class ResearchState(TypedDict):
     # What Competitors found around the site (businesses, search_radius_m): Segments' input.
     # Kept in the state only, not saved in the result.
     competitor_places: NotRequired[dict[str, Any]]
+    # The requested business types the expert already answered for ({business_type, answer}),
+    # e.g. "there are none nearby". Kept in the state only; the Supervisor counts them as covered.
+    competitor_expert_answers: NotRequired[list[dict[str, Any]]]
     segments: NotRequired[dict[str, Any]]  # SegmentsOutput as JSON
     gaps: NotRequired[dict[str, Any]]  # GapsOutput as JSON: the ranked opportunities
     supervisor_review: NotRequired[dict[str, Any]]
@@ -84,38 +89,62 @@ def site_name(inputs: dict[str, Any]) -> str:
     return site.get("name") or f"{site['lat']:.5f}, {site['lng']:.5f}"
 
 
-def site_input(concept_id: str, inputs: dict[str, Any]) -> SiteInput:
+# Every *_input below takes the Supervisor's feedback for that agent (spec 5.9). It is added
+# only on a rerun, so a first run's input is exactly as before.
+
+
+def site_input(
+    concept_id: str, inputs: dict[str, Any], feedback: list[FeedbackItem] | None = None
+) -> SiteInput:
     """The site agent's input from the concept input."""
     site = inputs["site"]
-    return SiteInput(
+    out = SiteInput(
         concept_id=concept_id,
         site={"name": site_name(inputs), "lat": site["lat"], "lng": site["lng"]},
     )
+    if feedback:
+        out["supervisor_feedback"] = feedback
+    return out
 
 
-def competitor_input(concept_id: str, inputs: dict[str, Any]) -> CompetitorInput:
+def competitor_input(
+    concept_id: str, inputs: dict[str, Any], feedback: list[FeedbackItem] | None = None
+) -> CompetitorInput:
     """The competitor agent's input from the concept input."""
     site = inputs["site"]
-    return CompetitorInput(
+    out = CompetitorInput(
         concept_id=concept_id,
         site={"name": site.get("name"), "lat": site["lat"], "lng": site["lng"]},
         business_types=[str(t) for t in inputs.get("business_types") or []],
     )
+    if feedback:
+        out["supervisor_feedback"] = feedback
+    return out
 
 
-def market_input(concept_id: str, inputs: dict[str, Any]) -> market.PlanInput:
+def market_input(
+    concept_id: str, inputs: dict[str, Any], feedback: list[FeedbackItem] | None = None
+) -> market.PlanInput:
     """The market agent's input: a short task text built from the concept input."""
-    return market.PlanInput(concept_id=concept_id, task=market.task_from_input(inputs))
+    out = market.PlanInput(concept_id=concept_id, task=market.task_from_input(inputs))
+    if feedback:
+        out["supervisor_feedback"] = feedback
+    return out
 
 
-def segments_input(state: ResearchState) -> SegmentsInput:
+def segments_input(
+    state: ResearchState, feedback: list[FeedbackItem] | None = None
+) -> SegmentsInput:
     """The segments agent's input: the site and what Competitors found around it."""
     site = state["inputs"]["site"]
-    return SegmentsInput(
+    out = SegmentsInput(
         concept_id=state["concept_id"],
         site={"name": site_name(state["inputs"]), "lat": site["lat"], "lng": site["lng"]},
         competitors=state.get("competitor_places") or {"businesses": []},
     )
+    if feedback:
+        out["supervisor_feedback"] = feedback
+    return out
 
 
 def build_research_graph(
@@ -157,7 +186,10 @@ def build_research_graph(
 
     async def site_node(state: ResearchState, config: RunnableConfig) -> dict[str, Any]:
         report(state, "site_analysis", "started")
-        result = await site_graph.ainvoke(site_input(state["concept_id"], state["inputs"]), config)
+        feedback = feedback_for(state, "site_analysis")
+        result = await site_graph.ainvoke(
+            site_input(state["concept_id"], state["inputs"], feedback), config
+        )
         output = agent_output(result)
         report(state, "site_analysis", "done")
         return {"site_analysis": output}
@@ -165,7 +197,10 @@ def build_research_graph(
     async def market_node(state: ResearchState, config: RunnableConfig) -> dict[str, Any]:
         report(state, "market_research", "started")
         graph = lazily("market", lambda: build_planning_graph(lookup=lookup))
-        result = await graph.ainvoke(market_input(state["concept_id"], state["inputs"]), config)
+        feedback = feedback_for(state, "market_research")
+        result = await graph.ainvoke(
+            market_input(state["concept_id"], state["inputs"], feedback), config
+        )
         output = market.agent_output(result)
         report(state, "market_research", "done")
         return {"market": output}
@@ -175,7 +210,9 @@ def build_research_graph(
         run = lazily(
             "competitors", lambda: create_competitor_analysis(competitor_model, lookup=lookup)
         )
-        result = await run(competitor_input(state["concept_id"], state["inputs"]), config)
+        feedback = feedback_for(state, "competitors")
+        inputs = competitor_input(state["concept_id"], state["inputs"], feedback)
+        result = await run(inputs, config)
         report(state, "competitors", "done")
         return {
             "competitors": result["output"].model_dump(mode="json"),
@@ -183,12 +220,16 @@ def build_research_graph(
                 "businesses": result.get("businesses") or [],
                 "search_radius_m": result.get("search_radius_m"),
             },
+            "competitor_expert_answers": answered_types(
+                inputs["business_types"], result.get("facts") or []
+            ),
         }
 
     async def segments_node(state: ResearchState, config: RunnableConfig) -> dict[str, Any]:
         report(state, "segments", "started")
         graph = lazily("segments", lambda: build_segments_graph(lookup=lookup))
-        result = await graph.ainvoke(segments_input(state), config)
+        feedback = feedback_for(state, "segments")
+        result = await graph.ainvoke(segments_input(state, feedback), config)
         output = segments.agent_output(result)
         report(state, "segments", "done")
         return {"segments": output}
@@ -196,7 +237,8 @@ def build_research_graph(
     async def gap_node(state: ResearchState, config: RunnableConfig) -> dict[str, Any]:
         report(state, "gap_analysis", "started")
         graph = lazily("gap", lambda: gap.build_gap_graph(gap_model))
-        result = await graph.ainvoke(gap.gap_input(dict(state)), config)
+        feedback = feedback_for(state, "gap_analysis")
+        result = await graph.ainvoke(gap.gap_input(dict(state), feedback), config)
         output = gap.agent_output(result)
         report(state, "gap_analysis", "done")
         return {"gaps": output}

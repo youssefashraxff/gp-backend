@@ -15,6 +15,7 @@ from langchain_core.messages import HumanMessage
 from langgraph.graph import StateGraph, START, END
 from langgraph.types import Checkpointer
 
+from app.phases.research.feedback import with_feedback, with_feedback_model
 from app.shared.hitl.escalation import AnswerLookup, ExpertAnswer
 from app.shared.llm import openrouter
 from app.shared.tools.base import ToolRun
@@ -50,12 +51,15 @@ class CompetitorInput(TypedDict):
     site: dict[str, Any]
     business_types: list[str]
     concept_id: NotRequired[str]  # keys the expert's answers; local runs may leave it out
+    # The Supervisor's problems with the last answer, on a rerun only (feedback.feedback_for)
+    supervisor_feedback: NotRequired[list[dict[str, Any]]]
 
 
 class CompetitorState(TypedDict, total=False):
     concept_id: str
     site: dict[str, Any]
     business_types: list[str]
+    supervisor_feedback: list[dict[str, Any]]
     search_radius_m: int | None
     businesses: list[dict[str, Any]]
     facts: list[Any]  # gp-schemas Facts; the expert's answers are added as "expert" facts
@@ -323,7 +327,7 @@ def make_discovery_node(llm, discovery_prompt: str):
         agent = create_agent(
             llm,
             tools=tools,
-            system_prompt=discovery_prompt,
+            system_prompt=with_feedback(discovery_prompt, state.get("supervisor_feedback")),
             middleware=[
                 ToolCallLimitMiddleware(
                     run_limit=MAX_TOOL_CALLS,
@@ -467,7 +471,11 @@ async def enrich_businesses(state: CompetitorState) -> dict[str, Any]:
 
 
 def make_classification_node(llm, classification_prompt: str):
+    base_llm = llm
+
     async def classify(state: CompetitorState) -> dict[str, Any]:
+        # On a rerun every classification call also gets the Supervisor's feedback.
+        llm = with_feedback_model(base_llm, state.get("supervisor_feedback"))
         businesses = state.get("businesses", [])
         business_types = state.get("business_types", [])
 

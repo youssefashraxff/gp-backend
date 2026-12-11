@@ -22,6 +22,7 @@ from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field
 
+from app.phases.research.feedback import feedback_text, with_feedback
 from app.shared.dedup import DuplicateFilter
 from app.shared.hitl.escalation import AnswerLookup, Escalator, ExpertAnswer
 from app.shared.llm import openrouter, openrouter_embeddings
@@ -85,6 +86,8 @@ class Plan(BaseModel):
 class PlanInput(TypedDict):
     task: str
     concept_id: NotRequired[str]  # keys the expert's answers; local runs may leave it out
+    # The Supervisor's problems with the last answer, on a rerun only (feedback.feedback_for)
+    supervisor_feedback: NotRequired[list[dict[str, Any]]]
 
 
 class Fact(BaseModel):
@@ -136,6 +139,7 @@ class PlanState(TypedDict):
     concept_id: NotRequired[str]
     to_ask: NotRequired[list[dict[str, Any]]]  # queued for the expert by the Escalator
     expert_answers: NotRequired[list[dict[str, str]]]  # answers given now or reused
+    supervisor_feedback: NotRequired[list[dict[str, Any]]]
 
 
 def task_from_input(inputs: dict[str, Any]) -> str:
@@ -253,11 +257,14 @@ def build_planning_graph(lookup: AnswerLookup | None = None):
 
     async def plan(state: PlanState) -> dict:
         result = await planner.with_structured_output(Plan).ainvoke(
-            PLAN.format(
-                today=date.today().isoformat(),
-                max_subproblems=MAX_SUBPROBLEMS,
-                checklist=CHECKLIST,
-                task=state["task"],
+            with_feedback(
+                PLAN.format(
+                    today=date.today().isoformat(),
+                    max_subproblems=MAX_SUBPROBLEMS,
+                    checklist=CHECKLIST,
+                    task=state["task"],
+                ),
+                state.get("supervisor_feedback"),
             )
         )
         assert isinstance(result, Plan)
@@ -403,6 +410,7 @@ def build_planning_graph(lookup: AnswerLookup | None = None):
                     for s in sources
                 ),
             )
+            + feedback_text(state.get("supervisor_feedback") or [])
         )
         assert isinstance(result, Synthesis)
         # Code check, no LLM: a fact must cite at least one source, and only real ones.
