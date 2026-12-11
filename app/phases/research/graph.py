@@ -6,8 +6,12 @@
 
 Site analysis, Market research and Competitors start together. Segments starts after
 Competitors, because it reads only Competitors' result (spec 6.4). Gap analysis waits for all
-four, then the Supervisor reviews everything. The Supervisor is a placeholder (stubs.py) until
-its agent is built.
+four, then the Supervisor reviews everything (spec 6.6).
+
+The edges come from `FLOW` (who reads what, flow.py). The Supervisor may send the run back:
+it restarts from the three first agents, and each agent does real work again only if the
+Supervisor flagged it or its inputs changed (`skip_if_unchanged`); the others keep their saved
+answer at once. At most 2 such rounds. Then it recommends the business types.
 
 Each real agent runs as a subgraph inside its node. When one pauses for the expert
 (interrupt), the whole research graph pauses with it and is kept in the checkpointer; resuming
@@ -22,22 +26,24 @@ from typing import Any, NotRequired
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.runnables import RunnableConfig
-from langgraph.graph import END, START, StateGraph
+from langgraph.graph import END, StateGraph
 from langgraph.types import Checkpointer
 
-from app.phases.research import stubs
 from app.phases.research.competitor.competitor_analysis import (
     CompetitorInput,
     create_competitor_analysis,
 )
 from app.phases.research.competitor.escalation import answered_types
-from app.phases.research.feedback import FeedbackState, feedback_for
+from app.phases.research.feedback import feedback_for
+from app.phases.research.flow import INPUT_KEY, AgentSpec, LoopState
+from app.phases.research.flow_graph import wire_review_loop
 from app.phases.research.gap import gap_analysis as gap
 from app.phases.research.market import market_research as market
 from app.phases.research.market.market_research import build_planning_graph
 from app.phases.research.segments import segment_analysis as segments
 from app.phases.research.segments.segment_analysis import SegmentsInput, build_segments_graph
 from app.phases.research.site.site_analysis import SiteInput, agent_output, build_site_graph
+from app.phases.research.supervisor.supervisor import Supervisor
 from app.shared.hitl.escalation import AnswerLookup
 from app.shared.phase_contract import ProgressCallback
 
@@ -63,7 +69,38 @@ OUTPUT_FIELDS = (
 )
 
 
-class ResearchState(FeedbackState):
+# Who reads what (spec 5.5, 5.7). The graph's edges and the Supervisor's reruns come from it.
+FLOW: list[AgentSpec] = [
+    AgentSpec("site_analysis", writes="site_analysis", reads=(INPUT_KEY,)),
+    AgentSpec("market_research", writes="market", reads=(INPUT_KEY,)),
+    AgentSpec(
+        "competitors",
+        writes="competitors",
+        reads=(INPUT_KEY,),
+        also_writes=("competitor_places", "competitor_expert_answers"),
+    ),
+    AgentSpec("segments", writes="segments", reads=(INPUT_KEY, "competitor_places")),
+    AgentSpec(
+        "gap_analysis",
+        writes="gaps",
+        reads=(
+            INPUT_KEY,
+            "site_analysis",
+            "market",
+            "competitors",
+            "competitor_places",
+            "segments",
+        ),
+    ),
+]
+
+
+def default_supervisor() -> Supervisor:
+    """The real Supervisor (strong LLM reviewer and recommender). Tests replace this."""
+    return Supervisor(FLOW)
+
+
+class ResearchState(LoopState):
     concept_id: str
     inputs: dict[str, Any]
     site_analysis: NotRequired[dict[str, Any]]  # {summary, facts}
@@ -77,8 +114,6 @@ class ResearchState(FeedbackState):
     competitor_expert_answers: NotRequired[list[dict[str, Any]]]
     segments: NotRequired[dict[str, Any]]  # SegmentsOutput as JSON
     gaps: NotRequired[dict[str, Any]]  # GapsOutput as JSON: the ranked opportunities
-    supervisor_review: NotRequired[dict[str, Any]]
-    recommended_business_types: NotRequired[list[dict[str, Any]]]
     output: NotRequired[dict[str, Any]]  # the finished result: the OUTPUT_FIELDS
 
 
@@ -243,34 +278,40 @@ def build_research_graph(
         report(state, "gap_analysis", "done")
         return {"gaps": output}
 
+    supervisor = default_supervisor()
+
     async def supervisor_node(state: ResearchState) -> dict[str, Any]:
         report(state, "supervisor", "started")
-        update = await stubs.supervisor(dict(state))
+        update = await supervisor.review_node(dict(state))
         report(state, "supervisor", "done")
         return update
+
+    async def recommend_node(state: ResearchState) -> dict[str, Any]:
+        return await supervisor.recommend_node(dict(state))
 
     def finish(state: ResearchState) -> dict[str, Any]:
         """The research result: the output fields only (no inputs or working keys)."""
         return {"output": {field: state.get(field) for field in OUTPUT_FIELDS}}
 
     builder = StateGraph(ResearchState)
-    builder.add_node("site_analysis", site_node)
-    builder.add_node("market_research", market_node)
-    builder.add_node("competitors", competitors_node)
-    builder.add_node("segments", segments_node)
-    builder.add_node("gap_analysis", gap_node)
-    builder.add_node("supervisor", supervisor_node)
+    nodes = {
+        "site_analysis": site_node,
+        "market_research": market_node,
+        "competitors": competitors_node,
+        "segments": segments_node,
+        "gap_analysis": gap_node,
+    }
+    wire_review_loop(
+        builder,
+        FLOW,
+        nodes,
+        supervisor=supervisor_node,
+        decide=supervisor.decide_node(lookup),
+        ask=supervisor.ask_node,
+        recommend=recommend_node,
+        done_node="finish",
+    )
     builder.add_node("finish", finish)
-    # First wave: three agents start together.
-    builder.add_edge(START, "site_analysis")
-    builder.add_edge(START, "market_research")
-    builder.add_edge(START, "competitors")
-    # Segments reads only Competitors' result (spec 6.4).
-    builder.add_edge("competitors", "segments")
-    # Gap analysis waits for all four research agents.
-    builder.add_edge(["site_analysis", "market_research", "segments"], "gap_analysis")
-    builder.add_edge("gap_analysis", "supervisor")
-    builder.add_edge("supervisor", "finish")
     builder.add_edge("finish", END)
     return builder.compile(checkpointer=checkpointer)
 
