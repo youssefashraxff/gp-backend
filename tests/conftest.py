@@ -4,6 +4,8 @@ import pytest
 
 from app.phases.research import graph as research_graph
 from app.phases.research import interface as research
+from app.phases.research.gap import gap_analysis
+from app.phases.research.gap.gap_analysis import GapReply
 from app.phases.research.market.market_research import Synthesis
 from app.shared import db
 from app.shared.hitl import checkpointer
@@ -83,3 +85,27 @@ def fake_site_model(monkeypatch: pytest.MonkeyPatch):
 def concept_id() -> str:
     """A fresh concept id, so tests never share a checkpointer thread."""
     return f"c_{uuid4().hex[:8]}"
+
+
+class FixedReplyModel:
+    """A chat model whose structured output is a fixed reply (no LLM). `.prompts` keeps what
+    it was asked."""
+
+    def __init__(self, reply) -> None:
+        self.reply = reply
+        self.prompts: list[str] = []
+
+    def with_structured_output(self, schema):
+        return self
+
+    async def ainvoke(self, prompt, config=None):
+        self.prompts.append(prompt)
+        return self.reply
+
+
+@pytest.fixture(autouse=True)
+def no_real_gap_model(monkeypatch: pytest.MonkeyPatch) -> FixedReplyModel:
+    """Gap analysis gets a model that finds no opportunity. A test can pass its own model."""
+    model = FixedReplyModel(GapReply(opportunities=[], not_suitable=[]))
+    monkeypatch.setattr(gap_analysis, "opus", lambda: model)
+    return model

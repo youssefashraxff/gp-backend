@@ -24,18 +24,24 @@ from app.orchestrator.constants import TASK_QUEUE
 from app.shared.schemas_generated.concept_input_schema import ConceptInput
 from app.shared.schemas_generated.concept_schema import Concept, ConceptStatus, PhaseName
 from app.shared.schemas_generated.concept_schema import ConceptInput as SavedInput
-from app.shared.schemas_generated.progress_event_schema import ProgressEvent
+from app.shared.schemas_generated.progress_event_schema import ProgressEvent, RunEvent
 from tests.temporal_fakes import description, pending_activity
 
 VALID_INPUT = {"site": {"name": "Giza", "lat": 30.0, "lng": 31.2}}
 
-# One scripted poll tick: what query() returns plus the run_phase heartbeat
-# that describe() reports, or an exception that query() raises.
-Tick = tuple[dict[str, str], dict[str, Any] | None] | Exception
+# One scripted poll tick: what the progress query returns, the run_phase heartbeat that
+# describe() reports and what the run_events query returns; or an exception the query raises.
+Tick = tuple[dict[str, str], dict[str, Any] | None, list[dict[str, Any]]] | Exception
 
 
-def tick(status: str, step: str = "running", heartbeat: dict[str, Any] | None = None) -> Tick:
-    return ({"current_phase": "research", "status": status, "step": step}, heartbeat)
+def tick(
+    status: str,
+    step: str = "running",
+    heartbeat: dict[str, Any] | None = None,
+    finished: list[dict[str, Any]] | None = None,
+) -> Tick:
+    query = {"current_phase": "research", "status": status, "step": step}
+    return (query, heartbeat, finished or [])
 
 
 def rpc_error(status: RPCStatusCode) -> RPCError:
@@ -50,7 +56,10 @@ class FakeWorkflowHandle:
         self.query_count = 0
         self.current: Tick | None = None
 
-    async def query(self, name: str, *args: Any, **kwargs: Any) -> dict[str, str]:
+    async def query(self, name: str, *args: Any, **kwargs: Any) -> Any:
+        if name == "run_events":
+            assert isinstance(self.current, tuple)
+            return self.current[2]
         assert name == "progress"
         self.current = self.ticks[min(self.query_count, len(self.ticks) - 1)]
         self.query_count += 1
@@ -219,6 +228,37 @@ def test_websocket_event_carries_heartbeat_agent_step_and_percent(
 
 def hb(agent: str, step: str, percent: int) -> dict[str, Any]:
     return {"phase_step_agent": agent, "phase_step": step, "phase_percent": percent}
+
+
+def entry(agent: str, step: str, second: int) -> dict[str, Any]:
+    return {"type": "progress", "t": f"2026-12-11T19:00:{second:02d}+00:00", **hb(agent, step, 0)}
+
+
+def test_websocket_streams_the_run_log_once_each(
+    client: TestClient, fake_client: FakeTemporalClient
+) -> None:
+    site, market = entry("site_analysis", "started", 1), entry("market_research", "started", 2)
+    question = {"type": "question", "t": "2026-12-11T19:00:03+00:00", "escalation_id": "e1"}
+    done = {"type": "run_done", "t": "2026-12-11T19:00:09+00:00", "phase_percent": 100}
+    fake_client.handle = FakeWorkflowHandle(
+        [
+            # run_phase is running: its entries are only in the heartbeat
+            tick("running", heartbeat={**hb("site_analysis", "started", 0), "events": [site]}),
+            tick("running", heartbeat={**hb("market_research", "started", 0), "events": [site, market]}),
+            # it paused: its entries moved into the workflow's log, with the question
+            tick("waiting_for_expert", step="waiting_for_expert", finished=[site, market, question]),
+            tick("done", step="completed", finished=[site, market, question, done]),
+        ]
+    )
+
+    with client.websocket_connect("/ws/concept/c_test") as websocket:
+        messages = [websocket.receive_json() for _ in range(4)]
+
+    sent = [RunEvent.model_validate(e) for m in messages for e in m.get("events") or []]
+    expected = [RunEvent.model_validate(e) for e in (site, market, question, done)]
+    assert sent == expected  # every entry once, in order
+    for m in messages:
+        ProgressEvent.model_validate(m)
 
 
 def test_websocket_unknown_concept_sends_error_and_closes_4404(

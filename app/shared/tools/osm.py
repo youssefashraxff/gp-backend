@@ -38,6 +38,23 @@ AREA_KEYS = ("landuse", "boundary", "place")
 AREA_TAGS = (*AREA_KEYS, "admin_level", "name", "name:en")
 POI_KEYS = ("amenity", "shop", "leisure")
 POI_TAGS = (*POI_KEYS, "name", "name:en", "brand")
+# Main roads listed by name for the area around a site (not tertiary: too many in a city).
+MAIN = re.compile(r"^(motorway|trunk|primary|secondary)$")
+# Named places people know an area by: (tag key, value) -> kind. Compounds and business
+# parks are named land-use areas; the rest are points of interest.
+LANDMARK_AREAS = {"residential": "compound", "commercial": "business area", "retail": "retail area"}
+LANDMARK_POIS = {
+    ("shop", "mall"): "mall",
+    ("shop", "department_store"): "mall",
+    ("amenity", "university"): "university",
+    ("amenity", "college"): "university",
+    ("amenity", "hospital"): "hospital",
+    ("amenity", "cinema"): "cinema",
+    ("leisure", "stadium"): "sports venue",
+    ("leisure", "golf_course"): "sports venue",
+    ("leisure", "water_park"): "entertainment",
+    ("leisure", "amusement_arcade"): "entertainment",
+}
 
 
 # ---------------------------------------------------------------------------------------
@@ -226,8 +243,57 @@ def _name(t: dict[str, str]) -> str | None:
     return t.get("name:en") or t.get("name") or t.get("ref")
 
 
+def _closest_by_name(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """One entry per name (OSM splits a road or a compound into many pieces), the closest."""
+    best: dict[str, dict[str, Any]] = {}
+    for item in items:
+        if item["name"] not in best or item["distance_m"] < best[item["name"]]["distance_m"]:
+            best[item["name"]] = item
+    return sorted(best.values(), key=lambda i: i["distance_m"])
+
+
+def main_roads(cache: dict[str, Any], lat: float, lng: float, radius_m: float) -> list[dict]:
+    """Named motorways, trunk, primary and secondary roads within `radius_m`, closest first."""
+    box, found = _near(lat, lng, radius_m), []
+    for road in cache["roads"]:
+        highway, name = road["tags"].get("highway", ""), _name(road["tags"])
+        if name and MAIN.match(highway) and _hits(road["bbox"], box):
+            d = distance_m(lat, lng, road["coords"])
+            if d <= radius_m:
+                found.append({"name": name, "highway": highway, "distance_m": round(d)})
+    return _closest_by_name(found)
+
+
+def landmarks(cache: dict[str, Any], lat: float, lng: float, radius_m: float) -> list[dict]:
+    """Named compounds, business areas, malls, universities, hospitals, cinemas and venues
+    within `radius_m`, one per name, closest first. An area the pin is inside is at 0 m."""
+    box, found = _near(lat, lng, radius_m), []
+    for a in cache["areas"]:
+        kind, name = LANDMARK_AREAS.get(a["tags"].get("landuse", "")), _name(a["tags"])
+        if kind and name and _hits(a["bbox"], box):
+            inside = _in_area(lat, lng, a)
+            d = 0.0 if inside else min(distance_m(lat, lng, r["outer"]) for r in a["rings"])
+            if d <= radius_m:
+                found.append({"name": name, "kind": kind, "distance_m": round(d)})
+    for p in cache["pois"]:
+        kind = next(
+            (LANDMARK_POIS[(k, v)] for k, v in p["tags"].items() if (k, v) in LANDMARK_POIS), None
+        )
+        name = _name(p["tags"])
+        if kind and name and box[0] <= p["lat"] <= box[2] and box[1] <= p["lng"] <= box[3]:
+            d = distance_m(lat, lng, [[p["lat"], p["lng"]]])
+            if d <= radius_m:
+                found.append({"name": name, "kind": kind, "distance_m": round(d)})
+    return _closest_by_name(found)
+
+
 def query(
-    cache: dict[str, Any], lat: float, lng: float, radius_m: float, major_radius_m: float
+    cache: dict[str, Any],
+    lat: float,
+    lng: float,
+    radius_m: float,
+    major_radius_m: float,
+    area_radius_m: float = 5000,
 ) -> dict[str, Any]:
     near, far = _near(lat, lng, radius_m), _near(lat, lng, major_radius_m)
     roads, major = [], None
@@ -278,6 +344,8 @@ def query(
     return {
         "inside": inside,
         "nearest_major_road": major,
+        "main_roads": main_roads(cache, lat, lng, area_radius_m),
+        "landmarks": landmarks(cache, lat, lng, area_radius_m),
         "roads": sorted(roads, key=lambda r: r["distance_m"]),
         "landuse": dict(landuse),
         "pois": sorted(pois, key=lambda p: p["distance_m"]),
@@ -285,13 +353,24 @@ def query(
 
 
 async def osm_around(
-    lat: float, lng: float, radius_m: float = 1000, major_radius_m: float = 3000
+    lat: float,
+    lng: float,
+    radius_m: float = 1000,
+    major_radius_m: float = 3000,
+    area_radius_m: float = 5000,
 ) -> ToolResult:
     """Roads (with the nearest major road within `major_radius_m`), land use, points of
-    interest and the areas containing the point, from the local OSM cache."""
+    interest and the areas containing the point, plus the named main roads and landmarks
+    within `area_radius_m`, from the local OSM cache."""
     from app.shared.settings import settings
 
-    args = {"lat": lat, "lng": lng, "radius_m": radius_m, "major_radius_m": major_radius_m}
+    args = {
+        "lat": lat,
+        "lng": lng,
+        "radius_m": radius_m,
+        "major_radius_m": major_radius_m,
+        "area_radius_m": area_radius_m,
+    }
     cache = await asyncio.to_thread(load, settings.osm_cache_path)
     if cache is None:
         return failed(
@@ -304,6 +383,6 @@ async def osm_around(
     source = f"OpenStreetMap, Geofabrik Egypt extract of {cache['meta']['data_date']} (local copy)"
     if not _in_boxes([lat, lng, lat, lng], cache["meta"]["boxes"]):
         return failed("osm_around", source, args, "outside the OSM cache's coverage")
-    data = await asyncio.to_thread(query, cache, lat, lng, radius_m, major_radius_m)
+    data = await asyncio.to_thread(query, cache, lat, lng, radius_m, major_radius_m, area_radius_m)
     has_any = data["roads"] or data["nearest_major_road"] or data["landuse"] or data["pois"]
     return result("osm_around", source, args, data if has_any else None)
