@@ -259,7 +259,7 @@ def test_subproblem_cap_fits_non_expert_items_at_two_each():
         line for line in agent.CHECKLIST.splitlines() if line.startswith("- ") and "**" in line
     ]
     searchable = [line for line in items if "[expert-only]" not in line]
-    assert len(searchable) == 14
+    assert len(searchable) == 15
     assert -(-len(searchable) // 2) == agent.MAX_SUBPROBLEMS
 
 
