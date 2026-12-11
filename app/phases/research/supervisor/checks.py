@@ -53,10 +53,19 @@ def evidence_check(
 
 
 def type_key(business_type: Any) -> str:
-    """Compare business types without case, accents or extra spaces: "Café " == "cafe"."""
+    """Compare business types without case, accents, extra spaces or a plural "s":
+    "Café " == "cafe" and "Cafes" == "cafe". Synonyms ("gym" / "fitness center") still
+    differ: Competitors groups places under the names the user typed."""
     text = unicodedata.normalize("NFKD", str(business_type))
     text = "".join(c for c in text if not unicodedata.combining(c))
-    return " ".join(text.casefold().split())
+    return " ".join(_singular(word) for word in text.casefold().split())
+
+
+def _singular(word: str) -> str:
+    """A plain plural "s" off (cafes -> cafe, courts -> court); "ss" stays (fitness)."""
+    if len(word) > 3 and word.endswith("s") and not word.endswith("ss"):
+        return word[:-1]
+    return word
 
 
 def requested_types(state: dict[str, Any]) -> list[str]:

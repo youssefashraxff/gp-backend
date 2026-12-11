@@ -324,7 +324,9 @@ def test_a_name_does_not_cover_a_business_type():
 
 
 def test_case_accents_and_expert_answers_count_as_covered():
-    assert type_key(" Café ") == type_key("cafe") == "cafe"
+    assert type_key(" Café ") == type_key("cafe") == type_key("Cafes") == "cafe"
+    assert type_key("padel courts") == type_key("Padel Court")
+    assert type_key("fitness") == "fitness"  # "ss" is not a plural
     accented = state_with(**{INPUT_KEY: {**INPUTS, "business_types": ["Café"]}})
     assert coverage(accented) == []
     answered = state_with(
