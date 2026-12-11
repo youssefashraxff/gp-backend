@@ -45,11 +45,11 @@ def businesses_to_research(state: Any) -> list[dict[str, Any]]:
     for business in inventory:
         for item in business.get("classifications") or []:
             if item.get("kind") in ("direct", "substitute"):
-                by_type.setdefault(item.get("business_type"), []).append(business)
+                by_type.setdefault(str(item.get("business_type")), []).append(business)
     if by_type:
         for group in by_type.values():
             for business in sorted(group, key=reviews, reverse=True)[:REVIEW_TOP_PER_TYPE]:
-                chosen.setdefault(business.get("place_id"), business)
+                chosen.setdefault(str(business.get("place_id")), business)
         return list(chosen.values())
     everyone = sorted(state.get("businesses") or [], key=reviews, reverse=True)
     return everyone[:REVIEW_TOP_PER_TYPE]
