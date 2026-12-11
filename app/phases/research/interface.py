@@ -1,8 +1,8 @@
 """Phase 1 — Research. The only entry point other code may import.
 
 Inside: one LangGraph with the six agents (graph.py): Site analysis, Market research and
-Competitors in parallel, then Segments (after Competitors), then Gap analysis and the
-Supervisor (placeholders in stubs.py until they are built).
+Competitors in parallel, then Segments (after Competitors), then Gap analysis (a placeholder
+in stubs.py until it is built) and the Supervisor, which may send agents back to rerun.
 
 run() and resume() return the phase output, or WaitingForExpert when an agent paused to ask
 the expert (spec 5.4). The paused graph is kept in the checkpointer under the thread

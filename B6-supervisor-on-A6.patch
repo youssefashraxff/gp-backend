@@ -1,0 +1,1908 @@
+From 7dc0786116385955a5e5037d87cca82471ba3eed Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 11 Dec 2026 01:20:53 +0200
+Subject: [PATCH] B6: Supervisor, wired into the A6 research graph
+
+Builds on feature/A6-research-flow-wiring (replaces stubs.supervisor).
+
+- app/phases/research/flow.py: the flow as data (AgentSpec: reads, writes, also_writes),
+  helpers (upstream, dependents, waits_for, rerun_set), LoopState, and the
+  skip_if_unchanged wrapper: an agent does real work only if it has no saved answer, its
+  inputs' hash changed, or the Supervisor flagged it.
+- app/phases/research/flow_graph.py: wire_review_loop adds the agents, their edges (from the
+  list), the Supervisor and the loop (rerun restarts from the entry agents; escalate asks
+  the expert) to a StateGraph.
+- app/phases/research/graph.py: FLOW for the A6 graph; nodes wired with wire_review_loop;
+  the real Supervisor (default_supervisor(), replaced in tests).
+- app/phases/research/supervisor/: code checks, LLM reviewer (single, prompt review_v1),
+  blame rules ("later agent first", evidence reason, escalate parallel contradictions),
+  stop rule at 2 rounds, expert step through the shared hitl Escalator.
+- app/shared/evidence.py: small check_evidence (plan A5).
+- tests: rerun table, blame rules, stop rule, expert step with fake agents; conftest gives
+  the flow tests a quiet Supervisor.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01PBDQfqNaW33A3VDfajZ9Yd
+---
+ app/phases/research/flow.py                   | 194 +++++++++
+ app/phases/research/flow_graph.py             |  81 ++++
+ app/phases/research/graph.py                  |  79 ++--
+ app/phases/research/interface.py              |   4 +-
+ app/phases/research/stubs.py                  |  25 +-
+ app/phases/research/supervisor/__init__.py    |   6 +
+ app/phases/research/supervisor/blame.py       | 102 +++++
+ app/phases/research/supervisor/checks.py      | 114 ++++++
+ app/phases/research/supervisor/issues.py      |  47 +++
+ .../research/supervisor/prompts/review_v1.md  |  44 ++
+ app/phases/research/supervisor/reviewer.py    | 145 +++++++
+ app/phases/research/supervisor/supervisor.py  | 241 +++++++++++
+ app/shared/evidence.py                        |  83 ++++
+ tests/conftest.py                             |  13 +
+ tests/supervisor_fakes.py                     |  94 +++++
+ tests/test_supervisor.py                      | 384 ++++++++++++++++++
+ 16 files changed, 1607 insertions(+), 49 deletions(-)
+ create mode 100644 app/phases/research/flow.py
+ create mode 100644 app/phases/research/flow_graph.py
+ create mode 100644 app/phases/research/supervisor/__init__.py
+ create mode 100644 app/phases/research/supervisor/blame.py
+ create mode 100644 app/phases/research/supervisor/checks.py
+ create mode 100644 app/phases/research/supervisor/issues.py
+ create mode 100644 app/phases/research/supervisor/prompts/review_v1.md
+ create mode 100644 app/phases/research/supervisor/reviewer.py
+ create mode 100644 app/phases/research/supervisor/supervisor.py
+ create mode 100644 app/shared/evidence.py
+ create mode 100644 tests/supervisor_fakes.py
+ create mode 100644 tests/test_supervisor.py
+
+diff --git a/app/phases/research/flow.py b/app/phases/research/flow.py
+new file mode 100644
+index 0000000..9268931
+--- /dev/null
++++ b/app/phases/research/flow.py
+@@ -0,0 +1,194 @@
++"""The research flow as data: each agent says what it reads and what it writes.
++
++Everything about the flow is worked out from this one list (`FLOW` in graph.py):
++    - the graph's edges (whoever writes a key comes before whoever reads it);
++    - who comes before whom (the Supervisor's blame rule and its prompt);
++    - what reruns: every agent node goes through `skip_if_unchanged`, which does real work
++      only when the agent has no saved answer, its inputs changed, or the Supervisor flagged
++      it. So a rerun is "start again from the entry agents", and only the flagged agents and
++      the agents after them actually work; the rest return at once.
++
++When the graph changes, edit the list; the Supervisor and the wrapper don't change.
++"""
++
++from __future__ import annotations
++
++import operator
++from collections.abc import Awaitable, Callable, Sequence
++from dataclasses import dataclass
++from typing import Annotated, Any, NotRequired, TypedDict
++
++from langchain_core.runnables import RunnableConfig
++
++from app.shared.hashing import content_hash
++
++# The concept input. Agents that read only this start the graph.
++INPUT_KEY = "inputs"
++
++# A graph node: (state, config) -> the state update.
++Node = Callable[[Any, RunnableConfig], Awaitable[dict[str, Any]]]
++
++
++@dataclass(frozen=True)
++class AgentSpec:
++    name: str  # the graph node's name and the `agent` in feedback items
++    writes: str  # the output key the agent owns (saved, and reviewed by the Supervisor)
++    reads: tuple[str, ...]  # the state keys it needs (INPUT_KEY and/or other agents' keys)
++    # Working keys it also writes for later agents, not reviewed (e.g. `competitor_places`).
++    also_writes: tuple[str, ...] = ()
++
++
++# ----------------------------------------------------------------------------- the flow
++
++
++def producers(agents: Sequence[AgentSpec]) -> dict[str, str]:
++    """state key -> the agent that writes it."""
++    return {k: a.name for a in agents for k in (a.writes, *a.also_writes)}
++
++
++def by_name(agents: Sequence[AgentSpec]) -> dict[str, AgentSpec]:
++    return {a.name: a for a in agents}
++
++
++def validate_flow(agents: Sequence[AgentSpec]) -> None:
++    """Fail early on a list that can't be a graph: duplicate names or keys, reading a key
++    nobody writes, or a loop."""
++    names = [a.name for a in agents]
++    keys = [k for a in agents for k in (a.writes, *a.also_writes)]
++    if len(set(names)) != len(names):
++        raise ValueError(f"Two agents with the same name: {names}")
++    if len(set(keys)) != len(keys):
++        raise ValueError(f"Two agents write the same key: {keys}")
++    known = set(keys) | {INPUT_KEY}
++    for a in agents:
++        unknown = [k for k in a.reads if k not in known]
++        if unknown:
++            raise ValueError(f"{a.name} reads {unknown}, which no agent writes")
++    topological_order(agents)  # raises on a loop
++
++
++def direct_inputs(agents: Sequence[AgentSpec], name: str) -> set[str]:
++    """The agents whose output `name` reads directly."""
++    writer = producers(agents)
++    return {writer[k] for k in by_name(agents)[name].reads if k in writer}
++
++
++def upstream(agents: Sequence[AgentSpec], name: str) -> set[str]:
++    """Every agent that comes before `name`: it reads them, directly or through others."""
++    seen: set[str] = set()
++    todo = list(direct_inputs(agents, name))
++    while todo:
++        current = todo.pop()
++        if current not in seen:
++            seen.add(current)
++            todo.extend(direct_inputs(agents, current))
++    return seen
++
++
++def dependents(agents: Sequence[AgentSpec], name: str) -> set[str]:
++    """Every agent that comes after `name` (reads its output, directly or through others)."""
++    return {a.name for a in agents if name in upstream(agents, a.name)}
++
++
++def waits_for(agents: Sequence[AgentSpec], name: str) -> list[str]:
++    """The agents `name` waits for in the graph: its direct inputs, minus the ones another
++    input already comes after (Gap reads Competitors, but waiting for Segments is enough)."""
++    direct = direct_inputs(agents, name)
++    covered = {u for d in direct for u in upstream(agents, d)}
++    return sorted(direct - covered)
++
++
++def rerun_set(agents: Sequence[AgentSpec], flagged: Sequence[str]) -> list[str]:
++    """The flagged agents and everything after them, in run order. For tests and messages:
++    the wrapper reaches the same set by itself from the input hashes."""
++    names = set(flagged)
++    for f in flagged:
++        names |= dependents(agents, f)
++    return [n for n in topological_order(agents) if n in names]
++
++
++def entry_agents(agents: Sequence[AgentSpec]) -> list[str]:
++    """Agents that read only the concept input: the graph starts from them."""
++    writer = producers(agents)
++    return [a.name for a in agents if not any(k in writer for k in a.reads)]
++
++
++def last_agents(agents: Sequence[AgentSpec]) -> list[str]:
++    """Agents nobody reads: the Supervisor runs after all of them."""
++    read = {k for a in agents for k in a.reads}
++    return [a.name for a in agents if not ({a.writes, *a.also_writes} & read)]
++
++
++def topological_order(agents: Sequence[AgentSpec]) -> list[str]:
++    order: list[str] = []
++    done: set[str] = set()
++    remaining = [a.name for a in agents]
++    while remaining:
++        ready = [n for n in remaining if direct_inputs(agents, n) <= done]
++        if not ready:
++            raise ValueError(f"The flow has a loop among: {remaining}")
++        for n in ready:
++            order.append(n)
++            done.add(n)
++            remaining.remove(n)
++    return order
++
++
++# ----------------------------------------------------------------------------- the state
++
++
++def merge_dicts(left: dict[str, Any] | None, right: dict[str, Any] | None) -> dict[str, Any]:
++    return {**(left or {}), **(right or {})}
++
++
++class LoopState(TypedDict):
++    """The state keys of the review loop. A phase's state type inherits these."""
++
++    # agent name -> hash of what it read the last time it did real work
++    input_hashes: NotRequired[Annotated[dict[str, str], merge_dicts]]
++    # {round, agent, issue, kind, facts_involved, reason}: grows over rounds (list reducer)
++    supervisor_feedback: NotRequired[Annotated[list[dict[str, Any]], operator.add]]
++    flagged: NotRequired[list[str]]  # agents the Supervisor wants rerun this round
++    rerun_round: NotRequired[int]  # 0 on the first pass, then 1, 2
++    pending_escalations: NotRequired[list[dict[str, Any]]]  # for the Supervisor's question
++    supervisor_to_ask: NotRequired[list[dict[str, Any]]]  # queued for the expert
++    supervisor_answers: NotRequired[list[dict[str, Any]]]  # answers reused from earlier
++    supervisor_review: NotRequired[dict[str, Any]]
++    recommended_business_types: NotRequired[list[dict[str, Any]]]
++
++
++# ----------------------------------------------------------------------------- the wrapper
++
++
++def inputs_hash(state: Any, spec: AgentSpec) -> str:
++    """Fingerprint of only what this agent reads. The feedback is not part of it on purpose:
++    the `flagged` list is what makes a flagged agent run again."""
++    return content_hash({k: state.get(k) for k in spec.reads})
++
++
++def feedback_for(state: Any, name: str) -> list[dict[str, Any]]:
++    """This agent's feedback from the current round only (old rounds were already handled).
++    An agent calls this to read what the Supervisor asked it to fix ([] on a first run)."""
++    current = state.get("rerun_round", 0)
++    return [
++        f
++        for f in state.get("supervisor_feedback", [])
++        if f.get("agent") == name and f.get("round") == current
++    ]
++
++
++def skip_if_unchanged(spec: AgentSpec, node: Node) -> Node:
++    """Wrap an agent's graph node. It runs the node only when the agent has no saved answer
++    yet, its inputs changed, or the Supervisor flagged it; otherwise it returns nothing, so
++    the saved answer stays in the state (no LLM or API calls)."""
++
++    async def wrapped(state: Any, config: RunnableConfig) -> dict[str, Any]:
++        new_hash = inputs_hash(state, spec)
++        old_hash = state.get("input_hashes", {}).get(spec.name)
++        flagged = spec.name in state.get("flagged", [])
++        if state.get(spec.writes) is not None and new_hash == old_hash and not flagged:
++            return {}
++        update = await node(state, config)
++        return {**update, "input_hashes": {spec.name: new_hash}}
++
++    return wrapped
+diff --git a/app/phases/research/flow_graph.py b/app/phases/research/flow_graph.py
+new file mode 100644
+index 0000000..24f6b3d
+--- /dev/null
++++ b/app/phases/research/flow_graph.py
+@@ -0,0 +1,81 @@
++"""Adds the agents and the Supervisor's review loop to a graph, from the flow list.
++
++    START ─► entry agents ─► ... (an edge from whoever writes a key to whoever reads it)
++          ─► last agents ─► supervisor ─┬─ done     ─► `done_node` (e.g. "finish")
++                                        ├─ rerun    ─► restart ─► the entry agents again
++                                        └─ escalate ─► supervisor_decide ─► supervisor_ask
++                                                       ─┬─ rerun ─► restart
++                                                        └─ done  ─► `done_node`
++
++A rerun starts again from the entry agents. Every agent goes through `skip_if_unchanged`,
++so only the flagged agents and the agents after them do real work. Starting from the top
++keeps every join (an agent waiting for several others) working as in the first pass.
++"""
++
++from __future__ import annotations
++
++from collections.abc import Mapping, Sequence
++from typing import Any
++
++from langgraph.graph import START
++
++from .flow import (
++    AgentSpec,
++    Node,
++    entry_agents,
++    last_agents,
++    skip_if_unchanged,
++    validate_flow,
++    waits_for,
++)
++from .supervisor.supervisor import route_after_expert, route_after_review
++
++
++def wire_review_loop(
++    builder: Any,
++    agents: Sequence[AgentSpec],
++    nodes: Mapping[str, Node],
++    *,
++    supervisor: Any,
++    decide: Any,
++    ask: Any,
++    done_node: str,
++) -> None:
++    """Add every agent node (wrapped), the edges, the Supervisor and its loop to `builder`
++    (a StateGraph). `nodes`: agent name -> its node function. The caller adds `done_node`."""
++    validate_flow(agents)
++    missing = [a.name for a in agents if a.name not in nodes]
++    if missing:
++        raise ValueError(f"No node for: {missing}")
++
++    for a in agents:
++        builder.add_node(a.name, skip_if_unchanged(a, nodes[a.name]))
++    builder.add_node("supervisor", supervisor)
++    builder.add_node("supervisor_decide", decide)
++    builder.add_node("supervisor_ask", ask)
++    builder.add_node("restart", _restart)
++
++    for name in entry_agents(agents):
++        builder.add_edge(START, name)
++        builder.add_edge("restart", name)
++    for a in agents:
++        before = waits_for(agents, a.name)
++        if before:  # a list means: wait for ALL of them (a join)
++            builder.add_edge(before if len(before) > 1 else before[0], a.name)
++    last = last_agents(agents)
++    builder.add_edge(last if len(last) > 1 else last[0], "supervisor")
++
++    builder.add_conditional_edges(
++        "supervisor",
++        route_after_review,
++        {"finish": done_node, "rerun": "restart", "escalate": "supervisor_decide"},
++    )
++    builder.add_edge("supervisor_decide", "supervisor_ask")
++    builder.add_conditional_edges(
++        "supervisor_ask", route_after_expert, {"finish": done_node, "rerun": "restart"}
++    )
++
++
++def _restart(state: Any) -> dict[str, Any]:
++    """No work: only fans a rerun out to every entry agent."""
++    return {}
+diff --git a/app/phases/research/graph.py b/app/phases/research/graph.py
+index c36b47c..41deadf 100644
+--- a/app/phases/research/graph.py
++++ b/app/phases/research/graph.py
+@@ -6,8 +6,13 @@
+ 
+ Site analysis, Market research and Competitors start together. Segments starts after
+ Competitors, because it reads only Competitors' result (spec 6.4). Gap analysis waits for all
+-four, then the Supervisor reviews everything. Gap analysis and the Supervisor are placeholders
+-(stubs.py) until their agents are built.
++four, then the Supervisor reviews everything. Gap analysis is a placeholder (stubs.py) until
++its agent is built.
++
++The edges come from `FLOW` (who reads what, flow.py). The Supervisor may send the run back:
++it restarts from the three first agents, and each agent does real work again only if the
++Supervisor flagged it or its inputs changed (`skip_if_unchanged`); the others keep their saved
++answer at once. At most 2 such rounds (spec 6.6).
+ 
+ Each real agent runs as a subgraph inside its node. When one pauses for the expert
+ (interrupt), the whole research graph pauses with it and is kept in the checkpointer; resuming
+@@ -18,11 +23,11 @@ Shared state, not hand-offs (spec 5.9): each node returns only its own key.
+ """
+ 
+ from collections.abc import Callable
+-from typing import Any, NotRequired, TypedDict
++from typing import Any, NotRequired
+ 
+ from langchain_core.language_models import BaseChatModel
+ from langchain_core.runnables import RunnableConfig
+-from langgraph.graph import END, START, StateGraph
++from langgraph.graph import END, StateGraph
+ from langgraph.types import Checkpointer
+ 
+ from app.phases.research import stubs
+@@ -30,11 +35,14 @@ from app.phases.research.competitor.competitor_analysis import (
+     CompetitorInput,
+     create_competitor_analysis,
+ )
++from app.phases.research.flow import INPUT_KEY, AgentSpec, LoopState
++from app.phases.research.flow_graph import wire_review_loop
+ from app.phases.research.market import market_research as market
+ from app.phases.research.market.market_research import build_planning_graph
+ from app.phases.research.segments import segment_analysis as segments
+ from app.phases.research.segments.segment_analysis import SegmentsInput, build_segments_graph
+ from app.phases.research.site.site_analysis import SiteInput, agent_output, build_site_graph
++from app.phases.research.supervisor.supervisor import Supervisor
+ from app.shared.hitl.escalation import AnswerLookup
+ from app.shared.phase_contract import ProgressCallback
+ 
+@@ -60,7 +68,28 @@ OUTPUT_FIELDS = (
+ )
+ 
+ 
+-class ResearchState(TypedDict):
++# Who reads what (spec 5.5, 5.7). The graph's edges and the Supervisor's reruns come from it.
++FLOW: list[AgentSpec] = [
++    AgentSpec("site_analysis", writes="site_analysis", reads=(INPUT_KEY,)),
++    AgentSpec("market_research", writes="market", reads=(INPUT_KEY,)),
++    AgentSpec(
++        "competitors", writes="competitors", reads=(INPUT_KEY,), also_writes=("competitor_places",)
++    ),
++    AgentSpec("segments", writes="segments", reads=(INPUT_KEY, "competitor_places")),
++    AgentSpec(
++        "gap_analysis",
++        writes="gaps",
++        reads=(INPUT_KEY, "site_analysis", "market", "segments", "competitors"),
++    ),
++]
++
++
++def default_supervisor() -> Supervisor:
++    """The real Supervisor (strong LLM reviewer). Tests replace this function."""
++    return Supervisor(FLOW)
++
++
++class ResearchState(LoopState):
+     concept_id: str
+     inputs: dict[str, Any]
+     site_analysis: NotRequired[dict[str, Any]]  # {summary, facts}
+@@ -71,8 +100,6 @@ class ResearchState(TypedDict):
+     competitor_places: NotRequired[dict[str, Any]]
+     segments: NotRequired[dict[str, Any]]  # SegmentsOutput as JSON
+     gaps: NotRequired[dict[str, Any]]
+-    supervisor_review: NotRequired[dict[str, Any]]
+-    recommended_business_types: NotRequired[list[dict[str, Any]]]
+     output: NotRequired[dict[str, Any]]  # the finished result: the OUTPUT_FIELDS
+ 
+ 
+@@ -190,15 +217,17 @@ def build_research_graph(
+         report(state, "segments", "done")
+         return {"segments": output}
+ 
+-    async def gap_node(state: ResearchState) -> dict[str, Any]:
++    async def gap_node(state: ResearchState, config: RunnableConfig) -> dict[str, Any]:
+         report(state, "gap_analysis", "started")
+         update = await stubs.gap_analysis(dict(state))
+         report(state, "gap_analysis", "done")
+         return update
+ 
++    supervisor = default_supervisor()
++
+     async def supervisor_node(state: ResearchState) -> dict[str, Any]:
+         report(state, "supervisor", "started")
+-        update = await stubs.supervisor(dict(state))
++        update = await supervisor.review_node(dict(state))
+         report(state, "supervisor", "done")
+         return update
+ 
+@@ -207,23 +236,23 @@ def build_research_graph(
+         return {"output": {field: state.get(field) for field in OUTPUT_FIELDS}}
+ 
+     builder = StateGraph(ResearchState)
+-    builder.add_node("site_analysis", site_node)
+-    builder.add_node("market_research", market_node)
+-    builder.add_node("competitors", competitors_node)
+-    builder.add_node("segments", segments_node)
+-    builder.add_node("gap_analysis", gap_node)
+-    builder.add_node("supervisor", supervisor_node)
++    nodes = {
++        "site_analysis": site_node,
++        "market_research": market_node,
++        "competitors": competitors_node,
++        "segments": segments_node,
++        "gap_analysis": gap_node,
++    }
++    wire_review_loop(
++        builder,
++        FLOW,
++        nodes,
++        supervisor=supervisor_node,
++        decide=supervisor.decide_node(lookup),
++        ask=supervisor.ask_node,
++        done_node="finish",
++    )
+     builder.add_node("finish", finish)
+-    # First wave: three agents start together.
+-    builder.add_edge(START, "site_analysis")
+-    builder.add_edge(START, "market_research")
+-    builder.add_edge(START, "competitors")
+-    # Segments reads only Competitors' result (spec 6.4).
+-    builder.add_edge("competitors", "segments")
+-    # Gap analysis waits for all four research agents.
+-    builder.add_edge(["site_analysis", "market_research", "segments"], "gap_analysis")
+-    builder.add_edge("gap_analysis", "supervisor")
+-    builder.add_edge("supervisor", "finish")
+     builder.add_edge("finish", END)
+     return builder.compile(checkpointer=checkpointer)
+ 
+diff --git a/app/phases/research/interface.py b/app/phases/research/interface.py
+index e35117b..0a880bd 100644
+--- a/app/phases/research/interface.py
++++ b/app/phases/research/interface.py
+@@ -1,8 +1,8 @@
+ """Phase 1 — Research. The only entry point other code may import.
+ 
+ Inside: one LangGraph with the six agents (graph.py): Site analysis, Market research and
+-Competitors in parallel, then Segments (after Competitors), then Gap analysis and the
+-Supervisor (placeholders in stubs.py until they are built).
++Competitors in parallel, then Segments (after Competitors), then Gap analysis (a placeholder
++in stubs.py until it is built) and the Supervisor, which may send agents back to rerun.
+ 
+ run() and resume() return the phase output, or WaitingForExpert when an agent paused to ask
+ the expert (spec 5.4). The paused graph is kept in the checkpointer under the thread
+diff --git a/app/phases/research/stubs.py b/app/phases/research/stubs.py
+index 7f0cf41..5bb0c4d 100644
+--- a/app/phases/research/stubs.py
++++ b/app/phases/research/stubs.py
+@@ -1,18 +1,13 @@
+ """Placeholders for the research agents that are not built yet (CLAUDE.md: stubs stay here
+ until the real agent replaces them).
+ 
+-Gap analysis (spec 6.3) and the Supervisor (spec 6.6) are being built elsewhere. Until then
+-the research graph runs these, so the flow goes from start to end. They return the right
+-shape and make up nothing: no facts, no recommendations.
++Gap analysis (spec 6.3) is being built elsewhere. Until then the research graph runs this,
++so the flow goes from start to end. It returns the right shape and makes up nothing.
+ """
+ 
+ from typing import Any
+ 
+-from app.shared.schemas_generated.research_output_schema import (
+-    AgentOutput,
+-    Decision,
+-    SupervisorReview,
+-)
++from app.shared.schemas_generated.research_output_schema import AgentOutput
+ 
+ 
+ async def gap_analysis(state: dict[str, Any]) -> dict[str, Any]:
+@@ -20,17 +15,3 @@ async def gap_analysis(state: dict[str, Any]) -> dict[str, Any]:
+     `competitors` from the state, and returns only `gaps`."""
+     output = AgentOutput(summary="Gap analysis is not built yet.", facts=[])
+     return {"gaps": output.model_dump(mode="json")}
+-
+-
+-async def supervisor(state: dict[str, Any]) -> dict[str, Any]:
+-    """Replace with the real agent: it reads the whole state, may send agents back to rerun,
+-    and returns `supervisor_review` and `recommended_business_types`."""
+-    review = SupervisorReview(
+-        decision=Decision.finish,
+-        rounds=0,
+-        open_issues=["The Supervisor is not built yet: nothing was reviewed."],
+-    )
+-    return {
+-        "supervisor_review": review.model_dump(mode="json"),
+-        "recommended_business_types": [],
+-    }
+diff --git a/app/phases/research/supervisor/__init__.py b/app/phases/research/supervisor/__init__.py
+new file mode 100644
+index 0000000..922d7bf
+--- /dev/null
++++ b/app/phases/research/supervisor/__init__.py
+@@ -0,0 +1,6 @@
++"""The Supervisor (spec 6.6, plan B6): reviews the whole research state at the end, finds which
++agent each problem comes from, and asks for reruns (at most 2 rounds) or the expert's help.
++
++It reads the flow (who reads what) from the agents list in `app/phases/research/flow.py`,
++so it never names agents itself and keeps working when the graph changes.
++"""
+diff --git a/app/phases/research/supervisor/blame.py b/app/phases/research/supervisor/blame.py
+new file mode 100644
+index 0000000..5420c93
+--- /dev/null
++++ b/app/phases/research/supervisor/blame.py
+@@ -0,0 +1,102 @@
++"""Step 3 of the review: check the LLM's blame with code before anything reruns.
++
++The LLM says which agent is wrong for each problem, pointing at fact IDs. This module:
++    1. drops fact IDs that don't exist (the LLM can't point at made-up facts);
++    2. requires the blamed agent to own one of the facts involved;
++    3. applies the flow rule "suspect the later agent first": when one owner comes after the
++       others in the flow, it had their facts and still disagreed. The LLM may blame another
++       owner only with a reason based on the evidence;
++    4. sends contradictions between parallel agents (neither comes after the other) to the
++       expert when the LLM can't give an evidence reason for its pick (spec 6.6: escalate
++       contradictions it can't settle).
++"""
++
++from __future__ import annotations
++
++from collections.abc import Sequence
++from dataclasses import dataclass
++
++from app.phases.research.flow import AgentSpec, upstream
++
++from .issues import IndexedFact, Issue
++
++
++@dataclass
++class Finding:
++    """One problem as the LLM reports it (before the checks here)."""
++
++    blamed_agent: str
++    issue: str
++    facts_involved: list[str]
++    evidence_reason: str = ""  # why the evidence points at this agent; "" = no reason given
++    unsure: bool = False  # the LLM itself can't tell which agent is wrong
++
++
++@dataclass
++class Escalation:
++    """A contradiction the Supervisor can't settle: the expert decides."""
++
++    issue: str
++    candidates: list[str]  # the agents that might be wrong
++    facts_involved: list[str]
++
++
++def latest_owner(agents: Sequence[AgentSpec], owners: set[str]) -> str | None:
++    """The owner that comes after every other owner in the flow, or None (parallel)."""
++    for o in owners:
++        if (owners - {o}) <= upstream(agents, o):
++            return o
++    return None
++
++
++def resolve(
++    findings: Sequence[Finding],
++    agents: Sequence[AgentSpec],
++    index: dict[str, IndexedFact],
++) -> tuple[list[Issue], list[Escalation]]:
++    """(issues to fix by rerunning, contradictions to escalate)."""
++    issues: list[Issue] = []
++    escalations: list[Escalation] = []
++    for f in findings:
++        facts = [fid for fid in f.facts_involved if fid in index]
++        if not facts:
++            continue  # nothing real to point at: ignore the finding
++        owners = {index[fid].agent for fid in facts}
++        reason = f.evidence_reason.strip()
++
++        if len(owners) == 1:
++            (only,) = owners
++            issues.append(_issue(f, only, facts, "the only agent whose facts are involved"))
++            continue
++
++        later = latest_owner(agents, owners)
++        llm_pick_ok = f.blamed_agent in owners and not f.unsure
++        if later is not None:
++            if llm_pick_ok and f.blamed_agent != later and reason:
++                issues.append(_issue(f, f.blamed_agent, facts, f"evidence: {reason}"))
++            else:
++                issues.append(
++                    _issue(f, later, facts, "comes after the other agents and read their facts")
++                )
++        elif llm_pick_ok and reason:
++            issues.append(_issue(f, f.blamed_agent, facts, f"evidence: {reason}"))
++        else:
++            escalations.append(Escalation(f.issue, sorted(owners), facts))
++    return _merge(issues), escalations
++
++
++def _issue(f: Finding, agent: str, facts: list[str], reason: str) -> Issue:
++    return Issue(
++        agent=agent, issue=f.issue, kind="contradiction", facts_involved=facts, reason=reason
++    )
++
++
++def _merge(issues: list[Issue]) -> list[Issue]:
++    """Drop exact repeats (same agent, same text)."""
++    seen: set[tuple[str, str]] = set()
++    out = []
++    for i in issues:
++        if (i.agent, i.issue) not in seen:
++            seen.add((i.agent, i.issue))
++            out.append(i)
++    return out
+diff --git a/app/phases/research/supervisor/checks.py b/app/phases/research/supervisor/checks.py
+new file mode 100644
+index 0000000..afaeaa8
+--- /dev/null
++++ b/app/phases/research/supervisor/checks.py
+@@ -0,0 +1,114 @@
++"""Step 1 of the review: code checks, no LLM. Each check has one possible owner for the
++problem, so it blames that agent directly.
++
++A check is any function `check(state, agents, index) -> list[Issue]`; the Supervisor gets a
++list of them, so a check can be added or removed without touching the rest.
++"""
++
++from __future__ import annotations
++
++import json
++from collections.abc import Callable, Sequence
++from typing import Any
++
++from app.phases.research.flow import INPUT_KEY, AgentSpec, by_name, upstream
++from app.shared.evidence import missing_evidence
++
++from .issues import IndexedFact, Issue
++
++Check = Callable[[dict[str, Any], Sequence[AgentSpec], dict[str, IndexedFact]], list[Issue]]
++
++
++def evidence_check(
++    state: dict[str, Any], agents: Sequence[AgentSpec], index: dict[str, IndexedFact]
++) -> list[Issue]:
++    """A fact without usable evidence: the agent that wrote it must fix it (FR-5)."""
++    bad: dict[str, list[str]] = {}
++    for fact_id, item in index.items():
++        if missing_evidence(item.fact) is not None:
++            bad.setdefault(item.agent, []).append(fact_id)
++    return [
++        Issue(
++            agent=agent,
++            kind="missing_evidence",
++            issue=f"{len(ids)} fact(s) have no usable evidence (no source, or no fact type). "
++            "Give each one a source, or escalate it instead of stating it.",
++            facts_involved=ids,
++            reason="the fact is in this agent's own output",
++        )
++        for agent, ids in bad.items()
++    ]
++
++
++def coverage_check(owner: str = "competitors") -> Check:
++    """Every business type the user asked for must appear in `owner`'s output (the agent
++    that searches by business type). Missing one: that agent must fix it."""
++
++    def check(
++        state: dict[str, Any], agents: Sequence[AgentSpec], index: dict[str, IndexedFact]
++    ) -> list[Issue]:
++        spec = by_name(agents).get(owner)
++        if spec is None:
++            return []
++        requested = [str(t) for t in (state.get(INPUT_KEY, {}).get("business_types") or [])]
++        text = json.dumps(state.get(spec.writes), ensure_ascii=False, default=str).lower()
++        missing = [t for t in requested if t.strip().lower() not in text]
++        if not missing:
++            return []
++        return [
++            Issue(
++                agent=owner,
++                kind="not_covered",
++                issue=f"Requested business type(s) not covered: {', '.join(missing)}. "
++                "Cover each one, or escalate if none exist nearby.",
++                reason=f"{owner} is the agent that searches by business type",
++            )
++        ]
++
++    return check
++
++
++def default_citations(fact: dict[str, Any]) -> list[str]:
++    """Where a fact lists the facts it was built from. The real field is decided with the Gap
++    agent's design; until then a fact may carry `cites: [fact IDs or labels]`."""
++    cites = fact.get("cites")
++    return [str(c) for c in cites] if isinstance(cites, list) else []
++
++
++def citation_check(citations: Callable[[dict[str, Any]], list[str]] = default_citations) -> Check:
++    """A fact that cites something the agent never read: the citing agent made it up."""
++
++    def check(
++        state: dict[str, Any], agents: Sequence[AgentSpec], index: dict[str, IndexedFact]
++    ) -> list[Issue]:
++        issues: list[Issue] = []
++        for agent in agents:
++            readable = upstream(agents, agent.name)
++            known = {
++                ref
++                for item in index.values()
++                if item.agent in readable
++                for ref in (item.fact_id, item.label)
++            }
++            bad = [
++                fact_id
++                for fact_id, item in index.items()
++                if item.agent == agent.name and any(c not in known for c in citations(item.fact))
++            ]
++            if bad:
++                issues.append(
++                    Issue(
++                        agent=agent.name,
++                        kind="unknown_citation",
++                        issue="Some facts cite facts that are not in anything this agent "
++                        "reads. Cite only facts from your inputs.",
++                        facts_involved=bad,
++                        reason="only the citing agent chose what to cite",
++                    )
++                )
++        return issues
++
++    return check
++
++
++DEFAULT_CHECKS: list[Check] = [evidence_check, coverage_check(), citation_check()]
+diff --git a/app/phases/research/supervisor/issues.py b/app/phases/research/supervisor/issues.py
+new file mode 100644
+index 0000000..4c1ce41
+--- /dev/null
++++ b/app/phases/research/supervisor/issues.py
+@@ -0,0 +1,47 @@
++"""What the Supervisor works with: fact IDs that say who owns each fact, and the Issue it
++raises about an agent."""
++
++from __future__ import annotations
++
++from collections.abc import Sequence
++from dataclasses import asdict, dataclass, field
++from typing import Any, Literal
++
++from app.phases.research.flow import AgentSpec
++from app.shared.evidence import iter_facts
++
++IssueKind = Literal["missing_evidence", "not_covered", "unknown_citation", "contradiction", "other"]
++
++
++@dataclass(frozen=True)
++class IndexedFact:
++    fact_id: str  # e.g. "competitors.f3": the owner's key, then the fact's number
++    agent: str  # the agent that wrote it
++    path: str  # where it sits in the agent's output, e.g. "facts[3]"
++    label: str  # the fact's label, or one made from where it sits ("Cafe One: rating")
++    fact: dict[str, Any]
++
++
++@dataclass
++class Issue:
++    agent: str  # the agent that must fix it (the one blamed)
++    issue: str  # what is wrong, in one or two sentences
++    kind: IssueKind = "other"
++    facts_involved: list[str] = field(default_factory=list)  # fact IDs
++    reason: str = ""  # why this agent is blamed (the blame rule or the evidence)
++
++    def to_feedback(self, round_: int) -> dict[str, Any]:
++        """The item saved in `supervisor_feedback` (spec 5.9: {agent, issue, facts_involved})."""
++        return {"round": round_, **asdict(self)}
++
++
++def index_facts(state: dict[str, Any], agents: Sequence[AgentSpec]) -> dict[str, IndexedFact]:
++    """fact ID -> fact, for every fact of every agent. The agents don't number their facts:
++    the number is the fact's position in the agent's output, counted here. The IDs are stable
++    for the same output, so the LLM can point at facts and code can check what it pointed at."""
++    index: dict[str, IndexedFact] = {}
++    for a in agents:
++        for n, (path, label, fact) in enumerate(iter_facts(state.get(a.writes))):
++            fact_id = f"{a.writes}.f{n}"
++            index[fact_id] = IndexedFact(fact_id, a.name, path, label, fact)
++    return index
+diff --git a/app/phases/research/supervisor/prompts/review_v1.md b/app/phases/research/supervisor/prompts/review_v1.md
+new file mode 100644
+index 0000000..0d7c25a
+--- /dev/null
++++ b/app/phases/research/supervisor/prompts/review_v1.md
+@@ -0,0 +1,44 @@
++<!-- review_v1: first Supervisor review prompt (written before X6 ran). Never edit a version
++after it has been run: copy it to review_v2.md and change the copy. -->
++
++You are the reviewer of a research team that studies one site in Egypt for a commercial
++concept. Several agents worked on it. Each agent only knows what it read.
++
++## The agents and what each one read
++
++{flow}
++
++"A comes after B" means A read B's output. When two agents disagree and one comes after the
++other, the later one had the earlier one's facts and still disagreed, so suspect the later
++one first, unless the evidence clearly shows the earlier one is wrong.
++
++## What each agent wrote
++
++{summaries}
++
++## Every fact, with its ID, owner and source
++
++{facts}
++
++## Your task
++
++Find problems **between** agents:
++- two facts or summaries that contradict each other (for example one agent says "no cafés
++  nearby" while another lists cafés nearby);
++- a summary sentence that no fact of that agent supports;
++- a conclusion that ignores a fact it should have used from an agent it read.
++
++Do NOT report: missing sources or missing business types (code already checks those), style,
++or things you would like to know more about. Do not judge whether a well-sourced fact is
++true in the real world: you only see these outputs.
++
++For each problem:
++- `facts_involved`: the fact IDs exactly as written above (like `competitors.f3`). At least
++  one. Never invent an ID.
++- `blamed_agent`: the agent that must fix it. It must own one of the facts involved.
++- `evidence_reason`: only if you blame an agent that the rule above would not pick, or the
++  agents are parallel: say which evidence makes that agent the wrong one (for example "its
++  fact has no date and the other is from the Google Places API"). Otherwise leave it empty.
++- `unsure`: true if you cannot tell which agent is wrong.
++
++If you find no problems, return an empty list. Finding nothing is a normal result.
+diff --git a/app/phases/research/supervisor/reviewer.py b/app/phases/research/supervisor/reviewer.py
+new file mode 100644
+index 0000000..0169268
+--- /dev/null
++++ b/app/phases/research/supervisor/reviewer.py
+@@ -0,0 +1,145 @@
++"""Step 2 of the review: the LLM reviewer. It looks for problems between agents and says
++which agent is wrong, pointing at fact IDs. Its answer is checked by code (blame.py).
++
++`Reviewer` is the interface: `SingleReviewer` now; a debate reviewer (proposer, critic,
++judge) can replace it later with no other change, if X6 shows the single reviewer misses
++things (spec 6.6).
++"""
++
++from __future__ import annotations
++
++import json
++from collections.abc import Sequence
++from pathlib import Path
++from typing import Any, Protocol
++
++from langchain_core.language_models import BaseChatModel
++from pydantic import BaseModel, Field
++
++from app.phases.research.flow import AgentSpec, direct_inputs, upstream
++from app.shared.evidence import source_of
++from app.shared.llm import openrouter
++
++from .blame import Finding
++from .issues import IndexedFact
++
++PROMPTS = Path(__file__).parent / "prompts"
++PROMPT_VERSION = "review_v1"
++
++
++def strong():
++    """Strong tier: the Supervisor judges the other agents' work (spec 6.6).
++    A starting choice; X6 decides the final model."""
++    return openrouter("anthropic/claude-sonnet-5.5", temperature=0)
++
++
++class Reviewer(Protocol):
++    async def review(
++        self,
++        state: dict[str, Any],
++        agents: Sequence[AgentSpec],
++        index: dict[str, IndexedFact],
++    ) -> list[Finding]: ...
++
++
++# ------------------------------------------------------------------- structured output
++
++
++class FindingOut(BaseModel):
++    blamed_agent: str = Field(description="The agent that must fix it; owns one of the facts.")
++    issue: str = Field(description="What is wrong, in one or two sentences.")
++    facts_involved: list[str] = Field(description="Fact IDs exactly as given, e.g. gaps.f1.")
++    evidence_reason: str = Field(
++        "",
++        description="Only when not following the 'later agent first' rule, or for parallel "
++        "agents: which evidence shows this agent is wrong.",
++    )
++    unsure: bool = Field(False, description="True if you can't tell which agent is wrong.")
++
++
++class ReviewOut(BaseModel):
++    findings: list[FindingOut]
++
++
++# ------------------------------------------------------------------- the prompt
++
++
++def describe_flow(agents: Sequence[AgentSpec]) -> str:
++    lines = []
++    for a in agents:
++        before = sorted(upstream(agents, a.name))
++        direct = sorted(direct_inputs(agents, a.name))
++        reads = ", ".join(a.reads)
++        after = f"; comes after: {', '.join(before)}" if before else "; comes after: nobody"
++        lines.append(
++            f"- {a.name}: read [{reads}], wrote `{a.writes}`{after}"
++            + (f" (directly: {', '.join(direct)})" if direct else "")
++        )
++    return "\n".join(lines)
++
++
++def describe_summaries(state: dict[str, Any], agents: Sequence[AgentSpec]) -> str:
++    lines = []
++    for a in agents:
++        output = state.get(a.writes)
++        summary = output.get("summary") if isinstance(output, dict) else None
++        lines.append(f"- {a.name}: {summary or '(no summary)'}")
++    return "\n".join(lines)
++
++
++def describe_facts(index: dict[str, IndexedFact]) -> str:
++    lines = []
++    for fact_id, item in index.items():
++        f = item.fact
++        value = json.dumps(f.get("value"), ensure_ascii=False, default=str)
++        unit = f" {f['unit']}" if f.get("unit") else ""
++        ev = f.get("evidence")
++        if isinstance(ev, dict):  # gp-schemas Fact
++            src = ev.get("source")
++            src = src if isinstance(src, dict) else {}
++            kind = f"{ev.get('fact_type', '?')}, {src.get('kind', '?')}"
++            source = src.get("title") or source_of(f) or "no source"
++        else:  # SourcedValue
++            kind = f"{f.get('kind', '?')}, {f.get('method', '?')}"
++            source = source_of(f) or "no source"
++        lines.append(f"- `{fact_id}` ({item.agent}) {item.label}: {value}{unit} [{kind}: {source}]")
++    return "\n".join(lines) or "(no facts)"
++
++
++def build_prompt(
++    state: dict[str, Any],
++    agents: Sequence[AgentSpec],
++    index: dict[str, IndexedFact],
++    version: str = PROMPT_VERSION,
++) -> str:
++    text = (PROMPTS / f"{version}.md").read_text(encoding="utf-8")
++    return (
++        text.replace("{flow}", describe_flow(agents))
++        .replace("{summaries}", describe_summaries(state, agents))
++        .replace("{facts}", describe_facts(index))
++    )
++
++
++# ------------------------------------------------------------------- the reviewer
++
++
++class SingleReviewer:
++    """One strong LLM call per review round."""
++
++    def __init__(self, model: BaseChatModel | None = None, prompt_version: str = PROMPT_VERSION):
++        self.model = model
++        self.prompt_version = prompt_version
++
++    async def review(
++        self,
++        state: dict[str, Any],
++        agents: Sequence[AgentSpec],
++        index: dict[str, IndexedFact],
++    ) -> list[Finding]:
++        if not index:
++            return []
++        model = self.model or strong()
++        prompt = build_prompt(state, agents, index, self.prompt_version)
++        result = await model.with_structured_output(ReviewOut).ainvoke(prompt)
++        out = result if isinstance(result, ReviewOut) else ReviewOut.model_validate(result)
++        return [Finding(**f.model_dump()) for f in out.findings]
+diff --git a/app/phases/research/supervisor/supervisor.py b/app/phases/research/supervisor/supervisor.py
+new file mode 100644
+index 0000000..bd79a38
+--- /dev/null
++++ b/app/phases/research/supervisor/supervisor.py
+@@ -0,0 +1,241 @@
++"""The Supervisor: one review = code checks, then the LLM review, then the decision.
++
++    1. checks (no LLM): problems with only one possible owner. Any found: rerun those agents
++       without calling the LLM (cheap, certain).
++    2. LLM review: problems between agents, each blamed on an agent by fact ID.
++    3. blame check (code): the LLM's blame is validated with the flow rule; contradictions
++       between parallel agents that the evidence can't settle go to the expert.
++    4. decision (code, never the LLM): finish, rerun or escalate. Stop rule: at most
++       `max_rounds` rerun rounds, then finish and list what is still wrong in `open_issues`.
++
++The Supervisor gets the agents list; it never names an agent itself.
++"""
++
++from __future__ import annotations
++
++from collections.abc import Sequence
++from dataclasses import asdict, dataclass, field
++from typing import Any, Literal
++
++from app.phases.research.flow import AgentSpec
++from app.shared.hitl.escalation import AnswerLookup, Escalator, ExpertAnswer
++from app.shared.schemas_generated.escalation_schema import PhaseName
++from app.shared.schemas_generated.evidence_schema import Fact
++
++from .blame import Escalation, resolve
++from .checks import DEFAULT_CHECKS, Check
++from .issues import IndexedFact, Issue, index_facts
++from .reviewer import Reviewer, SingleReviewer
++
++Decision = Literal["finish", "rerun", "escalate"]
++BOTH_RIGHT = "both are right"
++
++
++@dataclass
++class Verdict:
++    decision: Decision
++    issues: list[Issue] = field(default_factory=list)
++    escalations: list[Escalation] = field(default_factory=list)
++    used_llm: bool = False
++
++
++class Supervisor:
++    def __init__(
++        self,
++        agents: Sequence[AgentSpec],
++        *,
++        checks: Sequence[Check] = DEFAULT_CHECKS,
++        reviewer: Reviewer | None = None,
++        max_rounds: int = 2,
++    ):
++        self.agents = list(agents)
++        self.checks = list(checks)
++        self.reviewer = reviewer or SingleReviewer()
++        self.max_rounds = max_rounds
++        self.escalator = Escalator(phase=PhaseName.research, agent="supervisor")
++
++    # ----------------------------------------------------------------- one review
++
++    async def review(self, state: dict[str, Any]) -> Verdict:
++        index = index_facts(state, self.agents)
++        round_ = state.get("rerun_round", 0)
++
++        issues = [i for check in self.checks for i in check(state, self.agents, index)]
++        used_llm = False
++        escalations: list[Escalation] = []
++        if not issues:  # only spend the strong model when the code checks pass
++            findings = await self.reviewer.review(state, self.agents, index)
++            issues, escalations = resolve(findings, self.agents, index)
++            used_llm = True
++
++        if not issues and not escalations:
++            return Verdict("finish", used_llm=used_llm)
++        if round_ >= self.max_rounds:  # stop rule: no more reruns, report what is left
++            return Verdict("finish", issues, escalations, used_llm)
++        if escalations:
++            return Verdict("escalate", issues, escalations, used_llm)
++        return Verdict("rerun", issues, [], used_llm)
++
++    # ----------------------------------------------------------------- graph nodes
++
++    async def review_node(self, state: dict[str, Any]) -> dict[str, Any]:
++        verdict = await self.review(state)
++        round_ = state.get("rerun_round", 0)
++        if verdict.decision == "rerun":
++            return self._rerun_update(round_ + 1, verdict.issues)
++        if verdict.decision == "escalate":
++            return {
++                "flagged": [],
++                "pending_escalations": [
++                    {"issues": [_issue_dict(i) for i in verdict.issues]},
++                    *[_escalation_dict(e) for e in verdict.escalations],
++                ],
++            }
++        open_issues = [f"{i.agent}: {i.issue}" for i in verdict.issues] + [
++            f"unsettled ({', '.join(e.candidates)}): {e.issue}" for e in verdict.escalations
++        ]
++        return self._finish_update(round_, open_issues)
++
++    def _rerun_update(self, new_round: int, issues: Sequence[Issue]) -> dict[str, Any]:
++        flagged = sorted({i.agent for i in issues})
++        return {
++            "flagged": flagged,
++            "rerun_round": new_round,
++            "pending_escalations": [],
++            "supervisor_feedback": [i.to_feedback(new_round) for i in issues],
++        }
++
++    def _finish_update(self, round_: int, open_issues: list[str]) -> dict[str, Any]:
++        return {
++            "flagged": [],
++            "pending_escalations": [],
++            "supervisor_review": {
++                "decision": "finish",
++                "rounds": round_,
++                "open_issues": open_issues,
++            },
++            # TODO(B6 next step): the LLM recommendation over all fields (spec 6.6).
++            "recommended_business_types": [],
++        }
++
++    # The expert step uses the shared hitl flow: decide() and ask() in DIFFERENT nodes, and
++    # nothing costly before ask() (LangGraph re-runs the paused node from its first line).
++
++    def escalation_questions(self, state: dict[str, Any]) -> list[dict[str, Any]]:
++        round_ = state.get("rerun_round", 0)
++        questions = []
++        for n, item in enumerate(state.get("pending_escalations", [])):
++            if "candidates" not in item:
++                continue
++            questions.append(
++                {
++                    "field": f"supervisor.round{round_}.q{n}",
++                    "question": f"These agents disagree: {item['issue']} Which one is wrong?",
++                    "reason": "The sources of both agents look equally good, so the "
++                    "Supervisor can't tell which one to correct.",
++                    "choices": [*item["candidates"], BOTH_RIGHT],
++                    "item": item,
++                }
++            )
++        return questions
++
++    def decide_node(self, lookup: AnswerLookup | None):
++        def node(state: dict[str, Any]) -> dict[str, Any]:
++            questions = self.escalation_questions(state)
++            index = index_facts(state, self.agents)
++            context = _context_facts(questions, index)
++            reused, to_ask = self.escalator.decide(
++                questions,
++                concept_id=state.get("concept_id", "local"),
++                context=context,
++                lookup=lookup,
++            )
++            return {
++                "supervisor_answers": [_answer_dict(a) for a in reused],
++                "supervisor_to_ask": to_ask,
++            }
++
++        return node
++
++    def ask_node(self, state: dict[str, Any]) -> dict[str, Any]:
++        answers = self.escalator.ask(state.get("supervisor_to_ask", []))  # pauses here
++        all_answers = [*state.get("supervisor_answers", []), *map(_answer_dict, answers)]
++        questions = {q["field"]: q for q in self.escalation_questions(state)}
++        issues = [Issue(**d) for d in _carried_issues(state)]
++        open_issues: list[str] = []
++        for a in all_answers:
++            q = questions.get(a["field"])
++            if q is None:
++                continue
++            item = q["item"]
++            picked = a["value"].strip()
++            if picked in item["candidates"]:
++                issues.append(
++                    Issue(
++                        agent=picked,
++                        kind="contradiction",
++                        issue=f"{item['issue']} The expert says your fact is the wrong one.",
++                        facts_involved=item["facts_involved"],
++                        reason=f"expert answer ({a['escalation_id']})",
++                    )
++                )
++            elif picked.lower() != BOTH_RIGHT:
++                open_issues.append(f"expert note on '{item['issue']}': {picked}")
++        round_ = state.get("rerun_round", 0)
++        if issues and round_ < self.max_rounds:
++            update = self._rerun_update(round_ + 1, issues)
++        else:
++            update = self._finish_update(
++                round_, open_issues + [f"{i.agent}: {i.issue}" for i in issues]
++            )
++        return {**update, "supervisor_to_ask": [], "supervisor_answers": []}
++
++
++def route_after_review(state: dict[str, Any]) -> str:
++    if state.get("pending_escalations"):
++        return "escalate"
++    if state.get("flagged"):
++        return "rerun"
++    return "finish"
++
++
++def route_after_expert(state: dict[str, Any]) -> str:
++    return "rerun" if state.get("flagged") else "finish"
++
++
++# ----------------------------------------------------------------- small helpers
++
++
++def _issue_dict(i: Issue) -> dict[str, Any]:
++    return asdict(i)
++
++
++def _escalation_dict(e: Escalation) -> dict[str, Any]:
++    return {"issue": e.issue, "candidates": e.candidates, "facts_involved": e.facts_involved}
++
++
++def _carried_issues(state: dict[str, Any]) -> list[dict[str, Any]]:
++    for item in state.get("pending_escalations", []):
++        if "issues" in item:
++            return list(item["issues"])
++    return []
++
++
++def _answer_dict(a: ExpertAnswer) -> dict[str, Any]:
++    return {"field": a.field, "value": a.value, "escalation_id": a.escalation_id}
++
++
++def _context_facts(
++    questions: Sequence[dict[str, Any]], index: dict[str, IndexedFact]
++) -> list[Fact]:
++    """The facts behind the questions, shown to the expert. Facts that don't match the
++    gp-schemas Fact shape are left out (the expert still sees the question)."""
++    facts: list[Fact] = []
++    for q in questions:
++        for fid in q["item"]["facts_involved"]:
++            if fid in index:
++                try:
++                    facts.append(Fact.model_validate(index[fid].fact))
++                except ValueError:
++                    pass
++    return facts
+diff --git a/app/shared/evidence.py b/app/shared/evidence.py
+new file mode 100644
+index 0000000..1390e7d
+--- /dev/null
++++ b/app/shared/evidence.py
+@@ -0,0 +1,83 @@
++"""Evidence helpers (plan A5, small version): find every fact in an agent output and list the
++facts that have no usable evidence.
++
++Agents don't all use the same output shape, so a fact is found by its shape, wherever it
++sits in the output. Two shapes exist today:
++    - gp-schemas evidence `Fact`: {label, value, unit, evidence: {fact_type, source: {ref}}}
++      (Site, Market, Gap: the research_output AgentOutput);
++    - research_result `SourcedValue`: {value, source, retrieved_at, method, confidence, kind}
++      (Competitors, Segments: e.g. a competitor's `rating`). It has no label, so the label is
++      made from where it sits (e.g. "Cafe One: rating").
++Agents never number their facts: the Supervisor numbers what it finds (supervisor/issues.py).
++"""
++
++from __future__ import annotations
++
++from collections.abc import Iterator
++from typing import Any
++
++# Keys that name the thing a SourcedValue belongs to (a competitor, a business type, ...).
++_NAME_KEYS = ("name", "business_type", "who", "theme", "label")
++
++
++def is_fact(node: Any) -> bool:
++    """A gp-schemas Fact (label + value) or a SourcedValue (value + source + method)."""
++    if not isinstance(node, dict) or "value" not in node:
++        return False
++    return "label" in node or ("source" in node and "method" in node)
++
++
++def iter_facts(output: Any, path: str = "", context: str = "") -> Iterator[tuple[str, str, dict]]:
++    """Yield (path, label, fact) for every fact anywhere in `output`, in a stable order.
++    `path` looks like `facts[2]` or `by_business_type[0].competitors[1].rating`."""
++    if is_fact(output):
++        yield path, _label(output, path, context), output
++        return
++    if isinstance(output, dict):
++        name = next((str(output[k]) for k in _NAME_KEYS if isinstance(output.get(k), str)), "")
++        here = name or context
++        for key in output:
++            sub = f"{path}.{key}" if path else str(key)
++            yield from iter_facts(output[key], sub, here)
++    elif isinstance(output, list):
++        for i, item in enumerate(output):
++            yield from iter_facts(item, f"{path}[{i}]", context)
++
++
++def _label(fact: dict[str, Any], path: str, context: str) -> str:
++    if isinstance(fact.get("label"), str):
++        return fact["label"]
++    field = path.rsplit(".", 1)[-1] if path else "value"
++    return f"{context}: {field}" if context else field
++
++
++def source_of(fact: dict[str, Any]) -> str:
++    """Where the fact comes from (URL, API query, function, escalation id, or "expert")."""
++    evidence = fact.get("evidence")
++    if isinstance(evidence, dict):
++        source = evidence.get("source")
++        return str(source.get("ref") or "").strip() if isinstance(source, dict) else ""
++    return str(fact.get("source") or "").strip()  # SourcedValue
++
++
++def missing_evidence(fact: dict[str, Any]) -> str | None:
++    """Why this fact's evidence is unusable, or None when it is fine."""
++    if "label" in fact and "source" not in fact:  # gp-schemas Fact
++        evidence = fact.get("evidence")
++        if not isinstance(evidence, dict):
++            return "no evidence"
++        if evidence.get("fact_type") not in ("computable", "retrieved", "expert"):
++            return "no fact_type (computable, retrieved or expert)"
++    if not source_of(fact):
++        return "no source"
++    return None
++
++
++def check_evidence(output: Any) -> list[tuple[str, str]]:
++    """(path, reason) for every fact in `output` without usable evidence. Empty = all good."""
++    problems = []
++    for path, _label_text, fact in iter_facts(output):
++        reason = missing_evidence(fact)
++        if reason is not None:
++            problems.append((path, reason))
++    return problems
+diff --git a/tests/conftest.py b/tests/conftest.py
+index 74c119a..8971b27 100644
+--- a/tests/conftest.py
++++ b/tests/conftest.py
+@@ -5,10 +5,12 @@ import pytest
+ from app.phases.research import graph as research_graph
+ from app.phases.research import interface as research
+ from app.phases.research.market.market_research import Synthesis
++from app.phases.research.supervisor.supervisor import Supervisor
+ from app.shared import db
+ from app.shared.hitl import checkpointer
+ from app.shared.schemas_generated.research_result_schema import CompetitorsOutput
+ from tests.site_fakes import sun_only_model
++from tests.supervisor_fakes import ScriptedReviewer
+ 
+ 
+ @pytest.fixture(autouse=True)
+@@ -63,6 +65,17 @@ def no_real_market_or_segments(monkeypatch: pytest.MonkeyPatch) -> dict[str, Fin
+     return agents
+ 
+ 
++@pytest.fixture(autouse=True)
++def quiet_supervisor(monkeypatch: pytest.MonkeyPatch):
++    """The research phase gets a Supervisor that finds nothing (no checks, no LLM), so the
++    flow tests see one pass. The Supervisor itself is tested in tests/test_supervisor.py."""
++    monkeypatch.setattr(
++        research_graph,
++        "default_supervisor",
++        lambda: Supervisor(research_graph.FLOW, checks=[], reviewer=ScriptedReviewer([])),
++    )
++
++
+ @pytest.fixture(autouse=True)
+ def concept_statuses(monkeypatch: pytest.MonkeyPatch) -> list[tuple]:
+     """The concepts table's status updates, in memory (no Supabase)."""
+diff --git a/tests/supervisor_fakes.py b/tests/supervisor_fakes.py
+new file mode 100644
+index 0000000..3aa7ad1
+--- /dev/null
++++ b/tests/supervisor_fakes.py
+@@ -0,0 +1,94 @@
++"""Fake agents and a scripted reviewer for the Supervisor tests (no LLM, no network)."""
++
++from __future__ import annotations
++
++from collections import Counter
++from typing import Any, NotRequired
++
++from langgraph.graph import END, StateGraph
++
++from app.phases.research.flow import LoopState, feedback_for
++from app.phases.research.flow_graph import wire_review_loop
++from app.phases.research.graph import FLOW
++from app.phases.research.supervisor.supervisor import Supervisor
++
++
++def fact(label: str, value: Any, *, evidence: bool = True, ref: str = "fake://source") -> dict:
++    out: dict[str, Any] = {"label": label, "value": value, "unit": None}
++    if evidence:
++        out["evidence"] = {
++            "fact_type": "retrieved",
++            "source": {"kind": "api", "ref": ref, "title": None},
++            "retrieved_at": "2026-12-10T12:00:00Z",
++        }
++    return out
++
++
++class FakeState(LoopState):
++    concept_id: str
++    inputs: dict[str, Any]
++    site_analysis: NotRequired[Any]
++    market: NotRequired[Any]
++    competitors: NotRequired[Any]
++    competitor_places: NotRequired[Any]
++    segments: NotRequired[Any]
++    gaps: NotRequired[Any]
++
++
++class FakeAgents:
++    """One fake node per agent in FLOW. Counts real runs, records the feedback each run got,
++    and returns `outputs[name]` (a dict, or a function of (feedback, run number))."""
++
++    def __init__(self, outputs: dict[str, Any] | None = None):
++        self.calls: Counter[str] = Counter()
++        self.feedback: dict[str, list[list[dict]]] = {}
++        self.outputs = outputs or {}
++
++    def node_for(self, name: str, writes: str, also_writes: tuple[str, ...]):
++        async def node(state, config):
++            self.calls[name] += 1
++            feedback = feedback_for(state, name)
++            self.feedback.setdefault(name, []).append(feedback)
++            out = self.outputs.get(name)
++            if callable(out):
++                out = out(feedback, self.calls[name])
++            if out is None:
++                out = {"summary": f"{name} ok", "facts": [fact(f"{name} fact", self.calls[name])]}
++            return {
++                writes: out,
++                **{k: {"from": name, "run": self.calls[name]} for k in also_writes},
++            }
++
++        return node
++
++    def nodes(self):
++        return {a.name: self.node_for(a.name, a.writes, a.also_writes) for a in FLOW}
++
++
++def build_fake_graph(agents: FakeAgents, supervisor: Supervisor, checkpointer=None):
++    builder = StateGraph(FakeState)
++    wire_review_loop(
++        builder,
++        FLOW,
++        agents.nodes(),
++        supervisor=supervisor.review_node,
++        decide=supervisor.decide_node(None),
++        ask=supervisor.ask_node,
++        done_node="finish",
++    )
++    builder.add_node("finish", lambda state: {})
++    builder.add_edge("finish", END)
++    return builder.compile(checkpointer=checkpointer)
++
++
++class ScriptedReviewer:
++    """Returns the next list of findings on each call (the last one repeats)."""
++
++    def __init__(self, *rounds: list):
++        self.rounds = list(rounds) or [[]]
++        self.calls = 0
++
++    async def review(self, state, agents, index):
++        result = self.rounds[min(self.calls, len(self.rounds) - 1)]
++        self.calls += 1
++        return result
+diff --git a/tests/test_supervisor.py b/tests/test_supervisor.py
+new file mode 100644
+index 0000000..d42c875
+--- /dev/null
++++ b/tests/test_supervisor.py
+@@ -0,0 +1,384 @@
++"""Supervisor (plan B6, spec 6.6) on the research flow, with fake agents and a scripted
++reviewer: what reruns, the blame rules, the stop rule and the expert step."""
++
++from __future__ import annotations
++
++from collections import Counter
++
++import pytest
++from langchain_core.runnables import RunnableConfig
++from langgraph.checkpoint.memory import InMemorySaver
++from langgraph.types import Command
++
++from app.phases.research.flow import (
++    INPUT_KEY,
++    AgentSpec,
++    entry_agents,
++    feedback_for,
++    last_agents,
++    rerun_set,
++    skip_if_unchanged,
++    validate_flow,
++    waits_for,
++)
++from app.phases.research.graph import FLOW
++from app.phases.research.supervisor.blame import Finding, resolve
++from app.phases.research.supervisor.checks import (
++    citation_check,
++    coverage_check,
++    evidence_check,
++)
++from app.phases.research.supervisor.issues import index_facts
++from app.phases.research.supervisor.reviewer import build_prompt
++from app.phases.research.supervisor.supervisor import Supervisor
++from app.shared.evidence import check_evidence
++from tests.supervisor_fakes import FakeAgents, ScriptedReviewer, build_fake_graph, fact
++
++INPUTS = {"site": {"lat": 31.2, "lng": 29.9}, "business_types": ["cafe"]}
++
++
++def competitors_out(feedback=None, n=1):
++    return {
++        "summary": f"6 cafes nearby (run {n})",
++        "facts": [fact("cafes within 500 m", 6)],
++        "business_types": ["cafe"],
++    }
++
++
++async def run_graph(agents: FakeAgents, reviewer, *, max_rounds=2):
++    outputs = {"competitors": competitors_out, **agents.outputs}
++    agents.outputs = outputs
++    sup = Supervisor(FLOW, reviewer=reviewer, max_rounds=max_rounds)
++    graph = build_fake_graph(agents, sup, checkpointer=InMemorySaver())
++    config: RunnableConfig = {"configurable": {"thread_id": "t1"}}
++    result = await graph.ainvoke({"concept_id": "c1", INPUT_KEY: INPUTS}, config)
++    return graph, config, result
++
++
++# ------------------------------------------------------------------ the flow as data
++
++
++def test_flow_shape():
++    validate_flow(FLOW)
++    assert entry_agents(FLOW) == ["site_analysis", "market_research", "competitors"]
++    assert last_agents(FLOW) == ["gap_analysis"]
++    # Gap reads Competitors too, but waiting for Segments (after Competitors) is enough
++    assert waits_for(FLOW, "gap_analysis") == ["market_research", "segments", "site_analysis"]
++    assert waits_for(FLOW, "segments") == ["competitors"]
++
++
++@pytest.mark.parametrize(
++    ("blamed", "reruns"),
++    [
++        ("site_analysis", ["site_analysis", "gap_analysis"]),
++        ("market_research", ["market_research", "gap_analysis"]),
++        ("competitors", ["competitors", "segments", "gap_analysis"]),
++        ("segments", ["segments", "gap_analysis"]),
++        ("gap_analysis", ["gap_analysis"]),
++    ],
++)
++def test_rerun_table(blamed, reruns):
++    assert rerun_set(FLOW, [blamed]) == reruns
++
++
++def test_bad_flows_are_refused():
++    with pytest.raises(ValueError, match="no agent writes"):
++        validate_flow([AgentSpec("a", "a", ("nope",))])
++    with pytest.raises(ValueError, match="loop"):
++        validate_flow([AgentSpec("a", "a", ("b",)), AgentSpec("b", "b", ("a",))])
++
++
++# ------------------------------------------------------------------ the wrapper
++
++
++async def test_wrapper_skips_only_when_nothing_changed():
++    calls = Counter()
++
++    async def run(state, config):
++        calls["a"] += 1
++        return {"a_out": {"facts": []}}
++
++    node = skip_if_unchanged(AgentSpec("a", "a_out", (INPUT_KEY,)), run)
++    first = await node({INPUT_KEY: {"x": 1}}, {})
++    state = {INPUT_KEY: {"x": 1}, **first}
++    assert await node(state, {}) == {}  # same inputs, not flagged: skipped
++    await node({**state, "flagged": ["a"]}, {})  # flagged: runs
++    await node({**state, INPUT_KEY: {"x": 2}}, {})  # inputs changed: runs
++    assert calls["a"] == 3
++
++
++async def test_wrapper_gives_only_this_rounds_feedback():
++    seen = []
++
++    async def run(state, config):
++        seen.append(feedback_for(state, "a"))
++        return {}
++
++    node = skip_if_unchanged(AgentSpec("a", "a_out", (INPUT_KEY,)), run)
++    await node(
++        {
++            INPUT_KEY: {},
++            "flagged": ["a"],
++            "rerun_round": 2,
++            "supervisor_feedback": [
++                {"round": 1, "agent": "a", "issue": "old"},
++                {"round": 2, "agent": "b", "issue": "not mine"},
++                {"round": 2, "agent": "a", "issue": "now"},
++            ],
++        },
++        {},
++    )
++    assert [f["issue"] for f in seen[0]] == ["now"]
++
++
++# ------------------------------------------------------------------ code checks
++
++
++def state_with(**outputs):
++    return {INPUT_KEY: INPUTS, **outputs}
++
++
++def test_evidence_check_blames_the_fact_owner():
++    state = state_with(
++        gaps={"facts": [fact("gap", "x", evidence=False)]}, competitors=competitors_out()
++    )
++    index = index_facts(state, FLOW)
++    issues = evidence_check(state, FLOW, index)
++    assert [(i.agent, i.facts_involved) for i in issues] == [("gap_analysis", ["gaps.f0"])]
++    assert check_evidence(state["gaps"]) == [("facts[0]", "no evidence")]
++
++
++def test_coverage_check_blames_competitors():
++    state = state_with(competitors={"facts": [fact("restaurants", 3)]})
++    issues = coverage_check()(state, FLOW, index_facts(state, FLOW))
++    assert [i.agent for i in issues] == ["competitors"]
++
++
++def test_citation_check_catches_a_made_up_citation():
++    good = fact("gap: specialty cafe", True) | {"cites": ["competitors.f0"]}
++    bad = fact("gap: gym", True) | {"cites": ["no such fact"]}
++    state = state_with(competitors=competitors_out(), gaps={"facts": [good, bad]})
++    issues = citation_check()(state, FLOW, index_facts(state, FLOW))
++    assert [(i.agent, i.facts_involved) for i in issues] == [("gap_analysis", ["gaps.f1"])]
++
++
++# ------------------------------------------------------------------ blame rules
++
++
++def blame_state():
++    return state_with(
++        site_analysis={"facts": [fact("main road", "Corniche")]},
++        market={"facts": [fact("main road", "Fouad St")]},
++        competitors=competitors_out(),
++        gaps={"facts": [fact("no cafes nearby", True)]},
++    )
++
++
++def test_later_agent_is_blamed_when_the_llm_gives_no_reason():
++    state = blame_state()
++    index = index_facts(state, FLOW)
++    f = Finding(
++        "competitors", "gap says no cafes, competitors found 6", ["gaps.f0", "competitors.f0"]
++    )
++    issues, esc = resolve([f], FLOW, index)
++    assert [i.agent for i in issues] == ["gap_analysis"] and not esc
++
++
++def test_llm_may_blame_the_earlier_agent_with_an_evidence_reason():
++    index = index_facts(blame_state(), FLOW)
++    f = Finding(
++        "competitors",
++        "...",
++        ["gaps.f0", "competitors.f0"],
++        evidence_reason="the 6 cafes are all permanently closed per their source",
++    )
++    issues, _ = resolve([f], FLOW, index)
++    assert [i.agent for i in issues] == ["competitors"]
++
++
++def test_parallel_contradiction_without_reason_escalates():
++    index = index_facts(blame_state(), FLOW)
++    f = Finding("site_analysis", "different main road", ["site_analysis.f0", "market.f0"])
++    issues, esc = resolve([f], FLOW, index)
++    assert not issues and esc[0].candidates == ["market_research", "site_analysis"]
++
++
++def test_made_up_fact_ids_and_non_owners_are_rejected():
++    index = index_facts(blame_state(), FLOW)
++    ghost = Finding("gap_analysis", "...", ["gaps.f99"])
++    wrong_owner = Finding("site_analysis", "...", ["gaps.f0"])
++    issues, _ = resolve([ghost, wrong_owner], FLOW, index)
++    assert [i.agent for i in issues] == ["gap_analysis"]  # only the real fact, its owner
++
++
++def test_prompt_is_built_from_the_flow_and_fact_ids():
++    state = blame_state()
++    prompt = build_prompt(state, FLOW, index_facts(state, FLOW))
++    assert "gap_analysis: read [inputs, site_analysis, market, segments, competitors]" in prompt
++    assert "`competitors.f0` (competitors) cafes within 500 m: 6" in prompt
++    assert "{flow}" not in prompt and "{facts}" not in prompt
++
++
++# ------------------------------------------------------------------ the whole loop
++
++
++async def test_clean_run_reviews_once_and_finishes():
++    agents, reviewer = FakeAgents(), ScriptedReviewer([])
++    _, _, result = await run_graph(agents, reviewer)
++    assert all(n == 1 for n in agents.calls.values()) and len(agents.calls) == 5
++    assert result["supervisor_review"] == {"decision": "finish", "rounds": 0, "open_issues": []}
++
++
++async def test_a_fact_without_evidence_triggers_a_rerun():
++    def gaps(feedback, n):  # fixes itself once it gets feedback
++        return {"facts": [fact("gap", "x", evidence=bool(feedback))]}
++
++    agents, reviewer = FakeAgents({"gap_analysis": gaps}), ScriptedReviewer([])
++    _, _, result = await run_graph(agents, reviewer)
++    assert agents.calls["gap_analysis"] == 2 and agents.calls["site_analysis"] == 1
++    assert agents.feedback["gap_analysis"][1][0]["kind"] == "missing_evidence"
++    assert result["supervisor_review"]["rounds"] == 1
++    assert reviewer.calls == 1  # the LLM was skipped while a code check failed
++
++
++async def test_a_competitors_issue_reruns_competitors_segments_and_gap_only():
++    finding = Finding("competitors", "cafe count looks wrong", ["competitors.f0"])
++    agents, reviewer = FakeAgents(), ScriptedReviewer([finding], [])
++    _, _, result = await run_graph(agents, reviewer)
++    assert agents.calls == Counter(
++        site_analysis=1, market_research=1, competitors=2, segments=2, gap_analysis=2
++    )
++    assert result["supervisor_review"]["rounds"] == 1
++
++
++async def test_a_gap_issue_reruns_only_gap():
++    finding = Finding("competitors", "gap ignores competitors", ["gaps.f0", "competitors.f0"])
++    agents, reviewer = FakeAgents(), ScriptedReviewer([finding], [])
++    await run_graph(agents, reviewer)
++    assert agents.calls["gap_analysis"] == 2  # blamed by the "later agent" rule
++    assert sum(agents.calls.values()) == 6
++
++
++async def test_stop_rule_holds_at_two_rounds():
++    finding = Finding("gap_analysis", "still wrong", ["gaps.f0"])
++    agents, reviewer = FakeAgents(), ScriptedReviewer([finding])  # never satisfied
++    _, _, result = await run_graph(agents, reviewer)
++    review = result["supervisor_review"]
++    assert review["rounds"] == 2 and review["decision"] == "finish"
++    assert review["open_issues"] == ["gap_analysis: still wrong"]
++    assert agents.calls["gap_analysis"] == 3 and reviewer.calls == 3
++
++
++async def test_parallel_contradiction_asks_the_expert_then_reruns_their_pick():
++    outputs = {
++        "site_analysis": {"facts": [fact("main road", "Corniche")]},
++        "market_research": lambda fb, n: {
++            "facts": [fact("main road", "Fouad St" if n == 1 else "Corniche")]
++        },
++    }
++    finding = Finding("site_analysis", "different main road", ["site_analysis.f0", "market.f0"])
++    agents, reviewer = FakeAgents(outputs), ScriptedReviewer([finding], [])
++    graph, config, result = await run_graph(agents, reviewer)
++
++    paused = result["__interrupt__"][0].value
++    esc = paused["escalations"][0]["escalation"]
++    assert paused["agent"] == "supervisor"
++    assert esc["choices"] == ["market_research", "site_analysis", "both are right"]
++
++    answer = {"answers": [{"escalation_id": esc["escalation_id"], "answer": "market_research"}]}
++    result = await graph.ainvoke(Command(resume=answer), config)
++    assert agents.calls["market_research"] == 2 and agents.calls["site_analysis"] == 1
++    assert agents.calls["gap_analysis"] == 2
++    assert result["supervisor_review"] == {"decision": "finish", "rounds": 1, "open_issues": []}
++
++
++async def test_expert_says_both_are_right_finishes_without_rerun():
++    finding = Finding("site_analysis", "different", ["site_analysis.f0", "market.f0"])
++    agents, reviewer = FakeAgents(), ScriptedReviewer([finding])
++    graph, config, result = await run_graph(agents, reviewer)
++    esc = result["__interrupt__"][0].value["escalations"][0]["escalation"]
++    answer = {"answers": [{"escalation_id": esc["escalation_id"], "answer": "both are right"}]}
++    result = await graph.ainvoke(Command(resume=answer), config)
++    assert all(n == 1 for n in agents.calls.values())
++    assert result["supervisor_review"]["rounds"] == 0
++
++
++def test_research_graph_has_the_review_loop():
++    from app.phases.research.graph import build_research_graph
++
++    graph = build_research_graph().get_graph()
++    edges = {(e.source, e.target) for e in graph.edges}
++    assert {"supervisor", "restart", "supervisor_decide", "supervisor_ask"} <= set(graph.nodes)
++    assert ("supervisor", "restart") in edges and ("supervisor", "finish") in edges
++    assert {("restart", "site_analysis"), ("restart", "competitors")} <= edges
++    assert ("competitors", "segments") in edges
++
++
++# ------------------------------------------------------------------ real output shapes
++
++
++def sourced(value, source="https://maps.google.com/?cid=1"):
++    """A research_result SourcedValue (Competitors and Segments use these, with no label)."""
++    return {
++        "value": value,
++        "source": source,
++        "retrieved_at": "2026-12-10",
++        "method": "google_places",
++        "confidence": 0.9,
++        "kind": "fact",
++    }
++
++
++def real_competitors(rating_source="https://maps.google.com/?cid=1"):
++    """The CompetitorsOutput shape: facts deep inside, no fact numbers, no labels."""
++    return {
++        "by_business_type": [
++            {
++                "business_type": "cafe",
++                "competitors": [
++                    {
++                        "name": "Cafe One",
++                        "kind": "direct",
++                        "location": {"lat": 30.0, "lng": 31.0, "address": None},
++                        "rating": sourced(4.3, rating_source),
++                        "review_count": sourced(120),
++                        "price_level": None,
++                        "review_themes": [],
++                        "popular_times": sourced("busy evenings"),
++                        "promise": sourced("quick coffee"),
++                        "history": sourced("opened 2019"),
++                        "barriers": [],
++                        "swot": {
++                            "strengths": [],
++                            "weaknesses": [],
++                            "opportunities": [],
++                            "threats": [],
++                        },
++                    }
++                ],
++            }
++        ]
++    }
++
++
++def test_facts_are_found_and_numbered_in_the_competitors_shape():
++    state = state_with(competitors=real_competitors())
++    index = index_facts(state, FLOW)
++    assert len(index) == 5  # rating, review_count, popular_times, promise, history
++    rating = index["competitors.f0"]
++    assert rating.agent == "competitors" and rating.label == "Cafe One: rating"
++    assert rating.path == "by_business_type[0].competitors[0].rating"
++    assert evidence_check(state, FLOW, index) == []
++    assert coverage_check()(state, FLOW, index) == []
++
++
++def test_a_sourced_value_without_source_is_missing_evidence():
++    state = state_with(competitors=real_competitors(rating_source=""))
++    issues = evidence_check(state, FLOW, index_facts(state, FLOW))
++    assert [(i.agent, i.facts_involved) for i in issues] == [("competitors", ["competitors.f0"])]
++
++
++def test_prompt_lists_sourced_values_with_their_made_up_label():
++    state = state_with(competitors=real_competitors())
++    prompt = build_prompt(state, FLOW, index_facts(state, FLOW))
++    assert "`competitors.f0` (competitors) Cafe One: rating: 4.3 [fact, google_places:" in prompt
+-- 
+2.43.0
+

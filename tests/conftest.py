@@ -5,10 +5,12 @@ import pytest
 from app.phases.research import graph as research_graph
 from app.phases.research import interface as research
 from app.phases.research.market.market_research import Synthesis
+from app.phases.research.supervisor.supervisor import Supervisor
 from app.shared import db
 from app.shared.hitl import checkpointer
 from app.shared.schemas_generated.research_result_schema import CompetitorsOutput
 from tests.site_fakes import sun_only_model
+from tests.supervisor_fakes import ScriptedReviewer
 
 
 @pytest.fixture(autouse=True)
@@ -61,6 +63,17 @@ def no_real_market_or_segments(monkeypatch: pytest.MonkeyPatch) -> dict[str, Fin
     monkeypatch.setattr(research_graph, "build_planning_graph", lambda **kw: agents["market"])
     monkeypatch.setattr(research_graph, "build_segments_graph", lambda **kw: agents["segments"])
     return agents
+
+
+@pytest.fixture(autouse=True)
+def quiet_supervisor(monkeypatch: pytest.MonkeyPatch):
+    """The research phase gets a Supervisor that finds nothing (no checks, no LLM), so the
+    flow tests see one pass. The Supervisor itself is tested in tests/test_supervisor.py."""
+    monkeypatch.setattr(
+        research_graph,
+        "default_supervisor",
+        lambda: Supervisor(research_graph.FLOW, checks=[], reviewer=ScriptedReviewer([])),
+    )
 
 
 @pytest.fixture(autouse=True)
