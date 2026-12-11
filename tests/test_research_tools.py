@@ -23,6 +23,7 @@ from app.shared.tools import (
     travel_time,
     web_search,
 )
+from app.shared.tools.web_search import SearchUnavailable  # noqa: E402
 
 FIXTURES = Path(__file__).parent / "fixtures" / "tools"
 KEY = "test-key-must-not-leak"
@@ -92,11 +93,42 @@ async def test_retries_429_then_succeeds(name: str, monkeypatch) -> None:
     assert (await call()).status == "ok" and len(seen) == 3
 
 
-@pytest.mark.parametrize("name", CLIENTS)
+@pytest.mark.parametrize("name", [n for n in CLIENTS if n != "web_search"])
 async def test_client_error_is_not_retried_and_hides_the_key(name: str, monkeypatch) -> None:
     seen = serve(monkeypatch, 403)
     res = await CLIENTS[name][0]()
     assert res.status == "error" and len(seen) == 1 and KEY not in res.error
+
+
+async def test_web_search_other_client_error_is_an_error_result(monkeypatch) -> None:
+    seen = serve(monkeypatch, 404)
+    res = await web_search("padel")
+    assert res.status == "error" and len(seen) == 1 and KEY not in res.error
+
+
+@pytest.mark.parametrize(
+    ("status", "body", "says"),
+    [
+        (400, '{"message":"Not enough credits","statusCode":400}', "no credits"),
+        (401, "Unauthorized", "rejected the API key"),
+        (403, "Forbidden", "rejected the API key"),
+    ],
+)
+async def test_web_search_account_problem_stops_the_run(status, body, says, monkeypatch) -> None:
+    """Out of credits or a bad key is search being down, not "no results": it raises."""
+    monkeypatch.setattr(
+        base, "TRANSPORT", httpx.MockTransport(lambda r: httpx.Response(status, text=body))
+    )
+    with pytest.raises(SearchUnavailable, match=says):
+        await web_search("padel")
+
+
+async def test_web_search_without_a_key_stops_the_run(monkeypatch) -> None:
+    monkeypatch.setattr(settings, "serper_api_key", None)
+    seen = serve(monkeypatch, {})
+    with pytest.raises(SearchUnavailable, match="SERPER_API_KEY"):
+        await web_search("padel")
+    assert not seen
 
 
 async def test_missing_key_fails_without_calling(monkeypatch) -> None:

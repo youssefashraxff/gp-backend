@@ -1,6 +1,7 @@
 
 """Research history, SWOT, and popular times for discovered competitors."""
 
+import asyncio
 import json
 import re
 from datetime import date
@@ -21,6 +22,37 @@ LATIN = re.compile(r"[A-Za-z]")
 
 EN_SITES = ["tripadvisor.com", "facebook.com", "instagram.com", "reddit.com"]
 AR_SITES = ["facebook.com", "instagram.com", "tripadvisor.com"]
+
+
+# Web research per competitor costs up to 3 searches (9 Serper queries), 3 page reads and
+# several model calls. Around a dense site (about 200 places in New Cairo) researching every
+# place one by one took hours (Ivoire East benchmark, 2026-12-11). Only the most-reviewed
+# competitors of each business type are researched, several at a time.
+REVIEW_TOP_PER_TYPE = 10
+REVIEW_PARALLEL = 5
+
+
+def businesses_to_research(state: Any) -> list[dict[str, Any]]:
+    """The top REVIEW_TOP_PER_TYPE direct or substitute competitors of each business type, by
+    number of Google reviews; without classifications, the top ones overall. Each place once."""
+
+    def reviews(business: dict[str, Any]) -> int:
+        return int(business.get("review_count") or 0)
+
+    inventory = state.get("inventory") or []
+    chosen: dict[str, dict[str, Any]] = {}
+    by_type: dict[str, list[dict[str, Any]]] = {}
+    for business in inventory:
+        for item in business.get("classifications") or []:
+            if item.get("kind") in ("direct", "substitute"):
+                by_type.setdefault(str(item.get("business_type")), []).append(business)
+    if by_type:
+        for group in by_type.values():
+            for business in sorted(group, key=reviews, reverse=True)[:REVIEW_TOP_PER_TYPE]:
+                chosen.setdefault(str(business.get("place_id")), business)
+        return list(chosen.values())
+    everyone = sorted(state.get("businesses") or [], key=reviews, reverse=True)
+    return everyone[:REVIEW_TOP_PER_TYPE]
 
 
 class ResearchFinding(BaseModel):
@@ -44,25 +76,23 @@ class CompetitorResearch(BaseModel):
 
 def make_reviews_node(llm, reviews_prompt: str):
     async def reviews_node(state: Any) -> dict[str, Any]:
-        reviews = []
-        all_sources = []
-
         structured_llm = llm.with_structured_output(CompetitorResearch)
+        limit = asyncio.Semaphore(REVIEW_PARALLEL)
 
-        for business in state.get("businesses", []):
+        async def research_one(business: dict[str, Any]) -> tuple[dict[str, Any], list]:
             name = business.get("name", "Unknown business")
             place_id = business.get("place_id")
             location = business.get("address") or business.get("vicinity") or ""
 
             if not place_id:
-                reviews.append({
+                skipped = {
                     "place_id": None,
                     "business_name": name,
                     "research": "Research skipped: missing place_id.",
                     "structured_research": None,
                     "source_ids": [],
-                })
-                continue
+                }
+                return skipped, []
 
             known_sources: dict[str, dict[str, Any]] = {}
             page_cache: dict[str, str] = {}
@@ -168,9 +198,10 @@ def make_reviews_node(llm, reviews_prompt: str):
                 "source IDs. Do not invent information."
             )
 
-            result = await agent.ainvoke({
-                "messages": [HumanMessage(content=task)]
-            })
+            async with limit:
+                result = await agent.ainvoke({
+                    "messages": [HumanMessage(content=task)]
+                })
 
             research_text = (
                 str(result["messages"][-1].content)
@@ -178,41 +209,40 @@ def make_reviews_node(llm, reviews_prompt: str):
                 else ""
             )
 
-            structured_research = await structured_llm.ainvoke(
-                f"""
-                Convert the competitor research below into the required
-                structured format.
+            async with limit:
+                structured_research = await structured_llm.ainvoke(
+                    f"""
+                    Convert the competitor research below into the required
+                    structured format.
 
-                Competitor: {name}
-                Location: {location}
+                    Competitor: {name}
+                    Location: {location}
 
-                Research:
-                {research_text}
+                    Research:
+                    {research_text}
 
-                Available sources:
-                {json.dumps(list(known_sources.values()), ensure_ascii=False)}
+                    Available sources:
+                    {json.dumps(list(known_sources.values()), ensure_ascii=False)}
 
-                Rules:
-                - Use only findings supported by the research and sources.
-                - Use only the provided source IDs.
-                - Include source IDs for every supported finding.
-                - Never invent facts, dates, or source IDs.
-                - If history or popular times are unavailable, say so
-                  explicitly, use an empty source_ids list, and set
-                  confidence to 0.
-                - Do not invent SWOT findings. Leave unsupported SWOT
-                  categories empty.
-                """
-            )
+                    Rules:
+                    - Use only findings supported by the research and sources.
+                    - Use only the provided source IDs.
+                    - Include source IDs for every supported finding.
+                    - Never invent facts, dates, or source IDs.
+                    - If history or popular times are unavailable, say so
+                      explicitly, use an empty source_ids list, and set
+                      confidence to 0.
+                    - Do not invent SWOT findings. Leave unsupported SWOT
+                      categories empty.
+                    """
+                )
 
             sources = []
             for message in result["messages"]:
                 if isinstance(message, ToolMessage) and message.artifact:
                     sources.extend(message.artifact)
 
-            all_sources.extend(sources)
-
-            reviews.append({
+            review = {
                 "place_id": place_id,
                 "business_name": name,
                 "research": research_text,
@@ -220,7 +250,14 @@ def make_reviews_node(llm, reviews_prompt: str):
                 "source_ids": list(dict.fromkeys(
                     source["id"] for source in sources if source.get("id")
                 )),
-            })
+            }
+            return review, sources
+
+        done = await asyncio.gather(
+            *(research_one(business) for business in businesses_to_research(state))
+        )
+        reviews = [review for review, _ in done]
+        all_sources = [source for _, sources in done for source in sources]
 
         return {
             "review_research": reviews,
