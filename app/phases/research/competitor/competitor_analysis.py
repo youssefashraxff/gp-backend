@@ -5,9 +5,10 @@ radius -> (ask the expert if the radius is unknown) -> discovery -> enrichment -
 The two pauses are explained in escalation.py.
 """
 import asyncio
+from collections import Counter
 from pathlib import Path
 from typing import Any, Literal, NotRequired, TypedDict
-from datetime import date
+from datetime import UTC, date, datetime
 from pydantic import BaseModel, Field
 from langchain.agents import create_agent
 from langchain.agents.middleware import ToolCallLimitMiddleware
@@ -30,7 +31,7 @@ from app.shared.schemas_generated.research_result_schema import (
     Method,
     Kind,
 )
-from .config import MAX_TOOL_CALLS
+from .config import CATEGORIES, CATEGORY_OF_TYPE, MAX_TOOL_CALLS
 from .tools.places import build_places_tool
 from .tools.radius import choose_radius, competitor_radius, computable_fact
 from .reviews import make_reviews_node
@@ -298,6 +299,19 @@ def concept_key(state: CompetitorState) -> str:
     return f"local_{site.get('lat')}_{site.get('lng')}"
 
 
+def category_fact(businesses: dict[str, dict[str, Any]]) -> Any:
+    """How many places the search found per category (fixed order, then "other")."""
+    counts = Counter(b.get("category", "other") for b in businesses.values())
+    order = [c for c in [*CATEGORIES, "other"] if counts[c]]
+    listed = ", ".join(f"{c} {counts[c]}" for c in order)
+    return computable_fact(
+        f"Places found by category: {listed}",
+        {c: counts[c] for c in order},
+        "category_fact()",
+        datetime.now(UTC).isoformat(),
+    )
+
+
 def make_discovery_node(llm, discovery_prompt: str):
     async def discover(state: CompetitorState) -> dict[str, Any]:
         site = state.get("site")
@@ -320,6 +334,16 @@ def make_discovery_node(llm, discovery_prompt: str):
             run=run,
         )
 
+        # The fixed sweep first: the same types every run, each over the whole radius.
+        search = tools[0].coroutine
+        assert search is not None
+        await asyncio.gather(
+            *(
+                search(google_type=t, lat=site["lat"], lng=site["lng"], radius_m=radius)
+                for t in CATEGORY_OF_TYPE
+            )
+        )
+
         agent = create_agent(
             llm,
             tools=tools,
@@ -339,14 +363,15 @@ Site: {site}
 Target business types: {state.get("business_types", [])}
 Maximum search radius: {radius} meters.
 
-Discover businesses around this site.
-Do not repeat identical searches. If a search is capped, split the
-remaining area into smaller, different search circles.
+These Google types were already searched over the whole radius: {sorted(CATEGORY_OF_TYPE)}.
+Search only the other Table A types the target business types need, if any.
+Do not repeat identical searches.
 """)
             ]
         })
 
         messages = result.get("messages", [])
+        discovery_facts.append(category_fact(businesses))
 
         return {
             "businesses": list(businesses.values()),

@@ -64,14 +64,29 @@ def _place(p: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-async def places_nearby(lat: float, lng: float, radius_m: float, types: list[str]) -> ToolResult:
-    """Places of the given Google types within `radius_m`, nearest first.
+async def places_nearby(
+    lat: float,
+    lng: float,
+    radius_m: float,
+    types: list[str],
+    rank: str = "DISTANCE",
+    max_results: int = NEARBY_MAX,
+) -> ToolResult:
+    """Places of the given Google types within `radius_m`, nearest first (`rank="POPULARITY"`:
+    best known first, so a wide circle returns its landmarks, not just the closest shops).
 
     shortcut: at most 20 places per call, flagged as `capped`; split the area into smaller
     circles if an agent needs more than the nearest 20 (in the experiment, 3 km returned the
     same 20 as 1 km in a built-up area).
     """
-    query = {"lat": lat, "lng": lng, "radius_m": radius_m, "types": types}
+    query = {
+        "lat": lat,
+        "lng": lng,
+        "radius_m": radius_m,
+        "types": types,
+        "rank": rank,
+        "max_results": max_results,
+    }
     try:
         r = await request(
             "google_places",
@@ -84,8 +99,8 @@ async def places_nearby(lat: float, lng: float, radius_m: float, types: list[str
             },
             json={
                 "includedTypes": types,
-                "maxResultCount": NEARBY_MAX,
-                "rankPreference": "DISTANCE",
+                "maxResultCount": max_results,
+                "rankPreference": rank,
                 "locationRestriction": {
                     "circle": {
                         "center": {"latitude": lat, "longitude": lng},
@@ -97,7 +112,7 @@ async def places_nearby(lat: float, lng: float, radius_m: float, types: list[str
         places = [_place(p) for p in ok_json(r, "google_places").get("places", [])]
     except ToolError as exc:
         return failed("places_nearby", NEARBY_SOURCE, query, str(exc))
-    return result("places_nearby", NEARBY_SOURCE, query, places, capped=len(places) >= NEARBY_MAX)
+    return result("places_nearby", NEARBY_SOURCE, query, places, capped=len(places) >= max_results)
 
 
 async def place_details(place_id: str) -> ToolResult:

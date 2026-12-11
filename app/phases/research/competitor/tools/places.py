@@ -9,10 +9,14 @@ from langchain_core.tools import StructuredTool
 from app.shared.helpers import ask, haversine_m
 from app.shared.tools.base import ToolRun
 from app.shared.tools.places import places_nearby
+
 from ..config import (
+    CATEGORY_OF_TYPE,
+    MAX_PLACES_PER_SEARCH,
     MAX_SEARCH_RADIUS_M,
     MIN_SEARCH_RADIUS_M,
 )
+
 
 def validate_search(
     google_type: str,
@@ -128,6 +132,8 @@ def build_places_tool(
             lng=lng,
             radius_m=radius_m,
             types=[google_type],
+            rank="POPULARITY",
+            max_results=MAX_PLACES_PER_SEARCH,
         )
 
         if search_result.status == "error":
@@ -209,6 +215,7 @@ def build_places_tool(
                 **place,
                 "distance_from_site_m": round(distance_m),
                 "discovered_with_type": google_type,
+                "category": CATEGORY_OF_TYPE.get(google_type, "other"),
             }
 
             businesses[place_id] = business
@@ -250,7 +257,8 @@ def build_places_tool(
         coverage_note = None
         if search_result.capped:
             coverage_note = (
-                "The provider returned its maximum of 20 results. "
+                f"The search returned its maximum of {MAX_PLACES_PER_SEARCH} results "
+                "(the most popular). "
                 "Coverage may be incomplete. Search smaller circles in "
                 "different parts of the allowed area to find more businesses."
             )
