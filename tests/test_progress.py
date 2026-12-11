@@ -14,13 +14,27 @@ QUERY = {"current_phase": "research", "status": "running", "step": "running"}
 # --- build_event ----------------------------------------------------------
 
 
-def test_build_event_uses_heartbeat_step_and_percent() -> None:
-    event = build_event("c_1", QUERY, {"step": "market_research", "percent": 25})
+def heartbeat(agent: str, step: str, percent: int) -> dict:
+    return {"phase_step_agent": agent, "phase_step": step, "phase_percent": percent}
+
+
+def test_build_event_uses_heartbeat_agent_step_and_percent() -> None:
+    event = build_event("c_1", QUERY, heartbeat("market_research", "started", 33))
 
     assert event.progress_phase == "research"
     assert event.progress_status == PhaseStatus.running
-    assert event.progress_step == "market_research"
-    assert event.progress_percent == 25
+    assert event.progress_agent == "market_research"
+    assert event.progress_step == "started"
+    assert event.progress_percent == 33
+
+
+def test_build_event_while_waiting_shows_the_workflow_step_not_the_last_agent() -> None:
+    waiting = {**QUERY, "status": "waiting_for_expert", "step": "waiting_for_expert"}
+    event = build_event("c_1", waiting, heartbeat("site_analysis", "started", 0))
+
+    assert event.progress_agent is None
+    assert event.progress_step == "waiting_for_expert"
+    assert event.progress_percent is None
 
 
 def test_build_event_without_heartbeat_falls_back_to_query() -> None:
@@ -45,8 +59,8 @@ def test_has_changed_ignores_timestamp() -> None:
 
 
 def test_has_changed_detects_new_step() -> None:
-    previous = build_event("c_1", QUERY, {"step": "market_research", "percent": 25})
-    current = build_event("c_1", QUERY, {"step": "gaps", "percent": 100})
+    previous = build_event("c_1", QUERY, heartbeat("market_research", "started", 0))
+    current = build_event("c_1", QUERY, heartbeat("market_research", "done", 16))
 
     assert has_changed(previous, current) is True
 
@@ -55,10 +69,10 @@ def test_has_changed_detects_new_step() -> None:
 
 
 async def test_latest_heartbeat_decodes_run_phase_heartbeat() -> None:
-    heartbeat = {"step": "market_research", "percent": 25}
-    desc = description(await pending_activity("run_phase", heartbeat))
+    sent = heartbeat("market_research", "started", 0)
+    desc = description(await pending_activity("run_phase", sent))
 
-    assert await latest_heartbeat(desc, DataConverter.default) == heartbeat
+    assert await latest_heartbeat(desc, DataConverter.default) == sent
 
 
 async def test_latest_heartbeat_run_phase_not_heartbeated_yet() -> None:

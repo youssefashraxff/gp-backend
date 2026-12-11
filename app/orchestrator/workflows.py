@@ -32,8 +32,9 @@ GIVE_UP_AFTER = timedelta(hours=24)
 
 # The phase activities (run_phase, resume_phase) share these limits.
 PHASE_ACTIVITY = {
-    # 10 3shan fi ai model and research not too short and not too long
-    "start_to_close_timeout": timedelta(minutes=10),
+    # The whole research phase runs in one activity: six agents, with Market research and
+    # Segments searching for minutes each. 10 minutes was too short for real runs.
+    "start_to_close_timeout": timedelta(minutes=30),
     # ye3mel singal eno lesa sha8al
     "heartbeat_timeout": timedelta(minutes=2),
     "retry_policy": RetryPolicy(

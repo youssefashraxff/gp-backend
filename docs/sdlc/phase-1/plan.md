@@ -94,7 +94,7 @@ Each agent replaces its stub node in A6. Its owner first updates the agent's spe
 | B3 | **Gap analysis** (spec section 6.3): one structured LLM step with no tools, then the evidence check; reads Segments and Competitors (Q9 decided) | X3, A4, A6 | "A gap without evidence is rejected"; a fixed input gives a stable structure |
 | B4 | **Segments** (spec section 6.4): at most 5 tool calls | X4, A3, A4, A6 | "No demographic source → escalates"; "no share without evidence" |
 | B5 | **Competitors** (spec section 6.5): the radius computed from local density | X5, A3, A4, A6 | Unit tests for `competitor_radius` (dense street vs desert road); recorded Places data; "zero results → escalates" |
-| B6 | **Supervisor** (spec section 6.6): reads the whole state; deterministic checks, then the LLM review (single reviewer first; debate only if tests show misses); feedback through `supervisor_feedback`; reruns the flagged agent and its dependents; at most 2 rerun rounds | X6, A4, A6 | "A fact without evidence triggers a rerun"; "a Competitors issue reruns Competitors and Gap, but not Site, Market or Segments"; "a Gap issue reruns only Gap"; the stop rule holds at 2 rounds |
+| B6 | **Supervisor** (spec section 6.6): reads the whole state; deterministic checks, then the LLM review (single reviewer first; debate only if tests show misses); feedback through `supervisor_feedback`; reruns the flagged agent and its dependents; at most 2 rerun rounds | X6, A4, A6 | "A fact without evidence triggers a rerun"; "a Competitors issue reruns Competitors, Segments and Gap, but not Site or Market"; "a Gap issue reruns only Gap"; the stop rule holds at 2 rounds |
 
 Agents B1–B6 don't depend on each other's code, so they can be built at the same time.
 
@@ -110,7 +110,7 @@ Agents B1–B6 don't depend on each other's code, so they can be built at the sa
 
 | # | Task | Where | Depends on | Done when |
 |---|---|---|---|---|
-| D1 | `PATCH /concept/{id}/phase/research/field/{field_path}`: save a new version with the user's value as an `expert` fact, then rerun the dependents (spec section 5.5), skipping nodes whose input hashes didn't change | `app/api/routes/`, `app/orchestrator/`, `app/phases/research/` | A6 | Tests: editing `competitors` reruns gaps and supervisor, but not site, market or segments; every rerun saves a new version |
+| D1 | `PATCH /concept/{id}/phase/research/field/{field_path}`: save a new version with the user's value as an `expert` fact, then rerun the dependents (spec section 5.5), skipping nodes whose input hashes didn't change | `app/api/routes/`, `app/orchestrator/`, `app/phases/research/` | A6 | Tests: editing `competitors` reruns segments, gaps and supervisor, but not site or market; every rerun saves a new version |
 | D2 | `GET /concept/{id}/phase/research`: the latest result with all its evidence | `app/api/routes/` | A6 | API test |
 
 ## 7. Frontend (gp-frontend)

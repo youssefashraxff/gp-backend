@@ -5,10 +5,11 @@ from typing import Annotated
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
-from temporalio.client import Client # temporal client for workflow orchestration
+from temporalio.client import Client  # temporal client for workflow orchestration
 from temporalio.service import RPCError
 
 from app.api.deps import get_temporal_client
+
 # This is the Temporal task queue name.
 from app.orchestrator.constants import TASK_QUEUE
 from app.shared import db
@@ -50,6 +51,18 @@ async def start_concept(
         ) from error
 
     return concept
+
+
+@router.get("/concept/{concept_id}/phase/{phase}")
+def get_phase_result(
+    concept_id: str, phase: phase_result_schema.PhaseName
+) -> phase_result_schema.PhaseResult:
+    """The latest saved result of one phase (spec 5.3, plan D2): every field with its
+    evidence, e.g. GET /concept/{id}/phase/research for the research result."""
+    result = db.get_latest_phase_result(concept_id, phase)
+    if result is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "This phase has no result yet.")
+    return result
 
 
 @router.get("/concept/{concept_id}/phase/{phase}/pdf")

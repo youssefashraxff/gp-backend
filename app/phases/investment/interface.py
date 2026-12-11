@@ -5,7 +5,7 @@ from typing import Any
 NAME = "investment"
 
 # Declared dependencies (example — finalize when the phase is designed).
-READS: tuple[str, ...] = ("research.site_constraints", "research.competitors")
+READS: tuple[str, ...] = ("research.site_analysis", "research.competitors")
 
 
 async def run(concept_id: str, inputs: dict[str, Any]) -> dict[str, Any]:

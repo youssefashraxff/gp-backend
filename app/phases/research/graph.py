@@ -1,19 +1,23 @@
-"""The research phase graph.
+"""The research phase graph: the six agents in the spec order (spec section 1).
 
-Site analysis is real: the site agent runs as a subgraph inside the `site_analysis` node. When
-it pauses for the expert (interrupt), the whole research graph pauses with it and is kept in
-the checkpointer; resuming re-runs that node, and the site subgraph continues from its own
-checkpoint (its costly analyse step is not re-run).
+    START ─┬─ site_analysis ───┐
+           ├─ market_research ─┤
+           └─ competitors ─ segments ─┴─ gap_analysis ─ supervisor ─ finish ─ END
 
-Competitors is real too (plan B5): it runs beside site analysis, as its own subgraph, and
-can pause for the expert in the same way (both agents' questions then wait together).
-Without business types it only lists the places around the site (no classification).
+Site analysis, Market research and Competitors start together. Segments starts after
+Competitors, because it reads only Competitors' result (spec 6.4). Gap analysis waits for all
+four, then the Supervisor reviews everything. Gap analysis and the Supervisor are placeholders
+(stubs.py) until their agents are built.
 
-The other agents (market, segments, gaps) are still the stub; their owners replace it in
-plan A6 / B2-B4.
+Each real agent runs as a subgraph inside its node. When one pauses for the expert
+(interrupt), the whole research graph pauses with it and is kept in the checkpointer; resuming
+re-runs that node, and the agent's subgraph continues from its own checkpoint (its costly
+steps are not run again). Agents that pause at the same time wait together.
+
+Shared state, not hand-offs (spec 5.9): each node returns only its own key.
 """
 
-import asyncio
+from collections.abc import Callable
 from typing import Any, NotRequired, TypedDict
 
 from langchain_core.language_models import BaseChatModel
@@ -21,31 +25,70 @@ from langchain_core.runnables import RunnableConfig
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Checkpointer
 
+from app.phases.research import stubs
 from app.phases.research.competitor.competitor_analysis import (
     CompetitorInput,
     create_competitor_analysis,
 )
+from app.phases.research.market import market_research as market
+from app.phases.research.market.market_research import build_planning_graph
+from app.phases.research.segments import segment_analysis as segments
+from app.phases.research.segments.segment_analysis import SegmentsInput, build_segments_graph
 from app.phases.research.site.site_analysis import SiteInput, agent_output, build_site_graph
 from app.shared.hitl.escalation import AnswerLookup
 from app.shared.phase_contract import ProgressCallback
+
+# The progress_agent names (spec 5.8), in the order the agents start.
+AGENTS = (
+    "site_analysis",
+    "market_research",
+    "competitors",
+    "segments",
+    "gap_analysis",
+    "supervisor",
+)
+
+# The phase output fields (spec 5.7): what is saved as the research result.
+OUTPUT_FIELDS = (
+    "site_analysis",
+    "market",
+    "competitors",
+    "segments",
+    "gaps",
+    "supervisor_review",
+    "recommended_business_types",
+)
 
 
 class ResearchState(TypedDict):
     concept_id: str
     inputs: dict[str, Any]
-    site_analysis: NotRequired[dict[str, Any]]  # {summary, facts}, research output shape
+    site_analysis: NotRequired[dict[str, Any]]  # {summary, facts}
+    market: NotRequired[dict[str, Any]]  # {summary, facts}
     competitors: NotRequired[dict[str, Any]]  # CompetitorsOutput as JSON
-    # The research node adds this field after completing the simulated steps.
-    output: NotRequired[dict[str, Any]]
+    # What Competitors found around the site (businesses, search_radius_m): Segments' input.
+    # Kept in the state only, not saved in the result.
+    competitor_places: NotRequired[dict[str, Any]]
+    segments: NotRequired[dict[str, Any]]  # SegmentsOutput as JSON
+    gaps: NotRequired[dict[str, Any]]
+    supervisor_review: NotRequired[dict[str, Any]]
+    recommended_business_types: NotRequired[list[dict[str, Any]]]
+    output: NotRequired[dict[str, Any]]  # the finished result: the OUTPUT_FIELDS
+
+
+def site_name(inputs: dict[str, Any]) -> str:
+    """The concept's site name is optional, and the agents need one for their questions, so
+    the coordinates stand in for it."""
+    site = inputs["site"]
+    return site.get("name") or f"{site['lat']:.5f}, {site['lng']:.5f}"
 
 
 def site_input(concept_id: str, inputs: dict[str, Any]) -> SiteInput:
-    """The site agent's input from the concept input. The concept's site name is optional,
-    and the agent needs one for its questions, so the coordinates stand in for it."""
+    """The site agent's input from the concept input."""
     site = inputs["site"]
-    name = site.get("name") or f"{site['lat']:.5f}, {site['lng']:.5f}"
     return SiteInput(
-        concept_id=concept_id, site={"name": name, "lat": site["lat"], "lng": site["lng"]}
+        concept_id=concept_id,
+        site={"name": site_name(inputs), "lat": site["lat"], "lng": site["lng"]},
     )
 
 
@@ -59,6 +102,21 @@ def competitor_input(concept_id: str, inputs: dict[str, Any]) -> CompetitorInput
     )
 
 
+def market_input(concept_id: str, inputs: dict[str, Any]) -> market.PlanInput:
+    """The market agent's input: a short task text built from the concept input."""
+    return market.PlanInput(concept_id=concept_id, task=market.task_from_input(inputs))
+
+
+def segments_input(state: ResearchState) -> SegmentsInput:
+    """The segments agent's input: the site and what Competitors found around it."""
+    site = state["inputs"]["site"]
+    return SegmentsInput(
+        concept_id=state["concept_id"],
+        site={"name": site_name(state["inputs"]), "lat": site["lat"], "lng": site["lng"]},
+        competitors=state.get("competitor_places") or {"businesses": []},
+    )
+
+
 def build_research_graph(
     on_progress: ProgressCallback | None = None,
     *,
@@ -69,59 +127,113 @@ def build_research_graph(
 ):
     """`checkpointer`: needed for the agents to pause for the expert.
     `lookup`: finds answers the expert gave before. `site_model`, `competitor_model`: for tests."""
-    # No checkpointer of its own: it uses this graph's (checkpointer=None in a subgraph).
+    # No checkpointer of their own: the agents use this graph's (checkpointer=None in a subgraph).
     site_graph = build_site_graph(site_model, lookup=lookup)
 
-    # Built on first use: most runs without business types never need its model.
-    competitors_run: list[Any] = []
+    # Built on first use, inside the node: building them creates their model clients.
+    built: dict[str, Any] = {}
 
-    def competitor_run():
-        if not competitors_run:
-            competitors_run.append(create_competitor_analysis(competitor_model, lookup=lookup))
-        return competitors_run[0]
+    def lazily(name: str, build: Callable[[], Any]) -> Any:
+        if name not in built:
+            built[name] = build()
+        return built[name]
 
-    def report(step: str, percent: int) -> None:
+    # Which agents have finished, for the phase percent. A resumed run starts a new graph,
+    # so each node also counts the agents whose output is already in the state.
+    finished: set[str] = set()
+
+    def report(state: ResearchState, agent: str, step: str) -> None:
+        finished.update(a for a, key in DONE_KEY.items() if state.get(key) is not None)
+        if step == "done":
+            finished.add(agent)
         if on_progress is not None:
-            on_progress(step, percent)
+            on_progress(agent, step, len(finished) * 100 // len(AGENTS))
+
+    # Each node runs again from its first line on resume: keep everything before the
+    # subgraph call cheap.
 
     async def site_node(state: ResearchState, config: RunnableConfig) -> dict[str, Any]:
-        # Runs again from here on resume: keep everything before the subgraph call cheap.
-        report("site_analysis", 0)
+        report(state, "site_analysis", "started")
         result = await site_graph.ainvoke(site_input(state["concept_id"], state["inputs"]), config)
-        return {"site_analysis": agent_output(result)}
+        output = agent_output(result)
+        report(state, "site_analysis", "done")
+        return {"site_analysis": output}
+
+    async def market_node(state: ResearchState, config: RunnableConfig) -> dict[str, Any]:
+        report(state, "market_research", "started")
+        graph = lazily("market", lambda: build_planning_graph(lookup=lookup))
+        result = await graph.ainvoke(market_input(state["concept_id"], state["inputs"]), config)
+        output = market.agent_output(result)
+        report(state, "market_research", "done")
+        return {"market": output}
 
     async def competitors_node(state: ResearchState, config: RunnableConfig) -> dict[str, Any]:
-        # Runs again from here on resume: keep everything before the subgraph call cheap.
-        inputs = competitor_input(state["concept_id"], state["inputs"])
-        result = await competitor_run()(inputs, config)
-        return {"competitors": result["output"].model_dump(mode="json")}
-
-    async def research_node(state: ResearchState) -> dict[str, Any]:
-        # simulating four research steps, each taking half a second
-        # and reporting progress if a callback is provided.
-        steps = ("market_research", "segments", "competitors", "gaps")
-
-        for completed, step in enumerate(steps, start=1):
-            await asyncio.sleep(0.5)  # simualte work being done
-            report(step, completed * 100 // len(steps))
-
+        report(state, "competitors", "started")
+        run = lazily(
+            "competitors", lambda: create_competitor_analysis(competitor_model, lookup=lookup)
+        )
+        result = await run(competitor_input(state["concept_id"], state["inputs"]), config)
+        report(state, "competitors", "done")
         return {
-            "output": {
-                "site_analysis": state.get("site_analysis"),
-                "target_segments": [{"name": "Young families", "share": 0.4}],
-                "competitors": state.get("competitors", {"by_business_type": []}),
-                "gaps": [],
-                "site_constraints": {},
-            }
+            "competitors": result["output"].model_dump(mode="json"),
+            "competitor_places": {
+                "businesses": result.get("businesses") or [],
+                "search_radius_m": result.get("search_radius_m"),
+            },
         }
 
-    graph_builder = StateGraph(ResearchState)
-    graph_builder.add_node("site_analysis", site_node)
-    graph_builder.add_node("competitors", competitors_node)
-    graph_builder.add_node("research", research_node)
-    graph_builder.add_edge(START, "site_analysis")
-    graph_builder.add_edge(START, "competitors")
-    # "research" waits for both agents.
-    graph_builder.add_edge(["site_analysis", "competitors"], "research")
-    graph_builder.add_edge("research", END)
-    return graph_builder.compile(checkpointer=checkpointer)
+    async def segments_node(state: ResearchState, config: RunnableConfig) -> dict[str, Any]:
+        report(state, "segments", "started")
+        graph = lazily("segments", lambda: build_segments_graph(lookup=lookup))
+        result = await graph.ainvoke(segments_input(state), config)
+        output = segments.agent_output(result)
+        report(state, "segments", "done")
+        return {"segments": output}
+
+    async def gap_node(state: ResearchState) -> dict[str, Any]:
+        report(state, "gap_analysis", "started")
+        update = await stubs.gap_analysis(dict(state))
+        report(state, "gap_analysis", "done")
+        return update
+
+    async def supervisor_node(state: ResearchState) -> dict[str, Any]:
+        report(state, "supervisor", "started")
+        update = await stubs.supervisor(dict(state))
+        report(state, "supervisor", "done")
+        return update
+
+    def finish(state: ResearchState) -> dict[str, Any]:
+        """The research result: the output fields only (no inputs or working keys)."""
+        return {"output": {field: state.get(field) for field in OUTPUT_FIELDS}}
+
+    builder = StateGraph(ResearchState)
+    builder.add_node("site_analysis", site_node)
+    builder.add_node("market_research", market_node)
+    builder.add_node("competitors", competitors_node)
+    builder.add_node("segments", segments_node)
+    builder.add_node("gap_analysis", gap_node)
+    builder.add_node("supervisor", supervisor_node)
+    builder.add_node("finish", finish)
+    # First wave: three agents start together.
+    builder.add_edge(START, "site_analysis")
+    builder.add_edge(START, "market_research")
+    builder.add_edge(START, "competitors")
+    # Segments reads only Competitors' result (spec 6.4).
+    builder.add_edge("competitors", "segments")
+    # Gap analysis waits for all four research agents.
+    builder.add_edge(["site_analysis", "market_research", "segments"], "gap_analysis")
+    builder.add_edge("gap_analysis", "supervisor")
+    builder.add_edge("supervisor", "finish")
+    builder.add_edge("finish", END)
+    return builder.compile(checkpointer=checkpointer)
+
+
+# The state key each agent writes: when it is set, that agent has finished.
+DONE_KEY = {
+    "site_analysis": "site_analysis",
+    "market_research": "market",
+    "competitors": "competitors",
+    "segments": "segments",
+    "gap_analysis": "gaps",
+    "supervisor": "supervisor_review",
+}

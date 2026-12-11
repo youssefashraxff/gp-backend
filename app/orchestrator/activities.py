@@ -1,4 +1,6 @@
 import asyncio
+import contextlib
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 from temporalio import activity
@@ -7,6 +9,7 @@ from app.orchestrator.phase_registry import PHASE_REGISTRY
 from app.shared import db
 from app.shared.hashing import content_hash
 from app.shared.phase_contract import PhaseOutcome, WaitingForExpert
+from app.shared.schemas_generated.concept_schema import ConceptStatus
 from app.shared.schemas_generated.escalation_schema import Status as EscalationStatus
 from app.shared.schemas_generated.phase_result_schema import (
     FieldValue,
@@ -17,9 +20,47 @@ from app.shared.schemas_generated.phase_result_schema import (
 
 WAITING_FOR_EXPERT = PhaseStatus.waiting_for_expert.value
 
+# An agent can work for minutes without reporting (e.g. Market research's searches), but
+# Temporal fails the activity after `heartbeat_timeout` (2 min) without a heartbeat. So the
+# last progress is sent again every HEARTBEAT_EVERY seconds while the phase runs.
+HEARTBEAT_EVERY = 30.0
 
-def _heartbeat(step: str, percent: int) -> None:
-    activity.heartbeat({"step": step, "percent": percent})
+
+class _Progress:
+    """Sends each progress report as a heartbeat, and keeps the last one to repeat it."""
+
+    def __init__(self) -> None:
+        self.last: dict[str, Any] = {}
+
+    def __call__(self, agent: str, step: str, percent: int) -> None:
+        self.last = {"phase_step_agent": agent, "phase_step": step, "phase_percent": percent}
+        activity.heartbeat(self.last)
+
+    async def repeat(self) -> None:
+        while True:
+            await asyncio.sleep(HEARTBEAT_EVERY)
+            activity.heartbeat(self.last or None)
+
+
+async def _with_heartbeats(work: Callable[[_Progress], Awaitable[PhaseOutcome]]) -> PhaseOutcome:
+    """Run a phase with the progress callback, repeating its last heartbeat in the background."""
+    progress = _Progress()
+    repeat = asyncio.create_task(progress.repeat())
+    try:
+        return await work(progress)
+    finally:
+        repeat.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await repeat
+
+
+def _set_concept_status(concept_id: str, status: ConceptStatus, phase: str | None = None) -> None:
+    """Keep the `concepts` row in step with the run. A concept that has no row (a run started
+    without the API, e.g. from a script) is not an error: the run goes on."""
+    try:
+        db.update_concept_status(concept_id, status, PhaseName(phase) if phase else None)
+    except db.ConceptNotFoundError:
+        activity.logger.warning(f"No concepts row for {concept_id}: status not saved")
 
 
 def _result(concept_id: str, phase: str, outcome: PhaseOutcome) -> dict[str, Any]:
@@ -60,8 +101,11 @@ def _result(concept_id: str, phase: str, outcome: PhaseOutcome) -> dict[str, Any
 async def run_phase(concept_id: str, phase: str, inputs: dict):
     # records a message inside an activity
     activity.logger.info(f"Running phase {phase} for concept {concept_id}")
+    await asyncio.to_thread(_set_concept_status, concept_id, ConceptStatus.in_progress, phase)
     phase_interface = PHASE_REGISTRY[phase]
-    outcome = await phase_interface.run(concept_id, inputs, on_progress=_heartbeat)
+    outcome = await _with_heartbeats(
+        lambda progress: phase_interface.run(concept_id, inputs, on_progress=progress)
+    )
     return _result(concept_id, phase, outcome)
 
 
@@ -71,14 +115,20 @@ async def resume_phase(concept_id: str, phase: str, answers: dict[str, str]):
     Returns the same as run_phase: the result, or new questions if it paused again."""
     activity.logger.info(f"Resuming phase {phase} for concept {concept_id}")
     phase_interface = PHASE_REGISTRY[phase]
-    outcome = await phase_interface.resume(concept_id, answers, on_progress=_heartbeat)
+    outcome = await _with_heartbeats(
+        lambda progress: phase_interface.resume(concept_id, answers, on_progress=progress)
+    )
     return _result(concept_id, phase, outcome)
 
 
 @activity.defn
 async def mark_escalations(escalation_ids: list[str], status: str) -> None:
-    """Set the still-open escalations to `reminded` or `timed_out`."""
+    """Set the still-open escalations to `reminded` or `timed_out`. On `timed_out` the run
+    stops (decided, Q4), so the concept is marked failed too."""
     db.mark_escalations(escalation_ids, EscalationStatus(status))
+    if status == EscalationStatus.timed_out.value and escalation_ids:
+        concept_id = escalation_ids[0].split(":", 1)[0]  # ids are <concept_id>:<phase>:...
+        _set_concept_status(concept_id, ConceptStatus.failed)
 
 
 @activity.defn
@@ -97,5 +147,10 @@ async def save_phase_result(result: dict) -> dict[str, Any]:
 
     saved = await asyncio.to_thread(
         db.save_phase_result, new.concept_id, new.phase, new.status, new.fields, new.built_from
+    )
+    # The phase is saved: the concept waits for the user to approve it (spec: approval waits
+    # between phases).
+    await asyncio.to_thread(
+        _set_concept_status, new.concept_id, ConceptStatus.awaiting_approval, new.phase.value
     )
     return saved.model_dump(mode="json")
