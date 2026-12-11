@@ -112,19 +112,22 @@ Cut from the bottom up: Could → Should. Never cut a Must.
 | Schema file | Change |
 |---|---|
 | `concept_input` | Add `business_types: string[]` (optional, may be empty). Add `project_type: new \| existing` (default `new`) and, for `existing`, `existing_place: { name, links: string[] }` (Google Maps, Booking, website, social pages). |
-| `progress_event` | Rename the fields to the decided names: `progress_phase`, `progress_status`, `progress_step`, `progress_percent`. Add `progress_agent` (which agent) and an optional `escalation_id` while waiting. |
+| `progress_event` | Rename the fields to the decided names: `progress_phase`, `progress_status`, `progress_step`, `progress_percent`. Add `progress_agent` (which agent) and an optional `escalation_id` while waiting. Add `events: RunEvent[]`: the run-log entries new since the last message (agent started/done, question, answer, run_done, run_failed; same shape as the benchmark runner's `events.jsonl`), so the UI sees every agent in a parallel stage, not only the last heartbeat. |
 | `evidence` **(new)** | `{ fact_type: computable \| retrieved \| expert, source: { kind: url \| api \| function \| escalation, ref, title? }, retrieved_at }`. |
 | `escalation` **(new)** | `escalation_id, concept_id, phase, agent, question, context (facts with evidence), choices[2–4], allow_free_text, scorer_score?, status: open \| reminded \| answered \| timed_out, answer?, created_at, reminded_at?, answered_at?` |
 | `research_output` **(new)** | The six output fields in section 5.7; every fact inside them embeds an `evidence` object. `gaps` is `GapsOutput`: ranked opportunities (section 6.3). For an existing place, `site_analysis.current_place` and `recommended_changes` (section 5.10). |
 
-The backend heartbeat also renames its fields: `phase_step_agent`, `phase_percent`.
+The backend heartbeat also renames its fields: `phase_step_agent`, `phase_percent`. It also
+carries the running activity's run-log entries (`events`); the workflow keeps the finished
+activities' entries (query `run_events`), and the WebSocket sends both. The worker sends
+heartbeats at most 2 s late (Temporal's default holds them up to 60 s, which breaks FR-3).
 
 ### 5.3 API (singular `/concept` for one concept)
 
 | Route | Purpose | Status |
 |---|---|---|
 | `POST /concept` | Start a run (now accepts `business_types`) | exists, small change |
-| `WS /ws/concept/{concept_id}` | Progress events, including escalation events | exists, renamed fields |
+| `WS /ws/concept/{concept_id}` | Progress events, including escalation events, with the run log (`events`; the first message after connecting carries all of it) | exists, renamed fields |
 | `GET /concept/{concept_id}/phase/research` | Latest research result (all fields, with evidence) | new |
 | `GET /concept/{concept_id}/escalations` | The open questions (one pause can ask several) | new |
 | `GET /concept/{concept_id}/escalation/{escalation_id}` | The escalation question, context and choices | new |
