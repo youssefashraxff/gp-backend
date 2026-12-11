@@ -427,10 +427,10 @@ So the spec always says how each agent actually works.
 
 - **Pattern:** planning (as built in `app/phases/research/market/market_research.py`): plan →
   solve each subproblem in order → synthesize. The cheap model splits the checklist
-  (`prompts/checklist_v4.md`) into at most 7 subproblems, then solves them one by one with a
+  (`prompts/checklist_v5.md`) into at most 8 subproblems, then solves them one by one with a
   tool-calling loop; each subproblem sees the answers before it. The strong model writes the
   result. Decided as built (like 6.1) instead of the single tool-calling agent first drafted
-  here: the checklist has 14 items across 6 groups, and solving them in order lets later
+  here: the checklist has 15 searchable items in 5 sections, and solving them in order lets later
   searches build on earlier answers.
 - **Stop rule:** at most 7 subproblems; per subproblem at most 3 `search` and 3 `read_page`
   calls (`ToolCallLimitMiddleware`), then it answers with what it has.
