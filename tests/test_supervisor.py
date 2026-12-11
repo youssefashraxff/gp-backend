@@ -771,3 +771,130 @@ def test_a_review_cited_by_a_place_id_not_read_is_flagged():
     assert [i.kind for i in citation_check(state, FLOW, index_facts(state, FLOW))] == [
         "unknown_citation"
     ]
+
+
+# ------------------------------------------------------------------ the expert's own answers
+
+CLASS_ESC = "c1:research:segments:class_lean"
+
+
+def segments_with_expert_class(feedback=None, n=1):
+    """Like the real run: 0 housing units, so the expert named the class (class 5)."""
+    named = "Class 3" if feedback else "Class 5"
+    return {
+        "class_lean": {
+            "class_id": int(named[-1]),
+            "category": "upper" if named == "Class 5" else "middle",
+            "confidence": "high",
+            "units_used": 0,
+            "assumptions": [f"class given by the expert (escalation {CLASS_ESC})"],
+        },
+        "audience": {
+            "summary": "Budget-friendly roadside customers.",
+            "age_groups": [
+                {
+                    "label": "Budget-friendly roadside stops",
+                    "statements": [
+                        {
+                            "text": "Most stops are budget-friendly",
+                            "kind": "inference",
+                            "based_on": ["P1"],
+                            "confidence": "medium",
+                        }
+                    ],
+                }
+            ],
+        },
+    }
+
+
+CLASS_PROBLEM = Finding(
+    "segments",
+    "Class 5 with 0 units contradicts the budget-friendly statements.",
+    ["segments.f0", "segments.f1"],
+    kind="contradiction",
+)
+
+
+def test_items_from_an_expert_answer_are_recognised():
+    from app.phases.research.supervisor.issues import expert_answer_of
+
+    expert_fact = fact("Zoning?", "Commercial", ref="c1:research:site_analysis:zoning")
+    expert_fact["evidence"]["fact_type"] = "expert"
+    state = state_with(
+        site_analysis={"facts": [expert_fact, fact("road", "x")]},
+        segments=segments_with_expert_class(),
+        gaps=gaps_out(),
+    )
+    index = index_facts(state, FLOW)
+    site = expert_answer_of(index["site_analysis.f0"])
+    assert site is not None and (site.agent, site.field, site.current) == (
+        "site_analysis",
+        "zoning",
+        "Commercial",
+    )
+    lean = expert_answer_of(index["segments.f0"])
+    assert lean is not None and (lean.field, lean.current) == ("class_lean", "Class 5")
+    assert expert_answer_of(index["site_analysis.f1"]) is None  # retrieved, not an answer
+    assert expert_answer_of(index["segments.f1"]) is None  # the agent's own statement
+    assert expert_answer_of(index["gaps.f0"]) is None  # a conclusion, even if it cites one
+
+
+async def expert_step(answer: str):
+    agents = FakeAgents({"segments": segments_with_expert_class})
+    reviewer = ScriptedReviewer([CLASS_PROBLEM], [])
+    graph, config, result = await run_graph(agents, reviewer)
+    paused = result["__interrupt__"][0].value
+    assert agents.calls["segments"] == 1  # asked instead of rerunning
+    esc = paused["escalations"][0]
+    assert esc["field"] == "class_lean"  # a new answer replaces the old one for Segments
+    question = esc["escalation"]
+    assert question["choices"] == ["Class 5", "A field check is needed", "Not sure"]
+    assert question["escalation_id"] == "c1:research:supervisor:round0:class_lean"
+    assert 'Your earlier answer was "Class 5"' in question["question"]
+    reply = {"answers": [{"escalation_id": question["escalation_id"], "answer": answer}]}
+    return agents, await graph.ainvoke(Command(resume=reply), config)
+
+
+async def test_a_problem_with_the_experts_answer_is_asked_not_rerun_and_kept():
+    agents, result = await expert_step("Class 5")
+    assert agents.calls["segments"] == 1  # kept: nothing to rerun
+    review = result["supervisor_review"]
+    assert review["rounds"] == 0
+    assert review["open_issues"] == [
+        "segments: Class 5 with 0 units contradicts the budget-friendly statements. "
+        "(The expert kept the answer 'Class 5'.)"
+    ]
+
+
+async def test_a_corrected_answer_reruns_the_agent():
+    agents, result = await expert_step("Class 3")
+    assert agents.calls["segments"] == 2 and agents.calls["gap_analysis"] == 2
+    told = agents.feedback["segments"][1][0]
+    assert told["kind"] == "expert_corrected"
+    assert "changed the answer 'Class 5' to 'Class 3'" in told["issue"]
+    assert result["supervisor_review"]["rounds"] == 1
+
+
+async def test_the_expert_is_not_asked_twice_about_the_same_answer():
+    gap_problem = Finding("gap_analysis", "gap ignores the cafes", ["gaps.f0"])
+    agents = FakeAgents({"segments": segments_with_expert_class})
+    reviewer = ScriptedReviewer([CLASS_PROBLEM, gap_problem], [CLASS_PROBLEM])
+    graph, config, result = await run_graph(agents, reviewer)
+    question = result["__interrupt__"][0].value["escalations"][0]["escalation"]
+    reply = {"answers": [{"escalation_id": question["escalation_id"], "answer": "Class 5"}]}
+    result = await graph.ainvoke(Command(resume=reply), config)
+    assert "__interrupt__" not in result  # flagged again in round 1, not asked again
+    assert agents.calls["gap_analysis"] == 2 and agents.calls["segments"] == 1
+    open_issues = result["supervisor_review"]["open_issues"]
+    assert any("kept the answer 'Class 5'" in i for i in open_issues)
+    assert any(i.startswith("segments: Class 5 with 0 units") for i in open_issues)
+
+
+async def test_in_the_last_round_a_problem_with_an_answer_is_left_open():
+    agents = FakeAgents({"segments": segments_with_expert_class})
+    _, _, result = await run_graph(agents, ScriptedReviewer([CLASS_PROBLEM]), max_rounds=0)
+    assert "__interrupt__" not in result
+    assert result["supervisor_review"]["open_issues"] == [
+        "segments: Class 5 with 0 units contradicts the budget-friendly statements."
+    ]

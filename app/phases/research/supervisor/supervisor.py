@@ -23,7 +23,7 @@ defaults for the research flow's names).
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from typing import Any, Literal
 
 from app.phases.research.flow import AgentSpec, dependents
@@ -35,7 +35,7 @@ from app.shared.schemas_generated.research_output_schema import SupervisorReview
 
 from .blame import Escalation, merge_issues, resolve
 from .checks import DEFAULT_CHECKS, Check
-from .issues import IndexedItem, Issue, index_facts
+from .issues import IndexedItem, Issue, expert_answer_of, index_facts
 from .recommend import LLMRecommender, Recommender
 from .reviewer import Reviewer, SingleReviewer, describe_summaries
 
@@ -95,6 +95,14 @@ class Supervisor:
 
         outcomes, stuck, escalations = self._test_the_last_rerun(state, index, issues, escalations)
         issues = [i for i in issues if i not in stuck]
+        # A problem with an item that comes from the expert's own answer: a rerun would only
+        # reuse that answer, so ask the expert instead (or, once asked, leave it open).
+        issues, confirm, asking, settled = self._ask_the_expert_instead(state, index, issues)
+        stuck += settled
+        if last:
+            stuck += asking  # no time left to rerun: listed as open issues
+        else:
+            escalations += confirm
 
         if last or (not issues and not escalations):
             return Verdict("finish", [], escalations, issues + stuck, outcomes, used_llm)
@@ -145,6 +153,56 @@ class Supervisor:
                     )
                 )
         return outcomes, stuck, escalations
+
+    def _ask_the_expert_instead(
+        self, state: dict[str, Any], index: dict[str, IndexedItem], issues: list[Issue]
+    ) -> tuple[list[Issue], list[Escalation], list[Issue], list[Issue]]:
+        """Split off the issues whose blamed agent's items come from an expert answer.
+        Returns (issues still to rerun for, questions for the expert, the issues those
+        questions are about, issues the expert already answered about in this run: left open,
+        never asked twice)."""
+        asked = {
+            h["asked_field"]: h for h in state.get("supervisor_history", []) if "asked_field" in h
+        }
+        rerun: list[Issue] = []
+        confirm: list[Escalation] = []
+        asking: list[Issue] = []
+        settled: list[Issue] = []
+        for issue in issues:
+            refs = [
+                ref
+                for f in issue.facts_involved
+                if f in index
+                and index[f].agent == issue.agent
+                and (ref := expert_answer_of(index[f])) is not None
+            ]
+            if not refs:
+                rerun.append(issue)
+                continue
+            ref = refs[0]
+            if ref.field in asked:
+                answer = asked[ref.field]["answer"]
+                note = (
+                    f"The expert kept the answer '{answer}'."
+                    if answer.casefold() == ref.current.strip().casefold()
+                    else f"The expert's answer is now '{answer}'; it is still flagged."
+                )
+                settled.append(replace(issue, issue=f"{issue.issue} ({note})"))
+                continue
+            asking.append(issue)
+            if ref.field in {c.field for c in confirm}:
+                continue  # one question per answer
+            confirm.append(
+                Escalation(
+                    issue.issue,
+                    [issue.agent],
+                    issue.facts_involved,
+                    kind="confirm_answer",
+                    field=ref.field,
+                    current=ref.current,
+                )
+            )
+        return rerun, confirm, asking, settled
 
     async def _second_pass(self, index: dict[str, IndexedItem], issues: list[Issue]) -> list[Issue]:
         """The later items that cite a wrong item: the reviewer says which really rely on
@@ -200,9 +258,12 @@ class Supervisor:
                     *[_escalation_dict(e) for e in verdict.escalations],
                 ],
             }
-        open_issues = _describe(verdict.open_issues) + [
-            f"unsettled ({', '.join(e.candidates)}): {e.issue}" for e in verdict.escalations
-        ]
+        notes = [h["note"] for h in state.get("supervisor_history", []) if "note" in h]
+        open_issues = (
+            notes
+            + _describe(verdict.open_issues)
+            + [f"unsettled ({', '.join(e.candidates)}): {e.issue}" for e in verdict.escalations]
+        )
         return {**self._finish_update(round_, open_issues), "supervisor_history": history}
 
     def _sent(
@@ -259,6 +320,9 @@ class Supervisor:
         for n, item in enumerate(state.get("pending_escalations", [])):
             if "candidates" not in item:
                 continue
+            if item.get("kind") == "confirm_answer":
+                questions.append(confirm_question(item))
+                continue
             questions.append(
                 {
                     "field": f"supervisor.round{round_}.q{n}",
@@ -275,15 +339,24 @@ class Supervisor:
         def node(state: dict[str, Any]) -> dict[str, Any]:
             questions = self.escalation_questions(state)
             index = index_facts(state, self.agents)
+            concept_id = state.get("concept_id", "local")
+            which = [q for q in questions if q["item"].get("kind") != "confirm_answer"]
+            confirm = [q for q in questions if q["item"].get("kind") == "confirm_answer"]
             reused, to_ask = self.escalator.decide(
-                questions,
-                concept_id=state.get("concept_id", "local"),
-                context=_context_facts(questions, index),
-                lookup=lookup,
+                which, concept_id=concept_id, context=_context_facts(which, index), lookup=lookup
+            )
+            # Never reuse for a confirm question: its field is the earlier question's, whose
+            # old answer is exactly what is being asked about. Its id names the round, so the
+            # same field can be asked about in another run without clashing.
+            round_escalator = RoundEscalator(
+                phase=PhaseName.research, agent="supervisor", round_=state.get("rerun_round", 0)
+            )
+            _, to_confirm = round_escalator.decide(
+                confirm, concept_id=concept_id, context=_context_facts(confirm, index)
             )
             return {
                 "supervisor_answers": [_answer_dict(a) for a in reused],
-                "supervisor_to_ask": to_ask,
+                "supervisor_to_ask": to_ask + to_confirm,
             }
 
         return node
@@ -295,12 +368,33 @@ class Supervisor:
         carried = _carried(state)
         issues = [Issue(**d) for d in carried.get("issues", [])]
         open_issues = _describe([Issue(**d) for d in carried.get("open", [])])
+        asked: list[dict[str, Any]] = []
         for a in all_answers:
             q = questions.get(a["field"])
             if q is None:
                 continue
             item = q["item"]
             picked = a["value"].strip()
+            if item.get("kind") == "confirm_answer":
+                asked.append({"asked_field": item["field"], "answer": picked})
+                agent = item["candidates"][0]
+                if picked.casefold() == item["current"].strip().casefold():
+                    open_issues.append(
+                        f"{agent}: {item['issue']} (The expert kept the answer "
+                        f"'{item['current']}'.)"
+                    )
+                else:
+                    issues.append(
+                        Issue(
+                            agent=agent,
+                            kind="expert_corrected",
+                            issue=f"The expert changed the answer '{item['current']}' to "
+                            f"'{picked}' after the review found: {item['issue']}",
+                            facts_involved=item["facts_involved"],
+                            reason=f"expert answer ({a['escalation_id']})",
+                        )
+                    )
+                continue
             if picked in item["candidates"]:
                 issues.append(
                     Issue(
@@ -318,10 +412,15 @@ class Supervisor:
         if issues and round_ < self.max_rounds:
             update = {
                 **self._rerun_update(round_ + 1, issues, index),
-                "supervisor_history": self._sent(round_ + 1, issues, index),
+                "supervisor_history": asked
+                + [{"note": text} for text in open_issues]  # shown when the review finishes
+                + self._sent(round_ + 1, issues, index),
             }
         else:
-            update = self._finish_update(round_, open_issues + _describe(issues))
+            update = {
+                **self._finish_update(round_, open_issues + _describe(issues)),
+                "supervisor_history": asked,
+            }
         return {**update, "supervisor_to_ask": [], "supervisor_answers": []}
 
 
@@ -375,7 +474,46 @@ def _describe(issues: Sequence[Issue]) -> list[str]:
 
 
 def _escalation_dict(e: Escalation) -> dict[str, Any]:
-    return {"issue": e.issue, "candidates": e.candidates, "facts_involved": e.facts_involved}
+    return {
+        "issue": e.issue,
+        "candidates": e.candidates,
+        "facts_involved": e.facts_involved,
+        "kind": e.kind,
+        "field": e.field,
+        "current": e.current,
+    }
+
+
+@dataclass(frozen=True)
+class RoundEscalator(Escalator):
+    """The Supervisor's escalator for "confirm your answer" questions: the id names the
+    round, because the field is the earlier question's own."""
+
+    round_: int = 0
+
+    def escalation_id(self, concept_id: str, field: str) -> str:
+        return f"{concept_id}:{self.phase.value}:{self.agent}:round{self.round_}:{field}"
+
+
+KEEP_OR_CHECK = "A field check is needed"
+
+
+def confirm_question(item: dict[str, Any]) -> dict[str, Any]:
+    """Ask the expert to keep or correct an answer the review found a problem with. The
+    question uses the earlier question's field, so a corrected answer is the one the agent
+    reuses when it reruns; keeping it stores the same answer again, which changes nothing."""
+    current = item["current"]
+    choices = [current, *(c for c in (KEEP_OR_CHECK, "Not sure") if c != current)][:3]
+    return {
+        "field": item["field"],
+        "question": f'Your earlier answer was "{current}" ({item["candidates"][0]} used it). '
+        f"The review found a problem with it: {item['issue']} Keep your answer, or type a "
+        "corrected one?",
+        "reason": "This comes from your own answer, so rerunning the agent would only reuse "
+        "it. Only you can change it.",
+        "choices": choices,
+        "item": item,
+    }
 
 
 def _carried(state: dict[str, Any]) -> dict[str, Any]:

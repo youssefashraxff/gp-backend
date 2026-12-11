@@ -45,11 +45,18 @@ class Finding:
 
 @dataclass
 class Escalation:
-    """A problem the Supervisor can't settle: the expert decides which agent is wrong."""
+    """A problem the Supervisor can't settle by rerunning: the expert decides.
+
+    `which_agent`: the expert picks which agent is wrong (or "both are right").
+    `confirm_answer`: the item comes from the expert's own earlier answer, which a rerun
+    would only reuse: the expert keeps it or gives a corrected one."""
 
     issue: str
     candidates: list[str]  # the agents that might be wrong
     facts_involved: list[str]
+    kind: Literal["which_agent", "confirm_answer"] = "which_agent"
+    field: str = ""  # confirm_answer: the field of the earlier question (its new answer is reused)
+    current: str = ""  # confirm_answer: the expert's earlier answer
 
 
 def latest_owner(agents: Sequence[AgentSpec], owners: set[str]) -> str | None:

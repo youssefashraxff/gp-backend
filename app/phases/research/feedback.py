@@ -28,6 +28,7 @@ FeedbackKind = Literal[
     "contradiction",  # two agents disagree, and this agent's fact is the one to fix
     "built_on_wrong_fact",  # this agent's fact is wrong, and a later agent built on it
     "uses_wrong_fact",  # this agent's claim rests on an earlier fact that is being corrected
+    "expert_corrected",  # the expert changed an answer this agent used
     "unsupported",  # a summary sentence or claim that none of its cited facts backs
     "other",
 ]
@@ -88,6 +89,11 @@ REPAIR: dict[str, tuple[str, list[str]]] = {
         "A fact from an earlier agent that the item below rests on is being corrected. Rebuild "
         "the item on your corrected input, or drop it if that no longer supports it.",
         ["Do not keep a claim whose support was removed.", "Do not invent new support."],
+    ),
+    "expert_corrected": (
+        "The expert changed an answer you used (below). Rebuild your answer with the new one: "
+        "it is reused automatically, so do not ask the same question again.",
+        ["Do not keep anything that rested only on the old answer."],
     ),
     "unsupported": (
         "Make the summary or claim named below say only what its facts show, or add the "

@@ -62,6 +62,7 @@ class Issue:
         labels = sorted(index[f].label for f in self.facts_involved if index and f in index)
         return f"{self.agent}|{self.kind}|{'; '.join(labels) or self.issue}"
 
+
 # It walks through every agent's output and gives each reviewable thing an ID
 def index_facts(state: dict[str, Any], agents: Sequence[AgentSpec]) -> dict[str, IndexedItem]:
     """item ID -> item, for every item of every agent. The IDs are stable for the same output,
@@ -141,6 +142,39 @@ def _strings(node: Any) -> Iterator[str]:
 
 # Gap cites a low-star review as "Google Places API (New): Place Details, place_id <id>": the id
 # is everything after "place_id " (taken to the end, so an id with a space still matches).
+# An escalation id: <concept_id>:research:<agent>:<field> (hitl.escalation.Escalator).
+_ESCALATION_ID = re.compile(r"([^\s:()\[\]'\"]+:research:([a-z_]+):([^\s()\[\]'\",]+))")
+
+
+@dataclass(frozen=True)
+class ExpertAnswerRef:
+    """The expert's answer an item comes from: asking the expert again is the only way to
+    change it (a rerun would just reuse the same answer)."""
+
+    escalation_id: str
+    agent: str  # the agent that asked the question
+    field: str  # its field: a new answer to the same field is the one reused
+    current: str  # the answer as the item shows it
+
+
+def expert_answer_of(item: IndexedItem) -> ExpertAnswerRef | None:
+    """The expert answer behind this item, or None. Found by the escalation id the item
+    carries: an expert Fact's source, a Segments statement's `based_on`, or the class lean's
+    note "class given by the expert (escalation ...)". A claim that cites facts (Gap's) is the
+    agent's own conclusion, even when one of its facts is an expert answer."""
+    if item.kind == "claim" and item.cite_facts:
+        return None
+    node = item.node
+    m = next((m for text in _strings(node) if (m := _ESCALATION_ID.search(text))), None)
+    if m is None:
+        return None
+    if "class_id" in node:
+        current = f"Class {node.get('class_id')}"
+    else:
+        current = str(node.get("text") or node.get("value") or "")
+    return ExpertAnswerRef(m.group(1), m.group(2), m.group(3), current)
+
+
 _PLACE_ID = re.compile(r"place_id\s+(.+?)\s*$")
 
 
