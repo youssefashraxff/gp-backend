@@ -62,7 +62,11 @@ async def test_concept_workflow():
 
 # --- escalation: wait for the expert, then resume (plan C2) ------------------------------
 
-ESCALATIONS = [{"escalation_id": "e-zoning"}, {"escalation_id": "e-boundary"}]
+ESCALATIONS = [
+    {"escalation_id": "e-zoning", "agent": "site_analysis", "question": "Zoning?", "reason": "No plan"},
+    {"escalation_id": "e-boundary", "agent": "site_analysis", "question": "Boundary?"},
+]
+SITE_STARTED = {"type": "progress", "t": "2026-12-11T19:00:00+00:00", "phase_step_agent": "site_analysis"}
 
 
 def escalation_activities(calls: list):
@@ -71,12 +75,12 @@ def escalation_activities(calls: list):
     @activity.defn(name="run_phase")
     async def fake_run_phase(concept_id: str, phase: str, inputs: dict):
         calls.append(("run_phase", phase))
-        return {"status": "waiting_for_expert", "escalations": ESCALATIONS}
+        return {"status": "waiting_for_expert", "escalations": ESCALATIONS, "events": [SITE_STARTED]}
 
     @activity.defn(name="resume_phase")
     async def fake_resume_phase(concept_id: str, phase: str, answers: dict):
         calls.append(("resume_phase", answers))
-        return {"concept_id": concept_id, "phase": phase, "status": "done"}
+        return {"concept_id": concept_id, "phase": phase, "status": "done", "events": []}
 
     @activity.defn(name="mark_escalations")
     async def fake_mark_escalations(escalation_ids: list, status: str):
@@ -84,6 +88,7 @@ def escalation_activities(calls: list):
 
     @activity.defn(name="save_phase_result")
     async def fake_save_phase_result(result: dict):
+        assert "events" not in result  # the run log is not saved with the result
         calls.append(("save_phase_result", result["phase"]))
         return {**result, "version": 1}
 
@@ -133,6 +138,17 @@ async def test_answers_resume_the_phase_from_the_pause():
                 ("save_phase_result", "research"),
             ]
             assert (await handle.query(ConceptWorkflow.progress))["status"] == "done"
+            log = await handle.query(ConceptWorkflow.run_events)
+            assert [(e["type"], e.get("escalation_id")) for e in log] == [
+                ("progress", None),
+                ("question", "e-zoning"),
+                ("question", "e-boundary"),
+                ("answer", "e-zoning"),
+                ("answer", "e-boundary"),
+                ("run_done", None),
+            ]
+            assert log[1]["why"] == "No plan" and "why" not in log[2]
+            assert log[3]["answer"] == "Commercial"
 
 
 @pytest.mark.asyncio

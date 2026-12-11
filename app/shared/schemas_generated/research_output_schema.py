@@ -9,6 +9,25 @@ from typing import Any
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 
+class Situation(StrEnum):
+    saturated = 'saturated'
+    missing = 'missing'
+
+
+class Origin(StrEnum):
+    user = 'user'
+    research = 'research'
+
+
+class DroppedOpportunity(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    business_type: str
+    concept: str
+    why: str
+
+
 class Decision(StrEnum):
     finish = 'finish'
     rerun = 'rerun'
@@ -22,11 +41,6 @@ class SupervisorReview(BaseModel):
     decision: Decision
     rounds: int = Field(..., description='Rerun rounds used (stop rule: 2).', ge=0, le=2)
     open_issues: list[str]
-
-
-class Origin(StrEnum):
-    user = 'user'
-    research = 'research'
 
 
 class FactType(StrEnum):
@@ -83,6 +97,24 @@ class AgentOutput(BaseModel):
     facts: list[Fact]
 
 
+class CriterionScore(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    score: int = Field(..., ge=1, le=5)
+    reason: str
+    evidence: list[Fact] = Field(..., min_length=1)
+
+
+class NotSuitable(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    business_type: str
+    reason: str
+    evidence: list[Fact] = Field(..., min_length=1)
+
+
 class RecommendedBusinessType(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
@@ -93,13 +125,61 @@ class RecommendedBusinessType(BaseModel):
     evidence: list[Fact] = Field(..., min_length=1)
 
 
+class Opportunity(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    rank: int = Field(..., ge=1)
+    business_type: str = Field(..., description="The business type it belongs to, e.g. 'cafes'.")
+    concept: str = Field(
+        ..., description="The opportunity itself, e.g. 'specialty coffee with work space'."
+    )
+    situation: Situation = Field(
+        ...,
+        description='saturated: demand is proven, win by being different. missing: the area lacks it.',
+    )
+    origin: Origin = Field(
+        ..., description='user: a business type the user asked about. research: found by the agent.'
+    )
+    reason: str = Field(
+        ..., description='How it wins (saturated) or why the demand is there (missing).'
+    )
+    demand: CriterionScore
+    competition: CriterionScore
+    fit: CriterionScore
+    total: int = Field(
+        ...,
+        description='demand + competition + fit, added in code (no weights); the rank sorts by it.',
+        ge=3,
+        le=15,
+    )
+    nearest_competitor: Fact | None = Field(
+        None,
+        description='The nearest place of the same kind found by Competitors, computed in code.',
+    )
+
+
+class GapsOutput(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    summary: str = Field(..., description='Short text for the summary card.')
+    opportunities: list[Opportunity]
+    not_suitable: list[NotSuitable] = Field(
+        ..., description='Requested business types the evidence speaks against.'
+    )
+    dropped: list[DroppedOpportunity] = Field(
+        ..., description='Opportunities the code checks removed, and why (for the Supervisor).'
+    )
+
+
 class ResearchOutput(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
     site_analysis: AgentOutput
     market: AgentOutput
-    gaps: AgentOutput
+    gaps: GapsOutput
     segments: AgentOutput
     competitors: AgentOutput
     supervisor_review: SupervisorReview
