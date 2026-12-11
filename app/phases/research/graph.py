@@ -6,8 +6,8 @@
 
 Site analysis, Market research and Competitors start together. Segments starts after
 Competitors, because it reads only Competitors' result (spec 6.4). Gap analysis waits for all
-four, then the Supervisor reviews everything. Gap analysis and the Supervisor are placeholders
-(stubs.py) until their agents are built.
+four, then the Supervisor reviews everything. The Supervisor is a placeholder (stubs.py) until
+its agent is built.
 
 Each real agent runs as a subgraph inside its node. When one pauses for the expert
 (interrupt), the whole research graph pauses with it and is kept in the checkpointer; resuming
@@ -30,6 +30,7 @@ from app.phases.research.competitor.competitor_analysis import (
     CompetitorInput,
     create_competitor_analysis,
 )
+from app.phases.research.gap import gap_analysis as gap
 from app.phases.research.market import market_research as market
 from app.phases.research.market.market_research import build_planning_graph
 from app.phases.research.segments import segment_analysis as segments
@@ -70,7 +71,7 @@ class ResearchState(TypedDict):
     # Kept in the state only, not saved in the result.
     competitor_places: NotRequired[dict[str, Any]]
     segments: NotRequired[dict[str, Any]]  # SegmentsOutput as JSON
-    gaps: NotRequired[dict[str, Any]]
+    gaps: NotRequired[dict[str, Any]]  # GapsOutput as JSON: the ranked opportunities
     supervisor_review: NotRequired[dict[str, Any]]
     recommended_business_types: NotRequired[list[dict[str, Any]]]
     output: NotRequired[dict[str, Any]]  # the finished result: the OUTPUT_FIELDS
@@ -124,9 +125,11 @@ def build_research_graph(
     lookup: AnswerLookup | None = None,
     site_model: BaseChatModel | None = None,
     competitor_model: BaseChatModel | None = None,
+    gap_model: BaseChatModel | None = None,
 ):
     """`checkpointer`: needed for the agents to pause for the expert.
-    `lookup`: finds answers the expert gave before. `site_model`, `competitor_model`: for tests."""
+    `lookup`: finds answers the expert gave before. `site_model`, `competitor_model`,
+    `gap_model`: for tests."""
     # No checkpointer of their own: the agents use this graph's (checkpointer=None in a subgraph).
     site_graph = build_site_graph(site_model, lookup=lookup)
 
@@ -190,11 +193,13 @@ def build_research_graph(
         report(state, "segments", "done")
         return {"segments": output}
 
-    async def gap_node(state: ResearchState) -> dict[str, Any]:
+    async def gap_node(state: ResearchState, config: RunnableConfig) -> dict[str, Any]:
         report(state, "gap_analysis", "started")
-        update = await stubs.gap_analysis(dict(state))
+        graph = lazily("gap", lambda: gap.build_gap_graph(gap_model))
+        result = await graph.ainvoke(gap.gap_input(dict(state)), config)
+        output = gap.agent_output(result)
         report(state, "gap_analysis", "done")
-        return update
+        return {"gaps": output}
 
     async def supervisor_node(state: ResearchState) -> dict[str, Any]:
         report(state, "supervisor", "started")

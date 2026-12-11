@@ -112,19 +112,22 @@ Cut from the bottom up: Could → Should. Never cut a Must.
 | Schema file | Change |
 |---|---|
 | `concept_input` | Add `business_types: string[]` (optional, may be empty). Add `project_type: new \| existing` (default `new`) and, for `existing`, `existing_place: { name, links: string[] }` (Google Maps, Booking, website, social pages). |
-| `progress_event` | Rename the fields to the decided names: `progress_phase`, `progress_status`, `progress_step`, `progress_percent`. Add `progress_agent` (which agent) and an optional `escalation_id` while waiting. |
+| `progress_event` | Rename the fields to the decided names: `progress_phase`, `progress_status`, `progress_step`, `progress_percent`. Add `progress_agent` (which agent) and an optional `escalation_id` while waiting. Add `events: RunEvent[]`: the run-log entries new since the last message (agent started/done, question, answer, run_done, run_failed; same shape as the benchmark runner's `events.jsonl`), so the UI sees every agent in a parallel stage, not only the last heartbeat. |
 | `evidence` **(new)** | `{ fact_type: computable \| retrieved \| expert, source: { kind: url \| api \| function \| escalation, ref, title? }, retrieved_at }`. |
 | `escalation` **(new)** | `escalation_id, concept_id, phase, agent, question, context (facts with evidence), choices[2–4], allow_free_text, scorer_score?, status: open \| reminded \| answered \| timed_out, answer?, created_at, reminded_at?, answered_at?` |
-| `research_output` **(new)** | The six output fields in section 5.7; every fact inside them embeds an `evidence` object. For an existing place, `site_analysis.current_place` and `recommended_changes` (section 5.10). |
+| `research_output` **(new)** | The six output fields in section 5.7; every fact inside them embeds an `evidence` object. `gaps` is `GapsOutput`: ranked opportunities (section 6.3). For an existing place, `site_analysis.current_place` and `recommended_changes` (section 5.10). |
 
-The backend heartbeat also renames its fields: `phase_step_agent`, `phase_percent`.
+The backend heartbeat also renames its fields: `phase_step_agent`, `phase_percent`. It also
+carries the running activity's run-log entries (`events`); the workflow keeps the finished
+activities' entries (query `run_events`), and the WebSocket sends both. The worker sends
+heartbeats at most 2 s late (Temporal's default holds them up to 60 s, which breaks FR-3).
 
 ### 5.3 API (singular `/concept` for one concept)
 
 | Route | Purpose | Status |
 |---|---|---|
 | `POST /concept` | Start a run (now accepts `business_types`) | exists, small change |
-| `WS /ws/concept/{concept_id}` | Progress events, including escalation events | exists, renamed fields |
+| `WS /ws/concept/{concept_id}` | Progress events, including escalation events, with the run log (`events`; the first message after connecting carries all of it) | exists, renamed fields |
 | `GET /concept/{concept_id}/phase/research` | Latest research result (all fields, with evidence) | new |
 | `GET /concept/{concept_id}/escalations` | The open questions (one pause can ask several) | new |
 | `GET /concept/{concept_id}/escalation/{escalation_id}` | The escalation question, context and choices | new |
@@ -454,31 +457,68 @@ So the spec always says how each agent actually works.
 - **Tests:** recorded search responses; the Arabic-script check; facts without a valid source
   are dropped; duplicate results are removed across searches.
 
-### 6.3 Gap analysis · Owner: TBD · Status: draft
+### 6.3 Gap analysis · Owner: TBD · Status: decided
+
+Gap turns the four research results into a **ranked list of opportunities** (gp-schemas
+`GapsOutput`). Design agreed with Youssef on 2026-12-11, after comparing with how Savills does
+"site suitability per use" (absence, crowded → differentiate, format and price verdicts, each
+naming the nearest competitor and its distance).
+
+**Two situations.** Each opportunity is tagged with one, and one business type can appear in
+both (cafés `saturated`, specialty coffee `missing`):
+
+| Situation | Meaning | The proof it needs |
+|---|---|---|
+| `saturated` | Demand is already proven by the places that exist, so the concept wins by being different | Competitors' weak points and what customers complain about (SWOT weaknesses, low-star reviews) |
+| `missing` | The area lacks it | That demand still exists: the nearest one is far, the segments fit, Market's market gaps support it |
+
+**Three scores, kept separate (no weights).** For each opportunity the model gives 1–5 for:
+
+| Criterion | 5 means | Typical evidence |
+|---|---|---|
+| `demand` | Strong demand, proven or clearly supported | market facts, segments, review counts of existing places |
+| `competition` | Competitors are weak or far away | nearest place and count of the same kind, weaknesses, complaints |
+| `fit` | Matches the segments and the site | class lean, audience, roads, landmarks, zoning |
+
+Each score has a short reason and cites at least one id from the evidence sheet (below).
+**Code** adds the three (`total`, 3–15) and sorts: total, then the weakest of the three scores,
+then demand. The model never ranks and never computes. Adding them is the plain combination:
+the three criteria count the same, as decided; no weights are invented.
 
 | Fact | Type | Produced by | Source |
 |---|---|---|---|
-| Unmet demand: what the area lacks relative to its site, market and segments, given what already exists (competitors) | LLM reasoning over `site_analysis` + `market` + `segments` + `competitors` facts | strong model | the facts it cites (must cite ≥ 1 each) |
-| Gap ↔ segment match: which segments each gap serves | LLM over the facts above | strong model | cited facts |
-| Strategy fit (Vision 2030 / tourism) for each gap | LLM over retrieved facts | strong model | cited facts |
+| Evidence sheet: every input fact with a short id (`S` site, `M` market, `L`/`A` segments, `C` competitor, `W` weakness, `R` low-star review, `N` count of places of a Google type and the nearest) | as in the input; `N` is computable | code (`gap/evidence.py`) | the input facts; `N` from `competitor_places` |
+| Opportunities with situation, reason and three 1–5 scores | LLM reasoning over the sheet | strong model, one structured call | the ids it cites (≥ 1 per score) |
+| `total` and `rank` | computable | code | the three scores |
+| Nearest competitor of the same kind | computable | code, from the Google types the model names for the opportunity | `competitor_places` |
 
-- **Pattern:** fixed workflow with one structured-output LLM node, then a deterministic
-  check that every gap cites evidence (row 2). Not a critic loop, because the Supervisor
-  already reviews.
-- **Input and tools:** reads `site_analysis`, `market`, `segments` and `competitors` from the
-  state; **no tools**.
-  The research is already done, and this step is pure reasoning over checked facts. If it
-  could search, it would bring in new facts that nobody checked, and the job split would
-  blur. If the inputs aren't enough, that means an earlier agent missed something: it flags
-  it in its output (the Supervisor routes it back) or escalates. It doesn't search itself.
-- **Supply-side data (decided, Q9):** a gap means *demand that nobody is serving*, so Gap
-  runs after Competitors and reads its inventory of what already exists around the site. A
-  gap that the inventory contradicts (e.g. "no cafés nearby" when Competitors found 6) is
-  dropped.
-- **Escalation:** a gap with no supporting fact is dropped, or escalated if it's the only gap
-  for a business type the user asked for.
-- **Model:** strong tier: this is the main reasoning step.
-- **Tests:** "a gap without evidence is rejected"; a fixed input gives a stable structure.
+- **Pattern:** fixed workflow: `build_sheet` (code) → `score` (one structured LLM call) →
+  `check_and_rank` (code). Not a critic loop: the Supervisor already reviews (5.9).
+- **Input and tools:** reads `site_analysis`, `market`, `competitors`, `segments` and
+  `competitor_places` from the state; **no tools**. Market's market gaps reach Gap as market
+  facts (`Market gap (...)`), so only the ones with a source are used. Competitor items that
+  say "not available" (placeholder values with source `expert` and confidence 0) and
+  "Analytical:" lines (the Competitors model's own reasoning) are left out: they are not evidence.
+- **Code checks:** an id that is not in the sheet is removed; a score left with no valid id
+  drops the opportunity; a `missing` opportunity is dropped when Competitors found places of
+  the same Google types inside the search radius (Q9: the inventory wins); an opportunity for a
+  type outside the user's list is `origin = research`. Dropped ones are listed in `dropped`
+  with the reason, for the Supervisor.
+- **Every requested business type gets an answer:** at least one opportunity, or an entry in
+  `not_suitable` with its reason and evidence. A requested type with neither (everything for
+  it was dropped) is named in `dropped`; the Supervisor decides (rerun or escalate). Gap itself
+  doesn't escalate: its inputs are already checked facts, and a missing one is an earlier
+  agent's gap.
+- **Model:** Claude Opus 5.5 through `openrouter()` (Youssef's choice, 2026-12-11): this is
+  the main reasoning step and the input is large (a few hundred places).
+- **Progress steps:** `comparing` (the model call), `checking_evidence`.
+- **Existing place (5.10):** not built yet; the same two situations apply to the place
+  itself (what it lacks vs. what it does badly against competitors).
+- **Tests:** "an opportunity without valid evidence is dropped"; "a missing opportunity the
+  inventory contradicts is dropped"; "code ranks by total, not the model's order"; a fixed
+  model reply gives the same output.
+- **Not yet measured:** no X3 experiment was run before the code; the first real run (run 5's
+  saved input, Ivoire East) waits for OpenRouter credits.
 
 ### 6.4 Segments · Owner: TBD · Status: decided
 
