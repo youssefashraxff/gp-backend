@@ -180,6 +180,10 @@ def summary_faithfulness(output: dict) -> tuple[dict, dict]:
                 group = {"relevant": "Confirmed", "uncertain": "Possible"}.get(c["status"])
                 if group and c["business_type"] in categories:
                     expected[(c["business_type"], group, _place_line(b))] += 1
+        if not any(line.startswith(f"{c} (") for c in categories for line in text.splitlines()):
+            # An older summary layout: the check can't read it, so give no score, not 0.
+            empty = {"summary_completeness": "", "dropped_places": "", "extra_places": ""}
+            return empty, {"summary_format": "not recognised"}
         category = group = None
         for line in text.splitlines():
             header = next((c for c in categories if line.startswith(f"{c} (")), None)
@@ -207,25 +211,34 @@ def summary_faithfulness(output: dict) -> tuple[dict, dict]:
 
 
 def escalation_scores(output: dict) -> tuple[dict, dict]:
-    """The needed questions come from the run itself: a category with no confirmed competitor,
-    a failed Places search, no search radius, or nothing discovered."""
+    """The needed questions come from the run itself, following escalation.py's rules: no
+    search radius, or nothing discovered (then that one question covers everything, as in
+    build_escalations), else a category with no confirmed competitor, a failed Places search,
+    businesses that could not be classified, or a general analysis that could not be written."""
     results = output["results"]
     needs: dict[str, str] = {}  # label -> word an escalation about it must contain
     if results.get("search_radius_m") is None:
         needs["no search radius"] = "density"
+    elif not results["businesses"]:
+        needs["no businesses discovered"] = "no_businesses"
     else:
-        if not results["businesses"]:
-            needs["no businesses discovered"] = "no_businesses"
         for s in results["summaries"]:
             if s.get("business_type") and not s.get("confirmed_count"):
                 needs[f"no confirmed {s['business_type']}"] = s["business_type"]
         for s in results["searches"]:
             if s.get("status") == "error":
                 needs[f"failed search {s['google_type']}"] = s["google_type"]
+        if any(not b.get("classification_complete", True) for b in results["classified_businesses"]):
+            needs["classification failed"] = "classification_failed"
+        if any(
+            s.get("commercial_analysis") is not None and not s["commercial_analysis"].get("observations")
+            for s in results["summaries"]
+        ):
+            needs["general analysis failed"] = "general_analysis_failed"
 
     escalations = output["escalations"]
     # Only an entry with choices asks the human something; the rest are log lines.
-    texts = [json.dumps(e, ensure_ascii=False).lower() if e.get("choices") else "" for e in escalations]
+    texts = [json.dumps(e, ensure_ascii=False).lower() for e in escalations if e.get("choices")]
     asked = [n for n, word in needs.items() if any(word.lower() in t for t in texts)]
     useful = sum(any(word.lower() in t for word in needs.values()) for t in texts)
     limited = {
@@ -239,6 +252,7 @@ def escalation_scores(output: dict) -> tuple[dict, dict]:
     )
     row = {
         "escalations": len(escalations),
+        "questions": len(texts),  # the entries with choices: what precision is measured on
         "needed_questions": len(needs),
         "esc_precision": precision,
         "esc_recall": recall,
