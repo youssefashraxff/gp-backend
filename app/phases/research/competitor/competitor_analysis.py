@@ -466,6 +466,21 @@ async def enrich_businesses(state: CompetitorState) -> dict[str, Any]:
     }
 
 
+# Businesses per classification call. One call for every business found (about 200 around a
+# New Cairo site, with their reviews) sent ~148k tokens and needed more than the model's 65k
+# output tokens, so the whole phase failed (Ivoire East benchmark, 2026-12-11).
+CLASSIFY_BATCH = 25
+CLASSIFY_PARALLEL = 4
+# What the classifier needs to judge a business; reviews and hours are left out.
+CLASSIFY_FIELDS = ("place_id", "name", "primary_type", "types", "address")
+
+
+def classification_batches(businesses: list[dict[str, Any]]) -> list[list[dict[str, Any]]]:
+    """The businesses, trimmed to CLASSIFY_FIELDS, in batches of CLASSIFY_BATCH."""
+    trimmed = [{k: b.get(k) for k in CLASSIFY_FIELDS} for b in businesses]
+    return [trimmed[i : i + CLASSIFY_BATCH] for i in range(0, len(trimmed), CLASSIFY_BATCH)]
+
+
 def make_classification_node(llm, classification_prompt: str):
     async def classify(state: CompetitorState) -> dict[str, Any]:
         businesses = state.get("businesses", [])
@@ -475,25 +490,27 @@ def make_classification_node(llm, classification_prompt: str):
             return {"classifications": []}
 
         structured_llm = llm.with_structured_output(ClassificationResponse)
+        limit = asyncio.Semaphore(CLASSIFY_PARALLEL)
 
-        result = await structured_llm.ainvoke([
-            HumanMessage(content=f"""
+        async def classify_batch(batch: list[dict[str, Any]]) -> list[dict[str, Any]]:
+            async with limit:
+                result = await structured_llm.ainvoke([
+                    HumanMessage(content=f"""
 {classification_prompt}
 
 Target business types:
 {business_types}
 
 Businesses:
-{businesses}
+{batch}
 """)
-        ])
+                ])
+            return [item.model_dump() for item in result.results]
 
-        return {
-            "classifications": [
-                item.model_dump()
-                for item in result.results
-            ]
-        }
+        results = await asyncio.gather(
+            *(classify_batch(batch) for batch in classification_batches(businesses))
+        )
+        return {"classifications": [item for batch in results for item in batch]}
 
     return classify
 

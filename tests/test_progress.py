@@ -4,7 +4,7 @@ from datetime import UTC, datetime, timedelta
 
 from temporalio.converter import DataConverter
 
-from app.api.progress import build_event, has_changed, latest_heartbeat
+from app.api.progress import build_event, has_changed, latest_heartbeat, new_events, run_log
 from app.shared.schemas_generated.progress_event_schema import PhaseStatus
 from tests.temporal_fakes import description, pending_activity
 
@@ -89,3 +89,39 @@ async def test_latest_heartbeat_ignores_save_phase_result() -> None:
 
 async def test_latest_heartbeat_nothing_pending() -> None:
     assert await latest_heartbeat(description(), DataConverter.default) is None
+
+
+async def test_latest_heartbeat_reads_resume_phase_too() -> None:
+    sent = heartbeat("segments", "started", 50)
+    desc = description(await pending_activity("resume_phase", sent))
+
+    assert await latest_heartbeat(desc, DataConverter.default) == sent
+
+
+# --- run log --------------------------------------------------------------
+
+
+def entry(agent: str, step: str) -> dict:
+    return {"type": "progress", "t": "2026-12-11T19:00:00+00:00", **heartbeat(agent, step, 0)}
+
+
+def test_run_log_is_finished_entries_then_the_running_activity() -> None:
+    finished = [entry("site_analysis", "started")]
+    running = {**heartbeat("segments", "started", 50), "events": [entry("segments", "started")]}
+
+    assert run_log(finished, running) == finished + running["events"]
+    assert run_log(finished, None) == finished
+
+
+def test_new_events_skips_what_was_sent() -> None:
+    log = [entry("site_analysis", "started"), entry("site_analysis", "done")]
+
+    assert [e.phase_step for e in new_events(log, 1)] == ["done"]
+    assert new_events(log, 5) == []  # the log looked shorter for a moment: nothing to send
+
+
+def test_has_changed_when_new_events_arrive() -> None:
+    previous = build_event("c_1", QUERY, None)
+    current = build_event("c_1", QUERY, None, new_events([entry("site_analysis", "done")], 0))
+
+    assert has_changed(previous, current) is True

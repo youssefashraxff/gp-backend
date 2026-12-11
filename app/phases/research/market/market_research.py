@@ -32,7 +32,7 @@ from app.shared.schemas_generated.research_output_schema import AgentOutput
 from app.shared.tools.read_page import read_page as fetch_page
 from app.shared.tools.web_search import search_en_ar
 
-MAX_SUBPROBLEMS = 7  # 14 non-expert items in checklist_v4, at most 2 per subproblem
+MAX_SUBPROBLEMS = 8  # 15 non-expert items in checklist_v5, at most 2 per subproblem
 PROMPTS = Path(__file__).parent / "prompts"
 # X2 search decision (serper_v5): per checklist group, the Arabic and English site lists.
 SEARCH_SITES = json.loads((Path(__file__).parent / "search_sites.json").read_text("utf-8"))[
@@ -53,9 +53,9 @@ def prompt(name: str) -> str:
     return (PROMPTS / f"{name}.md").read_text(encoding="utf-8")
 
 
-# checklist_v4 starts from experiments/market_research/prompts/checklist_v1.md (app/ never
+# checklist_v5 descends from experiments/market_research/prompts/checklist_v1.md (app/ never
 # imports experiments/), trimmed to what Market research owns.
-CHECKLIST = prompt("checklist_v4")
+CHECKLIST = prompt("checklist_v5")
 PLAN = prompt("plan_v4")
 SOLVE = prompt("solve_v4")
 SYNTHESIZE = prompt("synthesize_v6")
