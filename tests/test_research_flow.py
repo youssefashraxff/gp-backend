@@ -1,12 +1,17 @@
 """The research phase end to end (plan A6): the real site agent (fake model), faked
-Competitors, Market and Segments agents (tests/conftest.py), and the Gap and Supervisor
-placeholders. Checks the agent order, what each agent is given, and the saved output."""
+Competitors, Market and Segments agents and a Gap model that finds nothing
+(tests/conftest.py), and the Supervisor placeholder. Checks the agent order, what each agent
+is given, and the saved output."""
 
 from app.phases.research import graph as research_graph
 from app.phases.research import interface as research
 from app.phases.research.graph import site_input
 from app.shared.phase_contract import WaitingForExpert
-from app.shared.schemas_generated.research_output_schema import AgentOutput, SupervisorReview
+from app.shared.schemas_generated.research_output_schema import (
+    AgentOutput,
+    GapsOutput,
+    SupervisorReview,
+)
 from app.shared.schemas_generated.research_result_schema import CompetitorsOutput
 from tests.site_fakes import FIELDS, FINAL
 
@@ -54,10 +59,13 @@ async def test_resume_returns_the_output_with_site_analysis(fake_site_model, con
     assert output["site_analysis"]["summary"] == FINAL
     assert output["site_analysis"]["facts"][2]["value"] == "ans zoning"
     # every agent field has its schema shape; the placeholders make nothing up
-    for field in ("site_analysis", "market", "gaps"):
+    for field in ("site_analysis", "market"):
         AgentOutput.model_validate(output[field])
     assert output["market"] == {"summary": "No market.", "facts": []}
-    assert output["gaps"]["facts"] == []
+    gaps = GapsOutput.model_validate(output["gaps"])
+    assert gaps.opportunities == []
+    # the requested type got no answer, so it is named for the Supervisor
+    assert [d.business_type for d in gaps.dropped] == ["cafe"]
     assert output["segments"] == {"by_business_type": [], "class_lean": None, "audience": None}
     assert output["competitors"] == {"by_business_type": []}
     assert SupervisorReview.model_validate(output["supervisor_review"]).rounds == 0
