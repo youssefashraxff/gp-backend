@@ -552,23 +552,36 @@ async def test_a_contradiction_the_rerun_did_not_fix_goes_to_the_expert():
 
 
 async def test_stop_rule_holds_at_two_rounds():
-    def finding(n):  # a new problem every round
-        return [Finding("site_analysis", f"problem {n}", ["site_analysis.f0"])]
-
-    def site(feedback, n):
-        return {"facts": [fact(f"road v{n}", n)]}  # a new label each run: a new problem
-
-    agents = FakeAgents({"site_analysis": site})
-    reviewer = ScriptedReviewer(finding(1), finding(2), finding(3))
+    # a different problem every round, each on another agent's item
+    reviewer = ScriptedReviewer(
+        [Finding("site_analysis", "problem 1", ["site_analysis.f0"], kind="unsupported")],
+        [Finding("market_research", "problem 2", ["market.f0"], kind="unsupported")],
+        [Finding("site_analysis", "problem 3", ["site_analysis.f0"], kind="unsupported")],
+    )
+    agents = FakeAgents()
     _, _, result = await run_graph(agents, reviewer)
     review = result["supervisor_review"]
     assert review["rounds"] == 2 and review["decision"] == "finish"
     assert review["open_issues"] == ["site_analysis: problem 3"]
-    assert agents.calls["site_analysis"] == 3 and reviewer.calls == 3
+    assert agents.calls["site_analysis"] == 2 and agents.calls["market_research"] == 2
+    assert reviewer.calls == 3
 
 
-async def test_the_last_round_still_runs_the_llm_review():
-    def site(feedback, n):  # never fixes its evidence, with a new label each run
+async def test_the_same_item_blamed_again_with_another_kind_is_still_there():
+    """Seen in a real run: a contradiction about Segments' class lean in round 1 came back as
+    "unsupported" in round 2. It is the same problem: not sent to the agent again."""
+    first = Finding("gap_analysis", "says saturated", ["gaps.f0"], kind="contradiction")
+    again = Finding("gap_analysis", "nothing backs saturated", ["gaps.f0"], kind="unsupported")
+    agents, reviewer = FakeAgents(), ScriptedReviewer([first], [again])
+    _, _, result = await run_graph(agents, reviewer)
+    assert agents.calls["gap_analysis"] == 2  # one rerun only
+    assert result["supervisor_review"]["open_issues"] == ["gap_analysis: nothing backs saturated"]
+    outcomes = [h["outcome"] for h in result["supervisor_history"] if "outcome" in h]
+    assert outcomes == ["still there"]
+
+
+async def test_a_check_the_rerun_could_not_fix_does_not_block_the_llm_review():
+    def site(feedback, n):  # never fixes its evidence
         return {"facts": [fact(f"road v{n}", n, evidence=False)]}
 
     contradiction = Finding("gap_analysis", "gap ignores the cafes", ["gaps.f0"])
@@ -576,9 +589,12 @@ async def test_the_last_round_still_runs_the_llm_review():
     reviewer = ScriptedReviewer([contradiction])
     recommender = FixedRecommender()
     _, _, result = await run_graph(agents, reviewer, recommender=recommender)
-    assert reviewer.calls == 1  # skipped in rounds 0 and 1, run in round 2
-    assert "gap_analysis: gap ignores the cafes" in result["supervisor_review"]["open_issues"]
-    assert recommender.seen == [result["supervisor_review"]["open_issues"]]
+    open_issues = result["supervisor_review"]["open_issues"]
+    assert agents.calls["site_analysis"] == 2  # sent once; still there, so not sent again
+    assert reviewer.calls >= 1  # the LLM ran although the evidence check still fails
+    assert any(i.startswith("site_analysis:") for i in open_issues)
+    assert "gap_analysis: gap ignores the cafes" in open_issues
+    assert recommender.seen == [open_issues]
 
 
 async def test_parallel_contradiction_asks_the_expert_then_reruns_their_pick():

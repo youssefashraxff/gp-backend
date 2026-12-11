@@ -64,8 +64,10 @@ def concept_input(data: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def ask(interrupts) -> dict[str, Any]:
-    """Ask every question of every paused agent; the resume value for each interrupt."""
+def ask(interrupts, remember: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """Ask every question of every paused agent; the resume value for each interrupt. Each
+    answer is also kept in `remember` (field -> answer), so a rerun reuses it instead of
+    asking again, as the real app does with the escalations table."""
     resume = {}
     for pending in interrupts:
         rows = []
@@ -80,15 +82,20 @@ def ask(interrupts) -> dict[str, Any]:
             if answer.isdigit() and 1 <= int(answer) <= len(esc["choices"]):
                 answer = esc["choices"][int(answer) - 1]
             rows.append({"escalation_id": esc["escalation_id"], "answer": answer})
+            remember[str(item["field"]).strip().lower()] = {
+                "answer": answer,
+                "escalation_id": esc["escalation_id"],
+                "answered_at": datetime.now().astimezone().isoformat(),
+            }
         resume[pending.id] = {"answers": rows}
     return resume
 
 
-def print_loop(state: dict[str, Any], starts: Counter) -> None:
+def print_loop(state: dict[str, Any], runs: Counter) -> None:
     review = state.get("supervisor_review") or {}
     print("\n================ SUPERVISOR ================")
     print(f"decision: {review.get('decision')}, rerun rounds used: {review.get('rounds')}")
-    print("agent runs: " + ", ".join(f"{a} x{n}" for a, n in starts.items()))
+    print("finished runs per agent: " + ", ".join(f"{a} x{n}" for a, n in runs.items()))
     feedback = state.get("supervisor_feedback") or []
     for round_ in sorted({f["round"] for f in feedback}):
         print(f"\n-- rerun round {round_}: feedback sent --")
@@ -115,14 +122,18 @@ def print_loop(state: dict[str, Any], starts: Counter) -> None:
 
 async def run(input_file: Path) -> None:
     inputs = concept_input(json.loads(input_file.read_text(encoding="utf-8")))
-    starts: Counter = Counter()
+    runs: Counter = Counter()  # finished runs per agent (a resume after a question is not one)
+    remember: dict[str, dict[str, Any]] = {}
 
     def progress(agent: str, step: str, percent: int) -> None:
-        if step == "started":
-            starts[agent] += 1
+        if step == "done":
+            runs[agent] += 1
         print(f"[{percent:3d}%] {agent}: {step}", flush=True)
 
-    graph = build_research_graph(progress, checkpointer=InMemorySaver())
+    def lookup(concept_id: str, field: str) -> dict[str, Any] | None:
+        return remember.get(field.strip().lower())
+
+    graph = build_research_graph(progress, checkpointer=InMemorySaver(), lookup=lookup)
     config: Any = {"configurable": {"thread_id": "try-supervisor"}}
     started = datetime.now()
     await graph.ainvoke({"concept_id": f"c_local_{started:%H%M%S}", "inputs": inputs}, config)
@@ -130,13 +141,13 @@ async def run(input_file: Path) -> None:
         snapshot = await graph.aget_state(config)
         if not snapshot.interrupts:
             break
-        await graph.ainvoke(Command(resume=ask(snapshot.interrupts)), config)
+        await graph.ainvoke(Command(resume=ask(snapshot.interrupts, remember)), config)
 
     state = (await graph.aget_state(config)).values
     out = Path("runs") / f"state_{input_file.stem}_{started:%Y%m%d_%H%M%S}.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(state, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
-    print_loop(state, starts)
+    print_loop(state, runs)
     minutes = (datetime.now() - started).total_seconds() / 60
     print(f"\nDone in {minutes:.1f} min. Full state saved to {out}")
 

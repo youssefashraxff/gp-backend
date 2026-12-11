@@ -85,10 +85,8 @@ class Supervisor:
         used_llm = False
         # A check issue the last rerun already failed to fix won't be sent again, so it must
         # not keep the LLM from reviewing either.
-        tried = {
-            h["key"] for h in state.get("supervisor_history", []) if h.get("sent_in") == round_
-        }
-        fresh = [i for i in issues if i.key(index) not in tried]
+        tried = _sent_for(state, round_)
+        fresh = [i for i in issues if not any(_same_problem(h, i, index) for h in tried)]
         if not fresh or last:  # spend the strong model when the checks pass, and at the end
             findings = await self.reviewer.review(state, self.agents, index)
             found, escalations = resolve(findings, self.agents, index)
@@ -116,24 +114,23 @@ class Supervisor:
         """Compare with the issues the last rerun was for. Each one is "fixed" or "still
         there"; an issue still there is not sent to the same agent again."""
         round_ = state.get("rerun_round", 0)
-        sent = [h for h in state.get("supervisor_history", []) if h.get("sent_in") == round_]
+        sent = _sent_for(state, round_)
         if not sent:
             return [], [], escalations
-        now = {i.key(index): i for i in issues}
+        matches = {id(h): [i for i in issues if _same_problem(h, i, index)] for h in sent}
         outcomes = [
             {
                 "round": round_,
                 "key": h["key"],
                 "agent": h["agent"],
-                "outcome": "still there" if h["key"] in now else "fixed",
+                "outcome": "still there" if matches[id(h)] else "fixed",
             }
             for h in sent
         ]
         stuck: list[Issue] = []
         escalations = list(escalations)
-        for h in sent:
-            issue = now.get(h["key"])
-            if issue is None:
+        for issue in (i for h in sent for i in matches[id(h)]):
+            if issue in stuck:
                 continue
             stuck.append(issue)
             others = sorted(
@@ -218,6 +215,7 @@ class Supervisor:
                 "agent": i.agent,
                 "kind": i.kind,
                 "key": i.key(index),
+                "paths": own_paths(i, index),
                 "issue": i.issue,
             }
             for i in issues
@@ -340,6 +338,36 @@ def route_after_expert(state: dict[str, Any]) -> str:
 
 
 # ----------------------------------------------------------------- small helpers
+
+
+def own_paths(issue: Issue, index: dict[str, IndexedItem]) -> list[str]:
+    """Where the blamed agent's own items of an issue sit in its output (e.g. `class_lean`).
+    Positions stay the same across reruns more often than the LLM's labels and wording."""
+    return sorted(
+        {
+            index[f].path
+            for f in issue.facts_involved
+            if f in index and index[f].agent == issue.agent
+        }
+    )
+
+
+def _same_problem(sent: dict[str, Any], issue: Issue, index: dict[str, IndexedItem]) -> bool:
+    """Is `issue` the problem the last rerun was sent for? The same agent, blamed again about
+    any of the same items of its own, whatever kind the LLM gives it this time (a contradiction
+    in one round can come back as "unsupported" in the next). An issue without items (a
+    coverage check) is the same when its kind and text are the same."""
+    if sent.get("agent") != issue.agent:
+        return False
+    before, now = set(sent.get("paths") or []), set(own_paths(issue, index))
+    if before or now:
+        return bool(before & now)
+    return sent.get("kind") == issue.kind and sent.get("issue") == issue.issue
+
+
+def _sent_for(state: dict[str, Any], round_: int) -> list[dict[str, Any]]:
+    """The issues sent with the rerun that led to this round."""
+    return [h for h in state.get("supervisor_history", []) if h.get("sent_in") == round_]
 
 
 def _describe(issues: Sequence[Issue]) -> list[str]:
