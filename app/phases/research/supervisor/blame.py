@@ -54,7 +54,9 @@ def resolve(
     agents: Sequence[AgentSpec],
     index: dict[str, IndexedFact],
 ) -> tuple[list[Issue], list[Escalation]]:
-    """(issues to fix by rerunning, contradictions to escalate)."""
+    """takes the LLM's raw findings and decides, with code,
+      what to do with each one: rerun an agent, ask the expert, or ignore it.
+    (issues to fix by rerunning, contradictions to escalate)."""
     issues: list[Issue] = []
     escalations: list[Escalation] = []
     for f in findings:
@@ -69,6 +71,7 @@ def resolve(
             issues.append(_issue(f, only, facts, "the only agent whose facts are involved"))
             continue
 
+        # latest_owner finds the owner that comes after all the others in the flow
         later = latest_owner(agents, owners)
         llm_pick_ok = f.blamed_agent in owners and not f.unsure
         if later is not None:

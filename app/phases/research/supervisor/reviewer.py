@@ -43,7 +43,7 @@ class Reviewer(Protocol):
 
 
 # ------------------------------------------------------------------- structured output
-
+# THE EXACT SHAPE THE THE LLM MUST ANSWER IN
 
 class FindingOut(BaseModel):
     blamed_agent: str = Field(description="The agent that must fix it; owns one of the facts.")
@@ -124,7 +124,7 @@ def build_prompt(
 
 
 class SingleReviewer:
-    """One strong LLM call per review round."""
+    """The actual call, One strong LLM call per review round."""
 
     def __init__(self, model: BaseChatModel | None = None, prompt_version: str = PROMPT_VERSION):
         self.model = model
@@ -140,6 +140,8 @@ class SingleReviewer:
             return []
         model = self.model or strong()
         prompt = build_prompt(state, agents, index, self.prompt_version)
+        # It calls the LLM, forcing the ReviewOut form
         result = await model.with_structured_output(ReviewOut).ainvoke(prompt)
         out = result if isinstance(result, ReviewOut) else ReviewOut.model_validate(result)
+        # returns the LLM's answer into Finding objects, which blame.py can check by resolve()
         return [Finding(**f.model_dump()) for f in out.findings]

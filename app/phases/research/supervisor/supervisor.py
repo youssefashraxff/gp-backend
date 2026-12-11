@@ -1,4 +1,6 @@
-"""The Supervisor: one review = code checks, then the LLM review, then the decision.
+"""
+
+The Supervisor: one review = code checks, then the LLM review, then the decision.
 
     1. checks (no LLM): problems with only one possible owner. Any found: rerun those agents
        without calling the LLM (cheap, certain).
@@ -30,9 +32,10 @@ from .reviewer import Reviewer, SingleReviewer
 Decision = Literal["finish", "rerun", "escalate"]
 BOTH_RIGHT = "both are right"
 
-
 @dataclass
 class Verdict:
+    """Verdict is the result of one review round: the decision, 
+    the issues found, and any escalations to the expert."""
     decision: Decision
     issues: list[Issue] = field(default_factory=list)
     escalations: list[Escalation] = field(default_factory=list)
@@ -42,11 +45,11 @@ class Verdict:
 class Supervisor:
     def __init__(
         self,
-        agents: Sequence[AgentSpec],
+        agents: Sequence[AgentSpec], # The Flow List: the agents and what they read/write
         *,
-        checks: Sequence[Check] = DEFAULT_CHECKS,
-        reviewer: Reviewer | None = None,
-        max_rounds: int = 2,
+        checks: Sequence[Check] = DEFAULT_CHECKS, 
+        reviewer: Reviewer | None = None, # the LLM reviewer
+        max_rounds: int = 2, # the stop rule (supervisor only runs twice)
     ):
         self.agents = list(agents)
         self.checks = list(checks)
@@ -57,23 +60,27 @@ class Supervisor:
     # ----------------------------------------------------------------- one review
 
     async def review(self, state: dict[str, Any]) -> Verdict:
+        # Step 1: Number the facts
         index = index_facts(state, self.agents)
         round_ = state.get("rerun_round", 0)
 
+        # Step 2: Run the checks 
         issues = [i for check in self.checks for i in check(state, self.agents, index)]
         used_llm = False
         escalations: list[Escalation] = []
+
+        # Step 3: call the LLM, but only if the ckecks found nothing
         if not issues:  # only spend the strong model when the code checks pass
             findings = await self.reviewer.review(state, self.agents, index)
             issues, escalations = resolve(findings, self.agents, index)
             used_llm = True
 
-        if not issues and not escalations:
+        if not issues and not escalations: # (a) nothing wrong
             return Verdict("finish", used_llm=used_llm)
         if round_ >= self.max_rounds:  # stop rule: no more reruns, report what is left
-            return Verdict("finish", issues, escalations, used_llm)
-        if escalations:
-            return Verdict("escalate", issues, escalations, used_llm)
+            return Verdict("finish", issues, escalations, used_llm) 
+        if escalations: # (c) need the expert -> escalate
+            return Verdict("escalate", issues, escalations, used_llm) # (d) rerun the blamed agents
         return Verdict("rerun", issues, [], used_llm)
 
     # ----------------------------------------------------------------- graph nodes

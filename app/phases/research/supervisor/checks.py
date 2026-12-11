@@ -1,8 +1,16 @@
 """Step 1 of the review: code checks, no LLM. Each check has one possible owner for the
 problem, so it blames that agent directly.
 
-A check is any function `check(state, agents, index) -> list[Issue]`; the Supervisor gets a
-list of them, so a check can be added or removed without touching the rest.
+A check is any function `check(state, agents, index) -> list[Issue]`; 
+
+state: all the agents' outputs;
+agents: the flow list (who reads what);
+index: every fact with its ID
+
+It returns a list of problems, and each problem is already blamed on one agent. 
+There are 3 checks, and the Supervisor runs them all one after the other.
+
+the Supervisor gets a list of them, so a check can be added or removed without touching the rest.
 """
 
 from __future__ import annotations
@@ -22,7 +30,8 @@ Check = Callable[[dict[str, Any], Sequence[AgentSpec], dict[str, IndexedFact]], 
 def evidence_check(
     state: dict[str, Any], agents: Sequence[AgentSpec], index: dict[str, IndexedFact]
 ) -> list[Issue]:
-    """A fact without usable evidence: the agent that wrote it must fix it (FR-5)."""
+    """Does every fact have a source??
+    A fact without usable evidence: the agent that wrote it must fix it (FR-5)."""
     bad: dict[str, list[str]] = {}
     for fact_id, item in index.items():
         if missing_evidence(item.fact) is not None:
