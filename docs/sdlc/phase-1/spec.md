@@ -541,6 +541,13 @@ So the spec always says how each agent actually works.
   user sees why it was chosen. (Proposal for the ranges, to tune with Ali: dense ≈ 0.5–1 km,
   suburban ≈ 2–3 km, desert road/highway ≈ 5–10 km.)
 - **Pattern:** fixed workflow (row 2): radius → search → details → classify → summarize.
+- **Search (fixed sweep):** every run searches the same Google types, grouped in categories
+  (food and drink, retail, health, offices, entertainment, education, fitness and sports,
+  hotels, services; `CATEGORIES` in `competitor/config.py`), each over the whole radius,
+  ranked by popularity and capped at 10 per type. So each run sees the same variety, the
+  best-known places come first, and a crowded type (clinics, cafes) cannot flood the
+  output. The model then adds at most 8 searches for requested types the sweep misses.
+  Radii: dense 5 km, suburban 8 km, sparse 12 km.
 - **Escalation:** zero results for a requested business type (is it truly absent, or is the
   data missing?).
 - **Model:** cheap tier throughout. Places results are cached by (lat/lng, radius, type).
