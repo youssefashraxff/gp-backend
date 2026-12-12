@@ -9,6 +9,7 @@ Routes:
 - GET /concept/{concept_id}/phase/{phase}/pdf: the phase's latest result as a PDF.
 - GET /concept/{concept_id}/escalations, GET and POST .../escalation/{escalation_id}[/answer]:
   the questions an agent asks the expert, and the expert's answers (spec 5.4).
+- POST /concept/{concept_id}/chat: the chat assistant's streamed answer about the run.
 - GET /health: liveness check.
 """
 
@@ -19,6 +20,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from temporalio.client import Client
 
+from app.api.chat import router as chat_router
 from app.api.routes.concepts import router as concepts_router
 from app.api.routes.escalations import router as escalations_router
 from app.api.websocket import router as websocket_router
@@ -40,6 +42,7 @@ app = FastAPI(title="Concept Development GP API", lifespan=lifespan)  # type: ig
 app.include_router(concepts_router)
 app.include_router(escalations_router)
 app.include_router(websocket_router)
+app.include_router(chat_router)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
