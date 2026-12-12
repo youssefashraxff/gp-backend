@@ -58,7 +58,7 @@ class FakeWorkflowHandle:
 
     async def query(self, name: str, *args: Any, **kwargs: Any) -> Any:
         if name == "run_outputs":
-            return {}
+            return {"outputs": {}, "replies": {}}
         if name == "run_events":
             assert isinstance(self.current, tuple)
             return self.current[2]

@@ -73,11 +73,12 @@ async def test_resume_phase_returns_the_hashed_result(fake_site_model, concept_i
     assert site["content_hash"] == content_hash(site["value"])
     # On resume: Site starts again and finishes, then Segments, Gap and the Supervisor.
     # Only the start and end of each agent; the live activity lines are between them.
-    steps = [
-        (h["phase_step_agent"], h["phase_step"])
-        for h in heartbeats
-        if h["phase_step"] in ("started", "done")
-    ]
+    # A chat reply arriving repeats the last step: count each step once.
+    steps = []
+    for h in heartbeats:
+        step = (h["phase_step_agent"], h["phase_step"])
+        if h["phase_step"] in ("started", "done") and step not in steps:
+            steps.append(step)
     assert steps == [
         ("site_analysis", "started"),
         ("site_analysis", "done"),
@@ -92,6 +93,8 @@ async def test_resume_phase_returns_the_hashed_result(fake_site_model, concept_i
     assert len(saved_rows) == 5  # resuming saved nothing new
     # Each agent's result went out as it finished, before the phase was done.
     assert set(result["outputs"]) == {"site_analysis", "segments", "gaps"}
+    # ...and its chat reply right after (the activity waits for the last ones).
+    assert set(result["replies"]) == {"site_analysis", "segments", "gaps"}
     # The run log: every step, in order, in the result and in the last heartbeat.
     logged = [
         (e["phase_step_agent"], e["phase_step"])
@@ -217,7 +220,9 @@ async def test_the_last_heartbeat_repeats_while_an_agent_works(monkeypatch):
 
     sent = {"phase_step_agent": "market_research", "phase_step": "started", "phase_percent": 0}
     assert len(heartbeats) >= 3
-    assert all({k: h[k] for k in sent} == sent and h["events"] == live["events"] for h in heartbeats)
+    assert all(
+        {k: h[k] for k in sent} == sent and h["events"] == live["events"] for h in heartbeats
+    )
 
 
 @pytest.mark.asyncio

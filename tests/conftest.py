@@ -4,6 +4,7 @@ import pytest
 
 from app.phases.research import graph as research_graph
 from app.phases.research import interface as research
+from app.phases.research import reply
 from app.phases.research.gap import gap_analysis
 from app.phases.research.gap.gap_analysis import GapReply
 from app.phases.research.market.market_research import Synthesis
@@ -20,6 +21,21 @@ def no_real_database(monkeypatch: pytest.MonkeyPatch):
     A test that needs earlier answers passes its own lookup."""
     monkeypatch.setattr(research, "_answer_lookup", lambda: None)
     monkeypatch.setattr(checkpointer, "_database_url", lambda: "")
+
+
+class ReplyModel:
+    """The chat-reply writer without an LLM: one fixed line."""
+
+    async def ainvoke(self, messages):
+        from langchain_core.messages import AIMessage
+
+        return AIMessage(content="Done.")
+
+
+@pytest.fixture(autouse=True)
+def no_real_reply_writer(monkeypatch: pytest.MonkeyPatch):
+    """Chat replies (reply.py) are written by a fake model, never OpenRouter."""
+    monkeypatch.setattr(reply, "writer", ReplyModel)
 
 
 @pytest.fixture(autouse=True)

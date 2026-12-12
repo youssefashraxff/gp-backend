@@ -67,7 +67,7 @@ async def test_resume_returns_the_output_with_site_analysis(fake_site_model, con
     # the requested type got no answer, so it is named for the Supervisor
     assert [d.business_type for d in gaps.dropped] == ["cafe"]
     assert output["segments"] == {"by_business_type": [], "class_lean": None, "audience": None}
-    assert output["competitors"] == {"by_business_type": []}
+    assert output["competitors"]["by_business_type"] == []
     assert SupervisorReview.model_validate(output["supervisor_review"]).rounds == 0
     assert output["recommended_business_types"] == []
 

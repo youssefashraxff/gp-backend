@@ -17,6 +17,7 @@ steps are not run again). Agents that pause at the same time wait together.
 Shared state, not hand-offs (spec 5.9): each node returns only its own key.
 """
 
+import asyncio
 from collections.abc import Callable
 from typing import Any, NotRequired, TypedDict
 
@@ -34,6 +35,7 @@ from app.phases.research.competitor.competitor_analysis import (
 from app.phases.research.gap import gap_analysis as gap
 from app.phases.research.market import market_research as market
 from app.phases.research.market.market_research import build_planning_graph
+from app.phases.research.reply import write_reply
 from app.phases.research.segments import segment_analysis as segments
 from app.phases.research.segments.segment_analysis import SegmentsInput, build_segments_graph
 from app.phases.research.site.site_analysis import SiteInput, agent_output, build_site_graph
@@ -120,6 +122,32 @@ def segments_input(state: ResearchState) -> SegmentsInput:
     )
 
 
+def competitors_overview(result: dict[str, Any]) -> dict[str, Any]:
+    """What Competitors found around the site, whatever types were asked (CompetitorsOutput
+    summary and facts): the search radius, the places per category and the expert's answers.
+    Not every place: those stay in the state for Segments (the saved result would be huge)."""
+
+    def as_dict(fact: Any) -> dict[str, Any]:
+        return fact.model_dump(mode="json") if hasattr(fact, "model_dump") else dict(fact)
+
+    facts = [as_dict(f) for f in result.get("facts") or []]
+    keep = [
+        f
+        for f in facts
+        if f["label"].startswith("Places found by category")
+        or f["evidence"]["fact_type"] == "expert"
+    ]
+    radius = [as_dict(f) for f in result.get("radius_facts") or []]
+    keep = radius + [f for f in keep if f not in radius]
+    found = len(result.get("businesses") or [])
+    km = (result.get("search_radius_m") or 0) / 1000
+    summary = f"Found {found} places within {km:g} km of the site."
+    by_category = next((f for f in keep if f["label"].startswith("Places found by category")), None)
+    if by_category:
+        summary += " " + by_category["label"].replace("Places found by category: ", "By category: ")
+    return {"summary": summary, "facts": keep}
+
+
 def build_research_graph(
     on_progress: ProgressCallback | None = None,
     *,
@@ -149,10 +177,18 @@ def build_research_graph(
 
     def deliver(field: str, value: Any) -> None:
         """An agent's result as soon as it is done, when the caller takes it (the phase
-        activity's progress has an `output` method; a plain callback has none)."""
+        activity's progress has an `output` method; a plain callback has none). Its chat
+        reply (reply.py) is written in the background and follows a few seconds later, so the
+        next agents don't wait for it."""
         send = getattr(on_progress, "output", None)
-        if send is not None:
-            send(field, value)
+        if send is None:
+            return
+        send(field, value)
+        task = asyncio.create_task(write_reply(field, value))
+        task.add_done_callback(
+            lambda t: t.cancelled() or t.exception() or on_progress.reply(field, t.result())  # type: ignore[union-attr]
+        )
+        on_progress.track(task)  # type: ignore[union-attr]
 
     def report(state: ResearchState, agent: str, step: str) -> None:
         finished.update(a for a, key in DONE_KEY.items() if state.get(key) is not None)
@@ -204,7 +240,10 @@ def build_research_graph(
             competitor_input(state["concept_id"], state["inputs"]),
             live(state, "competitors", config),
         )
-        competitors = result["output"].model_dump(mode="json")
+        competitors = {
+            **result["output"].model_dump(mode="json", exclude_none=True),
+            **competitors_overview(result),
+        }
         deliver("competitors", competitors)
         report(state, "competitors", "done")
         return {

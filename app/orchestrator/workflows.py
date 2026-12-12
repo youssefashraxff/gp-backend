@@ -64,6 +64,7 @@ class ConceptWorkflow:
         self.events: list[dict[str, Any]] = []
         # Each finished agent's result, by output field, for the chat before the phase is done.
         self.outputs: dict[str, Any] = {}
+        self.replies: dict[str, str] = {}  # each result's chat reply (reply.py)
         # Why the run failed, in words the browser can show (None while it hasn't).
         self.error: str | None = None
 
@@ -136,6 +137,7 @@ class ConceptWorkflow:
         it paused on. "events" is taken out so the result saved is only the PhaseResult."""
         self.events.extend(result.pop("events", []))
         self.outputs.update(result.pop("outputs", None) or {})
+        self.replies.update(result.pop("replies", None) or {})
         for e in result.get("escalations", []) if result["status"] == "waiting_for_expert" else []:
             question = {
                 k: e[k] for k in ("escalation_id", "agent", "question", "choices") if k in e
@@ -201,9 +203,9 @@ class ConceptWorkflow:
 
     @workflow.query
     def run_outputs(self) -> dict[str, Any]:
-        """The finished agents' results so far, from finished activities (the running one's are
-        in its heartbeat)."""
-        return self.outputs
+        """The finished agents' results and their chat replies so far, from finished activities
+        (the running one's are in its heartbeat)."""
+        return {"outputs": self.outputs, "replies": self.replies}
 
     @workflow.query
     def run_events(self) -> list[dict[str, Any]]:

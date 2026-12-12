@@ -266,6 +266,17 @@ output), so no agent code changes and no model cost. Repeats are dropped. A retr
 keeps the previous attempt's log (from its last heartbeat), and while a phase is retried after
 an error the WebSocket's `message` says why (e.g. "out of credits (OpenRouter 402)").
 
+**Each result as it finishes (2026-12-12):** when an agent finishes, its result goes out at
+once in `ProgressEvent.outputs` (the chat no longer waits for the whole phase). A few seconds
+later its chat reply follows in `ProgressEvent.replies`: `app/phases/research/reply.py` has a
+cheap model (Haiku) reword the result as short Markdown (an opening line, bold topics,
+bullets), each bullet ending with `[n]` = the result's n-th fact, so the chat links it to its
+source. Code checks that every number in the reply is written in the result and that every
+`[n]` exists, and strips internal ids (F3, P126); otherwise the reply is built by code from the
+summary and the first facts. The reply adds no facts and is not saved in the phase result.
+Competitors also saves `summary` and `facts` (radius, places per category, expert answers), so
+a run with no business types still shows what was found around the site.
+
 ### 5.9 How the agents work together
 
 **Shared state, not hand-offs.** Agents don't pass their output to the next agent like a

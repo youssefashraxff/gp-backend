@@ -91,6 +91,7 @@ async def _send_progress(websocket: WebSocket, client: Client, concept_id: str) 
     previous: ProgressEvent | None = None
     sent = 0  # run-log entries already sent
     sent_outputs: set[str] = set()  # agent results already sent
+    sent_replies: set[str] = set()  # their chat replies already sent
     failures = 0
 
     while True:
@@ -127,7 +128,8 @@ async def _send_progress(websocket: WebSocket, client: Client, concept_id: str) 
         # Phase-level state comes from the query, in-phase detail from the heartbeat.
         heartbeat = await latest_heartbeat(description, client.data_converter)
         log = run_log(finished, heartbeat)
-        outputs = new_outputs(run_outputs(finished_outputs, heartbeat), sent_outputs)
+        outputs = new_outputs(run_outputs(finished_outputs, heartbeat, "outputs"), sent_outputs)
+        replies = new_outputs(run_outputs(finished_outputs, heartbeat, "replies"), sent_replies)
         current = build_event(
             concept_id,
             query,
@@ -135,6 +137,7 @@ async def _send_progress(websocket: WebSocket, client: Client, concept_id: str) 
             new_events(log, sent),
             retry_message(description),
             outputs,
+            replies,
         )
 
         # Skip duplicates: most ticks nothing has changed.
@@ -148,6 +151,7 @@ async def _send_progress(websocket: WebSocket, client: Client, concept_id: str) 
             previous = current
             sent = max(sent, len(log))
             sent_outputs.update(outputs)
+            sent_replies.update(replies)
 
         if current.progress_status in FINAL_STATUSES:
             await websocket.close()
@@ -169,6 +173,7 @@ async def _send_not_found(websocket: WebSocket, concept_id: str) -> None:
         escalation_id=None,
         message="Unknown concept id",
         outputs=None,
+        replies=None,
         timestamp=datetime.now(UTC),
         events=None,
     )

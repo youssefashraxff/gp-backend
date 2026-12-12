@@ -163,8 +163,11 @@ async def test_retry_message_is_none_on_a_first_attempt() -> None:
 def test_outputs_merge_finished_and_running_and_are_sent_once() -> None:
     site = {"summary": "Corner plot", "facts": []}
     market = {"summary": "Rents up", "facts": []}
-    outputs = run_outputs({"site_analysis": site}, {"outputs": {"market": market}})
+    finished = {"outputs": {"site_analysis": site}, "replies": {"site_analysis": "Corner plot."}}
+    outputs = run_outputs(finished, {"outputs": {"market": market}}, "outputs")
     assert outputs == {"site_analysis": site, "market": market}
     assert new_outputs(outputs, {"site_analysis"}) == {"market": market}
-    event = build_event("c_1", QUERY, None, outputs=new_outputs(outputs, set()))
-    assert event.outputs == outputs and has_changed(event, event)
+    replies = run_outputs(finished, {"replies": {"market": "Rents up."}}, "replies")
+    assert replies == {"site_analysis": "Corner plot.", "market": "Rents up."}
+    event = build_event("c_1", QUERY, None, outputs=new_outputs(outputs, set()), replies=replies)
+    assert event.outputs == outputs and event.replies == replies and has_changed(event, event)

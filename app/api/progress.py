@@ -11,9 +11,8 @@ It also builds the run log (gp-schemas RunEvent) the dashboard draws: the workfl
 heartbeat holds its own entries so far.
 """
 
-from typing import Any
-
 from datetime import UTC, datetime
+from typing import Any
 
 from temporalio.client import WorkflowExecutionDescription
 from temporalio.converter import DataConverter
@@ -32,6 +31,7 @@ def build_event(
     events: list[RunEvent] | None = None,
     message: str | None = None,
     outputs: dict[str, Any] | None = None,
+    replies: dict[str, str] | None = None,
 ) -> ProgressEvent:
     """Combine the workflow query and the latest heartbeat into one ProgressEvent."""
     # The heartbeat is shown only while the phase runs: waiting for the expert or saving,
@@ -60,6 +60,7 @@ def build_event(
         timestamp=datetime.now(UTC),
         events=events or None,
         outputs=outputs or None,
+        replies=replies or None,
     )
 
 
@@ -73,13 +74,14 @@ def run_log(finished: list[dict[str, Any]], heartbeat: dict | None) -> list[dict
     return finished + ((heartbeat or {}).get("events") or [])
 
 
-def run_outputs(finished: dict[str, Any], heartbeat: dict | None) -> dict[str, Any]:
-    """Every finished agent's result: from finished activities, then the running one's."""
-    return {**finished, **((heartbeat or {}).get("outputs") or {})}
+def run_outputs(finished: dict[str, Any], heartbeat: dict | None, key: str) -> dict[str, Any]:
+    """Every finished agent's result (key "outputs") or chat reply (key "replies"): from
+    finished activities (the `run_outputs` query), then the running one's."""
+    return {**(finished.get(key) or {}), **((heartbeat or {}).get(key) or {})}
 
 
 def new_outputs(outputs: dict[str, Any], sent: set[str]) -> dict[str, Any]:
-    """The results not sent on this socket yet."""
+    """The results (or replies) not sent on this socket yet."""
     return {field: value for field, value in outputs.items() if field not in sent}
 
 
@@ -90,9 +92,9 @@ def new_events(log: list[dict[str, Any]], sent: int) -> list[RunEvent]:
 
 def has_changed(previous: ProgressEvent | None, current: ProgressEvent) -> bool:
     """True if `current` is worth sending: first event, or anything but the timestamp differs."""
-    if previous is None or current.events or current.outputs:
+    if previous is None or current.events or current.outputs or current.replies:
         return True
-    ignore = {"timestamp", "events", "outputs"}
+    ignore = {"timestamp", "events", "outputs", "replies"}
     return previous.model_dump(exclude=ignore) != current.model_dump(exclude=ignore)
 
 
