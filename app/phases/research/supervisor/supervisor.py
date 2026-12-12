@@ -42,6 +42,28 @@ from .reviewer import Reviewer, SingleReviewer, describe_summaries
 Decision = Literal["finish", "rerun", "escalate"]
 BOTH_RIGHT = "both are right"
 
+# How the expert sees each agent in a question (never its code name).
+AGENT_LABELS = {
+    "site_analysis": "Site analysis",
+    "market_research": "Market research",
+    "competitors": "Competitors",
+    "segments": "Segments",
+    "gap_analysis": "Gap analysis",
+}
+
+
+def wrong_choice(agent: str) -> str:
+    """The choice that blames one agent, in plain words: "Market research is wrong"."""
+    return f"{AGENT_LABELS.get(agent, agent.replace('_', ' ').capitalize())} is wrong"
+
+
+def blamed_agent(picked: str, candidates: list[str]) -> str | None:
+    """The agent a picked choice blames (the plain choice, or the agent's own name)."""
+    for agent in candidates:
+        if picked.casefold() in (agent.casefold(), wrong_choice(agent).casefold()):
+            return agent
+    return None
+
 
 @dataclass
 class Verdict:
@@ -326,10 +348,10 @@ class Supervisor:
             questions.append(
                 {
                     "field": f"supervisor.round{round_}.q{n}",
-                    "question": f"These agents disagree: {item['issue']} Which one is wrong?",
-                    "reason": "The sources of both agents look equally good, so the "
-                    "Supervisor can't tell which one to correct.",
-                    "choices": [*item["candidates"], BOTH_RIGHT],
+                    "question": f"Two findings don't agree: {item['issue']} Which one is wrong?",
+                    "reason": "The sources of both look equally good, so we can't tell which "
+                    "one to correct.",
+                    "choices": [*map(wrong_choice, item["candidates"]), BOTH_RIGHT.capitalize()],
                     "item": item,
                 }
             )
@@ -395,10 +417,10 @@ class Supervisor:
                         )
                     )
                 continue
-            if picked in item["candidates"]:
+            if agent := blamed_agent(picked, item["candidates"]):
                 issues.append(
                     Issue(
-                        agent=picked,
+                        agent=agent,
                         kind="contradiction",
                         issue=f"{item['issue']} The expert says your item is the wrong one.",
                         facts_involved=item["facts_involved"],

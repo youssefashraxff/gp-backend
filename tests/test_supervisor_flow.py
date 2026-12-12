@@ -280,7 +280,11 @@ async def test_a_site_market_contradiction_goes_to_the_expert_then_market_reruns
 
     asked = [q for q in questions if q["agent"] == "supervisor"]
     assert len(asked) == 1
-    assert asked[0]["choices"] == ["market_research", "site_analysis", "both are right"]
+    assert asked[0]["choices"] == [
+        "Market research is wrong",
+        "Site analysis is wrong",
+        "Both are right",
+    ]
     # the expert picked Market: it reran with the feedback; Gap reran on its new output
     assert len(world["market"].inputs) == 2
     told = world["market"].inputs[1]["supervisor_feedback"]

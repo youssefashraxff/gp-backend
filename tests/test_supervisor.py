@@ -548,7 +548,7 @@ async def test_a_contradiction_the_rerun_did_not_fix_goes_to_the_expert():
     assert agents.calls["gap_analysis"] == 2
     paused = result["__interrupt__"][0].value
     choices = paused["escalations"][0]["escalation"]["choices"]
-    assert choices == ["competitors", "gap_analysis", "both are right"]
+    assert choices == ["Competitors is wrong", "Gap analysis is wrong", "Both are right"]
 
 
 async def test_stop_rule_holds_at_two_rounds():
@@ -611,7 +611,11 @@ async def test_parallel_contradiction_asks_the_expert_then_reruns_their_pick():
     paused = result["__interrupt__"][0].value
     esc = paused["escalations"][0]["escalation"]
     assert paused["agent"] == "supervisor"
-    assert esc["choices"] == ["market_research", "site_analysis", "both are right"]
+    assert esc["choices"] == [
+        "Market research is wrong",
+        "Site analysis is wrong",
+        "Both are right",
+    ]
 
     answer = {"answers": [{"escalation_id": esc["escalation_id"], "answer": "market_research"}]}
     result = await graph.ainvoke(Command(resume=answer), config)
