@@ -7,10 +7,12 @@ from app.phases.research import interface as research
 from app.phases.research.gap import gap_analysis
 from app.phases.research.gap.gap_analysis import GapReply
 from app.phases.research.market.market_research import Synthesis
+from app.phases.research.supervisor.supervisor import Supervisor
 from app.shared import db
 from app.shared.hitl import checkpointer
 from app.shared.schemas_generated.research_result_schema import CompetitorsOutput
 from tests.site_fakes import sun_only_model
+from tests.supervisor_fakes import FixedRecommender, ScriptedReviewer
 
 
 @pytest.fixture(autouse=True)
@@ -109,3 +111,20 @@ def no_real_gap_model(monkeypatch: pytest.MonkeyPatch) -> FixedReplyModel:
     model = FixedReplyModel(GapReply(opportunities=[], not_suitable=[]))
     monkeypatch.setattr(gap_analysis, "opus", lambda: model)
     return model
+
+
+@pytest.fixture(autouse=True)
+def quiet_supervisor(monkeypatch: pytest.MonkeyPatch):
+    """The research phase gets a Supervisor that finds nothing and recommends nothing (no
+    checks, no LLM), so the flow tests see one pass. The Supervisor itself is tested in
+    tests/test_supervisor.py."""
+    monkeypatch.setattr(
+        research_graph,
+        "default_supervisor",
+        lambda: Supervisor(
+            research_graph.FLOW,
+            checks=[],
+            reviewer=ScriptedReviewer([]),
+            recommender=FixedRecommender(),
+        ),
+    )

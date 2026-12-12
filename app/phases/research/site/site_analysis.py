@@ -15,6 +15,7 @@ from langchain_openai import ChatOpenAI
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Checkpointer
 
+from app.phases.research.feedback import with_feedback
 from app.phases.research.site.checks import check_summary
 from app.phases.research.site.tools.facts import (
     CAIRO,
@@ -118,11 +119,14 @@ def langchain_tools(ledger: Ledger) -> list:
 class SiteInput(TypedDict):
     site: dict[str, Any]
     concept_id: NotRequired[str]  # keys the expert answers; the site name is used if missing
+    # The Supervisor's problems with the last answer, on a rerun only (feedback.feedback_for)
+    supervisor_feedback: NotRequired[list[dict[str, Any]]]
 
 
 class SiteState(TypedDict):
     site: dict[str, Any]
     concept_id: NotRequired[str]
+    supervisor_feedback: NotRequired[list[dict[str, Any]]]
     facts: list  # tool facts, then the experts' answers as "expert" facts
     escalations: list  # every open question the agent raised
     summary: str  # the final summary, with the expert's answers when there are any
@@ -156,6 +160,7 @@ def build_site_graph(
         )
         unknown = "\n".join(f"- {e['question']} ({e['reason']})" for e in ledger.escalations)
         first = f"Site: {state['site']['name']}\n\nUnknown, to be asked to the expert:\n{unknown}"
+        first = with_feedback(first, state.get("supervisor_feedback"))
         result = await agent.ainvoke({"messages": [HumanMessage(first)]})
 
         replies = [m for m in result["messages"] if isinstance(m, AIMessage)]
@@ -190,6 +195,7 @@ def build_site_graph(
             f"Site: {state['site']['name']}\n\nFacts:\n{numbered}\n\n"
             f"Still unknown:\n{unknown}\n\nYour earlier summary:\n{state['summary']}"
         )
+        task = with_feedback(task, state.get("supervisor_feedback"))
         reply = await llm.ainvoke(
             [SystemMessage(FINAL_PROMPT.read_text(encoding="utf-8")), HumanMessage(task)]
         )

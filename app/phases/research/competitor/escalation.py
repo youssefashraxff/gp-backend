@@ -79,12 +79,33 @@ def ask_missing_type(business_type: str, radius_m: int, issues: list[dict[str, A
         reason += f" {len(issues)} search(es) had problems: " + "; ".join(
             str(i.get("reason") or i.get("question")) for i in issues[:3]
         )
-    return ask(
-        type_field(business_type),
-        f"Are there really no {business_type} competitors near the site?",
-        reason,
-        TYPE_CHOICES,
-    )
+    return ask(type_field(business_type), type_question(business_type), reason, TYPE_CHOICES)
+
+
+def type_question(business_type: str) -> str:
+    """The question asked when a requested business type has no competitor."""
+    return f"Are there really no {business_type} competitors near the site?"
+
+
+def answered_types(business_types: list[str], facts: list[Any]) -> list[dict[str, str]]:
+    """The requested business types the expert answered for, as {business_type, answer}.
+    The answers are "expert" facts whose label starts with the type's question (answer_fact).
+    The Supervisor counts these types as covered: asking Competitors again would only get the
+    same answer."""
+    found: list[dict[str, str]] = []
+    for business_type in business_types:
+        question = type_question(business_type.strip())
+        for f in facts:
+            data = f.model_dump(mode="json") if hasattr(f, "model_dump") else f
+            if not isinstance(data, dict):
+                continue
+            evidence = data.get("evidence") or {}
+            if evidence.get("fact_type") == "expert" and str(data.get("label", "")).startswith(
+                question
+            ):
+                found.append({"business_type": business_type, "answer": str(data.get("value"))})
+                break
+    return found
 
 
 def answer_fact(answer: ExpertAnswer) -> Fact:

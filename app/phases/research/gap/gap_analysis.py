@@ -23,6 +23,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import Checkpointer
 from pydantic import BaseModel, Field
 
+from app.phases.research.feedback import with_feedback
 from app.phases.research.gap.evidence import build_sheet, nearest
 from app.shared.llm import openrouter
 from app.shared.schemas_generated.research_output_schema import GapsOutput
@@ -83,6 +84,8 @@ class GapInput(TypedDict):
     competitors: NotRequired[dict[str, Any]]
     competitor_places: NotRequired[dict[str, Any]]
     segments: NotRequired[dict[str, Any]]
+    # The Supervisor's problems with the last answer, on a rerun only (feedback.feedback_for)
+    supervisor_feedback: NotRequired[list[dict[str, Any]]]
 
 
 class GapState(GapInput):
@@ -239,7 +242,12 @@ def build_gap_graph(model: BaseChatModel | None = None, *, checkpointer: Checkpo
 
     async def score_node(state: GapState) -> dict[str, Any]:
         reply = await scorer.ainvoke(
-            prompt.format(request=request_text(state["inputs"]), sheet=sheet_text(state["sheet"]))
+            with_feedback(
+                prompt.format(
+                    request=request_text(state["inputs"]), sheet=sheet_text(state["sheet"])
+                ),
+                state.get("supervisor_feedback"),
+            )
         )
         assert isinstance(reply, GapReply)
         return {"reply": reply.model_dump(mode="json")}
@@ -259,10 +267,13 @@ def build_gap_graph(model: BaseChatModel | None = None, *, checkpointer: Checkpo
     return builder.compile(checkpointer=checkpointer)
 
 
-def gap_input(state: dict[str, Any]) -> GapInput:
-    """The research state keys Gap reads."""
+def gap_input(state: dict[str, Any], feedback: list[dict[str, Any]] | None = None) -> GapInput:
+    """The research state keys Gap reads, and the Supervisor's feedback on a rerun."""
     keys = ("inputs", "site_analysis", "market", "competitors", "competitor_places", "segments")
-    return {k: state[k] for k in keys if k in state}  # type: ignore[return-value]
+    out = {k: state[k] for k in keys if k in state}
+    if feedback:
+        out["supervisor_feedback"] = feedback
+    return out  # type: ignore[return-value]
 
 
 def agent_output(result: dict[str, Any]) -> dict[str, Any]:
