@@ -69,3 +69,11 @@ def test_tool_text_names_what_is_looked_at() -> None:
 def test_agent_state_types_in_the_checkpoint_allowlist_exist() -> None:
     for module, name in AGENT_STATE_TYPES:
         assert hasattr(importlib.import_module(module), name), f"{module}.{name}"
+
+
+def test_every_model_has_an_answer_limit(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.shared.llm import MAX_TOKENS, openrouter
+
+    monkeypatch.setenv("OPENAI_API_KEY", "x")  # no key in tests; nothing is called
+    assert openrouter("x/y").max_tokens == MAX_TOKENS
+    assert openrouter("x/y", max_tokens=500).max_tokens == 500

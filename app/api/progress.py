@@ -55,7 +55,7 @@ def build_event(
         progress_agent=agent,
         progress_percent=percent,
         escalation_id=waiting_on[0] if waiting_on else None,
-        message=message,
+        message=message or query.get("error"),
         timestamp=datetime.now(UTC),
         events=events or None,
     )

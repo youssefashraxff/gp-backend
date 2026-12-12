@@ -62,6 +62,8 @@ class ConceptWorkflow:
         # The run log (gp-schemas RunEvent): agents starting and finishing (reported by the
         # phase activities), questions, answers and the end. The WebSocket streams it.
         self.events: list[dict[str, Any]] = []
+        # Why the run failed, in words the browser can show (None while it hasn't).
+        self.error: str | None = None
 
     @workflow.run  # entry point for the workflow
     async def run(self, concept_id: str, inputs: dict):
@@ -116,10 +118,11 @@ class ConceptWorkflow:
             self.step = "completed"
             self._log("run_done", phase_percent=100)
 
-        except Exception:
+        except Exception as error:
             self.status = "failed"
             self.step = "failed"
-            self._log("run_failed", message="The run stopped because of an error.")
+            self.error = failure_reason(error)
+            self._log("run_failed", message=self.error)
             raise
 
     def _log(self, kind: str, **data: Any) -> None:
@@ -131,7 +134,9 @@ class ConceptWorkflow:
         it paused on. "events" is taken out so the result saved is only the PhaseResult."""
         self.events.extend(result.pop("events", []))
         for e in result.get("escalations", []) if result["status"] == "waiting_for_expert" else []:
-            question = {k: e[k] for k in ("escalation_id", "agent", "question", "choices") if k in e}
+            question = {
+                k: e[k] for k in ("escalation_id", "agent", "question", "choices") if k in e
+            }
             self._log("question", **question, **({"why": e["reason"]} if e.get("reason") else {}))
 
     async def _wait_for_expert(self, escalation_ids: list[str]) -> dict[str, str] | None:
@@ -188,6 +193,7 @@ class ConceptWorkflow:
             "step": self.step,
             # The open questions while waiting for the expert (else empty).
             "escalation_ids": list(self.pending),
+            "error": self.error,
         }
 
     @workflow.query
@@ -195,3 +201,21 @@ class ConceptWorkflow:
         """The run log so far (finished activities only; the running one's entries are in its
         heartbeat). Kept apart from `progress` so that query stays small."""
         return self.events
+
+
+def failure_reason(error: BaseException) -> str:
+    """The deepest cause of a failed activity, as one readable line: an activity error wraps
+    the retry error, which wraps the agent's own exception (e.g. an OpenRouter 402)."""
+    cause: BaseException = error
+    while cause.__cause__ is not None:
+        cause = cause.__cause__
+    text = " ".join(str(getattr(cause, "message", None) or cause).split())
+    if "402" in text or "credits" in text.lower():
+        return "The research stopped: the model provider is out of credits (OpenRouter 402)."
+    if len(text) > 240:
+        text = text[:239] + "…"
+    return (
+        f"The research stopped because of an error: {text}"
+        if text
+        else ("The research stopped because of an error.")
+    )
