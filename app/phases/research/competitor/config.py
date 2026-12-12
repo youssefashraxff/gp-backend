@@ -8,7 +8,7 @@ SUBURBAN_MIN = 15
 
 # Maximum competitor search radius based on area density
 RADIUS_BY_DENSITY_M = {
-    "dense": 5000,
+    "dense": 7000,
     "suburban": 8000,
     "sparse": 12000,
 }

@@ -602,7 +602,7 @@ the three criteria count the same, as decided; no weights are invented.
   ranked by popularity and capped at 10 per type. So each run sees the same variety, the
   best-known places come first, and a crowded type (clinics, cafes) cannot flood the
   output. The model then adds at most 8 searches for requested types the sweep misses.
-  Radii: dense 5 km, suburban 8 km, sparse 12 km.
+  Radii: dense 7 km, suburban 8 km, sparse 12 km.
 - **Escalation:** zero results for a requested business type (is it truly absent, or is the
   data missing?).
 - **Model:** cheap tier throughout. Places results are cached by (lat/lng, radius, type).
