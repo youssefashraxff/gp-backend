@@ -25,6 +25,38 @@ class PhaseStatus(StrEnum):
     failed = 'failed'
 
 
+class RunEventType(StrEnum):
+    progress = 'progress'
+    question = 'question'
+    answer = 'answer'
+    run_done = 'run_done'
+    run_failed = 'run_failed'
+
+
+class RunEvent(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    type: RunEventType
+    t: AwareDatetime = Field(..., description='When it happened.')
+    phase_step_agent: str | None = Field(
+        None, description="progress: the agent, e.g. 'competitors'."
+    )
+    phase_step: str | None = Field(None, description="progress: 'started' or 'done'.")
+    phase_percent: float | None = Field(
+        None, description='progress: the phase percent after this step.', ge=0.0, le=100.0
+    )
+    escalation_id: str | None = Field(None, description='question, answer: which escalation.')
+    agent: str | None = Field(None, description='question: the agent that asks.')
+    question: str | None = None
+    why: str | None = Field(
+        None, description="question: why the agent asks (the escalation's reason)."
+    )
+    choices: list[str] | None = None
+    answer: str | None = Field(None, description="answer: the expert's answer.")
+    message: str | None = Field(None, description='run_failed: what went wrong.')
+
+
 class ProgressEvent(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
@@ -46,3 +78,7 @@ class ProgressEvent(BaseModel):
     )
     message: str | None = None
     timestamp: AwareDatetime
+    events: list[RunEvent] | None = Field(
+        None,
+        description="The run's log entries that are new since the previous message, oldest first. The first message after (re)connecting carries the whole log so far.",
+    )

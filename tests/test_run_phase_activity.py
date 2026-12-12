@@ -1,10 +1,13 @@
+import asyncio
+
 import pytest
 from temporalio.testing import ActivityEnvironment
 
 from app.orchestrator import activities
 from app.orchestrator.activities import resume_phase, run_phase, save_phase_result
 from app.shared.hashing import content_hash
-from app.shared.schemas_generated.phase_result_schema import PhaseResult
+from app.shared.schemas_generated.concept_schema import ConceptStatus
+from app.shared.schemas_generated.phase_result_schema import PhaseName, PhaseResult
 from tests.site_fakes import FIELDS
 
 INPUTS = {"site": {"name": "Giza", "lat": 30.3, "lng": 31.5}}
@@ -20,7 +23,7 @@ def saved_rows(monkeypatch: pytest.MonkeyPatch) -> list[dict]:
 
 @pytest.mark.asyncio
 async def test_run_phase_saves_the_questions_and_returns_waiting(
-    fake_site_model, concept_id, saved_rows
+    fake_site_model, concept_id, saved_rows, concept_statuses
 ):
     env = ActivityEnvironment()
     heartbeats = []
@@ -35,7 +38,14 @@ async def test_run_phase_saves_the_questions_and_returns_waiting(
     # saved once, with the database-only `field` column
     assert [row["field"] for row in saved_rows] == FIELDS
     assert all(row["status"] == "open" and row["concept_id"] == concept_id for row in saved_rows)
-    assert heartbeats == [{"step": "site_analysis", "percent": 0}]
+    # The first wave starts together; Competitors (faked) finishes, Site pauses for the expert.
+    # (Market, faked, finishes too.) Segments waits for the next step, so it has not started.
+    started = {h["phase_step_agent"] for h in heartbeats if h["phase_step"] == "started"}
+    assert started == {"site_analysis", "market_research", "competitors"}
+    assert {"phase_step_agent": "site_analysis", "phase_step": "done"} not in [
+        {k: h[k] for k in ("phase_step_agent", "phase_step")} for h in heartbeats
+    ]
+    assert concept_statuses == [(concept_id, ConceptStatus.in_progress, PhaseName.research)]
 
 
 @pytest.mark.asyncio
@@ -52,21 +62,34 @@ async def test_resume_phase_returns_the_hashed_result(fake_site_model, concept_i
     assert result["concept_id"] == concept_id and result["phase"] == "research"
     assert set(result["fields"]) == {
         "site_analysis",
-        "target_segments",
+        "market",
         "competitors",
+        "segments",
         "gaps",
-        "site_constraints",
+        "supervisor_review",
+        "recommended_business_types",
     }
     site = result["fields"]["site_analysis"]
     assert site["content_hash"] == content_hash(site["value"])
-    assert heartbeats == [
-        {"step": "site_analysis", "percent": 0},
-        {"step": "market_research", "percent": 25},
-        {"step": "segments", "percent": 50},
-        {"step": "competitors", "percent": 75},
-        {"step": "gaps", "percent": 100},
+    # On resume: Site starts again and finishes, then Segments, Gap and the Supervisor.
+    steps = [(h["phase_step_agent"], h["phase_step"]) for h in heartbeats]
+    assert steps == [
+        ("site_analysis", "started"),
+        ("site_analysis", "done"),
+        ("segments", "started"),
+        ("segments", "done"),
+        ("gap_analysis", "started"),
+        ("gap_analysis", "done"),
+        ("supervisor", "started"),
+        ("supervisor", "done"),
     ]
+    assert heartbeats[-1]["phase_percent"] == 100
     assert len(saved_rows) == 5  # resuming saved nothing new
+    # The run log: every step, in order, in the result and in the last heartbeat.
+    logged = [(e["phase_step_agent"], e["phase_step"]) for e in result["events"]]
+    assert logged == steps
+    assert heartbeats[-1]["events"] == result["events"]
+    assert all(e["type"] == "progress" and e["t"] for e in result["events"])
 
 
 # --- save_phase_result -----------------------------------------------------------------------
@@ -130,3 +153,53 @@ async def test_a_retried_save_does_not_add_a_copy(phase_results):
 
     assert len(phase_results) == 1
     assert again["version"] == 1
+
+
+@pytest.mark.asyncio
+async def test_a_saved_phase_waits_for_approval(phase_results, concept_statuses):
+    await ActivityEnvironment().run(save_phase_result, result_dict("done"))
+
+    assert concept_statuses == [("c_1", ConceptStatus.awaiting_approval, PhaseName.research)]
+
+
+@pytest.mark.asyncio
+async def test_a_timed_out_question_marks_the_concept_failed(monkeypatch, concept_statuses):
+    monkeypatch.setattr(activities.db, "mark_escalations", lambda ids, status: None)
+    env = ActivityEnvironment()
+
+    await env.run(activities.mark_escalations, ["c_9:research:site_analysis:zoning"], "reminded")
+    assert concept_statuses == []
+    await env.run(activities.mark_escalations, ["c_9:research:site_analysis:zoning"], "timed_out")
+    assert concept_statuses == [("c_9", ConceptStatus.failed, None)]
+
+
+@pytest.mark.asyncio
+async def test_a_concept_without_a_row_still_runs(monkeypatch, fake_site_model, concept_id):
+    def no_row(*args):
+        raise activities.db.ConceptNotFoundError(concept_id)
+
+    monkeypatch.setattr(activities.db, "update_concept_status", no_row)
+    monkeypatch.setattr(activities.db, "save_escalations", lambda rows: None)
+
+    result = await ActivityEnvironment().run(run_phase, concept_id, "research", INPUTS)
+
+    assert result["status"] == "waiting_for_expert"
+
+
+@pytest.mark.asyncio
+async def test_the_last_heartbeat_repeats_while_an_agent_works(monkeypatch):
+    monkeypatch.setattr(activities, "HEARTBEAT_EVERY", 0.01)
+    env = ActivityEnvironment()
+    heartbeats: list = []
+    env.on_heartbeat = heartbeats.append
+
+    async def slow_phase(progress):
+        progress("market_research", "started", 0)
+        await asyncio.sleep(0.05)  # a long search: no progress reported
+        return {}
+
+    _, events = await env.run(activities._with_heartbeats, slow_phase)
+
+    sent = {"phase_step_agent": "market_research", "phase_step": "started", "phase_percent": 0}
+    assert len(heartbeats) >= 3
+    assert all({k: h[k] for k in sent} == sent and h["events"] == events for h in heartbeats)

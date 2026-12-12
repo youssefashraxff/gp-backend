@@ -1,32 +1,38 @@
-"""Generic planning-pattern agent: plan -> solve each subproblem in order -> synthesize.
+"""Market research (spec 6.2), a planning-pattern agent:
+plan -> solve each subproblem in order -> synthesize -> decide_escalations -> (ask_expert).
 
-Not tied to any research agent yet; models are fixed: Haiku plans and solves (with web
-search), Hydrogen synthesizes.
+Haiku plans and solves (with web search), Hydrogen synthesizes. The questions the synthesis
+raises go to the expert through the shared Escalator (app/shared/hitl/), so the run pauses
+for them like the other agents. agent_output() turns the result into the research output
+shape {summary, facts}.
 """
 
 import json
 import operator
 import re
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
-from typing import Annotated, Literal, TypedDict
+from typing import Annotated, Any, Literal, NotRequired, TypedDict
 
+from langchain.agents import create_agent
+from langchain.agents.middleware import ToolCallLimitMiddleware
 from langchain_core.messages import HumanMessage, ToolMessage
+from langchain_core.tools import tool
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field
 
-from langchain.agents import create_agent
-from langchain.agents.middleware import ToolCallLimitMiddleware
-from langchain_core.tools import tool
-
-
 from app.shared.dedup import DuplicateFilter
+from app.shared.hitl.escalation import AnswerLookup, Escalator, ExpertAnswer
 from app.shared.llm import openrouter, openrouter_embeddings
+from app.shared.schemas_generated.escalation_schema import PhaseName
+from app.shared.schemas_generated.evidence_schema import Evidence, FactType, Kind, Source
+from app.shared.schemas_generated.evidence_schema import Fact as SchemaFact
+from app.shared.schemas_generated.research_output_schema import AgentOutput
 from app.shared.tools.read_page import read_page as fetch_page
 from app.shared.tools.web_search import search_en_ar
 
-MAX_SUBPROBLEMS = 7  # 14 non-expert items in checklist_v4, at most 2 per subproblem
+MAX_SUBPROBLEMS = 8  # 15 non-expert items in checklist_v5, at most 2 per subproblem
 PROMPTS = Path(__file__).parent / "prompts"
 # X2 search decision (serper_v5): per checklist group, the Arabic and English site lists.
 SEARCH_SITES = json.loads((Path(__file__).parent / "search_sites.json").read_text("utf-8"))[
@@ -36,15 +42,20 @@ Group = Literal[
     "strategy_fit", "market_division", "area_projects", "demand_seasonality", "supply", "prices"
 ]
 LATIN = re.compile(r"[A-Za-z]")
+SOURCE_ID = re.compile(r"\bS\d+\b")
+
+ESCALATOR = Escalator(phase=PhaseName.research, agent="market_research")
+# Fallback when the escalation choices from the model are too few (the schema needs 2-4).
+DEFAULT_CHOICES = ["I will answer", "A field check is needed"]
 
 
 def prompt(name: str) -> str:
     return (PROMPTS / f"{name}.md").read_text(encoding="utf-8")
 
 
-# checklist_v4 starts from experiments/market_research/prompts/checklist_v1.md (app/ never
+# checklist_v5 descends from experiments/market_research/prompts/checklist_v1.md (app/ never
 # imports experiments/), trimmed to what Market research owns.
-CHECKLIST = prompt("checklist_v4")
+CHECKLIST = prompt("checklist_v5")
 PLAN = prompt("plan_v4")
 SOLVE = prompt("solve_v4")
 SYNTHESIZE = prompt("synthesize_v6")
@@ -73,6 +84,7 @@ class Plan(BaseModel):
 
 class PlanInput(TypedDict):
     task: str
+    concept_id: NotRequired[str]  # keys the expert's answers; local runs may leave it out
 
 
 class Fact(BaseModel):
@@ -121,11 +133,117 @@ class PlanState(TypedDict):
     sources: Annotated[list[dict], operator.add]
     search_calls: int
     output: Synthesis
+    concept_id: NotRequired[str]
+    to_ask: NotRequired[list[dict[str, Any]]]  # queued for the expert by the Escalator
+    expert_answers: NotRequired[list[dict[str, str]]]  # answers given now or reused
 
 
-def build_planning_graph():
+def task_from_input(inputs: dict[str, Any]) -> str:
+    """The agent's task from the concept input: only what a real user enters."""
+    site = inputs["site"]
+    name = site.get("name") or "Unnamed site"
+    lines = [f"Site: {name} ({site['lat']}, {site['lng']})"]
+    business_types = inputs.get("business_types") or []
+    if business_types:
+        lines.append("Business types: " + ", ".join(business_types))
+    preferences = inputs.get("preferences")
+    if preferences:
+        lines.append(f"Preferences: {preferences}")
+    return "\n".join(lines)
+
+
+def synthesis_of(state: dict[str, Any]) -> Synthesis:
+    """The synthesis from the state. A paused run loaded back from the checkpointer has it as
+    a plain dict (only gp-schemas models are restored as models), so it is validated again."""
+    return Synthesis.model_validate(state["output"])
+
+
+def questions(synthesis: Synthesis) -> list[dict[str, Any]]:
+    """The synthesis's questions in the Escalator's shape. The field is the question's
+    position (market_q1, ...), like Segments' audience questions."""
+    asked = []
+    for n, item in enumerate(synthesis.escalations, 1):
+        choices = list(dict.fromkeys(c for c in item.choices if c.strip()))[:4]
+        if len(choices) < 2:
+            choices = DEFAULT_CHOICES
+        asked.append(
+            {
+                "field": f"market_q{n}",
+                "question": item.question,
+                "reason": "Market research needs the expert (spec 6.2)",
+                "choices": choices,
+            }
+        )
+    return asked
+
+
+def schema_fact(claim: str, source: dict[str, Any] | None, retrieved_at: datetime) -> SchemaFact:
+    """One market fact as a gp-schemas Fact. Its evidence is the first source it cites."""
+    if source is None:
+        raise ValueError(f"A market fact needs a source: {claim}")
+    return SchemaFact(
+        label=claim,
+        value=claim,
+        evidence=Evidence(
+            fact_type=FactType.retrieved,
+            source=Source(kind=Kind.url, ref=source["url"], title=source.get("title")),
+            retrieved_at=retrieved_at,
+        ),
+    )
+
+
+def expert_fact(answer: dict[str, str]) -> SchemaFact:
+    """The expert's answer as a fact, sourced to its escalation (spec 5.4 step 6)."""
+    return SchemaFact(
+        label=answer["question"],
+        value=answer["value"],
+        evidence=Evidence(
+            fact_type=FactType.expert,
+            source=Source(kind=Kind.escalation, ref=answer["escalation_id"], title=None),
+            retrieved_at=datetime.fromisoformat(answer["answered_at"]),
+        ),
+    )
+
+
+def answer_row(answer: ExpertAnswer) -> dict[str, str]:
+    return {
+        "field": answer.field,
+        "question": answer.question,
+        "value": answer.value,
+        "escalation_id": answer.escalation_id,
+        "answered_at": answer.answered_at,
+    }
+
+
+def output_facts(result: dict[str, Any], retrieved_at: datetime) -> list[SchemaFact]:
+    """The research facts, then the market gaps that cite a source, then the expert's answers.
+    The facts keep their order: the summary cites them by number."""
+    synthesis = synthesis_of(result)
+    by_id = {s["id"]: s for s in result.get("sources", [])}
+    facts = [
+        schema_fact(f.claim, by_id.get(f.source_ids[0]), retrieved_at) for f in synthesis.facts
+    ]
+    for gap in synthesis.market_gaps:
+        cited = [i for i in SOURCE_ID.findall(gap.basis) if i in by_id]
+        if cited:  # a gap without a source is the Gap agent's to judge, not a fact
+            claim = f"Market gap ({gap.business_type}): {gap.missing} {gap.basis}"
+            facts.append(schema_fact(claim, by_id[cited[0]], retrieved_at))
+    facts += [expert_fact(a) for a in result.get("expert_answers", [])]
+    return facts
+
+
+def agent_output(result: dict[str, Any]) -> dict[str, Any]:
+    """The finished market result in the research output shape, `{summary, facts}`."""
+    synthesis = synthesis_of(result)
+    facts = [f.model_dump(mode="json") for f in output_facts(result, datetime.now(UTC))]
+    output = AgentOutput(summary=synthesis.summary, facts=facts)  # type: ignore[arg-type]
+    return output.model_dump(mode="json")
+
+
+def build_planning_graph(lookup: AnswerLookup | None = None):
     """Haiku plans and solves the subproblems one by one in plan order (it is X2's search
-    model); Gemini 4 Hydrogen writes the final result."""
+    model); Gemini 4 Hydrogen writes the final result. `lookup`: finds answers the expert
+    gave before. No checkpointer: as a subgraph it uses the research graph's."""
     planner = haiku()
     synthesizer = hydrogen()
     # Like next_id, it lives with the compiled graph (one graph per run): a result that
@@ -297,15 +415,45 @@ def build_planning_graph():
         ]
         return {"output": result.model_copy(update={"facts": kept, "gaps": result.gaps + dropped})}
 
+    def decide_escalations(state: PlanState) -> dict:
+        # Context for the expert: the facts found so far, with their sources.
+        sources = {s["id"]: s for s in state.get("sources", [])}
+        now = datetime.now(UTC)
+        synthesis = synthesis_of(dict(state))
+        context = [schema_fact(f.claim, sources.get(f.source_ids[0]), now) for f in synthesis.facts]
+        reused, to_ask = ESCALATOR.decide(
+            questions(synthesis),
+            concept_id=state.get("concept_id") or "local",
+            context=context,
+            lookup=lookup,
+        )
+        return {"expert_answers": [answer_row(a) for a in reused], "to_ask": to_ask}
+
+    def ask_expert(state: PlanState) -> dict:
+        answers = ESCALATOR.ask(state.get("to_ask", []))  # the graph pauses here until resumed
+        return {
+            "to_ask": [],
+            "expert_answers": state.get("expert_answers", []) + [answer_row(a) for a in answers],
+        }
+
     builder = StateGraph(PlanState, input_schema=PlanInput)
     builder.add_node("plan", plan)
     builder.add_node("solve", solve)
     builder.add_node("synthesize", synthesize)
+    builder.add_node("decide_escalations", decide_escalations)
+    builder.add_node("ask_expert", ask_expert)
     builder.add_edge(START, "plan")
     # After plan and after each solve: solve the next subproblem, or synthesize when all are done.
     builder.add_conditional_edges("plan", next_step, ["solve", "synthesize"])
     builder.add_conditional_edges("solve", next_step, ["solve", "synthesize"])
-    builder.add_edge("synthesize", END)
+    builder.add_edge("synthesize", "decide_escalations")
+    # All questions are asked in one pause (one interrupt), then the agent ends.
+    builder.add_conditional_edges(
+        "decide_escalations",
+        lambda state: "ask_expert" if state.get("to_ask") else END,
+        ["ask_expert", END],
+    )
+    builder.add_edge("ask_expert", END)
     return builder.compile()
 
 

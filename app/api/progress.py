@@ -3,25 +3,39 @@
 The WebSocket gets two views of a run from Temporal and merges them here:
 - the workflow query  -> which phase, its status, and the coarse step;
 - the describe result -> the latest heartbeat of the running activity,
-  which has the fine-grained step and percent inside the phase.
+  which has the agent working, its step and the phase percent
+  ({phase_step_agent, phase_step, phase_percent, events}).
+
+It also builds the run log (gp-schemas RunEvent) the dashboard draws: the workflow's
+`run_events` query holds the entries of finished activities, and the running activity's
+heartbeat holds its own entries so far.
 """
+
+from typing import Any
 
 from datetime import UTC, datetime
 
 from temporalio.client import WorkflowExecutionDescription
 from temporalio.converter import DataConverter
 
-from app.shared.schemas_generated.progress_event_schema import ProgressEvent
+from app.shared.schemas_generated.progress_event_schema import ProgressEvent, RunEvent
 
-# Only this activity reports progress; save_phase_result never heartbeats.
-PROGRESS_ACTIVITY = "run_phase"
+# Only these activities report progress; save_phase_result never heartbeats.
+PROGRESS_ACTIVITIES = {"run_phase", "resume_phase"}
 
 # builds the event the WebSocket sends to the browser. It reads the workflow's progress query.
-def build_event(concept_id: str, query: dict, heartbeat: dict | None) -> ProgressEvent:
+def build_event(
+    concept_id: str, query: dict, heartbeat: dict | None, events: list[RunEvent] | None = None
+) -> ProgressEvent:
     """Combine the workflow query and the latest heartbeat into one ProgressEvent."""
-    if heartbeat:
-        step = heartbeat["step"]
-        percent = heartbeat["percent"]
+    # The heartbeat is shown only while the phase runs: waiting for the expert or saving,
+    # the workflow's own step says more than the last agent's.
+    agent = None
+    running = query["status"] == "running"
+    if heartbeat and running:
+        agent = heartbeat["phase_step_agent"]
+        step = heartbeat["phase_step"]
+        percent = heartbeat["phase_percent"]
     else:
         step = query["step"]
         percent = None
@@ -33,26 +47,44 @@ def build_event(concept_id: str, query: dict, heartbeat: dict | None) -> Progres
         progress_phase=query["current_phase"],
         progress_status=query["status"],
         progress_step=step,
-        progress_agent=None,
+        progress_agent=agent,
         progress_percent=percent,
         escalation_id=waiting_on[0] if waiting_on else None,
         timestamp=datetime.now(UTC),
+        events=events or None,
     )
+
+
+def run_log(finished: list[dict[str, Any]], heartbeat: dict | None) -> list[dict[str, Any]]:
+    """The whole run log: the finished activities' entries, then the running one's.
+
+    It only ever grows: while an activity runs, `finished` stays the same and the heartbeat's
+    list grows; when it finishes, its entries move into `finished` and the heartbeat is gone.
+    Query `run_events` before describe(): read the other way round, an activity finishing in
+    between would show its entries twice."""
+    return finished + ((heartbeat or {}).get("events") or [])
+
+
+def new_events(log: list[dict[str, Any]], sent: int) -> list[RunEvent]:
+    """The entries after the first `sent` ones (none if the log looks shorter for a moment)."""
+    return [RunEvent.model_validate(e) for e in log[sent:]]
 
 
 def has_changed(previous: ProgressEvent | None, current: ProgressEvent) -> bool:
     """True if `current` is worth sending: first event, or anything but the timestamp differs."""
-    if previous is None:
+    if previous is None or current.events:
         return True
-    return previous.model_dump(exclude={"timestamp"}) != current.model_dump(exclude={"timestamp"})
+    ignore = {"timestamp", "events"}
+    return previous.model_dump(exclude=ignore) != current.model_dump(exclude=ignore)
 
 
 async def latest_heartbeat(
     description: WorkflowExecutionDescription, converter: DataConverter
 ) -> dict | None:
-    """Return the decoded {step, percent} of the running phase, or None if there is none."""
+    """Return the decoded {phase_step_agent, phase_step, phase_percent, events} of the running
+    phase, or None if there is none."""
     for activity in description.raw_description.pending_activities:
-        if activity.activity_type.name != PROGRESS_ACTIVITY:
+        if activity.activity_type.name not in PROGRESS_ACTIVITIES:
             continue
         if not activity.HasField("heartbeat_details"):
             return None  # started, but no heartbeat sent yet

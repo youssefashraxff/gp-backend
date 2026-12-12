@@ -23,6 +23,7 @@ from app.shared.tools import (
     travel_time,
     web_search,
 )
+from app.shared.tools.web_search import SearchUnavailable  # noqa: E402
 
 FIXTURES = Path(__file__).parent / "fixtures" / "tools"
 KEY = "test-key-must-not-leak"
@@ -92,11 +93,42 @@ async def test_retries_429_then_succeeds(name: str, monkeypatch) -> None:
     assert (await call()).status == "ok" and len(seen) == 3
 
 
-@pytest.mark.parametrize("name", CLIENTS)
+@pytest.mark.parametrize("name", [n for n in CLIENTS if n != "web_search"])
 async def test_client_error_is_not_retried_and_hides_the_key(name: str, monkeypatch) -> None:
     seen = serve(monkeypatch, 403)
     res = await CLIENTS[name][0]()
     assert res.status == "error" and len(seen) == 1 and KEY not in res.error
+
+
+async def test_web_search_other_client_error_is_an_error_result(monkeypatch) -> None:
+    seen = serve(monkeypatch, 404)
+    res = await web_search("padel")
+    assert res.status == "error" and len(seen) == 1 and KEY not in res.error
+
+
+@pytest.mark.parametrize(
+    ("status", "body", "says"),
+    [
+        (400, '{"message":"Not enough credits","statusCode":400}', "no credits"),
+        (401, "Unauthorized", "rejected the API key"),
+        (403, "Forbidden", "rejected the API key"),
+    ],
+)
+async def test_web_search_account_problem_stops_the_run(status, body, says, monkeypatch) -> None:
+    """Out of credits or a bad key is search being down, not "no results": it raises."""
+    monkeypatch.setattr(
+        base, "TRANSPORT", httpx.MockTransport(lambda r: httpx.Response(status, text=body))
+    )
+    with pytest.raises(SearchUnavailable, match=says):
+        await web_search("padel")
+
+
+async def test_web_search_without_a_key_stops_the_run(monkeypatch) -> None:
+    monkeypatch.setattr(settings, "serper_api_key", None)
+    seen = serve(monkeypatch, {})
+    with pytest.raises(SearchUnavailable, match="SERPER_API_KEY"):
+        await web_search("padel")
+    assert not seen
 
 
 async def test_missing_key_fails_without_calling(monkeypatch) -> None:
@@ -224,6 +256,56 @@ async def test_osm_outside_coverage_or_no_cache_is_an_error(osm_cache: Path, mon
     assert (await osm_around(26.0, 33.0)).error == "outside the OSM cache's coverage"
     monkeypatch.setattr(settings, "osm_cache_path", osm_cache.parent / "missing.json.gz")
     assert "no OSM cache" in (await osm_around(30.0, 31.0)).error
+
+
+def _road(name: str, highway: str, lat: float) -> dict[str, Any]:
+    coords = [[lat, 31.0], [lat, 31.02]]
+    return {"tags": {"highway": highway, "name": name}, "bbox": osm._bbox(coords), "coords": coords}
+
+
+def test_main_roads_and_landmarks_are_named_deduped_and_closest_first() -> None:
+    square = [[29.99, 30.99], [29.99, 31.01], [30.01, 31.01], [30.01, 30.99]]
+    far_square = [[30.03, 31.0], [30.03, 31.002], [30.032, 31.002], [30.032, 31.0]]
+    cache = {
+        "roads": [
+            _road("Ring Road", "trunk", 30.009),  # ~1 km north
+            _road("Ring Road", "trunk", 30.02),  # another piece, farther: dropped
+            _road("Side Street", "residential", 30.001),  # not a main road
+            _road("Far Road", "primary", 30.1),  # ~11 km: outside 5 km
+        ],
+        "areas": [
+            {
+                "tags": {"landuse": "residential", "name": "Home Compound"},
+                "bbox": osm._bbox(square),
+                "rings": [{"outer": square, "inner": []}],
+            },
+            {
+                "tags": {"landuse": "commercial", "name": "Biz Park"},
+                "bbox": osm._bbox(far_square),
+                "rings": [{"outer": far_square, "inner": []}],
+            },
+            {
+                "tags": {"landuse": "farmland", "name": "Fields"},
+                "bbox": osm._bbox(square),
+                "rings": [{"outer": square, "inner": []}],
+            },
+        ],
+        "pois": [
+            {"tags": {"shop": "mall", "name": "Big Mall"}, "lat": 30.02, "lng": 31.0},
+            {"tags": {"amenity": "university", "name": "Uni"}, "lat": 30.04, "lng": 31.0},
+            {"tags": {"amenity": "cafe", "name": "Bean"}, "lat": 30.001, "lng": 31.0},
+        ],
+    }
+    roads = osm.main_roads(cache, 30.0, 31.01, 5000)
+    assert [r["name"] for r in roads] == ["Ring Road"] and 950 < roads[0]["distance_m"] < 1050
+    marks = osm.landmarks(cache, 30.0, 31.0, 5000)
+    assert [(m["name"], m["kind"]) for m in marks] == [
+        ("Home Compound", "compound"),  # the pin is inside: 0 m
+        ("Big Mall", "mall"),
+        ("Biz Park", "business area"),
+        ("Uni", "university"),
+    ]
+    assert marks[0]["distance_m"] == 0
 
 
 def test_distance_uses_segments_not_vertices() -> None:

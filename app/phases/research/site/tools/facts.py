@@ -22,6 +22,7 @@ from app.shared.tools import ToolResult
 CAIRO = ZoneInfo("Africa/Cairo")
 GRID_SIZE = 7  # 7 x 7 points
 GRID_SPACING_M = 100.0
+LANDMARKS_PER_KIND = 8  # closest named landmarks listed per kind (compound, mall, ...)
 COMPASS = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"]
 
 Fact = dict[str, Any]
@@ -153,6 +154,36 @@ def road_facts(res: ToolResult) -> tuple[list[Fact], list[Escalation]]:
                 "How is the site reached locally?",
                 "No road mapped within 1 km.",
                 choices,
+            )
+        )
+
+    if data.get("main_roads"):
+        listed = "; ".join(
+            f"{r['name']} ({r['highway']}, {r['distance_m']} m)" for r in data["main_roads"][:10]
+        )
+        facts.append(
+            fact(
+                f"Main roads within 5 km, closest first: {listed}",
+                data["main_roads"],
+                "computable",
+                f"main_roads() on {source}",
+                at,
+            )
+        )
+
+    by_kind: dict[str, list[dict[str, Any]]] = {}
+    for mark in data.get("landmarks", []):
+        by_kind.setdefault(mark["kind"], []).append(mark)
+    for kind, marks in by_kind.items():
+        listed = "; ".join(f"{m['name']} ({m['distance_m']} m)" for m in marks[:LANDMARKS_PER_KIND])
+        facts.append(
+            fact(
+                f"Named landmarks within 5 km, {kind} ({len(marks)} mapped), "
+                f"closest first: {listed}",
+                marks,
+                "computable",
+                f"landmarks() on {source}",
+                at,
             )
         )
 

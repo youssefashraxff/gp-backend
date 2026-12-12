@@ -1,9 +1,13 @@
 """WS /ws/concept/{concept_id}: push a concept's progress to the browser.
 
 The API never receives progress from the worker directly. Instead it polls
-Temporal every POLL_SECONDS (query + describe), turns that into a
+Temporal every POLL_SECONDS (queries + describe), turns that into a
 ProgressEvent, and sends it only when something changed. Polling keeps the
 load on Temporal fixed and predictable, however often the agent heartbeats.
+
+Each message also carries the run-log entries that are new since the last one
+(`events`). The first message after connecting carries the whole log, so a
+browser that reconnects or opens a running concept catches up at once.
 """
 
 import asyncio
@@ -15,7 +19,7 @@ from temporalio.client import Client
 from temporalio.service import RPCError, RPCStatusCode
 
 from app.api.deps import get_temporal_client
-from app.api.progress import build_event, has_changed, latest_heartbeat
+from app.api.progress import build_event, has_changed, latest_heartbeat, new_events, run_log
 from app.shared.schemas_generated.progress_event_schema import (
     PhaseName,
     PhaseStatus,
@@ -76,6 +80,7 @@ async def concept_progress(
 async def _send_progress(websocket: WebSocket, client: Client, concept_id: str) -> None:
     handle = client.get_workflow_handle(concept_id)  # workflow id == concept id
     previous: ProgressEvent | None = None
+    sent = 0  # run-log entries already sent
     failures = 0
 
     while True:
@@ -83,6 +88,7 @@ async def _send_progress(websocket: WebSocket, client: Client, concept_id: str) 
             # Query by name: importing workflows.py here would pull LangGraph
             # into the API process.
             query = await handle.query("progress")
+            finished = await handle.query("run_events")  # before describe(): see run_log
             description = await handle.describe()
         except RPCError as error:
             if error.status == RPCStatusCode.NOT_FOUND:
@@ -109,12 +115,17 @@ async def _send_progress(websocket: WebSocket, client: Client, concept_id: str) 
 
         # Phase-level state comes from the query, in-phase detail from the heartbeat.
         heartbeat = await latest_heartbeat(description, client.data_converter)
-        current = build_event(concept_id, query, heartbeat)
+        log = run_log(finished, heartbeat)
+        current = build_event(concept_id, query, heartbeat, new_events(log, sent))
 
         # Skip duplicates: most ticks nothing has changed.
         if has_changed(previous, current):
-            await websocket.send_json(current.model_dump(mode="json"))
+            message = current.model_dump(mode="json")
+            if current.events:  # each entry uses only a few of RunEvent's fields
+                message["events"] = [e.model_dump(mode="json", exclude_none=True) for e in current.events]
+            await websocket.send_json(message)
             previous = current
+            sent = max(sent, len(log))
 
         if current.progress_status in FINAL_STATUSES:
             await websocket.close()
@@ -136,6 +147,7 @@ async def _send_not_found(websocket: WebSocket, concept_id: str) -> None:
         escalation_id=None,
         message="Unknown concept id",
         timestamp=datetime.now(UTC),
+        events=None,
     )
     await websocket.send_json(event.model_dump(mode="json"))
     await websocket.close(code=CLOSE_NOT_FOUND)

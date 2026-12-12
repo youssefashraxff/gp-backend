@@ -32,8 +32,9 @@ GIVE_UP_AFTER = timedelta(hours=24)
 
 # The phase activities (run_phase, resume_phase) share these limits.
 PHASE_ACTIVITY = {
-    # 10 3shan fi ai model and research not too short and not too long
-    "start_to_close_timeout": timedelta(minutes=10),
+    # The whole research phase runs in one activity: six agents, with Market research and
+    # Segments searching for minutes each. 10 minutes was too short for real runs.
+    "start_to_close_timeout": timedelta(minutes=30),
     # ye3mel singal eno lesa sha8al
     "heartbeat_timeout": timedelta(minutes=2),
     "retry_policy": RetryPolicy(
@@ -58,6 +59,9 @@ class ConceptWorkflow:
         # Answers are kept even if they arrive before the run starts waiting for them.
         self.pending: list[str] = []
         self.answers: dict[str, str] = {}
+        # The run log (gp-schemas RunEvent): agents starting and finishing (reported by the
+        # phase activities), questions, answers and the end. The WebSocket streams it.
+        self.events: list[dict[str, Any]] = []
 
     @workflow.run  # entry point for the workflow
     async def run(self, concept_id: str, inputs: dict):
@@ -71,6 +75,7 @@ class ConceptWorkflow:
                 result = await workflow.execute_activity(
                     run_phase, args=[concept_id, phase, inputs], **PHASE_ACTIVITY
                 )
+                self._log_activity(result)
                 # An agent paused to ask the expert: wait, then resume from the checkpoint.
                 # Loop, because the resumed phase can pause again with new questions.
                 while result["status"] == "waiting_for_expert":
@@ -80,12 +85,14 @@ class ConceptWorkflow:
                     if answers is None:  # no answer in time: the run stops (decided, Q4)
                         self.status = "failed"
                         self.step = "expert_timed_out"
+                        self._log("run_failed", message="The expert did not answer in time.")
                         return
                     self.status = "running"
                     self.step = "running"
                     result = await workflow.execute_activity(
                         resume_phase, args=[concept_id, phase, answers], **PHASE_ACTIVITY
                     )
+                    self._log_activity(result)
                 # save_phase_result never heartbeats, so the query is the only
                 # place the API can see that we're saving.
                 self.step = "saving"
@@ -107,11 +114,25 @@ class ConceptWorkflow:
             # mark workflow as finished
             self.status = "done"
             self.step = "completed"
+            self._log("run_done", phase_percent=100)
 
         except Exception:
             self.status = "failed"
             self.step = "failed"
+            self._log("run_failed", message="The run stopped because of an error.")
             raise
+
+    def _log(self, kind: str, **data: Any) -> None:
+        # workflow.now(), not datetime.now(): workflow code must be deterministic.
+        self.events.append({"type": kind, "t": workflow.now().isoformat(), **data})
+
+    def _log_activity(self, result: dict[str, Any]) -> None:
+        """Move the phase activity's progress entries into the run log, then log the questions
+        it paused on. "events" is taken out so the result saved is only the PhaseResult."""
+        self.events.extend(result.pop("events", []))
+        for e in result.get("escalations", []) if result["status"] == "waiting_for_expert" else []:
+            question = {k: e[k] for k in ("escalation_id", "agent", "question", "choices") if k in e}
+            self._log("question", **question, **({"why": e["reason"]} if e.get("reason") else {}))
 
     async def _wait_for_expert(self, escalation_ids: list[str]) -> dict[str, str] | None:
         """Wait until every question has an answer. A reminder after REMIND_AFTER; None after
@@ -155,7 +176,9 @@ class ConceptWorkflow:
         """Sent by POST /concept/{id}/escalation/{escalation_id}/answer:
         {"escalation_id": ..., "answer": ...}."""
         # The first answer counts (the API already rejects a second one).
-        self.answers.setdefault(answer["escalation_id"], answer["answer"])
+        if answer["escalation_id"] not in self.answers:
+            self.answers[answer["escalation_id"]] = answer["answer"]
+            self._log("answer", escalation_id=answer["escalation_id"], answer=answer["answer"])
 
     @workflow.query
     def progress(self) -> dict:
@@ -166,3 +189,9 @@ class ConceptWorkflow:
             # The open questions while waiting for the expert (else empty).
             "escalation_ids": list(self.pending),
         }
+
+    @workflow.query
+    def run_events(self) -> list[dict[str, Any]]:
+        """The run log so far (finished activities only; the running one's entries are in its
+        heartbeat). Kept apart from `progress` so that query stays small."""
+        return self.events

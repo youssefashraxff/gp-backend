@@ -24,6 +24,23 @@ SOURCE = "Serper (Google Search API)"
 SOCIAL_SITES = ["facebook.com", "instagram.com", "x.com", "tiktok.com"]
 
 
+class SearchUnavailable(Exception):
+    """Search itself is down (no key, a rejected key, or no credits left), not "no results".
+
+    Raised instead of returned as an error result, so the run stops with this message: an
+    agent given failed searches would report "nothing found", which looks like a real finding
+    (the 2026-12-11 Ivoire East run lost all of Market and Segments' web facts this way)."""
+
+
+def account_problem(r: httpx.Response) -> str | None:
+    """Why Serper refuses every search from this account, or None for any other answer."""
+    if r.status_code in (401, 403):
+        return f"Serper rejected the API key (HTTP {r.status_code}): check SERPER_API_KEY"
+    if r.status_code == 400 and "credit" in r.text.lower():
+        return "Serper has no credits left: top up the account or set a new SERPER_API_KEY"
+    return None
+
+
 def build_query(text: str, sites: list[str] | None) -> str:
     if not sites:
         return text
@@ -48,6 +65,8 @@ async def web_search(
             f"cdr:1,cd_min:{start.month}/{start.day}/{start.year},"
             f"cd_max:{today.month}/{today.day}/{today.year}"
         )
+    if not (settings.serper_api_key and settings.serper_api_key.get_secret_value()):
+        raise SearchUnavailable("SERPER_API_KEY is not set")
     try:
         r = await request(
             "serper",
@@ -57,6 +76,8 @@ async def web_search(
             json=body,
             headers={"X-API-KEY": key(settings.serper_api_key, "SERPER_API_KEY")},
         )
+        if problem := account_problem(r):
+            raise SearchUnavailable(problem)
         organic = ok_json(r, "serper").get("organic", [])
     except ToolError as exc:
         return failed("web_search", SOURCE, query, str(exc))

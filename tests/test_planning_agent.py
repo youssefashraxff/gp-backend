@@ -259,7 +259,7 @@ def test_subproblem_cap_fits_non_expert_items_at_two_each():
         line for line in agent.CHECKLIST.splitlines() if line.startswith("- ") and "**" in line
     ]
     searchable = [line for line in items if "[expert-only]" not in line]
-    assert len(searchable) == 14
+    assert len(searchable) == 15
     assert -(-len(searchable) // 2) == agent.MAX_SUBPROBLEMS
 
 
@@ -279,3 +279,99 @@ def test_summarize_counts_and_gap_ids():
         == "facts=1  escalations=0  gaps=2  market_gaps=0  gap ids: SU1, MD1 (gym)"
     )
     assert summarize({"steps": []}) == "no synthesis step"
+
+
+# --- in the research flow: the expert's questions and the output shape (plan A6) ----------
+
+
+def market_with_one_question(monkeypatch):
+    """Plan one subproblem, find one source (S1), and ask the expert one question."""
+
+    async def fake_search(text: str, lang="en", sites=None, months=None):
+        if sites is not None:
+            return result("web_search", "fake", {"text": text}, [])
+        hit = {"url": "https://nawy.com/x", "title": "Nawy", "snippet": "s", "date": None}
+        return result("web_search", "fake", {"text": text}, [hit])
+
+    haiku = FakeModel(
+        structured=Plan(subproblems=["part A"]),
+        messages=iter([searches("a1"), AIMessage(content="answer A [S1]")]),
+    )
+    hydrogen = FakeModel(
+        messages=iter([]),
+        structured=Synthesis(
+            facts=[Fact(claim="Chalets from EGP 5M.", source_ids=["S1"], business_type="general")],
+            escalations=[
+                agent.Escalation(question="Does the compound plan a beach club?", choices=["Yes"])
+            ],
+            gaps=[],
+            market_gaps=[
+                agent.MarketGap(business_type="cafe", missing="No cafe.", basis="Searched [S1]."),
+                agent.MarketGap(business_type="gym", missing="No gym.", basis="Nothing found."),
+            ],
+            summary="Prices are high [1].",
+        ),
+    )
+    monkeypatch.setattr(agent, "haiku", lambda: haiku)
+    monkeypatch.setattr(agent, "hydrogen", lambda: hydrogen)
+    monkeypatch.setattr(search_module, "web_search", fake_search)
+
+
+async def test_market_pauses_for_its_questions_and_the_answer_becomes_a_fact(monkeypatch):
+    from langchain_core.runnables import RunnableConfig
+    from langgraph.checkpoint.memory import InMemorySaver
+    from langgraph.types import Command
+
+    market_with_one_question(monkeypatch)
+    graph = build_planning_graph()
+    graph.checkpointer = InMemorySaver()  # as the research graph's subgraph it uses that one
+    config: RunnableConfig = {"configurable": {"thread_id": "t1"}}
+
+    paused = await graph.ainvoke({"task": "t", "concept_id": "c_1"}, config)
+
+    [pending] = paused["__interrupt__"]
+    [item] = pending.value["escalations"]
+    escalation = item["escalation"]
+    assert escalation["escalation_id"] == "c_1:research:market_research:market_q1"
+    # one choice from the model is too few for the schema: the default two are used
+    assert escalation["choices"] == agent.DEFAULT_CHOICES
+    assert escalation["context"][0]["evidence"]["source"]["ref"] == "https://nawy.com/x"
+
+    answer = {"answers": [{"escalation_id": escalation["escalation_id"], "answer": "Yes"}]}
+    done = await graph.ainvoke(Command(resume=answer), config)
+    output = agent.agent_output(done)
+
+    assert output["summary"] == "Prices are high [1]."
+    labels = [f["label"] for f in output["facts"]]
+    # facts first (the summary cites them by number), then sourced market gaps, then answers
+    assert labels == [
+        "Chalets from EGP 5M.",
+        "Market gap (cafe): No cafe. Searched [S1].",
+        "Does the compound plan a beach club?",
+    ]
+    assert output["facts"][0]["evidence"]["source"] == {
+        "kind": "url",
+        "ref": "https://nawy.com/x",
+        "title": "Nawy",
+    }
+    assert output["facts"][2]["value"] == "Yes"
+    assert output["facts"][2]["evidence"]["fact_type"] == "expert"
+
+
+async def test_market_reuses_an_earlier_answer_instead_of_asking(monkeypatch):
+    market_with_one_question(monkeypatch)
+
+    def lookup(concept_id, field):
+        assert (concept_id, field) == ("c_1", "market_q1")
+        return {"answer": "No", "escalation_id": "e1", "answered_at": "2026-12-01T10:00:00+00:00"}
+
+    out = await build_planning_graph(lookup=lookup).ainvoke({"task": "t", "concept_id": "c_1"})
+
+    assert "__interrupt__" not in out
+    assert out["expert_answers"][0]["value"] == "No"
+
+
+def test_task_from_input_uses_only_what_the_user_entered():
+    task = agent.task_from_input({"site": {"lat": 29.6, "lng": 32.3}, "business_types": []})
+
+    assert task == "Site: Unnamed site (29.6, 32.3)"

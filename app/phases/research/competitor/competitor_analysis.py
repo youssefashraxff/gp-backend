@@ -5,9 +5,10 @@ radius -> (ask the expert if the radius is unknown) -> discovery -> enrichment -
 The two pauses are explained in escalation.py.
 """
 import asyncio
+from collections import Counter
 from pathlib import Path
 from typing import Any, Literal, NotRequired, TypedDict
-from datetime import date
+from datetime import UTC, date, datetime
 from pydantic import BaseModel, Field
 from langchain.agents import create_agent
 from langchain.agents.middleware import ToolCallLimitMiddleware
@@ -30,11 +31,10 @@ from app.shared.schemas_generated.research_result_schema import (
     Method,
     Kind,
 )
-from .config import MAX_TOOL_CALLS
+from .config import CATEGORIES, CATEGORY_OF_TYPE, MAX_TOOL_CALLS
 from .tools.places import build_places_tool
 from .tools.radius import choose_radius, competitor_radius, computable_fact
 from .reviews import make_reviews_node
-from .review_selection import review_selection_node
 from .escalation import (
     AREA_DENSITY,
     ESCALATOR,
@@ -72,8 +72,6 @@ class CompetitorState(TypedDict, total=False):
     enrichment_issues: list[dict[str, Any]]
     classifications: list[dict[str, Any]]
     inventory: list[dict[str, Any]]
-    review_candidates: list[dict[str, Any]]
-    review_selection_summary: dict[str, int]
     review_research: list[dict[str, Any]]
     review_sources: list[dict[str, Any]]
     output: CompetitorsOutput
@@ -301,25 +299,32 @@ def concept_key(state: CompetitorState) -> str:
     return f"local_{site.get('lat')}_{site.get('lng')}"
 
 
+def category_fact(businesses: dict[str, dict[str, Any]]) -> Any:
+    """How many places the search found per category (fixed order, then "other")."""
+    counts = Counter(b.get("category", "other") for b in businesses.values())
+    order = [c for c in [*CATEGORIES, "other"] if counts[c]]
+    listed = ", ".join(f"{c} {counts[c]}" for c in order)
+    return computable_fact(
+        f"Places found by category: {listed}",
+        {c: counts[c] for c in order},
+        "category_fact()",
+        datetime.now(UTC).isoformat(),
+    )
+
+
 def make_discovery_node(llm, discovery_prompt: str):
     async def discover(state: CompetitorState) -> dict[str, Any]:
         site = state.get("site")
         radius = state.get("search_radius_m")
-        business_types = state.get("business_types", [])
 
-        # 1. Validate the site and search radius.
         if not site or radius is None:
             return {
                 "businesses": [],
-                "discovery_summary": (
-                    "Discovery skipped because site coordinates "
-                    "or search radius are unavailable."
-                ),
+                "discovery_summary": "Discovery skipped because site coordinates or search radius are unavailable.",
                 "discovery_log": [],
                 "facts": state.get("facts", []),
             }
 
-        # 2. Prepare the Google Places tools.
         run = ToolRun()
 
         tools, businesses, escalations, discovery_facts = build_places_tool(
@@ -329,7 +334,16 @@ def make_discovery_node(llm, discovery_prompt: str):
             run=run,
         )
 
-        # 3. Create the discovery agent.
+        # The fixed sweep first: the same types every run, each over the whole radius.
+        search = tools[0].coroutine
+        assert search is not None
+        await asyncio.gather(
+            *(
+                search(google_type=t, lat=site["lat"], lng=site["lng"], radius_m=radius)
+                for t in CATEGORY_OF_TYPE
+            )
+        )
+
         agent = create_agent(
             llm,
             tools=tools,
@@ -342,80 +356,28 @@ def make_discovery_node(llm, discovery_prompt: str):
             ],
         )
 
-        # 4. Choose the discovery mode.
-        if business_types:
-            discovery_instruction = f"""
-MODE: SPECIFIC BUSINESS DISCOVERY
-
-The user requested these business types:
-{business_types}
-
-Find existing businesses matching the requested types.
-Search for each relevant business type using the available tools.
-Do not search for unrelated categories.
-"""
-        else:
-            discovery_instruction = """
-MODE: GENERAL COMMERCIAL AREA DISCOVERY
-
-The user did not specify business types.
-
-Your task is to discover the existing commercial environment
-around the site.
-
-Do not ask the user to provide business types.
-Do not stop discovery because the business types list is empty.
-
-Search for a diverse range of existing commercial categories,
-including:
-
-- Restaurants and cafes
-- Fast food and takeaway
-- Supermarkets and grocery stores
-- Retail shops and shopping centres
-- Pharmacies and healthcare services
-- Gyms and sports facilities
-- Education and childcare
-- Beauty salons and personal care
-- Entertainment and leisure
-- Other relevant commercial services
-
-Use the available Google Places tools to discover businesses
-within the maximum search radius.
-"""
-
-        # 5. Ask the agent to discover businesses.
         result = await agent.ainvoke({
             "messages": [
                 HumanMessage(content=f"""
 Site: {site}
-
+Target business types: {state.get("business_types", [])}
 Maximum search radius: {radius} meters.
 
-{discovery_instruction}
-
-Discovery rules:
-- Use the available Google Places tools.
-- Do not repeat identical searches.
-- Keep searches within the maximum search radius.
-- If a search is capped, split the remaining area into
-  smaller, different search circles.
-- Do not invent businesses or search results.
+These Google types were already searched over the whole radius: {sorted(CATEGORY_OF_TYPE)}.
+Search only the other Table A types the target business types need, if any.
+Do not repeat identical searches.
 """)
             ]
         })
 
-        # 6. Extract the agent's final response.
         messages = result.get("messages", [])
+        discovery_facts.append(category_fact(businesses))
 
-        summary = (
-            str(messages[-1].content) if messages else ""
-        )
-
-        # 7. Return the discovery results to the graph state.
         return {
             "businesses": list(businesses.values()),
-            "discovery_summary": summary,
+            "discovery_summary": (
+                str(messages[-1].content) if messages else ""
+            ),
             "discovery_log": run.log,
             # Problems of single searches: shown in the business-type question, not asked.
             "search_issues": state.get("search_issues", []) + escalations,
@@ -529,6 +491,21 @@ async def enrich_businesses(state: CompetitorState) -> dict[str, Any]:
     }
 
 
+# Businesses per classification call. One call for every business found (about 200 around a
+# New Cairo site, with their reviews) sent ~148k tokens and needed more than the model's 65k
+# output tokens, so the whole phase failed (Ivoire East benchmark, 2026-12-11).
+CLASSIFY_BATCH = 25
+CLASSIFY_PARALLEL = 4
+# What the classifier needs to judge a business; reviews and hours are left out.
+CLASSIFY_FIELDS = ("place_id", "name", "primary_type", "types", "address")
+
+
+def classification_batches(businesses: list[dict[str, Any]]) -> list[list[dict[str, Any]]]:
+    """The businesses, trimmed to CLASSIFY_FIELDS, in batches of CLASSIFY_BATCH."""
+    trimmed = [{k: b.get(k) for k in CLASSIFY_FIELDS} for b in businesses]
+    return [trimmed[i : i + CLASSIFY_BATCH] for i in range(0, len(trimmed), CLASSIFY_BATCH)]
+
+
 def make_classification_node(llm, classification_prompt: str):
     async def classify(state: CompetitorState) -> dict[str, Any]:
         businesses = state.get("businesses", [])
@@ -538,25 +515,27 @@ def make_classification_node(llm, classification_prompt: str):
             return {"classifications": []}
 
         structured_llm = llm.with_structured_output(ClassificationResponse)
+        limit = asyncio.Semaphore(CLASSIFY_PARALLEL)
 
-        result = await structured_llm.ainvoke([
-            HumanMessage(content=f"""
+        async def classify_batch(batch: list[dict[str, Any]]) -> list[dict[str, Any]]:
+            async with limit:
+                result = await structured_llm.ainvoke([
+                    HumanMessage(content=f"""
 {classification_prompt}
 
 Target business types:
 {business_types}
 
 Businesses:
-{businesses}
+{batch}
 """)
-        ])
+                ])
+            return [item.model_dump() for item in result.results]
 
-        return {
-            "classifications": [
-                item.model_dump()
-                for item in result.results
-            ]
-        }
+        results = await asyncio.gather(
+            *(classify_batch(batch) for batch in classification_batches(businesses))
+        )
+        return {"classifications": [item for batch in results for item in batch]}
 
     return classify
 
@@ -826,7 +805,6 @@ def build_competitor_graph(
     workflow.add_node("inventory", build_inventory_node)
     workflow.add_node("decide_type_escalations", decide_types)
     workflow.add_node("ask_expert_types", ask_types)
-    workflow.add_node("review_selection", review_selection_node)
     workflow.add_node("reviews", make_reviews_node(llm, reviews_prompt))
     workflow.add_node("build_output", build_output_node)
 
@@ -869,18 +847,16 @@ def build_competitor_graph(
     )
     workflow.add_edge("classification", "inventory")
     # Pause 2: one question per requested business type with no competitor (spec 6.5).
-    # It uses the full inventory; review_selection then picks which places get web research.
     workflow.add_edge("inventory", "decide_type_escalations")
     workflow.add_conditional_edges(
         "decide_type_escalations",
         route_to_expert,
         {
             "ask": "ask_expert_types",
-            "skip": "review_selection",
+            "skip": "reviews",
         },
     )
-    workflow.add_edge("ask_expert_types", "review_selection")
-    workflow.add_edge("review_selection", "reviews")
+    workflow.add_edge("ask_expert_types", "reviews")
     workflow.add_edge("reviews", "build_output")
     workflow.add_edge("build_output", END)
 
