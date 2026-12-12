@@ -29,7 +29,8 @@ INPUT_KEY = "inputs"
 # A graph node: (state, config) -> the state update.
 Node = Callable[[Any, RunnableConfig], Awaitable[dict[str, Any]]]
 
-
+# This class does not implement an agent.
+# It describes an agent.
 @dataclass(frozen=True)
 class AgentSpec:
     name: str  # the graph node's name and the `agent` in feedback items
@@ -52,7 +53,9 @@ def by_name(agents: Sequence[AgentSpec]) -> dict[str, AgentSpec]:
 
 
 def validate_flow(agents: Sequence[AgentSpec]) -> None:
-    """Fail early on a list that can't be a graph: duplicate names or keys, reading a key
+    """It implements the Fail-Fast Principle: 
+    detect architectural configuration errors immediately instead of discovering them during execution.
+    Fail early on a list that can't be a graph: duplicate names or keys, reading a key
     nobody writes, or a loop."""
     names = [a.name for a in agents]
     keys = [k for a in agents for k in (a.writes, *a.also_writes)]
