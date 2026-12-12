@@ -46,9 +46,18 @@ async def test_an_invented_number_or_reference_falls_back_to_code() -> None:
     bad_number = await write_reply("market", MARKET, Model("- Rent is 900 EGP [1]"))
     bad_ref = await write_reply("market", MARKET, Model("- Rent is high [7]"))
     assert bad_number == bad_ref == plain_reply("market", MARKET)
-    assert "F1" not in bad_number and "- Office rent: 1200 [1]" in bad_number
+    assert "F1" not in bad_number and "- Office rent: 1200 EGP/m2 [1]" in bad_number
 
 
 async def test_ids_in_the_reply_are_removed() -> None:
     reply = await write_reply("market", MARKET, Model("- Rents rose (F1, F3) [1]"))
     assert reply == "- Rents rose [1]"
+
+
+def test_a_count_table_reads_as_words() -> None:
+    from app.phases.research.reply import fact_line
+
+    radius = {"label": "Search radius", "value": 7000, "unit": "m", "evidence": EV}
+    counts = {"label": "Places found by category: food 96", "value": {"food": 96}, "evidence": EV}
+    assert fact_line(radius) == "Search radius: 7000 m"
+    assert fact_line(counts) == "Places found by category: food 96"

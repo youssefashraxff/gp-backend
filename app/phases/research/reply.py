@@ -114,16 +114,31 @@ def refs_ok(reply: str, facts: list[dict[str, Any]]) -> bool:
     return all(1 <= int(n) <= len(facts) for n in REF.findall(reply))
 
 
+def fact_line(fact: dict[str, Any]) -> str:
+    """One fact as plain words: "Search radius: 7000 m". A count table reads "food 96, retail
+    71"; a label that already says its value (e.g. "Places found by category: food 96") stays
+    as it is."""
+    value = fact.get("value")
+    if isinstance(value, dict):
+        text = ", ".join(f"{k} {v}" for k, v in value.items())
+    elif isinstance(value, list):
+        text = ", ".join(str(v) for v in value)
+    else:
+        text = short(value)
+    label = scrub(str(fact["label"]))
+    if ":" in label or not text:
+        return label
+    unit = f" {fact['unit']}" if fact.get("unit") else ""
+    return f"{label}: {scrub(text)}{unit}"
+
+
 def plain_reply(field: str, value: dict[str, Any]) -> str:
     """The reply built by code: the summary, then the first facts as bullets."""
     summary = scrub(str(value.get("summary") or ""))
     facts = facts_of(value)[:6]
     lines = [summary or f"{NAMES.get(field, field)} is done."]
     if facts:
-        lines += ["", "**Key facts**"] + [
-            f"- {scrub(f['label'])}: {scrub(short(f.get('value')))} [{i}]"
-            for i, f in enumerate(facts, 1)
-        ]
+        lines += ["", "**Key facts**"] + [f"- {fact_line(f)} [{i}]" for i, f in enumerate(facts, 1)]
     return "\n".join(lines)
 
 
