@@ -128,6 +128,7 @@ heartbeats at most 2 s late (Temporal's default holds them up to 60 s, which bre
 |---|---|---|
 | `POST /concept` | Start a run (now accepts `business_types`) | exists, small change |
 | `WS /ws/concept/{concept_id}` | Progress events, including escalation events, with the run log (`events`; the first message after connecting carries all of it) | exists, renamed fields |
+| `GET /concepts` | The latest 50 concepts, newest first: the chat's list of studies, to reopen any run (no login yet, so everyone on the server sees them) | new |
 | `GET /concept/{concept_id}` | The concept (site input, status): the browser reopens a run after a refresh with it, then follows the WebSocket | new |
 | `GET /concept/{concept_id}/phase/research` | Latest research result (all fields, with evidence) | new |
 | `GET /concept/{concept_id}/escalations` | The open questions (one pause can ask several) | new |

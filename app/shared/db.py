@@ -101,6 +101,19 @@ def get_concept(concept_id: str) -> Concept | None:
     return _row_to_concept(cast(dict[str, Any], response.data[0]))
 
 
+def list_concepts(limit: int = 50) -> list[Concept]:
+    """The latest concepts, newest first (the chat's list of studies)."""
+    response = (
+        get_client()
+        .table("concepts")
+        .select("*")
+        .order("created_at", desc=True)
+        .limit(limit)
+        .execute()
+    )
+    return [_row_to_concept(cast(dict[str, Any], row)) for row in response.data or []]
+
+
 def update_concept_status(
     concept_id: str,
     status: ConceptStatus,

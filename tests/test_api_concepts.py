@@ -440,3 +440,18 @@ def test_get_concept_returns_it_or_404(client: TestClient, monkeypatch: pytest.M
 
     assert client.get("/concept/c_1").json()["concept_id"] == "c_1"
     assert client.get("/concept/c_2").status_code == 404
+
+
+def test_list_concepts_returns_the_latest(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    saved = Concept(
+        concept_id="c_1",
+        input=SavedInput.model_validate({"site": {"lat": 30.0, "lng": 31.5}}),
+        status=ConceptStatus.awaiting_approval,
+        current_phase=PhaseName.research,
+        created_at=datetime.now(UTC),
+    )
+    monkeypatch.setattr(concepts_module.db, "list_concepts", lambda: [saved])
+
+    assert [c["concept_id"] for c in client.get("/concepts").json()] == ["c_1"]

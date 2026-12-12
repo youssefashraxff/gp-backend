@@ -54,6 +54,13 @@ async def start_concept(
     return concept
 
 
+@router.get("/concepts")
+def list_concepts() -> list[Concept]:
+    """The latest concepts, newest first: the chat lists them so a finished or running study
+    can be reopened (no login yet, Youssef 2026-12-12: everyone on this server sees them)."""
+    return db.list_concepts()
+
+
 @router.get("/concept/{concept_id}")
 def get_concept(concept_id: str) -> Concept:
     """One concept: its input (the site) and status. The browser uses it to reopen a run
