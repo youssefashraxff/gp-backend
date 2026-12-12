@@ -150,25 +150,44 @@ def compound_names(answer: dict[str, Any], known: dict[str, dict[str, Any]]) -> 
 
 
 def class_question(site_name: str, lean: dict[str, Any]) -> dict[str, Any]:
-    ranges = "; ".join(
-        f"class {c['id']}: {c['monthly_net_income_egp']['min']}-"
-        f"{c['monthly_net_income_egp']['max'] or 'and above'}"
-        for c in BANDS["categories"]
-    )
+    """The income-class question, laid out to be read: a short question, then the classes one
+    per line (the chat shows lines after the first as a list), and the reason on its own."""
+
+    def egp(n: int | None) -> str:
+        return f"{n:,}" if n is not None else ""
+
+    def band(c: dict[str, Any]) -> str:
+        r = c["monthly_net_income_egp"]
+        return (
+            f"{egp(r['min'])}+ EGP" if r["max"] is None else f"{egp(r['min'])}-{egp(r['max'])} EGP"
+        )
+
+    lines = [f"- Class {c['id']}: {band(c)} a month" for c in BANDS["categories"]]
+    by_id = {c["id"]: c for c in BANDS["categories"]}
+    found = lean["units_used"]
     return {
         "field": CLASS_FIELD,
-        "question": f"Only {lean['units_used']} sale units with a monthly instalment and a "
-        f"readable plan length were found for {site_name} (at least {lean['min_units']} are "
-        f"needed). Which class should this segment use? Net monthly household income, EGP: "
-        f"{ranges}.",
-        "reason": "too few instalments to place the segment in an income category",
-        "choices": ["Class 3", "Class 4", "Class 5", "A field check is needed"],
+        "question": "\n".join(
+            [
+                f"Which income class fits the people around {site_name}?",
+                "Net monthly household income:",
+                *lines,
+            ]
+        ),
+        "reason": (
+            "We work this out from the monthly instalments of homes for sale nearby, and we need "
+            f"at least {lean['min_units']}. "
+            + ("We found none." if not found else f"We found only {found}.")
+        ),
+        "choices": [f"Class {i} ({band(by_id[i])})" for i in (3, 4, 5)]
+        + ["A field check is needed"],
     }
 
 
 def class_from_answer(text: str) -> int | None:
-    """The class the expert named: exactly one digit 1-5 in the answer, else None."""
-    digits = set(re.findall(r"[1-5]", text))
+    """The class the expert named: exactly one digit 1-5 in the answer, else None. The
+    income range in brackets after a choice ("Class 3 (25,000-50,000 EGP)") doesn't count."""
+    digits = set(re.findall(r"[1-5]", re.sub(r"\(.*?\)", "", text)))
     return int(digits.pop()) if len(digits) == 1 else None
 
 
