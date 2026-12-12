@@ -6,8 +6,12 @@
 
 Site analysis, Market research and Competitors start together. Segments starts after
 Competitors, because it reads only Competitors' result (spec 6.4). Gap analysis waits for all
-four, then the Supervisor reviews everything. The Supervisor is a placeholder (stubs.py) until
-its agent is built.
+four, then the Supervisor reviews everything (spec 6.6).
+
+The edges come from `FLOW` (who reads what, flow.py). The Supervisor may send the run back:
+it restarts from the three first agents, and each agent does real work again only if the
+Supervisor flagged it or its inputs changed (`skip_if_unchanged`); the others keep their saved
+answer at once. At most 2 such rounds. Then it recommends the business types.
 
 Each real agent runs as a subgraph inside its node. When one pauses for the expert
 (interrupt), the whole research graph pauses with it and is kept in the checkpointer; resuming
@@ -19,19 +23,22 @@ Shared state, not hand-offs (spec 5.9): each node returns only its own key.
 
 import asyncio
 from collections.abc import Callable
-from typing import Any, NotRequired, TypedDict
+from typing import Any, NotRequired
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.runnables import RunnableConfig
-from langgraph.graph import END, START, StateGraph
+from langgraph.graph import END, StateGraph
 from langgraph.types import Checkpointer
 
-from app.phases.research import stubs
 from app.phases.research.activity import with_activity
 from app.phases.research.competitor.competitor_analysis import (
     CompetitorInput,
     create_competitor_analysis,
 )
+from app.phases.research.competitor.escalation import answered_types
+from app.phases.research.feedback import feedback_for
+from app.phases.research.flow import INPUT_KEY, AgentSpec, LoopState
+from app.phases.research.flow_graph import wire_review_loop
 from app.phases.research.gap import gap_analysis as gap
 from app.phases.research.market import market_research as market
 from app.phases.research.market.market_research import build_planning_graph
@@ -39,6 +46,7 @@ from app.phases.research.reply import write_reply
 from app.phases.research.segments import segment_analysis as segments
 from app.phases.research.segments.segment_analysis import SegmentsInput, build_segments_graph
 from app.phases.research.site.site_analysis import SiteInput, agent_output, build_site_graph
+from app.phases.research.supervisor.supervisor import Supervisor
 from app.shared.hitl.escalation import AnswerLookup
 from app.shared.phase_contract import ProgressCallback
 from app.shared.tools.osm import areas_containing
@@ -65,7 +73,38 @@ OUTPUT_FIELDS = (
 )
 
 
-class ResearchState(TypedDict):
+# Who reads what (spec 5.5, 5.7). The graph's edges and the Supervisor's reruns come from it.
+FLOW: list[AgentSpec] = [
+    AgentSpec("site_analysis", writes="site_analysis", reads=(INPUT_KEY,)),
+    AgentSpec("market_research", writes="market", reads=(INPUT_KEY,)),
+    AgentSpec(
+        "competitors",
+        writes="competitors",
+        reads=(INPUT_KEY,),
+        also_writes=("competitor_places", "competitor_expert_answers"),
+    ),
+    AgentSpec("segments", writes="segments", reads=(INPUT_KEY, "competitor_places")),
+    AgentSpec(
+        "gap_analysis",
+        writes="gaps",
+        reads=(
+            INPUT_KEY,
+            "site_analysis",
+            "market",
+            "competitors",
+            "competitor_places",
+            "segments",
+        ),
+    ),
+]
+
+
+def default_supervisor() -> Supervisor:
+    """The real Supervisor (strong LLM reviewer and recommender). Tests replace this."""
+    return Supervisor(FLOW)
+
+
+class ResearchState(LoopState):
     concept_id: str
     inputs: dict[str, Any]
     site_analysis: NotRequired[dict[str, Any]]  # {summary, facts}
@@ -74,10 +113,11 @@ class ResearchState(TypedDict):
     # What Competitors found around the site (businesses, search_radius_m): Segments' input.
     # Kept in the state only, not saved in the result.
     competitor_places: NotRequired[dict[str, Any]]
+    # The requested business types the expert already answered for ({business_type, answer}),
+    # e.g. "there are none nearby". Kept in the state only; the Supervisor counts them as covered.
+    competitor_expert_answers: NotRequired[list[dict[str, Any]]]
     segments: NotRequired[dict[str, Any]]  # SegmentsOutput as JSON
     gaps: NotRequired[dict[str, Any]]  # GapsOutput as JSON: the ranked opportunities
-    supervisor_review: NotRequired[dict[str, Any]]
-    recommended_business_types: NotRequired[list[dict[str, Any]]]
     output: NotRequired[dict[str, Any]]  # the finished result: the OUTPUT_FIELDS
 
 
@@ -88,38 +128,62 @@ def site_name(inputs: dict[str, Any]) -> str:
     return site.get("name") or f"{site['lat']:.5f}, {site['lng']:.5f}"
 
 
-def site_input(concept_id: str, inputs: dict[str, Any]) -> SiteInput:
+# Every *_input below takes the Supervisor's feedback for that agent (spec 5.9). It is added
+# only on a rerun, so a first run's input is exactly as before.
+
+
+def site_input(
+    concept_id: str, inputs: dict[str, Any], feedback: list[dict[str, Any]] | None = None
+) -> SiteInput:
     """The site agent's input from the concept input."""
     site = inputs["site"]
-    return SiteInput(
+    out = SiteInput(
         concept_id=concept_id,
         site={"name": site_name(inputs), "lat": site["lat"], "lng": site["lng"]},
     )
+    if feedback:
+        out["supervisor_feedback"] = feedback
+    return out
 
 
-def competitor_input(concept_id: str, inputs: dict[str, Any]) -> CompetitorInput:
+def competitor_input(
+    concept_id: str, inputs: dict[str, Any], feedback: list[dict[str, Any]] | None = None
+) -> CompetitorInput:
     """The competitor agent's input from the concept input."""
     site = inputs["site"]
-    return CompetitorInput(
+    out = CompetitorInput(
         concept_id=concept_id,
         site={"name": site.get("name"), "lat": site["lat"], "lng": site["lng"]},
         business_types=[str(t) for t in inputs.get("business_types") or []],
     )
+    if feedback:
+        out["supervisor_feedback"] = feedback
+    return out
 
 
-def market_input(concept_id: str, inputs: dict[str, Any]) -> market.PlanInput:
+def market_input(
+    concept_id: str, inputs: dict[str, Any], feedback: list[dict[str, Any]] | None = None
+) -> market.PlanInput:
     """The market agent's input: a short task text built from the concept input."""
-    return market.PlanInput(concept_id=concept_id, task=market.task_from_input(inputs))
+    out = market.PlanInput(concept_id=concept_id, task=market.task_from_input(inputs))
+    if feedback:
+        out["supervisor_feedback"] = feedback
+    return out
 
 
-def segments_input(state: ResearchState) -> SegmentsInput:
+def segments_input(
+    state: ResearchState, feedback: list[dict[str, Any]] | None = None
+) -> SegmentsInput:
     """The segments agent's input: the site and what Competitors found around it."""
     site = state["inputs"]["site"]
-    return SegmentsInput(
+    out = SegmentsInput(
         concept_id=state["concept_id"],
         site={"name": site_name(state["inputs"]), "lat": site["lat"], "lng": site["lng"]},
         competitors=state.get("competitor_places") or {"businesses": []},
     )
+    if feedback:
+        out["supervisor_feedback"] = feedback
+    return out
 
 
 EXAMPLES_PER_CATEGORY = 3
@@ -236,8 +300,9 @@ def build_research_graph(
 
     async def site_node(state: ResearchState, config: RunnableConfig) -> dict[str, Any]:
         report(state, "site_analysis", "started")
+        feedback = feedback_for(state, "site_analysis")
         result = await site_graph.ainvoke(
-            site_input(state["concept_id"], state["inputs"]),
+            site_input(state["concept_id"], state["inputs"], feedback),
             live(state, "site_analysis", config),
         )
         output = agent_output(result)
@@ -248,11 +313,12 @@ def build_research_graph(
     async def market_node(state: ResearchState, config: RunnableConfig) -> dict[str, Any]:
         report(state, "market_research", "started")
         graph = lazily("market", lambda: build_planning_graph(lookup=lookup))
+        feedback = feedback_for(state, "market_research")
         site = state["inputs"]["site"]
         areas = await areas_containing(site["lat"], site["lng"])
         inputs = {**state["inputs"], "site": {**site, "area": ", ".join(areas)}}
         result = await graph.ainvoke(
-            market_input(state["concept_id"], inputs),
+            market_input(state["concept_id"], inputs, feedback),
             live(state, "market_research", config),
         )
         output = market.agent_output(result)
@@ -265,10 +331,9 @@ def build_research_graph(
         run = lazily(
             "competitors", lambda: create_competitor_analysis(competitor_model, lookup=lookup)
         )
-        result = await run(
-            competitor_input(state["concept_id"], state["inputs"]),
-            live(state, "competitors", config),
-        )
+        feedback = feedback_for(state, "competitors")
+        inputs = competitor_input(state["concept_id"], state["inputs"], feedback)
+        result = await run(inputs, live(state, "competitors", config))
         competitors = {
             **result["output"].model_dump(mode="json", exclude_none=True),
             **competitors_overview(result),
@@ -281,12 +346,18 @@ def build_research_graph(
                 "businesses": result.get("businesses") or [],
                 "search_radius_m": result.get("search_radius_m"),
             },
+            "competitor_expert_answers": answered_types(
+                inputs["business_types"], result.get("facts") or []
+            ),
         }
 
     async def segments_node(state: ResearchState, config: RunnableConfig) -> dict[str, Any]:
         report(state, "segments", "started")
         graph = lazily("segments", lambda: build_segments_graph(lookup=lookup))
-        result = await graph.ainvoke(segments_input(state), live(state, "segments", config))
+        feedback = feedback_for(state, "segments")
+        result = await graph.ainvoke(
+            segments_input(state, feedback), live(state, "segments", config)
+        )
         output = segments.agent_output(result)
         deliver("segments", output)
         report(state, "segments", "done")
@@ -295,42 +366,51 @@ def build_research_graph(
     async def gap_node(state: ResearchState, config: RunnableConfig) -> dict[str, Any]:
         report(state, "gap_analysis", "started")
         graph = lazily("gap", lambda: gap.build_gap_graph(gap_model))
+        feedback = feedback_for(state, "gap_analysis")
         result = await graph.ainvoke(
-            gap.gap_input(dict(state)), live(state, "gap_analysis", config)
+            gap.gap_input(dict(state), feedback), live(state, "gap_analysis", config)
         )
         output = gap.agent_output(result)
         deliver("gaps", output)
         report(state, "gap_analysis", "done")
         return {"gaps": output}
 
+    supervisor = default_supervisor()
+
     async def supervisor_node(state: ResearchState) -> dict[str, Any]:
         report(state, "supervisor", "started")
-        update = await stubs.supervisor(dict(state))
+        update = await supervisor.review_node(dict(state))
+        if "supervisor_review" in update:
+            deliver("supervisor_review", update["supervisor_review"])
         report(state, "supervisor", "done")
         return update
+
+    async def recommend_node(state: ResearchState) -> dict[str, Any]:
+        return await supervisor.recommend_node(dict(state))
 
     def finish(state: ResearchState) -> dict[str, Any]:
         """The research result: the output fields only (no inputs or working keys)."""
         return {"output": {field: state.get(field) for field in OUTPUT_FIELDS}}
 
     builder = StateGraph(ResearchState)
-    builder.add_node("site_analysis", site_node)
-    builder.add_node("market_research", market_node)
-    builder.add_node("competitors", competitors_node)
-    builder.add_node("segments", segments_node)
-    builder.add_node("gap_analysis", gap_node)
-    builder.add_node("supervisor", supervisor_node)
+    nodes = {
+        "site_analysis": site_node,
+        "market_research": market_node,
+        "competitors": competitors_node,
+        "segments": segments_node,
+        "gap_analysis": gap_node,
+    }
+    wire_review_loop(
+        builder,
+        FLOW,
+        nodes,
+        supervisor=supervisor_node,
+        decide=supervisor.decide_node(lookup),
+        ask=supervisor.ask_node,
+        recommend=recommend_node,
+        done_node="finish",
+    )
     builder.add_node("finish", finish)
-    # First wave: three agents start together.
-    builder.add_edge(START, "site_analysis")
-    builder.add_edge(START, "market_research")
-    builder.add_edge(START, "competitors")
-    # Segments reads only Competitors' result (spec 6.4).
-    builder.add_edge("competitors", "segments")
-    # Gap analysis waits for all four research agents.
-    builder.add_edge(["site_analysis", "market_research", "segments"], "gap_analysis")
-    builder.add_edge("gap_analysis", "supervisor")
-    builder.add_edge("supervisor", "finish")
     builder.add_edge("finish", END)
     return builder.compile(checkpointer=checkpointer)
 

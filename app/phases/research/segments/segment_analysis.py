@@ -23,6 +23,7 @@ from langchain_openai import ChatOpenAI
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Checkpointer
 
+from app.phases.research.feedback import with_feedback
 from app.phases.research.segments import audience as aud
 from app.phases.research.segments.audience_input import build_input
 from app.phases.research.segments.checks import check, field_ok
@@ -66,6 +67,8 @@ class SegmentsInput(TypedDict):
     site: dict[str, Any]  # name, lat, lng, optional area
     competitors: dict[str, Any]  # the Competitors result: businesses, search_radius_m, summaries
     concept_id: NotRequired[str]
+    # The Supervisor's problems with the last answer, on a rerun only (feedback.feedback_for)
+    supervisor_feedback: NotRequired[list[dict[str, Any]]]
 
 
 class SegmentsState(SegmentsInput):
@@ -304,7 +307,9 @@ def build_segments_graph(
         answer, calls = await ask_json(
             read_model,
             listings_prompt,
-            reading_input(state["site"], state["known"]),
+            with_feedback(
+                reading_input(state["site"], state["known"]), state.get("supervisor_feedback")
+            ),
             NEEDED_KEYS,
         )
         return {
@@ -330,7 +335,9 @@ def build_segments_graph(
         answer, calls = await ask_json(
             read_model,
             listings_prompt,
-            reading_input(state["site"], state["known"]),
+            with_feedback(
+                reading_input(state["site"], state["known"]), state.get("supervisor_feedback")
+            ),
             NEEDED_KEYS,
         )
         return {"answer": answer, "model_calls": state["model_calls"] + calls}
@@ -353,6 +360,7 @@ def build_segments_graph(
         places_text, _ = aud.place_lines(data)
         housing, summary = housing_for_model(state)
         user = aud.build_user(data, places_text, {}, 0, 1, False, housing)
+        user = with_feedback(user, state.get("supervisor_feedback"))
         reply, calls = await ask_json(write_model, audience_prompt, user)
         return {
             "audience_reply": reply,
@@ -389,6 +397,7 @@ def build_segments_graph(
         user = aud.build_user(
             data, places_text, searched, state["audience_searches"], 2, True, housing
         )
+        user = with_feedback(user, state.get("supervisor_feedback"))
         try:
             final, calls = await ask_json(write_model, audience_prompt, user)
         except ReplyError:

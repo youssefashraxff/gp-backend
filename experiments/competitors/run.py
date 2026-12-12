@@ -1,4 +1,3 @@
-
 """Competitors experiment (X5)."""
 
 import asyncio
@@ -11,6 +10,7 @@ from experiments.shared.runner import RunConfig, load_prompt, main
 
 from experiments.competitors.radius import competitor_radius
 from experiments.competitors.agent import discover_with_agent
+from experiments.competitors.escalation import build_escalations
 from experiments.competitors.details import enrich_competitors
 from experiments.competitors.classification import classify_competitors
 from experiments.competitors.summary import (
@@ -559,9 +559,16 @@ async def run_pipeline(
     # 8. Build final pipeline output.
     # ---------------------------------------------------------
 
+    # Stage reports are a log; the human only gets the grouped questions.
     result = {
         "facts": facts,
-        "escalations": escalations,
+        "escalations": build_escalations(
+            summaries=summaries,
+            searches=searches,
+            classified=classified_businesses,
+            businesses=businesses,
+        ),
+        "warnings": escalations,
         "summary": summary_text,
         "cost_usd": total_usage["cost_usd"],
         "usage": total_usage,

@@ -92,9 +92,9 @@ async def test_resume_phase_returns_the_hashed_result(fake_site_model, concept_i
     assert heartbeats[-1]["phase_percent"] == 100
     assert len(saved_rows) == 5  # resuming saved nothing new
     # Each agent's result went out as it finished, before the phase was done.
-    assert set(result["outputs"]) == {"site_analysis", "segments", "gaps"}
+    assert set(result["outputs"]) == {"site_analysis", "segments", "gaps", "supervisor_review"}
     # ...and its chat reply right after (the activity waits for the last ones).
-    assert set(result["replies"]) == {"site_analysis", "segments", "gaps"}
+    assert set(result["replies"]) == {"site_analysis", "segments", "gaps", "supervisor_review"}
     # The run log: every step, in order, in the result and in the last heartbeat.
     logged = [
         (e["phase_step_agent"], e["phase_step"])

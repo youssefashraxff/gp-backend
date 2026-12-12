@@ -295,11 +295,25 @@ section 1 show **order**, not who can see what. So the Supervisor reads the whol
 1. The Supervisor writes its findings into `supervisor_feedback` as
    `{agent, issue, facts_involved}` items (list reducer, section 5.7).
 2. It routes back to the flagged agent(s). Each agent reads the feedback addressed to it.
+   **The feedback item** (`app/phases/research/feedback.py`, decided 2026-12-11): `{round,
+   agent, kind, issue, facts_involved, facts: [{id, label, path}], reason}`. `facts` names
+   each item by its label and where it sits in the agent's output, because the item IDs are
+   the Supervisor's own numbering and the agents never see them. `kind` is one of
+   `missing_evidence`, `not_covered`, `unknown_citation`, `contradiction`,
+   `built_on_wrong_fact`, `uses_wrong_fact`, `expert_corrected`, `unsupported`, `other`; each
+   kind comes with a
+   short repair instruction and what the agent must not do while fixing it (never invent a
+   source). Every agent node calls `feedback_for(state, agent)` (its own items of the current
+   round) and adds `feedback_text(items)` to its main prompt. On a first run there is no
+   feedback, so inputs and prompts are exactly as before. Competitors also writes
+   `competitor_expert_answers` (the requested types the expert already answered for, e.g.
+   "none nearby"), kept in the state only, so the Supervisor doesn't ask it again.
 3. The flagged agent **and everything that depends on it** rerun, using the table in
    section 5.5. A parallel sibling whose inputs didn't change does **not** rerun (fixing
    Site reruns Gap but not Competitors or Segments; fixing Competitors reruns Segments and
    Gap; fixing Segments reruns Gap but not Competitors; fixing Gaps reruns neither).
-4. The Supervisor reviews again. Stop rule: at most 2 rounds (section 6.6).
+4. The Supervisor reviews again. Stop rule: at most 2 rounds (section 6.6). A problem that
+   is still there after its agent reran is not sent to that agent again (section 6.6).
 
 **Where the state lives.** The state is a normal Python `TypedDict` in memory. We don't
 design SQL tables for it:
@@ -586,7 +600,7 @@ the three criteria count the same, as decided; no weights are invented.
   valid id"; "small numbers and cut-off numbers are not read"; "total over price is rejected";
   the model's searches are limited to one round; the expert's class becomes the output.
 
-### 6.5 Competitors · Owner: TBD · Status: draft
+### 6.5 Competitors · Owner: TBD · Status: decided
 
 | Fact | Type | Produced by | Source |
 |---|---|---|---|
@@ -616,33 +630,90 @@ the three criteria count the same, as decided; no weights are invented.
 - **Tests:** recorded Places responses; classification on fixed data; "zero results →
   escalates".
 
-### 6.6 Supervisor · Owner: TBD · Status: draft
+### 6.6 Supervisor · Owner: TBD · Status: decided
 
 | Fact | Type | Produced by | Source |
 |---|---|---|---|
-| Review: coverage, contradictions, missing evidence | LLM + deterministic checks | strong model + functions | the fields reviewed |
-| Recommended business types (with reasons) | LLM over all fields | strong model | cited facts |
+| Review: coverage, contradictions, missing evidence, made-up citations | code checks + LLM review | functions + strong model | the items reviewed |
+| `supervisor_review` (decision, rounds, open issues) | computable | code | the review |
+| Recommended business types (with reasons) | LLM picks from Gap's ranked opportunities | strong model | the picked opportunity's evidence, copied by code |
 
-- **Pattern:** supervisor (row 6). Deterministic checks run first: every fact has evidence,
-  every requested business type is covered. Then an LLM review decides: finish, rerun one or
-  more agents with feedback, or escalate.
+Design decided 2026-12-11. It follows the EDGE paper (Hou et al., *EDGE: Error Dependency
+Graph-Guided Multi-Error Attribution in Multi-Agent LLM Systems*, Findings of EMNLP 2026)
+where it fits our case: our dependency graph is not learned from data, it is the flow itself
+(who reads what), which we already know.
+
+- **The flow as data** (`flow.py`): each agent says what it reads and writes. The graph's
+  edges, "who comes before whom" for blame, and what reruns all come from that one list, so
+  the Supervisor never names an agent and keeps working when the graph changes. A rerun starts
+  again from the first agents; every agent node does real work only if it has no saved answer,
+  its inputs changed, or it was flagged. Otherwise it keeps its saved answer at once.
+- **Items.** The Supervisor numbers every item of every agent (`site_analysis.f0`, ...):
+  facts (gp-schemas `Fact`), sourced values (Competitors' `SourcedValue`s) and claims (Gap's
+  opportunities and verdicts, Segments' statements and class lean). A claim's cited facts are
+  copies of what its agent read; code traces each one to the earlier item with the same
+  source. "Not available" placeholders (source `expert`, confidence 0) are not items.
+- **Step 1, code checks (no LLM):** every item has usable evidence (an expert fact must name
+  its escalation); every requested business type has competitors or an expert answer; Gap
+  answers every covered requested type (an opportunity or a not-suitable verdict); every cited
+  fact comes from something its agent read. Each check has one possible owner, so it blames
+  that agent directly. Before the last round, a failed check reruns the agent without calling
+  the LLM (cheap, certain).
+- **Step 2, LLM review in two passes.** Pass 1 sees the flow, every summary and every item in
+  a compact form (one line per competitor, long values cut) and reports problems between
+  agents, each with a kind: `contradiction`, `built_on_wrong_fact`, `unsupported` or
+  `other`. Pass 2 runs only when pass 1 found problems: code finds the later items that cite
+  a wrong item, and the LLM says which of those really rely on it; those agents are told
+  (`uses_wrong_fact`). EDGE found that a targeted second pass works better than putting
+  everything in one static prompt (its Table 2), and long inputs hurt.
+- **Step 3, blame (code):** IDs the LLM made up are dropped, and the blamed agent must own one
+  of the items. `built_on_wrong_fact` blames the earliest owner (the cause; the agents after it
+  rerun anyway: EDGE's "repair the upstream node, not the symptom"). `contradiction` blames
+  the later owner, which read the other's item and still disagreed, unless the LLM gives an
+  evidence reason. Between parallel agents, without an evidence reason, the expert decides.
+- **Step 4, a rerun is a test of the blame** (EDGE's counterfactual check, section 3.3): each
+  issue sent with a rerun is marked `fixed` or `still there` at the next review
+  (`supervisor_history`). It is still there when the same agent is blamed again about any of
+  the same items (found by where they sit in its output), whatever kind of problem the LLM
+  calls it this time: in the first real run, a contradiction about Segments' class lean came
+  back as "unsupported". An issue still there is not sent to the same agent again: it goes to
+  the expert when another agent could be the cause, otherwise it stays as an open issue.
+- **The expert's own answers** (decided 2026-12-12, after the first real run): when the
+  blamed agent's item comes from an answer the expert gave (found by the escalation id it
+  carries: an expert fact's source, a Segments statement's `based_on`, the class lean's note),
+  a rerun can't fix it: the agent would only reuse the same answer. So the Supervisor asks the
+  expert instead: "Your earlier answer was X. The review found this problem. Keep it, or give
+  a corrected one?" The question uses the earlier question's field, so a corrected answer is
+  the one the agent reuses when it reruns (feedback kind `expert_corrected`). A kept answer
+  means no rerun; the problem is listed as an open issue, noting the expert kept it. The
+  expert is never asked twice about the same answer in a run, and in the last round the
+  problem is only listed. Example: Segments found 0 housing units, so the expert named class
+  5; the review found budget-friendly customers; the expert is asked to keep class 5 or
+  correct it.
 - **Stop rule:** at most 2 rerun rounds; then it finishes and lists the open issues in
-  `supervisor_review`. It also escalates when it can't resolve a contradiction.
-- **Escalation:** contradictions between agents that it can't settle from the evidence.
-- **Model:** strong tier, because it judges the other agents' work.
-- **Tests:** "a fact without evidence triggers a rerun"; the stop rule at 2 rounds; recorded
-  model outputs.
-- **Option for the owner: debate for the judgment calls.** Inside the LLM review, a
-  multi-agent debate (one agent argues for a conclusion, one attacks it, a judge decides,
-  1–2 rounds) can catch weak reasoning a single reviewer misses.
-
-  | Option | Trade-off | Recommendation |
-  |---|---|---|
-  | Single LLM reviewer | 1 strong call per round; stable outputs; easy to test | **Start here** |
-  | Debate (proposer + critic + judge) | ~6 strong calls per round; outputs vary more; harder to test; agreement doesn't fix a missing source | Add **only** for contradictions and `recommended_business_types`, and only if test cases show the single reviewer missing things |
-
-  The deterministic checks never go through debate. Comparing the two options on the same
-  test cases is also a useful result for the report.
+  `supervisor_review`. The last round always runs the LLM review, so contradictions are
+  reported even when a code check keeps failing.
+- **Escalation:** problems between agents it can't settle (parallel agents without evidence,
+  or a rerun that didn't fix it): the expert picks the wrong agent or says both are right.
+  And problems with the expert's own answers (above): the expert keeps or corrects them.
+- **Recommendations:** after finishing, one call picks the opportunities to recommend from
+  Gap's ranked list (by id, at most one per business type) and writes the reasons, knowing the
+  open issues. Code builds each `RecommendedBusinessType` with the evidence of the
+  opportunity it picked, so a recommendation always rests on facts Gap already checked. No
+  opportunity: no recommendation.
+- **Model:** Claude Sonnet 5.5 through `openrouter()` (strong tier) for both passes and the
+  recommendation. X6 may change it.
+- **Calls per run:** 1 review per round (0 while a check fails before the last round), plus
+  1 second pass when there are candidates, plus 1 recommendation: 2–7 calls.
+- **Tests:** "a fact without evidence triggers a rerun" (without the LLM); the stop rule at 2
+  rounds; a problem still there after its rerun is not sent again; the blame rules; the
+  second pass; a parallel contradiction goes to the expert; recommendations only from real
+  opportunities.
+- **Option for later: debate for the judgment calls.** Inside the LLM review, a multi-agent
+  debate (one agent argues for a conclusion, one attacks it, a judge decides) can catch weak
+  reasoning a single reviewer misses. Add it **only** for contradictions and recommendations,
+  and only if X6 test cases show the single reviewer missing things. The code checks never go
+  through debate. Comparing the two on the same cases is a useful result for the report.
 
 ---
 

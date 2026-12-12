@@ -390,6 +390,18 @@ def _place_id(place: dict) -> str | None:
     return place.get("place_id") or place.get("id")
 
 
+def _compact_places(places: list[dict]) -> list[dict]:
+    """What the model needs to choose its next search.
+
+    The whole conversation is sent again on every turn, so full records
+    are paid for many times. The saved businesses keep every field.
+    """
+
+    fields = ("name", "primary_type", "lat", "lng")
+
+    return [{key: place.get(key) for key in fields} for place in places]
+
+
 # ---------------------------------------------------------
 # Usage tracking
 # ---------------------------------------------------------
@@ -775,7 +787,7 @@ async def discover_with_agent(
                             "returned_count": len(places),
                             "new_unique_businesses": new_businesses,
                             "capped": result.capped,
-                            "places": places,
+                            "places": _compact_places(places),
                             "error": result.error or None,
                         },
                     )
