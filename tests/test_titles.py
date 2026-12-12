@@ -26,6 +26,7 @@ def test_short_goal_drops_coordinates_and_links() -> None:
     )
     assert short_goal("""29°59'18.6"N 31°32'23.3"E gym or cafe?""") == "Gym or cafe?"
     assert short_goal("https://maps.app.goo.gl/abc what fits here") == "What fits here"
+    assert short_goal("what can I open at 30.0074, 31.4913?") == "What can I open?"
 
 
 def test_short_goal_cuts_long_goals_at_a_word() -> None:

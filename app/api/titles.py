@@ -26,6 +26,8 @@ def short_goal(text: str | None) -> str:
     """The goal without coordinates or links, cut at a word to MAX_GOAL characters."""
     text = DECIMAL.sub(" ", DMS.sub(" ", LINK.sub(" ", text or "")))
     text = re.sub(r"\s{2,}", " ", text).strip(" ,.-:;")
+    # "what can I open at <pin>?" leaves "at ?": drop the word that pointed at the pin.
+    text = re.sub(r"\s+(?:at|in|on|near|for)\s*([?!.]?)$", r"\1", text, flags=re.I)
     if len(text) > MAX_GOAL:
         text = text[:MAX_GOAL].rsplit(" ", 1)[0].rstrip(" ,.-:;") + "…"
     return text[:1].upper() + text[1:]
