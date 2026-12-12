@@ -77,3 +77,30 @@ def test_every_model_has_an_answer_limit(monkeypatch: pytest.MonkeyPatch) -> Non
     monkeypatch.setenv("OPENAI_API_KEY", "x")  # no key in tests; nothing is called
     assert openrouter("x/y").max_tokens == MAX_TOKENS
     assert openrouter("x/y", max_tokens=500).max_tokens == 500
+
+
+async def test_areas_containing_names_the_district(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.shared.tools import osm
+
+    cache = {
+        "meta": {"boxes": []},
+        "areas": [
+            {"tags": {"name": "New Cairo City"}, "bbox": [], "inside": True},
+            {"tags": {"name": "Cairo"}, "bbox": [], "inside": True},
+            {"tags": {"name": "El Salam City"}, "bbox": [], "inside": False},
+        ],
+    }
+    monkeypatch.setattr(osm, "load", lambda path: cache)
+    monkeypatch.setattr(osm, "_in_boxes", lambda box, boxes: True)
+    monkeypatch.setattr(osm, "_hits", lambda bbox, box: True)
+    monkeypatch.setattr(osm, "_in_area", lambda lat, lng, a: a["inside"])
+    assert await osm.areas_containing(29.9885, 31.5398) == ["New Cairo City", "Cairo"]
+
+
+def test_market_task_names_the_area() -> None:
+    from app.phases.research.market.market_research import task_from_input
+
+    task = task_from_input(
+        {"site": {"lat": 29.9885, "lng": 31.5398, "area": "New Cairo City, Cairo"}}
+    )
+    assert "Area: New Cairo City, Cairo" in task

@@ -39,6 +39,7 @@ from app.phases.research.segments.segment_analysis import SegmentsInput, build_s
 from app.phases.research.site.site_analysis import SiteInput, agent_output, build_site_graph
 from app.shared.hitl.escalation import AnswerLookup
 from app.shared.phase_contract import ProgressCallback
+from app.shared.tools.osm import areas_containing
 
 # The progress_agent names (spec 5.8), in the order the agents start.
 AGENTS = (
@@ -146,6 +147,13 @@ def build_research_graph(
     # so each node also counts the agents whose output is already in the state.
     finished: set[str] = set()
 
+    def deliver(field: str, value: Any) -> None:
+        """An agent's result as soon as it is done, when the caller takes it (the phase
+        activity's progress has an `output` method; a plain callback has none)."""
+        send = getattr(on_progress, "output", None)
+        if send is not None:
+            send(field, value)
+
     def report(state: ResearchState, agent: str, step: str) -> None:
         finished.update(a for a, key in DONE_KEY.items() if state.get(key) is not None)
         if step == "done":
@@ -168,17 +176,22 @@ def build_research_graph(
             live(state, "site_analysis", config),
         )
         output = agent_output(result)
+        deliver("site_analysis", output)
         report(state, "site_analysis", "done")
         return {"site_analysis": output}
 
     async def market_node(state: ResearchState, config: RunnableConfig) -> dict[str, Any]:
         report(state, "market_research", "started")
         graph = lazily("market", lambda: build_planning_graph(lookup=lookup))
+        site = state["inputs"]["site"]
+        areas = await areas_containing(site["lat"], site["lng"])
+        inputs = {**state["inputs"], "site": {**site, "area": ", ".join(areas)}}
         result = await graph.ainvoke(
-            market_input(state["concept_id"], state["inputs"]),
+            market_input(state["concept_id"], inputs),
             live(state, "market_research", config),
         )
         output = market.agent_output(result)
+        deliver("market", output)
         report(state, "market_research", "done")
         return {"market": output}
 
@@ -191,9 +204,11 @@ def build_research_graph(
             competitor_input(state["concept_id"], state["inputs"]),
             live(state, "competitors", config),
         )
+        competitors = result["output"].model_dump(mode="json")
+        deliver("competitors", competitors)
         report(state, "competitors", "done")
         return {
-            "competitors": result["output"].model_dump(mode="json"),
+            "competitors": competitors,
             "competitor_places": {
                 "businesses": result.get("businesses") or [],
                 "search_radius_m": result.get("search_radius_m"),
@@ -205,6 +220,7 @@ def build_research_graph(
         graph = lazily("segments", lambda: build_segments_graph(lookup=lookup))
         result = await graph.ainvoke(segments_input(state), live(state, "segments", config))
         output = segments.agent_output(result)
+        deliver("segments", output)
         report(state, "segments", "done")
         return {"segments": output}
 
@@ -215,6 +231,7 @@ def build_research_graph(
             gap.gap_input(dict(state)), live(state, "gap_analysis", config)
         )
         output = gap.agent_output(result)
+        deliver("gaps", output)
         report(state, "gap_analysis", "done")
         return {"gaps": output}
 

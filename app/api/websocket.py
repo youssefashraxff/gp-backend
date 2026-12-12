@@ -24,8 +24,10 @@ from app.api.progress import (
     has_changed,
     latest_heartbeat,
     new_events,
+    new_outputs,
     retry_message,
     run_log,
+    run_outputs,
 )
 from app.shared.schemas_generated.progress_event_schema import (
     PhaseName,
@@ -88,6 +90,7 @@ async def _send_progress(websocket: WebSocket, client: Client, concept_id: str) 
     handle = client.get_workflow_handle(concept_id)  # workflow id == concept id
     previous: ProgressEvent | None = None
     sent = 0  # run-log entries already sent
+    sent_outputs: set[str] = set()  # agent results already sent
     failures = 0
 
     while True:
@@ -96,6 +99,7 @@ async def _send_progress(websocket: WebSocket, client: Client, concept_id: str) 
             # into the API process.
             query = await handle.query("progress")
             finished = await handle.query("run_events")  # before describe(): see run_log
+            finished_outputs = await handle.query("run_outputs")
             description = await handle.describe()
         except RPCError as error:
             if error.status == RPCStatusCode.NOT_FOUND:
@@ -123,8 +127,14 @@ async def _send_progress(websocket: WebSocket, client: Client, concept_id: str) 
         # Phase-level state comes from the query, in-phase detail from the heartbeat.
         heartbeat = await latest_heartbeat(description, client.data_converter)
         log = run_log(finished, heartbeat)
+        outputs = new_outputs(run_outputs(finished_outputs, heartbeat), sent_outputs)
         current = build_event(
-            concept_id, query, heartbeat, new_events(log, sent), retry_message(description)
+            concept_id,
+            query,
+            heartbeat,
+            new_events(log, sent),
+            retry_message(description),
+            outputs,
         )
 
         # Skip duplicates: most ticks nothing has changed.
@@ -137,6 +147,7 @@ async def _send_progress(websocket: WebSocket, client: Client, concept_id: str) 
             await websocket.send_json(message)
             previous = current
             sent = max(sent, len(log))
+            sent_outputs.update(outputs)
 
         if current.progress_status in FINAL_STATUSES:
             await websocket.close()
@@ -157,6 +168,7 @@ async def _send_not_found(websocket: WebSocket, concept_id: str) -> None:
         progress_percent=None,
         escalation_id=None,
         message="Unknown concept id",
+        outputs=None,
         timestamp=datetime.now(UTC),
         events=None,
     )

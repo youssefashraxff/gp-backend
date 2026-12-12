@@ -31,6 +31,7 @@ def build_event(
     heartbeat: dict | None,
     events: list[RunEvent] | None = None,
     message: str | None = None,
+    outputs: dict[str, Any] | None = None,
 ) -> ProgressEvent:
     """Combine the workflow query and the latest heartbeat into one ProgressEvent."""
     # The heartbeat is shown only while the phase runs: waiting for the expert or saving,
@@ -58,6 +59,7 @@ def build_event(
         message=message or query.get("error"),
         timestamp=datetime.now(UTC),
         events=events or None,
+        outputs=outputs or None,
     )
 
 
@@ -71,6 +73,16 @@ def run_log(finished: list[dict[str, Any]], heartbeat: dict | None) -> list[dict
     return finished + ((heartbeat or {}).get("events") or [])
 
 
+def run_outputs(finished: dict[str, Any], heartbeat: dict | None) -> dict[str, Any]:
+    """Every finished agent's result: from finished activities, then the running one's."""
+    return {**finished, **((heartbeat or {}).get("outputs") or {})}
+
+
+def new_outputs(outputs: dict[str, Any], sent: set[str]) -> dict[str, Any]:
+    """The results not sent on this socket yet."""
+    return {field: value for field, value in outputs.items() if field not in sent}
+
+
 def new_events(log: list[dict[str, Any]], sent: int) -> list[RunEvent]:
     """The entries after the first `sent` ones (none if the log looks shorter for a moment)."""
     return [RunEvent.model_validate(e) for e in log[sent:]]
@@ -78,9 +90,9 @@ def new_events(log: list[dict[str, Any]], sent: int) -> list[RunEvent]:
 
 def has_changed(previous: ProgressEvent | None, current: ProgressEvent) -> bool:
     """True if `current` is worth sending: first event, or anything but the timestamp differs."""
-    if previous is None or current.events:
+    if previous is None or current.events or current.outputs:
         return True
-    ignore = {"timestamp", "events"}
+    ignore = {"timestamp", "events", "outputs"}
     return previous.model_dump(exclude=ignore) != current.model_dump(exclude=ignore)
 
 

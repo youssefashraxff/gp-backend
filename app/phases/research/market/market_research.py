@@ -143,6 +143,9 @@ def task_from_input(inputs: dict[str, Any]) -> str:
     site = inputs["site"]
     name = site.get("name") or "Unnamed site"
     lines = [f"Site: {name} ({site['lat']}, {site['lng']})"]
+    if site.get("area"):
+        # From the map, so the searches name the right district (not a guess from coordinates).
+        lines.append(f"Area: {site['area']}")
     business_types = inputs.get("business_types") or []
     if business_types:
         lines.append("Business types: " + ", ".join(business_types))

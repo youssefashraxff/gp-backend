@@ -9,8 +9,10 @@ from app.api.progress import (
     has_changed,
     latest_heartbeat,
     new_events,
+    new_outputs,
     retry_message,
     run_log,
+    run_outputs,
 )
 from app.shared.schemas_generated.progress_event_schema import PhaseStatus
 from tests.temporal_fakes import description, pending_activity
@@ -153,3 +155,16 @@ async def test_retry_message_is_none_on_a_first_attempt() -> None:
     first.attempt = 1
     assert retry_message(description(first)) is None
     assert build_event("c_1", QUERY, None, message="x").message == "x"
+
+
+# --- outputs: each agent's result as soon as it finishes ------------------
+
+
+def test_outputs_merge_finished_and_running_and_are_sent_once() -> None:
+    site = {"summary": "Corner plot", "facts": []}
+    market = {"summary": "Rents up", "facts": []}
+    outputs = run_outputs({"site_analysis": site}, {"outputs": {"market": market}})
+    assert outputs == {"site_analysis": site, "market": market}
+    assert new_outputs(outputs, {"site_analysis"}) == {"market": market}
+    event = build_event("c_1", QUERY, None, outputs=new_outputs(outputs, set()))
+    assert event.outputs == outputs and has_changed(event, event)

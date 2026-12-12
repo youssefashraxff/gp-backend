@@ -386,3 +386,19 @@ async def osm_around(
     data = await asyncio.to_thread(query, cache, lat, lng, radius_m, major_radius_m, area_radius_m)
     has_any = data["roads"] or data["nearest_major_road"] or data["landuse"] or data["pois"]
     return result("osm_around", source, args, data if has_any else None)
+
+
+async def areas_containing(lat: float, lng: float) -> list[str]:
+    """The named areas the point lies inside (e.g. ["New Cairo City", "Cairo"]), smallest
+    first as mapped; [] without the OSM cache or outside it. No network: the local copy."""
+    from app.shared.settings import settings
+
+    cache = await asyncio.to_thread(load, settings.osm_cache_path)
+    if cache is None or not _in_boxes([lat, lng, lat, lng], cache["meta"]["boxes"]):
+        return []
+    names = [
+        _name(a["tags"])
+        for a in cache["areas"]
+        if _hits(a["bbox"], [lat, lng, lat, lng]) and _in_area(lat, lng, a)
+    ]
+    return list(dict.fromkeys(n for n in names if n))

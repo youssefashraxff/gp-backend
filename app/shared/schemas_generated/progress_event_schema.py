@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 from enum import StrEnum
+from typing import Any
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
@@ -81,4 +82,8 @@ class ProgressEvent(BaseModel):
     events: list[RunEvent] | None = Field(
         None,
         description="The run's log entries that are new since the previous message, oldest first. The first message after (re)connecting carries the whole log so far.",
+    )
+    outputs: dict[str, dict[str, Any]] | None = Field(
+        None,
+        description="Results of agents that finished since the previous message, by research output field (e.g. 'site_analysis', 'market'), each in its research_output shape. Lets the chat show an agent's result before the whole phase is done. The first message after (re)connecting carries every finished agent's result.",
     )

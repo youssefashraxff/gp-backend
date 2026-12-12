@@ -62,6 +62,8 @@ class ConceptWorkflow:
         # The run log (gp-schemas RunEvent): agents starting and finishing (reported by the
         # phase activities), questions, answers and the end. The WebSocket streams it.
         self.events: list[dict[str, Any]] = []
+        # Each finished agent's result, by output field, for the chat before the phase is done.
+        self.outputs: dict[str, Any] = {}
         # Why the run failed, in words the browser can show (None while it hasn't).
         self.error: str | None = None
 
@@ -133,6 +135,7 @@ class ConceptWorkflow:
         """Move the phase activity's progress entries into the run log, then log the questions
         it paused on. "events" is taken out so the result saved is only the PhaseResult."""
         self.events.extend(result.pop("events", []))
+        self.outputs.update(result.pop("outputs", None) or {})
         for e in result.get("escalations", []) if result["status"] == "waiting_for_expert" else []:
             question = {
                 k: e[k] for k in ("escalation_id", "agent", "question", "choices") if k in e
@@ -195,6 +198,12 @@ class ConceptWorkflow:
             "escalation_ids": list(self.pending),
             "error": self.error,
         }
+
+    @workflow.query
+    def run_outputs(self) -> dict[str, Any]:
+        """The finished agents' results so far, from finished activities (the running one's are
+        in its heartbeat)."""
+        return self.outputs
 
     @workflow.query
     def run_events(self) -> list[dict[str, Any]]:
