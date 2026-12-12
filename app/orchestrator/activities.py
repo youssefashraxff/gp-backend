@@ -38,6 +38,11 @@ class _Progress:
     def __init__(self) -> None:
         self.last: dict[str, Any] = {}
         self.events: list[dict[str, Any]] = []
+        # A retried attempt starts from the previous attempt's log (its last heartbeat), so the
+        # entries of a failed attempt are not lost from the run log.
+        previous = activity.info().heartbeat_details
+        if previous and isinstance(previous[0], dict):
+            self.events = list(previous[0].get("events") or [])
 
     def __call__(self, agent: str, step: str, percent: int) -> None:
         self.last = {"phase_step_agent": agent, "phase_step": step, "phase_percent": percent}

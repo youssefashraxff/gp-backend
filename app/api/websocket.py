@@ -19,7 +19,14 @@ from temporalio.client import Client
 from temporalio.service import RPCError, RPCStatusCode
 
 from app.api.deps import get_temporal_client
-from app.api.progress import build_event, has_changed, latest_heartbeat, new_events, run_log
+from app.api.progress import (
+    build_event,
+    has_changed,
+    latest_heartbeat,
+    new_events,
+    retry_message,
+    run_log,
+)
 from app.shared.schemas_generated.progress_event_schema import (
     PhaseName,
     PhaseStatus,
@@ -116,13 +123,17 @@ async def _send_progress(websocket: WebSocket, client: Client, concept_id: str) 
         # Phase-level state comes from the query, in-phase detail from the heartbeat.
         heartbeat = await latest_heartbeat(description, client.data_converter)
         log = run_log(finished, heartbeat)
-        current = build_event(concept_id, query, heartbeat, new_events(log, sent))
+        current = build_event(
+            concept_id, query, heartbeat, new_events(log, sent), retry_message(description)
+        )
 
         # Skip duplicates: most ticks nothing has changed.
         if has_changed(previous, current):
             message = current.model_dump(mode="json")
             if current.events:  # each entry uses only a few of RunEvent's fields
-                message["events"] = [e.model_dump(mode="json", exclude_none=True) for e in current.events]
+                message["events"] = [
+                    e.model_dump(mode="json", exclude_none=True) for e in current.events
+                ]
             await websocket.send_json(message)
             previous = current
             sent = max(sent, len(log))

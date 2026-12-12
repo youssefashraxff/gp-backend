@@ -76,10 +76,12 @@ async def test_research_reports_progress_in_the_spec_order(fake_site_model, conc
     updates: list[tuple[str, str, int]] = []
     waiting = await research.run(concept_id, INPUTS, on_progress=lambda *u: updates.append(u))
     assert isinstance(waiting, WaitingForExpert)
-    first_run = [(agent, step) for agent, step, _ in updates]
+    # The start and end of each agent (the live activity lines between them: test_activity_lines)
+    edges = ("started", "done")
+    first_run = [(agent, step) for agent, step, _ in updates if step in edges]
     updates.clear()
     await research.resume(concept_id, answers_for(waiting), lambda *u: updates.append(u))
-    resumed = [(agent, step) for agent, step, _ in updates]
+    resumed = [(agent, step) for agent, step, _ in updates if step in edges]
 
     # First wave together: Site pauses; Market and Competitors finish; Segments not yet.
     assert set(first_run) == {

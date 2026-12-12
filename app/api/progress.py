@@ -23,9 +23,14 @@ from app.shared.schemas_generated.progress_event_schema import ProgressEvent, Ru
 # Only these activities report progress; save_phase_result never heartbeats.
 PROGRESS_ACTIVITIES = {"run_phase", "resume_phase"}
 
+
 # builds the event the WebSocket sends to the browser. It reads the workflow's progress query.
 def build_event(
-    concept_id: str, query: dict, heartbeat: dict | None, events: list[RunEvent] | None = None
+    concept_id: str,
+    query: dict,
+    heartbeat: dict | None,
+    events: list[RunEvent] | None = None,
+    message: str | None = None,
 ) -> ProgressEvent:
     """Combine the workflow query and the latest heartbeat into one ProgressEvent."""
     # The heartbeat is shown only while the phase runs: waiting for the expert or saving,
@@ -50,6 +55,7 @@ def build_event(
         progress_agent=agent,
         progress_percent=percent,
         escalation_id=waiting_on[0] if waiting_on else None,
+        message=message,
         timestamp=datetime.now(UTC),
         events=events or None,
     )
@@ -76,6 +82,28 @@ def has_changed(previous: ProgressEvent | None, current: ProgressEvent) -> bool:
         return True
     ignore = {"timestamp", "events"}
     return previous.model_dump(exclude=ignore) != current.model_dump(exclude=ignore)
+
+
+def retry_message(description: WorkflowExecutionDescription) -> str | None:
+    """While a phase is retried after an error: what failed, for the browser to show.
+
+    A failed attempt returns nothing, so without this the chat sees a long silence. Temporal
+    keeps the last failure on the pending activity until the next attempt succeeds."""
+    for activity in description.raw_description.pending_activities:
+        if activity.activity_type.name not in PROGRESS_ACTIVITIES or activity.attempt < 2:
+            continue
+        if not activity.HasField("last_failure"):
+            continue
+        error = activity.last_failure.message or "an error"
+        if "402" in error or "credits" in error.lower():
+            error = "the model provider refused the request: out of credits (OpenRouter 402)"
+        return f"Retrying the research (attempt {activity.attempt}) after {_short(error)}"
+    return None
+
+
+def _short(text: str, limit: int = 200) -> str:
+    text = " ".join(text.split())
+    return text if len(text) <= limit else text[: limit - 1] + "…"
 
 
 async def latest_heartbeat(

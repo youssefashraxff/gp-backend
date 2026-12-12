@@ -26,6 +26,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import Checkpointer
 
 from app.phases.research import stubs
+from app.phases.research.activity import with_activity
 from app.phases.research.competitor.competitor_analysis import (
     CompetitorInput,
     create_competitor_analysis,
@@ -152,12 +153,20 @@ def build_research_graph(
         if on_progress is not None:
             on_progress(agent, step, len(finished) * 100 // len(AGENTS))
 
+    def live(state: ResearchState, agent: str, config: RunnableConfig) -> RunnableConfig:
+        """`config` that reports what the agent is doing (its steps and tool calls) as
+        progress steps, so the chat can show it live (activity.py)."""
+        return with_activity(config, lambda text: report(state, agent, text))
+
     # Each node runs again from its first line on resume: keep everything before the
     # subgraph call cheap.
 
     async def site_node(state: ResearchState, config: RunnableConfig) -> dict[str, Any]:
         report(state, "site_analysis", "started")
-        result = await site_graph.ainvoke(site_input(state["concept_id"], state["inputs"]), config)
+        result = await site_graph.ainvoke(
+            site_input(state["concept_id"], state["inputs"]),
+            live(state, "site_analysis", config),
+        )
         output = agent_output(result)
         report(state, "site_analysis", "done")
         return {"site_analysis": output}
@@ -165,7 +174,10 @@ def build_research_graph(
     async def market_node(state: ResearchState, config: RunnableConfig) -> dict[str, Any]:
         report(state, "market_research", "started")
         graph = lazily("market", lambda: build_planning_graph(lookup=lookup))
-        result = await graph.ainvoke(market_input(state["concept_id"], state["inputs"]), config)
+        result = await graph.ainvoke(
+            market_input(state["concept_id"], state["inputs"]),
+            live(state, "market_research", config),
+        )
         output = market.agent_output(result)
         report(state, "market_research", "done")
         return {"market": output}
@@ -175,7 +187,10 @@ def build_research_graph(
         run = lazily(
             "competitors", lambda: create_competitor_analysis(competitor_model, lookup=lookup)
         )
-        result = await run(competitor_input(state["concept_id"], state["inputs"]), config)
+        result = await run(
+            competitor_input(state["concept_id"], state["inputs"]),
+            live(state, "competitors", config),
+        )
         report(state, "competitors", "done")
         return {
             "competitors": result["output"].model_dump(mode="json"),
@@ -188,7 +203,7 @@ def build_research_graph(
     async def segments_node(state: ResearchState, config: RunnableConfig) -> dict[str, Any]:
         report(state, "segments", "started")
         graph = lazily("segments", lambda: build_segments_graph(lookup=lookup))
-        result = await graph.ainvoke(segments_input(state), config)
+        result = await graph.ainvoke(segments_input(state), live(state, "segments", config))
         output = segments.agent_output(result)
         report(state, "segments", "done")
         return {"segments": output}
@@ -196,7 +211,9 @@ def build_research_graph(
     async def gap_node(state: ResearchState, config: RunnableConfig) -> dict[str, Any]:
         report(state, "gap_analysis", "started")
         graph = lazily("gap", lambda: gap.build_gap_graph(gap_model))
-        result = await graph.ainvoke(gap.gap_input(dict(state)), config)
+        result = await graph.ainvoke(
+            gap.gap_input(dict(state)), live(state, "gap_analysis", config)
+        )
         output = gap.agent_output(result)
         report(state, "gap_analysis", "done")
         return {"gaps": output}

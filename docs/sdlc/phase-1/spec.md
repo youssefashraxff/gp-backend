@@ -128,6 +128,7 @@ heartbeats at most 2 s late (Temporal's default holds them up to 60 s, which bre
 |---|---|---|
 | `POST /concept` | Start a run (now accepts `business_types`) | exists, small change |
 | `WS /ws/concept/{concept_id}` | Progress events, including escalation events, with the run log (`events`; the first message after connecting carries all of it) | exists, renamed fields |
+| `GET /concept/{concept_id}` | The concept (site input, status): the browser reopens a run after a refresh with it, then follows the WebSocket | new |
 | `GET /concept/{concept_id}/phase/research` | Latest research result (all fields, with evidence) | new |
 | `GET /concept/{concept_id}/escalations` | The open questions (one pause can ask several) | new |
 | `GET /concept/{concept_id}/escalation/{escalation_id}` | The escalation question, context and choices | new |
@@ -255,6 +256,15 @@ the state and is not saved. The keys that several nodes append to (`escalations`
 | Supervisor | `supervisor` | `reviewing`, `rerunning:<agent>`, `recommending` |
 
 Every step change heartbeats. Token streaming is a **Could** (section 4).
+
+**As built (2026-12-12):** besides `started` and `done`, each agent reports what it is doing
+as a short readable sentence in `phase_step`, for the live chat: every node of its graph it
+enters ("Researching each market question") and every tool it calls, with the query where
+there is one ("Searching the web: office rents New Cairo"). `app/phases/research/activity.py`
+reads them from the agent's LangGraph callbacks (names and tool arguments only, never model
+output), so no agent code changes and no model cost. Repeats are dropped. A retried attempt
+keeps the previous attempt's log (from its last heartbeat), and while a phase is retried after
+an error the WebSocket's `message` says why (e.g. "out of credits (OpenRouter 402)").
 
 ### 5.9 How the agents work together
 
