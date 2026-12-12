@@ -84,14 +84,18 @@ def facts_of(value: dict[str, Any]) -> list[dict[str, Any]]:
     return [f for f in facts if isinstance(f, dict) and f.get("label")][:MAX_FACTS]
 
 
+def without_evidence(v: Any) -> Any:
+    return {k: x for k, x in v.items() if k != "evidence"} if isinstance(v, dict) else v
+
+
 def material(field: str, value: dict[str, Any]) -> tuple[str, list[dict[str, Any]]]:
     """What the writer reads: the summary, the numbered facts and the rest of the result."""
     facts = facts_of(value)
     rest = {k: v for k, v in value.items() if k not in ("summary", "facts")}
-    for o in rest.get("opportunities") or []:  # the evidence is already in the facts
-        for key in ("demand", "competition", "fit"):
-            if isinstance(o.get(key), dict):
-                o[key] = {k: v for k, v in o[key].items() if k != "evidence"}
+    # The evidence is already in the facts. Copies: the result itself must not change.
+    rest["opportunities"] = [
+        {k: without_evidence(v) for k, v in o.items()} for o in rest.get("opportunities") or []
+    ]
     lines = [f"Agent: {NAMES.get(field, field)}", f"Summary: {value.get('summary') or ''}"]
     lines += ["Facts:"] + [
         f"[{i}] {f['label']}: {short(f.get('value'))}{' ' + f['unit'] if f.get('unit') else ''}"
@@ -134,11 +138,21 @@ def fact_line(fact: dict[str, Any]) -> str:
 
 def plain_reply(field: str, value: dict[str, Any]) -> str:
     """The reply built by code: the summary, then the first facts as bullets."""
-    summary = scrub(str(value.get("summary") or ""))
+    audience = value.get("audience") or {}
+    summary = scrub(str(value.get("summary") or audience.get("summary") or ""))
     facts = facts_of(value)[:6]
     lines = [summary or f"{NAMES.get(field, field)} is done."]
     if facts:
         lines += ["", "**Key facts**"] + [f"- {fact_line(f)} [{i}]" for i, f in enumerate(facts, 1)]
+    for key, title in (("age_groups", "Ages"), ("household_types", "Households")):
+        groups = audience.get(key) or []
+        said = [
+            f"- {scrub(g['label'])}: {scrub(g['statements'][0]['text'])}"
+            for g in groups
+            if g.get("statements")
+        ]
+        if said:
+            lines += ["", f"**{title}**", *said[:4]]
     return "\n".join(lines)
 
 

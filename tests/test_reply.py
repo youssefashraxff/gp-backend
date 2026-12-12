@@ -61,3 +61,28 @@ def test_a_count_table_reads_as_words() -> None:
     counts = {"label": "Places found by category: food 96", "value": {"food": 96}, "evidence": EV}
     assert fact_line(radius) == "Search radius: 7000 m"
     assert fact_line(counts) == "Places found by category: food 96"
+
+
+async def test_the_result_is_not_changed_and_gap_evidence_counts() -> None:
+    gaps = {
+        "summary": "Cafe is best.",
+        "opportunities": [
+            {"business_type": "cafe", "demand": {"score": 4, "evidence": [MARKET["facts"][0]]}}
+        ],
+    }
+    reply = await write_reply("gaps", gaps, Model(""))
+    assert gaps["opportunities"][0]["demand"]["evidence"]  # untouched
+    assert "- Office rent: 1200 EGP/m2 [1]" in reply
+
+
+async def test_segments_fall_back_to_the_audience() -> None:
+    seg = {
+        "audience": {
+            "summary": "Young families (P12).",
+            "age_groups": [
+                {"label": "25-40", "statements": [{"text": "Many young couples (P3, P4)"}]}
+            ],
+        }
+    }
+    reply = await write_reply("segments", seg, Model(""))
+    assert reply == "Young families.\n\n**Ages**\n- 25-40: Many young couples"
