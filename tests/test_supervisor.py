@@ -632,8 +632,15 @@ async def test_expert_says_both_are_right_finishes_without_rerun():
     assert result["supervisor_review"]["rounds"] == 0
 
 
-def test_research_graph_has_the_review_loop():
+def test_research_graph_has_the_review_loop(monkeypatch):
+    from pydantic import SecretStr
+
     from app.phases.research.graph import build_research_graph
+    from app.shared.settings import settings
+
+    # Building the graph creates the agents' models but never calls them. CI has no
+    # OpenRouter key, and the client refuses to start without one: give it a fake key.
+    monkeypatch.setattr(settings, "openrouter_api_key", SecretStr("test-key"))
 
     graph = build_research_graph().get_graph()
     edges = {(e.source, e.target) for e in graph.edges}

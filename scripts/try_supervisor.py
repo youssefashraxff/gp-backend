@@ -201,6 +201,31 @@ def _planted_fact(label: str, value: str) -> dict[str, Any]:
     }
 
 
+def _traced_citation(opps: list[dict[str, Any]]) -> tuple[int, str, dict[str, Any]] | None:
+    """(opportunity number, score name, cited fact) of the first fact a Gap opportunity cites
+    that citation_check traces. Facts computed by code (fact type "computable" from a
+    "function") are skipped: their source is a function name, so the check never looks for it
+    in the inputs, and a fake URL there would not be caught."""
+    fallback = None
+    for n, opp in enumerate(opps):
+        for score in ("demand", "competition", "fit"):
+            for cited in (opp.get(score) or {}).get("evidence") or []:
+                ev = cited.get("evidence") if isinstance(cited, dict) else None
+                if not isinstance(ev, dict) or not isinstance(ev.get("source"), dict):
+                    continue
+                computed = ev.get("fact_type") == "computable" and ev["source"].get("kind") == (
+                    "function"
+                )
+                if not computed:
+                    return n, score, cited
+                fallback = fallback or (n, score, cited)
+    if fallback:  # only computed facts: make one look retrieved from a web page
+        ev = fallback[2]["evidence"]
+        ev["fact_type"] = "retrieved"
+        ev["source"]["kind"] = "web"
+    return fallback
+
+
 def plant(state: dict[str, Any], kind: str) -> Planted:
     """Put one known error into the state; say what the Supervisor should report."""
     asked = (state.get("inputs") or {}).get("business_types") or []
@@ -260,16 +285,19 @@ def plant(state: dict[str, Any], kind: str) -> Planted:
             f"Removed Gap's opportunities and verdicts for '{target}'.",
         )
     if kind == "fake-citation":  # citation_check
-        need(opps, "This state has no Gap opportunity to break.")
-        opps[0]["demand"]["evidence"][0]["evidence"]["source"]["ref"] = "https://made-up.example/x"
+        found = _traced_citation(opps)
+        if found is None:
+            raise SystemExit("This state has no Gap opportunity that cites a fact.")
+        n, score, cited = found
+        cited["evidence"]["source"]["ref"] = "https://made-up.example/x"
         return Planted(
             "code",
-            f"citation_check: unknown_citation on gap_analysis ({opps[0]['concept']})",
+            f"citation_check: unknown_citation on gap_analysis ({opps[n]['concept']})",
             {"gap_analysis"},
-            [("gap_analysis", "opportunities[0]")],
-            "Changed the source of a fact Gap cites to a URL no agent read.",
+            [("gap_analysis", f"opportunities[{n}]")],
+            f"Changed the source of '{cited.get('label')}' (cited in the {score} score of "
+            f"'{opps[n]['concept']}') to a URL no agent read.",
         )
-
     # ---- contradictions (the LLM review) ----
     if kind in ("gap-vs-competitors", "contradiction"):
         found = {g["business_type"].strip().lower() for g in groups if g.get("competitors")}

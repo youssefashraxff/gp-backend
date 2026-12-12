@@ -129,6 +129,26 @@ async def test_code_plants_are_caught_without_the_llm(kind):
     assert caught_by(verdict, planted, index_facts(state, FLOW)), kind
 
 
+@pytest.mark.parametrize("computed_first", [1, 99])
+async def test_fake_citation_skips_facts_computed_by_code(computed_first):
+    """In a real run, Gap often cites a fact computed by code first (a count of places).
+    citation_check does not trace those, so the plant must change a fact it does trace
+    (99: every cited fact is computed, so the plant makes one look retrieved)."""
+    state = research_state()
+    for opp in state["gaps"]["opportunities"]:
+        for score in ("demand", "competition", "fit"):
+            for cited in opp[score]["evidence"][:computed_first]:
+                cited["evidence"]["fact_type"] = "computable"
+                cited["evidence"]["source"] = {
+                    "kind": "function",
+                    "ref": "count_places",
+                    "title": None,
+                }
+    planted = plant(state, "fake-citation")
+    verdict = await supervisor().review(copy.deepcopy(state))
+    assert caught_by(verdict, planted, index_facts(state, FLOW))
+
+
 @pytest.mark.parametrize("kind", LLM_PLANTS)
 async def test_contradictions_are_not_caught_by_the_code_checks(kind):
     state = research_state()
