@@ -72,7 +72,13 @@ async def test_resume_phase_returns_the_hashed_result(fake_site_model, concept_i
     site = result["fields"]["site_analysis"]
     assert site["content_hash"] == content_hash(site["value"])
     # On resume: Site starts again and finishes, then Segments, Gap and the Supervisor.
-    steps = [(h["phase_step_agent"], h["phase_step"]) for h in heartbeats]
+    # Only the start and end of each agent; the live activity lines are between them.
+    # A chat reply arriving repeats the last step: count each step once.
+    steps = []
+    for h in heartbeats:
+        step = (h["phase_step_agent"], h["phase_step"])
+        if h["phase_step"] in ("started", "done") and step not in steps:
+            steps.append(step)
     assert steps == [
         ("site_analysis", "started"),
         ("site_analysis", "done"),
@@ -85,9 +91,21 @@ async def test_resume_phase_returns_the_hashed_result(fake_site_model, concept_i
     ]
     assert heartbeats[-1]["phase_percent"] == 100
     assert len(saved_rows) == 5  # resuming saved nothing new
+    # Each agent's result went out as it finished, before the phase was done.
+    assert set(result["outputs"]) == {"site_analysis", "segments", "gaps", "supervisor_review"}
+    # ...and its chat reply right after (the activity waits for the last ones).
+    assert set(result["replies"]) == {"site_analysis", "segments", "gaps", "supervisor_review"}
     # The run log: every step, in order, in the result and in the last heartbeat.
-    logged = [(e["phase_step_agent"], e["phase_step"]) for e in result["events"]]
+    logged = [
+        (e["phase_step_agent"], e["phase_step"])
+        for e in result["events"]
+        if e["phase_step"] in ("started", "done")
+    ]
     assert logged == steps
+    # Between them, what the agents did, as lines for the chat (activity.py).
+    assert ("site_analysis", "Writing the site summary") in [
+        (e["phase_step_agent"], e["phase_step"]) for e in result["events"]
+    ]
     assert heartbeats[-1]["events"] == result["events"]
     assert all(e["type"] == "progress" and e["t"] for e in result["events"])
 
@@ -198,8 +216,31 @@ async def test_the_last_heartbeat_repeats_while_an_agent_works(monkeypatch):
         await asyncio.sleep(0.05)  # a long search: no progress reported
         return {}
 
-    _, events = await env.run(activities._with_heartbeats, slow_phase)
+    _, live = await env.run(activities._with_heartbeats, slow_phase)
 
     sent = {"phase_step_agent": "market_research", "phase_step": "started", "phase_percent": 0}
     assert len(heartbeats) >= 3
-    assert all({k: h[k] for k in sent} == sent and h["events"] == events for h in heartbeats)
+    assert all(
+        {k: h[k] for k in sent} == sent and h["events"] == live["events"] for h in heartbeats
+    )
+
+
+@pytest.mark.asyncio
+async def test_a_retried_attempt_keeps_the_previous_attempts_log(
+    fake_site_model, concept_id, saved_rows
+):
+    import dataclasses
+
+    env = ActivityEnvironment()
+    earlier = {
+        "type": "progress",
+        "t": "2026-12-11T23:06:18+00:00",
+        "phase_step_agent": "competitors",
+        "phase_step": "done",
+        "phase_percent": 16,
+    }
+    env.info = dataclasses.replace(env.info, attempt=2, heartbeat_details=[{"events": [earlier]}])
+
+    result = await env.run(run_phase, concept_id, "research", INPUTS)
+
+    assert result["events"][0] == earlier

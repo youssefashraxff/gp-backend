@@ -20,7 +20,9 @@ def fake_competitor_tools(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     """No OSM data (so the density is asked), discovery finds nothing, reviews do nothing."""
     calls: list[str] = []
     # The real agent (conftest fakes it for every other research test).
-    monkeypatch.setattr(research_graph, "create_competitor_analysis", agent.create_competitor_analysis)
+    monkeypatch.setattr(
+        research_graph, "create_competitor_analysis", agent.create_competitor_analysis
+    )
 
     async def no_radius(**kwargs):
         return None, [], [ask_density("No POIs found")], []
@@ -73,7 +75,7 @@ async def test_site_and_competitors_pause_together_then_finish(
 
     output = await research.resume(concept_id, answer_all(second))
     assert isinstance(output, dict)
-    assert output["competitors"] == {"by_business_type": []}
+    assert output["competitors"]["by_business_type"] == []
     assert output["site_analysis"]["summary"]
     # discovery is not run again on the second resume
     assert fake_competitor_tools == ["discovery", "reviews"]
@@ -88,5 +90,8 @@ async def test_no_business_types_list_places_only(
 
     output = await research.resume(concept_id, answer_all(waiting))
     assert isinstance(output, dict)  # no business-type question: nothing to classify against
-    assert output["competitors"] == {"by_business_type": []}
+    assert output["competitors"]["by_business_type"] == []
+    # What was found is still saved: the radius (from the density answer) and the counts.
+    assert output["competitors"]["summary"].startswith("Found 0 places within ")
+    assert output["competitors"]["facts"]  # the radius and its inputs
     assert fake_competitor_tools == ["discovery"]  # no classification, no reviews

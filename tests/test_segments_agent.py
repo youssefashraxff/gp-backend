@@ -241,6 +241,16 @@ def test_class_is_taken_from_an_answer_only_when_it_names_one():
     assert class_from_answer("3") == 3
     assert class_from_answer("class 1 or 2") is None
     assert class_from_answer("A field check is needed") is None
+    assert class_from_answer("Class 3 (25,000-50,000 EGP)") == 3
+
+
+def test_the_class_question_is_laid_out_to_read():
+    q = segment_analysis.class_question("the site", {"units_used": 0, "min_units": 3})
+    first, *rest = q["question"].split("\n")
+    assert first == "Which income class fits the people around the site?"
+    assert rest[1].startswith("- Class 1: 0-15,000 EGP")
+    assert q["reason"].endswith("We found none.")
+    assert [class_from_answer(c) for c in q["choices"][:3]] == [3, 4, 5]
 
 
 def test_the_models_go_through_openrouter(monkeypatch):

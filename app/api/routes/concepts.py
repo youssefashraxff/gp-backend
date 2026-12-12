@@ -1,4 +1,4 @@
-"""This file, app/api/routes/concepts.py, is the FastAPI entry point for 
+"""This file, app/api/routes/concepts.py, is the FastAPI entry point for
 creating a concept run and downloading phase results."""
 
 from typing import Annotated
@@ -9,6 +9,7 @@ from temporalio.client import Client  # temporal client for workflow orchestrati
 from temporalio.service import RPCError
 
 from app.api.deps import get_temporal_client
+from app.api.titles import with_title
 
 # This is the Temporal task queue name.
 from app.orchestrator.constants import TASK_QUEUE
@@ -23,6 +24,7 @@ from app.shared.schemas_generated.concept_schema import (
 # Router Creation
 router = APIRouter()
 
+
 # sends 202 because the concept is created and the workflow is started,
 # but the workflow runs asynchronously. (long-running workflow this fits temporal)
 @router.post("/concept", status_code=status.HTTP_202_ACCEPTED)
@@ -36,7 +38,7 @@ async def start_concept(
     concept = db.create_concept(concept_id, concept_input)
 
     try:
-        # The API is telling temporal to start a workflow for this concept, 
+        # The API is telling temporal to start a workflow for this concept,
         # with the concept_id and input as arguments.
         await client.start_workflow(
             "ConceptWorkflow",
@@ -50,7 +52,25 @@ async def start_concept(
             detail="Could not start the concept. Please try again.",
         ) from error
 
-    return concept
+    return await with_title(concept)
+
+
+@router.get("/concepts")
+async def list_concepts() -> list[Concept]:
+    """The latest concepts, newest first: the chat lists them so a finished or running study
+    can be reopened (no login yet, Youssef 2026-12-12: everyone on this server sees them)."""
+    return [await with_title(c) for c in db.list_concepts()]
+
+
+@router.get("/concept/{concept_id}")
+async def get_concept(concept_id: str) -> Concept:
+    """One concept: its input (the site) and status. The browser uses it to reopen a run
+    after a refresh, then follows the run on the WebSocket, whose first message carries the
+    whole run log."""
+    concept = db.get_concept(concept_id)
+    if concept is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No concept with this id.")
+    return await with_title(concept)
 
 
 @router.get("/concept/{concept_id}/phase/{phase}")

@@ -57,16 +57,26 @@ async def test_concept_workflow():
                 "status": "done",
                 "step": "completed",
                 "escalation_ids": [],
+                "error": None,
             }
 
 
 # --- escalation: wait for the expert, then resume (plan C2) ------------------------------
 
 ESCALATIONS = [
-    {"escalation_id": "e-zoning", "agent": "site_analysis", "question": "Zoning?", "reason": "No plan"},
+    {
+        "escalation_id": "e-zoning",
+        "agent": "site_analysis",
+        "question": "Zoning?",
+        "reason": "No plan",
+    },
     {"escalation_id": "e-boundary", "agent": "site_analysis", "question": "Boundary?"},
 ]
-SITE_STARTED = {"type": "progress", "t": "2026-12-11T19:00:00+00:00", "phase_step_agent": "site_analysis"}
+SITE_STARTED = {
+    "type": "progress",
+    "t": "2026-12-11T19:00:00+00:00",
+    "phase_step_agent": "site_analysis",
+}
 
 
 def escalation_activities(calls: list):
@@ -75,7 +85,11 @@ def escalation_activities(calls: list):
     @activity.defn(name="run_phase")
     async def fake_run_phase(concept_id: str, phase: str, inputs: dict):
         calls.append(("run_phase", phase))
-        return {"status": "waiting_for_expert", "escalations": ESCALATIONS, "events": [SITE_STARTED]}
+        return {
+            "status": "waiting_for_expert",
+            "escalations": ESCALATIONS,
+            "events": [SITE_STARTED],
+        }
 
     @activity.defn(name="resume_phase")
     async def fake_resume_phase(concept_id: str, phase: str, answers: dict):
@@ -180,3 +194,19 @@ async def test_no_answer_reminds_then_times_out():
             ]
             progress = await handle.query(ConceptWorkflow.progress)
             assert progress["status"] == "failed" and progress["step"] == "expert_timed_out"
+
+
+def test_failure_reason_reads_the_deepest_cause():
+    from temporalio.exceptions import ApplicationError
+
+    from app.orchestrator.workflows import failure_reason
+
+    def chain(inner: BaseException) -> BaseException:
+        outer = RuntimeError("Activity task failed")
+        outer.__cause__ = inner
+        return outer
+
+    credits = chain(ApplicationError("Error code: 402 - exceed your available credits"))
+    assert "out of credits" in failure_reason(credits)
+    other = chain(ApplicationError("KeyError: 'summary'"))
+    assert failure_reason(other) == "The research stopped because of an error: KeyError: 'summary'"

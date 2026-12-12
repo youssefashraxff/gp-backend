@@ -6,8 +6,15 @@ from app.shared.settings import settings
 
 OPENROUTER_URL = "https://openrouter.ai/api/v1"
 
+# The longest answer a model may write, unless the agent asks for another. Without a limit,
+# OpenRouter reserves the model's whole output window (65,536 tokens for some) for every call
+# and refuses it up front (402) when the key's credits can't cover that much, even though the
+# answer would be far shorter. That stopped Market research on 12 Dec.
+MAX_TOKENS = 16000
+
 
 def openrouter(model: str, **kwargs) -> ChatOpenAI:
+    kwargs.setdefault("max_tokens", MAX_TOKENS)
     return ChatOpenAI(
         model=model,
         base_url=OPENROUTER_URL,

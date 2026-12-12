@@ -4,7 +4,16 @@ from datetime import UTC, datetime, timedelta
 
 from temporalio.converter import DataConverter
 
-from app.api.progress import build_event, has_changed, latest_heartbeat, new_events, run_log
+from app.api.progress import (
+    build_event,
+    has_changed,
+    latest_heartbeat,
+    new_events,
+    new_outputs,
+    retry_message,
+    run_log,
+    run_outputs,
+)
 from app.shared.schemas_generated.progress_event_schema import PhaseStatus
 from tests.temporal_fakes import description, pending_activity
 
@@ -125,3 +134,40 @@ def test_has_changed_when_new_events_arrive() -> None:
     current = build_event("c_1", QUERY, None, new_events([entry("site_analysis", "done")], 0))
 
     assert has_changed(previous, current) is True
+
+
+# --- retry_message --------------------------------------------------------
+
+
+async def test_retry_message_says_why_a_phase_is_retried() -> None:
+    failed = await pending_activity("run_phase", heartbeat("market_research", "started", 0))
+    failed.attempt = 2
+    failed.last_failure.message = (
+        "Error code: 402 - This request would exceed your available credits"
+    )
+    message = retry_message(description(failed))
+    assert message is not None
+    assert "attempt 2" in message and "out of credits" in message
+
+
+async def test_retry_message_is_none_on_a_first_attempt() -> None:
+    first = await pending_activity("run_phase")
+    first.attempt = 1
+    assert retry_message(description(first)) is None
+    assert build_event("c_1", QUERY, None, message="x").message == "x"
+
+
+# --- outputs: each agent's result as soon as it finishes ------------------
+
+
+def test_outputs_merge_finished_and_running_and_are_sent_once() -> None:
+    site = {"summary": "Corner plot", "facts": []}
+    market = {"summary": "Rents up", "facts": []}
+    finished = {"outputs": {"site_analysis": site}, "replies": {"site_analysis": "Corner plot."}}
+    outputs = run_outputs(finished, {"outputs": {"market": market}}, "outputs")
+    assert outputs == {"site_analysis": site, "market": market}
+    assert new_outputs(outputs, {"site_analysis"}) == {"market": market}
+    replies = run_outputs(finished, {"replies": {"market": "Rents up."}}, "replies")
+    assert replies == {"site_analysis": "Corner plot.", "market": "Rents up."}
+    event = build_event("c_1", QUERY, None, outputs=new_outputs(outputs, set()), replies=replies)
+    assert event.outputs == outputs and event.replies == replies and has_changed(event, event)

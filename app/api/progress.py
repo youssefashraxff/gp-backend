@@ -11,9 +11,8 @@ It also builds the run log (gp-schemas RunEvent) the dashboard draws: the workfl
 heartbeat holds its own entries so far.
 """
 
-from typing import Any
-
 from datetime import UTC, datetime
+from typing import Any
 
 from temporalio.client import WorkflowExecutionDescription
 from temporalio.converter import DataConverter
@@ -23,9 +22,16 @@ from app.shared.schemas_generated.progress_event_schema import ProgressEvent, Ru
 # Only these activities report progress; save_phase_result never heartbeats.
 PROGRESS_ACTIVITIES = {"run_phase", "resume_phase"}
 
+
 # builds the event the WebSocket sends to the browser. It reads the workflow's progress query.
 def build_event(
-    concept_id: str, query: dict, heartbeat: dict | None, events: list[RunEvent] | None = None
+    concept_id: str,
+    query: dict,
+    heartbeat: dict | None,
+    events: list[RunEvent] | None = None,
+    message: str | None = None,
+    outputs: dict[str, Any] | None = None,
+    replies: dict[str, str] | None = None,
 ) -> ProgressEvent:
     """Combine the workflow query and the latest heartbeat into one ProgressEvent."""
     # The heartbeat is shown only while the phase runs: waiting for the expert or saving,
@@ -50,8 +56,11 @@ def build_event(
         progress_agent=agent,
         progress_percent=percent,
         escalation_id=waiting_on[0] if waiting_on else None,
+        message=message or query.get("error"),
         timestamp=datetime.now(UTC),
         events=events or None,
+        outputs=outputs or None,
+        replies=replies or None,
     )
 
 
@@ -65,6 +74,17 @@ def run_log(finished: list[dict[str, Any]], heartbeat: dict | None) -> list[dict
     return finished + ((heartbeat or {}).get("events") or [])
 
 
+def run_outputs(finished: dict[str, Any], heartbeat: dict | None, key: str) -> dict[str, Any]:
+    """Every finished agent's result (key "outputs") or chat reply (key "replies"): from
+    finished activities (the `run_outputs` query), then the running one's."""
+    return {**(finished.get(key) or {}), **((heartbeat or {}).get(key) or {})}
+
+
+def new_outputs(outputs: dict[str, Any], sent: set[str]) -> dict[str, Any]:
+    """The results (or replies) not sent on this socket yet."""
+    return {field: value for field, value in outputs.items() if field not in sent}
+
+
 def new_events(log: list[dict[str, Any]], sent: int) -> list[RunEvent]:
     """The entries after the first `sent` ones (none if the log looks shorter for a moment)."""
     return [RunEvent.model_validate(e) for e in log[sent:]]
@@ -72,10 +92,32 @@ def new_events(log: list[dict[str, Any]], sent: int) -> list[RunEvent]:
 
 def has_changed(previous: ProgressEvent | None, current: ProgressEvent) -> bool:
     """True if `current` is worth sending: first event, or anything but the timestamp differs."""
-    if previous is None or current.events:
+    if previous is None or current.events or current.outputs or current.replies:
         return True
-    ignore = {"timestamp", "events"}
+    ignore = {"timestamp", "events", "outputs", "replies"}
     return previous.model_dump(exclude=ignore) != current.model_dump(exclude=ignore)
+
+
+def retry_message(description: WorkflowExecutionDescription) -> str | None:
+    """While a phase is retried after an error: what failed, for the browser to show.
+
+    A failed attempt returns nothing, so without this the chat sees a long silence. Temporal
+    keeps the last failure on the pending activity until the next attempt succeeds."""
+    for activity in description.raw_description.pending_activities:
+        if activity.activity_type.name not in PROGRESS_ACTIVITIES or activity.attempt < 2:
+            continue
+        if not activity.HasField("last_failure"):
+            continue
+        error = activity.last_failure.message or "an error"
+        if "402" in error or "credits" in error.lower():
+            error = "the model provider refused the request: out of credits (OpenRouter 402)"
+        return f"Retrying the research (attempt {activity.attempt}) after {_short(error)}"
+    return None
+
+
+def _short(text: str, limit: int = 200) -> str:
+    text = " ".join(text.split())
+    return text if len(text) <= limit else text[: limit - 1] + "…"
 
 
 async def latest_heartbeat(

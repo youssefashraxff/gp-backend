@@ -1,4 +1,4 @@
-"""This file is the database access layer """
+"""This file is the database access layer"""
 
 import os
 from datetime import UTC, datetime
@@ -27,6 +27,7 @@ _client: Client | None = None
 class ConceptNotFoundError(Exception):
     pass
 
+
 # Initializes the Supabase client on the first call
 # and reuses the existing client for subsequent database operations.
 def get_client() -> Client:
@@ -47,12 +48,13 @@ def get_client() -> Client:
         _client = create_client(url, key)
     return _client
 
+
 # Converts a database row into a Concept object,
 # mapping the database id to concept_id and excluding database-only fields.
 def _row_to_concept(row: dict[str, Any]) -> Concept:
     # The table's `id` is `concept_id` in the schema; `updated_at` is database-only.
     return Concept(
-        # the concept_id here is the id that is created by FASTAPI when a new concept is created, 
+        # the concept_id here is the id that is created by FASTAPI when a new concept is created,
         # and is used to track the concept throughout the workflow
         concept_id=row["id"],
         input=row["input"],
@@ -61,13 +63,16 @@ def _row_to_concept(row: dict[str, Any]) -> Concept:
         created_at=row["created_at"],
     )
 
+
 # Converts a database row into a Pydantic PhaseResult object
 def _row_to_phase_result(row: dict[str, Any]) -> PhaseResult:
     # The internal `id` isn't part of the schema, which forbids unknown fields.
     data = {k: v for k, v in row.items() if k != "id"}
     return PhaseResult(**data)
 
+
 # --- concept management functions ---
+
 
 def create_concept(concept_id: str, concept_input: ConceptInput) -> Concept:
     """Create a new concept row in the database with the given concept_id and input."""
@@ -86,6 +91,27 @@ def create_concept(concept_id: str, concept_input: ConceptInput) -> Concept:
         raise RuntimeError("No data returned from concepts insert")
     row = cast(dict[str, Any], response.data[0])
     return _row_to_concept(row)
+
+
+def get_concept(concept_id: str) -> Concept | None:
+    """One concept by id, or None if there is none."""
+    response = get_client().table("concepts").select("*").eq("id", concept_id).limit(1).execute()
+    if not response.data:
+        return None
+    return _row_to_concept(cast(dict[str, Any], response.data[0]))
+
+
+def list_concepts(limit: int = 50) -> list[Concept]:
+    """The latest concepts, newest first (the chat's list of studies)."""
+    response = (
+        get_client()
+        .table("concepts")
+        .select("*")
+        .order("created_at", desc=True)
+        .limit(limit)
+        .execute()
+    )
+    return [_row_to_concept(cast(dict[str, Any], row)) for row in response.data or []]
 
 
 def update_concept_status(
@@ -124,6 +150,7 @@ def _latest_version(concept_id: str, phase: PhaseName) -> int:
         row = cast(dict[str, Any], response.data[0])
         return int(row["version"])
     return 0
+
 
 # Saves a phase's results as a new version in the phase_results table
 def save_phase_result(

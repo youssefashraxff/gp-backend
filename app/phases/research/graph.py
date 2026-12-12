@@ -21,6 +21,7 @@ steps are not run again). Agents that pause at the same time wait together.
 Shared state, not hand-offs (spec 5.9): each node returns only its own key.
 """
 
+import asyncio
 from collections.abc import Callable
 from typing import Any, NotRequired
 
@@ -29,6 +30,7 @@ from langchain_core.runnables import RunnableConfig
 from langgraph.graph import END, StateGraph
 from langgraph.types import Checkpointer
 
+from app.phases.research.activity import with_activity
 from app.phases.research.competitor.competitor_analysis import (
     CompetitorInput,
     create_competitor_analysis,
@@ -40,12 +42,14 @@ from app.phases.research.flow_graph import wire_review_loop
 from app.phases.research.gap import gap_analysis as gap
 from app.phases.research.market import market_research as market
 from app.phases.research.market.market_research import build_planning_graph
+from app.phases.research.reply import write_reply
 from app.phases.research.segments import segment_analysis as segments
 from app.phases.research.segments.segment_analysis import SegmentsInput, build_segments_graph
 from app.phases.research.site.site_analysis import SiteInput, agent_output, build_site_graph
 from app.phases.research.supervisor.supervisor import Supervisor
 from app.shared.hitl.escalation import AnswerLookup
 from app.shared.phase_contract import ProgressCallback
+from app.shared.tools.osm import areas_containing
 
 # The progress_agent names (spec 5.8), in the order the agents start.
 AGENTS = (
@@ -182,6 +186,61 @@ def segments_input(
     return out
 
 
+EXAMPLES_PER_CATEGORY = 3
+
+
+def examples(result: dict[str, Any], facts: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The busiest places of each category (most Google reviews), as named examples with
+    their distance: "Sports: Wadi Degla Club". Each keeps its Google Places evidence."""
+    category = {
+        b.get("place_id"): b.get("category", "other") for b in result.get("businesses") or []
+    }
+    found: dict[str, list[dict[str, Any]]] = {}
+    for f in facts:
+        v = f.get("value")
+        if not f["label"].startswith("Competitor discovered") or not isinstance(v, dict):
+            continue
+        found.setdefault(category.get(v.get("place_id"), "other"), []).append(f)
+    out = []
+    for cat, items in found.items():
+        items.sort(key=lambda f: f["value"].get("review_count") or 0, reverse=True)
+        for f in items[:EXAMPLES_PER_CATEGORY]:
+            v = f["value"]
+            said = [f"{v['distance_from_site_m']} m from the site"]
+            if v.get("rating") is not None:
+                said.append(f"rated {v['rating']} ({v.get('review_count') or 0} reviews)")
+            out.append(
+                {**f, "label": f"{cat.capitalize()}: {v.get('name')}", "value": ", ".join(said)}
+            )
+    return out
+
+
+def competitors_overview(result: dict[str, Any]) -> dict[str, Any]:
+    """What Competitors found around the site, whatever types were asked (CompetitorsOutput
+    summary and facts): the search radius, the places per category and the expert's answers.
+    Not every place: those stay in the state for Segments (the saved result would be huge)."""
+
+    def as_dict(fact: Any) -> dict[str, Any]:
+        return fact.model_dump(mode="json") if hasattr(fact, "model_dump") else dict(fact)
+
+    facts = [as_dict(f) for f in result.get("facts") or []]
+    keep = [
+        f
+        for f in facts
+        if f["label"].startswith("Places found by category")
+        or f["evidence"]["fact_type"] == "expert"
+    ]
+    radius = [as_dict(f) for f in result.get("radius_facts") or []]
+    keep = radius + [f for f in keep if f not in radius] + examples(result, facts)
+    found = len(result.get("businesses") or [])
+    km = (result.get("search_radius_m") or 0) / 1000
+    summary = f"Found {found} places within {km:g} km of the site."
+    by_category = next((f for f in keep if f["label"].startswith("Places found by category")), None)
+    if by_category:
+        summary += " " + by_category["label"].replace("Places found by category: ", "By category: ")
+    return {"summary": summary, "facts": keep}
+
+
 def build_research_graph(
     on_progress: ProgressCallback | None = None,
     *,
@@ -209,12 +268,32 @@ def build_research_graph(
     # so each node also counts the agents whose output is already in the state.
     finished: set[str] = set()
 
+    def deliver(field: str, value: Any) -> None:
+        """An agent's result as soon as it is done, when the caller takes it (the phase
+        activity's progress has an `output` method; a plain callback has none). Its chat
+        reply (reply.py) is written in the background and follows a few seconds later, so the
+        next agents don't wait for it."""
+        send = getattr(on_progress, "output", None)
+        if send is None:
+            return
+        send(field, value)
+        task = asyncio.create_task(write_reply(field, value))
+        task.add_done_callback(
+            lambda t: t.cancelled() or t.exception() or on_progress.reply(field, t.result())  # type: ignore[union-attr]
+        )
+        on_progress.track(task)  # type: ignore[union-attr]
+
     def report(state: ResearchState, agent: str, step: str) -> None:
         finished.update(a for a, key in DONE_KEY.items() if state.get(key) is not None)
         if step == "done":
             finished.add(agent)
         if on_progress is not None:
             on_progress(agent, step, len(finished) * 100 // len(AGENTS))
+
+    def live(state: ResearchState, agent: str, config: RunnableConfig) -> RunnableConfig:
+        """`config` that reports what the agent is doing (its steps and tool calls) as
+        progress steps, so the chat can show it live (activity.py)."""
+        return with_activity(config, lambda text: report(state, agent, text))
 
     # Each node runs again from its first line on resume: keep everything before the
     # subgraph call cheap.
@@ -223,9 +302,11 @@ def build_research_graph(
         report(state, "site_analysis", "started")
         feedback = feedback_for(state, "site_analysis")
         result = await site_graph.ainvoke(
-            site_input(state["concept_id"], state["inputs"], feedback), config
+            site_input(state["concept_id"], state["inputs"], feedback),
+            live(state, "site_analysis", config),
         )
         output = agent_output(result)
+        deliver("site_analysis", output)
         report(state, "site_analysis", "done")
         return {"site_analysis": output}
 
@@ -233,10 +314,15 @@ def build_research_graph(
         report(state, "market_research", "started")
         graph = lazily("market", lambda: build_planning_graph(lookup=lookup))
         feedback = feedback_for(state, "market_research")
+        site = state["inputs"]["site"]
+        areas = await areas_containing(site["lat"], site["lng"])
+        inputs = {**state["inputs"], "site": {**site, "area": ", ".join(areas)}}
         result = await graph.ainvoke(
-            market_input(state["concept_id"], state["inputs"], feedback), config
+            market_input(state["concept_id"], inputs, feedback),
+            live(state, "market_research", config),
         )
         output = market.agent_output(result)
+        deliver("market", output)
         report(state, "market_research", "done")
         return {"market": output}
 
@@ -247,10 +333,15 @@ def build_research_graph(
         )
         feedback = feedback_for(state, "competitors")
         inputs = competitor_input(state["concept_id"], state["inputs"], feedback)
-        result = await run(inputs, config)
+        result = await run(inputs, live(state, "competitors", config))
+        competitors = {
+            **result["output"].model_dump(mode="json", exclude_none=True),
+            **competitors_overview(result),
+        }
+        deliver("competitors", competitors)
         report(state, "competitors", "done")
         return {
-            "competitors": result["output"].model_dump(mode="json"),
+            "competitors": competitors,
             "competitor_places": {
                 "businesses": result.get("businesses") or [],
                 "search_radius_m": result.get("search_radius_m"),
@@ -264,8 +355,11 @@ def build_research_graph(
         report(state, "segments", "started")
         graph = lazily("segments", lambda: build_segments_graph(lookup=lookup))
         feedback = feedback_for(state, "segments")
-        result = await graph.ainvoke(segments_input(state, feedback), config)
+        result = await graph.ainvoke(
+            segments_input(state, feedback), live(state, "segments", config)
+        )
         output = segments.agent_output(result)
+        deliver("segments", output)
         report(state, "segments", "done")
         return {"segments": output}
 
@@ -273,8 +367,11 @@ def build_research_graph(
         report(state, "gap_analysis", "started")
         graph = lazily("gap", lambda: gap.build_gap_graph(gap_model))
         feedback = feedback_for(state, "gap_analysis")
-        result = await graph.ainvoke(gap.gap_input(dict(state), feedback), config)
+        result = await graph.ainvoke(
+            gap.gap_input(dict(state), feedback), live(state, "gap_analysis", config)
+        )
         output = gap.agent_output(result)
+        deliver("gaps", output)
         report(state, "gap_analysis", "done")
         return {"gaps": output}
 
@@ -283,6 +380,8 @@ def build_research_graph(
     async def supervisor_node(state: ResearchState) -> dict[str, Any]:
         report(state, "supervisor", "started")
         update = await supervisor.review_node(dict(state))
+        if "supervisor_review" in update:
+            deliver("supervisor_review", update["supervisor_review"])
         report(state, "supervisor", "done")
         return update
 

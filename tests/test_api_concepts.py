@@ -57,6 +57,8 @@ class FakeWorkflowHandle:
         self.current: Tick | None = None
 
     async def query(self, name: str, *args: Any, **kwargs: Any) -> Any:
+        if name == "run_outputs":
+            return {"outputs": {}, "replies": {}}
         if name == "run_events":
             assert isinstance(self.current, tuple)
             return self.current[2]
@@ -244,9 +246,14 @@ def test_websocket_streams_the_run_log_once_each(
         [
             # run_phase is running: its entries are only in the heartbeat
             tick("running", heartbeat={**hb("site_analysis", "started", 0), "events": [site]}),
-            tick("running", heartbeat={**hb("market_research", "started", 0), "events": [site, market]}),
+            tick(
+                "running",
+                heartbeat={**hb("market_research", "started", 0), "events": [site, market]},
+            ),
             # it paused: its entries moved into the workflow's log, with the question
-            tick("waiting_for_expert", step="waiting_for_expert", finished=[site, market, question]),
+            tick(
+                "waiting_for_expert", step="waiting_for_expert", finished=[site, market, question]
+            ),
             tick("done", step="completed", finished=[site, market, question, done]),
         ]
     )
@@ -417,3 +424,34 @@ def test_get_phase_404_without_result(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(db, "get_latest_phase_result", lambda c, p: None)
 
     assert TestClient(app).get("/concept/c_1/phase/research").status_code == 404
+
+
+def test_get_concept_returns_it_or_404(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    saved = Concept(
+        concept_id="c_1",
+        input=SavedInput.model_validate({"site": {"lat": 30.0, "lng": 31.5}}),
+        status=ConceptStatus.in_progress,
+        current_phase=PhaseName.research,
+        created_at=datetime.now(UTC),
+    )
+    monkeypatch.setattr(
+        concepts_module.db, "get_concept", lambda cid: saved if cid == "c_1" else None
+    )
+
+    assert client.get("/concept/c_1").json()["concept_id"] == "c_1"
+    assert client.get("/concept/c_2").status_code == 404
+
+
+def test_list_concepts_returns_the_latest(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    saved = Concept(
+        concept_id="c_1",
+        input=SavedInput.model_validate({"site": {"lat": 30.0, "lng": 31.5}}),
+        status=ConceptStatus.awaiting_approval,
+        current_phase=PhaseName.research,
+        created_at=datetime.now(UTC),
+    )
+    monkeypatch.setattr(concepts_module.db, "list_concepts", lambda: [saved])
+
+    assert [c["concept_id"] for c in client.get("/concepts").json()] == ["c_1"]

@@ -7,7 +7,7 @@ from datetime import date
 from enum import StrEnum
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 
 class Method(StrEnum):
@@ -374,13 +374,6 @@ class CompetitorsForType(BaseModel):
     competitors: list[Competitor] = Field(..., description='Target 20-30 entities.')
 
 
-class CompetitorsOutput(BaseModel):
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    by_business_type: list[CompetitorsForType]
-
-
 class Contradiction(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
@@ -422,6 +415,58 @@ class SupervisorVerdict(BaseModel):
     contradictions: list[Contradiction]
     missing_sources: list[MissingSource]
     gap_recheck: list[GapRecheck]
+
+
+class FactType(StrEnum):
+    computable = 'computable'
+    retrieved = 'retrieved'
+    expert = 'expert'
+
+
+class Kind6(StrEnum):
+    url = 'url'
+    api = 'api'
+    function = 'function'
+    escalation = 'escalation'
+
+
+class Source(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    kind: Kind6
+    ref: str = Field(
+        ..., description='The URL, the API + query, the function name, or the escalation_id.'
+    )
+    title: str | None = Field(None, description='Human-readable source name for the Sources tab.')
+
+
+class Evidence(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    fact_type: FactType
+    source: Source
+    retrieved_at: AwareDatetime
+
+
+class Fact(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    label: str = Field(..., description="What the fact is, e.g. 'nearest main road'.")
+    value: Any
+    unit: str | None = None
+    evidence: Evidence
+
+
+class CompetitorsOutput(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    by_business_type: list[CompetitorsForType]
+    summary: str | None = None
+    facts: list[Fact] | None = None
 
 
 class ResearchResult(BaseModel):

@@ -45,8 +45,32 @@ def _schema_types() -> list[type]:
     ]
 
 
+# The agents' own pydantic models that sit in their graph state (named, not imported: shared
+# code doesn't import the phases). Without them a paused Market run could not be loaded back
+# ("Blocked deserialization of ...Synthesis"). A test checks each name still exists.
+AGENT_STATE_TYPES = (
+    [
+        ("app.phases.research.market.market_research", name)
+        for name in ("Plan", "Fact", "Escalation", "MarketGap", "Synthesis")
+    ]
+    + [
+        ("app.phases.research.gap.gap_analysis", name)
+        for name in ("ScoreReply", "OpportunityReply", "NotSuitableReply", "GapReply")
+    ]
+    + [
+        ("app.phases.research.competitor.reviews", name)
+        for name in ("ResearchFinding", "CompetitorSWOT", "CompetitorResearch")
+    ]
+    + [
+        ("app.phases.research.competitor.competitor_analysis", name)
+        for name in ("BusinessClassification", "ClassifiedBusiness", "ClassificationResponse")
+    ]
+)
+
 # The safe types LangGraph already allows, plus ours.
-SERDE = JsonPlusSerializer(allowed_msgpack_modules=None).with_msgpack_allowlist(_schema_types())
+SERDE = JsonPlusSerializer(allowed_msgpack_modules=None).with_msgpack_allowlist(
+    [*_schema_types(), *AGENT_STATE_TYPES]
+)
 
 _memory = InMemorySaver(serde=SERDE)  # one per process: run_phase and resume_phase share it locally
 

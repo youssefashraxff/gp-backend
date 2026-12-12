@@ -128,6 +128,9 @@ heartbeats at most 2 s late (Temporal's default holds them up to 60 s, which bre
 |---|---|---|
 | `POST /concept` | Start a run (now accepts `business_types`) | exists, small change |
 | `WS /ws/concept/{concept_id}` | Progress events, including escalation events, with the run log (`events`; the first message after connecting carries all of it) | exists, renamed fields |
+| `GET /concepts` | The latest 50 concepts, newest first: the chat's list of studies, to reopen any run; each has a `title` (area from the local OSM copy + the goal, never coordinates) (no login yet, so everyone on the server sees them) | new |
+| `POST /concept/{id}/chat` | The chat assistant: `{message, history}` in, a plain-text answer streamed back. A cheap model (Haiku via OpenRouter) answers any question during or after the run from the run's finished results (Temporal, else the saved result); it changes nothing and marks general knowledge as such. Answers to an agent's question still go to the escalation route | new |
+| `GET /concept/{concept_id}` | The concept (site input, status): the browser reopens a run after a refresh with it, then follows the WebSocket | new |
 | `GET /concept/{concept_id}/phase/research` | Latest research result (all fields, with evidence) | new |
 | `GET /concept/{concept_id}/escalations` | The open questions (one pause can ask several) | new |
 | `GET /concept/{concept_id}/escalation/{escalation_id}` | The escalation question, context and choices | new |
@@ -255,6 +258,26 @@ the state and is not saved. The keys that several nodes append to (`escalations`
 | Supervisor | `supervisor` | `reviewing`, `rerunning:<agent>`, `recommending` |
 
 Every step change heartbeats. Token streaming is a **Could** (section 4).
+
+**As built (2026-12-12):** besides `started` and `done`, each agent reports what it is doing
+as a short readable sentence in `phase_step`, for the live chat: every node of its graph it
+enters ("Researching each market question") and every tool it calls, with the query where
+there is one ("Searching the web: office rents New Cairo"). `app/phases/research/activity.py`
+reads them from the agent's LangGraph callbacks (names and tool arguments only, never model
+output), so no agent code changes and no model cost. Repeats are dropped. A retried attempt
+keeps the previous attempt's log (from its last heartbeat), and while a phase is retried after
+an error the WebSocket's `message` says why (e.g. "out of credits (OpenRouter 402)").
+
+**Each result as it finishes (2026-12-12):** when an agent finishes, its result goes out at
+once in `ProgressEvent.outputs` (the chat no longer waits for the whole phase). A few seconds
+later its chat reply follows in `ProgressEvent.replies`: `app/phases/research/reply.py` has a
+cheap model (Haiku) reword the result as short Markdown (an opening line, bold topics,
+bullets), each bullet ending with `[n]` = the result's n-th fact, so the chat links it to its
+source. Code checks that every number in the reply is written in the result and that every
+`[n]` exists, and strips internal ids (F3, P126); otherwise the reply is built by code from the
+summary and the first facts. The reply adds no facts and is not saved in the phase result.
+Competitors also saves `summary` and `facts` (radius, places per category, expert answers), so
+a run with no business types still shows what was found around the site.
 
 ### 5.9 How the agents work together
 

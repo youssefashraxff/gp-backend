@@ -25,6 +25,8 @@ WAITING_FOR_EXPERT = PhaseStatus.waiting_for_expert.value
 # Temporal fails the activity after `heartbeat_timeout` (2 min) without a heartbeat. So the
 # last progress is sent again every HEARTBEAT_EVERY seconds while the phase runs.
 HEARTBEAT_EVERY = 30.0
+# How long a finished phase waits for the chat replies still being written (graph.deliver).
+REPLY_WAIT = 60.0
 
 
 class _Progress:
@@ -38,14 +40,49 @@ class _Progress:
     def __init__(self) -> None:
         self.last: dict[str, Any] = {}
         self.events: list[dict[str, Any]] = []
+        # Each agent's result as soon as it finishes, by output field (ProgressEvent.outputs).
+        self.outputs: dict[str, Any] = {}
+        # Each result's chat reply (Markdown), written a few seconds after the result.
+        self.replies: dict[str, str] = {}
+        self.pending: set[asyncio.Task] = set()  # replies still being written
+        # A retried attempt starts from the previous attempt's log (its last heartbeat), so the
+        # entries of a failed attempt are not lost from the run log.
+        previous = activity.info().heartbeat_details
+        if previous and isinstance(previous[0], dict):
+            self.events = list(previous[0].get("events") or [])
+            self.outputs = dict(previous[0].get("outputs") or {})
+            self.replies = dict(previous[0].get("replies") or {})
 
     def __call__(self, agent: str, step: str, percent: int) -> None:
         self.last = {"phase_step_agent": agent, "phase_step": step, "phase_percent": percent}
         self.events.append({"type": "progress", "t": datetime.now(UTC).isoformat(), **self.last})
         activity.heartbeat(self._details())
 
+    def output(self, field: str, value: Any) -> None:
+        """An agent finished: its result goes out with the next heartbeat (its "done" report
+        comes right after)."""
+        self.outputs[field] = value
+
+    def reply(self, field: str, text: str) -> None:
+        """A result's chat reply is written: it goes out at once."""
+        self.replies[field] = text
+        with contextlib.suppress(RuntimeError):  # the activity already ended
+            activity.heartbeat(self._details())
+
+    def track(self, task: asyncio.Task) -> None:
+        """A reply being written: the activity waits for it before it returns."""
+        self.pending.add(task)
+        task.add_done_callback(self.pending.discard)
+
     def _details(self) -> dict[str, Any] | None:
-        return {**self.last, "events": list(self.events)} if self.last else None
+        if not self.last:
+            return None
+        return {
+            **self.last,
+            "events": list(self.events),
+            "outputs": dict(self.outputs),
+            "replies": dict(self.replies),
+        }
 
     async def repeat(self) -> None:
         while True:
@@ -55,13 +92,18 @@ class _Progress:
 
 async def _with_heartbeats(
     work: Callable[[_Progress], Awaitable[PhaseOutcome]],
-) -> tuple[PhaseOutcome, list[dict[str, Any]]]:
+) -> tuple[PhaseOutcome, dict[str, Any]]:
     """Run a phase with the progress callback, repeating its last heartbeat in the background.
-    Returns the outcome and the run-log entries it reported."""
+    Returns the outcome and what the WebSocket needs from it: the run-log entries it reported
+    ("events"), the finished agents' results ("outputs") and their chat replies ("replies")."""
     progress = _Progress()
     repeat = asyncio.create_task(progress.repeat())
     try:
-        return await work(progress), progress.events
+        outcome = await work(progress)
+        if progress.pending:
+            await asyncio.wait(progress.pending, timeout=REPLY_WAIT)
+        live = {"events": progress.events, "outputs": progress.outputs}
+        return outcome, {**live, "replies": progress.replies}
     finally:
         repeat.cancel()
         with contextlib.suppress(asyncio.CancelledError):
@@ -117,11 +159,11 @@ async def run_phase(concept_id: str, phase: str, inputs: dict):
     activity.logger.info(f"Running phase {phase} for concept {concept_id}")
     await asyncio.to_thread(_set_concept_status, concept_id, ConceptStatus.in_progress, phase)
     phase_interface = PHASE_REGISTRY[phase]
-    outcome, events = await _with_heartbeats(
+    outcome, live = await _with_heartbeats(
         lambda progress: phase_interface.run(concept_id, inputs, on_progress=progress)
     )
-    # "events" is the run log for the WebSocket; the workflow takes it out before saving.
-    return {**_result(concept_id, phase, outcome), "events": events}
+    # "events", "outputs" and "replies" are for the WebSocket; the workflow takes them out before saving.
+    return {**_result(concept_id, phase, outcome), **live}
 
 
 @activity.defn
@@ -130,10 +172,10 @@ async def resume_phase(concept_id: str, phase: str, answers: dict[str, str]):
     Returns the same as run_phase: the result, or new questions if it paused again."""
     activity.logger.info(f"Resuming phase {phase} for concept {concept_id}")
     phase_interface = PHASE_REGISTRY[phase]
-    outcome, events = await _with_heartbeats(
+    outcome, live = await _with_heartbeats(
         lambda progress: phase_interface.resume(concept_id, answers, on_progress=progress)
     )
-    return {**_result(concept_id, phase, outcome), "events": events}
+    return {**_result(concept_id, phase, outcome), **live}
 
 
 @activity.defn
