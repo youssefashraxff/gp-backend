@@ -59,3 +59,4 @@ class Concept(BaseModel):
     status: ConceptStatus
     current_phase: PhaseName
     created_at: AwareDatetime
+    title: str | None = None

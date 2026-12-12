@@ -9,6 +9,7 @@ from temporalio.client import Client  # temporal client for workflow orchestrati
 from temporalio.service import RPCError
 
 from app.api.deps import get_temporal_client
+from app.api.titles import with_title
 
 # This is the Temporal task queue name.
 from app.orchestrator.constants import TASK_QUEUE
@@ -51,25 +52,25 @@ async def start_concept(
             detail="Could not start the concept. Please try again.",
         ) from error
 
-    return concept
+    return await with_title(concept)
 
 
 @router.get("/concepts")
-def list_concepts() -> list[Concept]:
+async def list_concepts() -> list[Concept]:
     """The latest concepts, newest first: the chat lists them so a finished or running study
     can be reopened (no login yet, Youssef 2026-12-12: everyone on this server sees them)."""
-    return db.list_concepts()
+    return [await with_title(c) for c in db.list_concepts()]
 
 
 @router.get("/concept/{concept_id}")
-def get_concept(concept_id: str) -> Concept:
+async def get_concept(concept_id: str) -> Concept:
     """One concept: its input (the site) and status. The browser uses it to reopen a run
     after a refresh, then follows the run on the WebSocket, whose first message carries the
     whole run log."""
     concept = db.get_concept(concept_id)
     if concept is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No concept with this id.")
-    return concept
+    return await with_title(concept)
 
 
 @router.get("/concept/{concept_id}/phase/{phase}")

@@ -128,7 +128,7 @@ heartbeats at most 2 s late (Temporal's default holds them up to 60 s, which bre
 |---|---|---|
 | `POST /concept` | Start a run (now accepts `business_types`) | exists, small change |
 | `WS /ws/concept/{concept_id}` | Progress events, including escalation events, with the run log (`events`; the first message after connecting carries all of it) | exists, renamed fields |
-| `GET /concepts` | The latest 50 concepts, newest first: the chat's list of studies, to reopen any run (no login yet, so everyone on the server sees them) | new |
+| `GET /concepts` | The latest 50 concepts, newest first: the chat's list of studies, to reopen any run; each has a `title` (area from the local OSM copy + the goal, never coordinates) (no login yet, so everyone on the server sees them) | new |
 | `POST /concept/{id}/chat` | The chat assistant: `{message, history}` in, a plain-text answer streamed back. A cheap model (Haiku via OpenRouter) answers any question during or after the run from the run's finished results (Temporal, else the saved result); it changes nothing and marks general knowledge as such. Answers to an agent's question still go to the escalation route | new |
 | `GET /concept/{concept_id}` | The concept (site input, status): the browser reopens a run after a refresh with it, then follows the WebSocket | new |
 | `GET /concept/{concept_id}/phase/research` | Latest research result (all fields, with evidence) | new |
