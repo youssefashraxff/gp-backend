@@ -279,7 +279,8 @@ section 1 show **order**, not who can see what. So the Supervisor reads the whol
    each item by its label and where it sits in the agent's output, because the item IDs are
    the Supervisor's own numbering and the agents never see them. `kind` is one of
    `missing_evidence`, `not_covered`, `unknown_citation`, `contradiction`,
-   `built_on_wrong_fact`, `uses_wrong_fact`, `unsupported`, `other`; each kind comes with a
+   `built_on_wrong_fact`, `uses_wrong_fact`, `expert_corrected`, `unsupported`, `other`; each
+   kind comes with a
    short repair instruction and what the agent must not do while fixing it (never invent a
    source). Every agent node calls `feedback_for(state, agent)` (its own items of the current
    round) and adds `feedback_text(items)` to its main prompt. On a first run there is no
@@ -643,13 +644,29 @@ where it fits our case: our dependency graph is not learned from data, it is the
   evidence reason. Between parallel agents, without an evidence reason, the expert decides.
 - **Step 4, a rerun is a test of the blame** (EDGE's counterfactual check, section 3.3): each
   issue sent with a rerun is marked `fixed` or `still there` at the next review
-  (`supervisor_history`). An issue still there is not sent to the same agent again: it goes to
+  (`supervisor_history`). It is still there when the same agent is blamed again about any of
+  the same items (found by where they sit in its output), whatever kind of problem the LLM
+  calls it this time: in the first real run, a contradiction about Segments' class lean came
+  back as "unsupported". An issue still there is not sent to the same agent again: it goes to
   the expert when another agent could be the cause, otherwise it stays as an open issue.
+- **The expert's own answers** (decided 2026-12-12, after the first real run): when the
+  blamed agent's item comes from an answer the expert gave (found by the escalation id it
+  carries: an expert fact's source, a Segments statement's `based_on`, the class lean's note),
+  a rerun can't fix it: the agent would only reuse the same answer. So the Supervisor asks the
+  expert instead: "Your earlier answer was X. The review found this problem. Keep it, or give
+  a corrected one?" The question uses the earlier question's field, so a corrected answer is
+  the one the agent reuses when it reruns (feedback kind `expert_corrected`). A kept answer
+  means no rerun; the problem is listed as an open issue, noting the expert kept it. The
+  expert is never asked twice about the same answer in a run, and in the last round the
+  problem is only listed. Example: Segments found 0 housing units, so the expert named class
+  5; the review found budget-friendly customers; the expert is asked to keep class 5 or
+  correct it.
 - **Stop rule:** at most 2 rerun rounds; then it finishes and lists the open issues in
   `supervisor_review`. The last round always runs the LLM review, so contradictions are
   reported even when a code check keeps failing.
 - **Escalation:** problems between agents it can't settle (parallel agents without evidence,
-  or a rerun that didn't fix it). The expert picks the wrong agent or says both are right.
+  or a rerun that didn't fix it): the expert picks the wrong agent or says both are right.
+  And problems with the expert's own answers (above): the expert keeps or corrects them.
 - **Recommendations:** after finishing, one call picks the opportunities to recommend from
   Gap's ranked list (by id, at most one per business type) and writes the reasons, knowing the
   open issues. Code builds each `RecommendedBusinessType` with the evidence of the
