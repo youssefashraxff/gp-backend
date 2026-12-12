@@ -40,6 +40,8 @@ dev = [
   "osmium>=4.0",
   # Pinned so the CI schema check always produces identical output.
   "datamodel-code-generator==0.87.0",
+  # Experiments only: the charts in experiments/*/plot_judge.py, never at run time.
+  "matplotlib>=3.8",
 ]
 
 [build-system]
@@ -65,5 +67,3 @@ exclude = ["schemas", "app/shared/schemas_generated", ".venv"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
-
- 
