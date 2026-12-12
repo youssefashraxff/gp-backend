@@ -122,6 +122,35 @@ def segments_input(state: ResearchState) -> SegmentsInput:
     )
 
 
+EXAMPLES_PER_CATEGORY = 3
+
+
+def examples(result: dict[str, Any], facts: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The busiest places of each category (most Google reviews), as named examples with
+    their distance: "Sports: Wadi Degla Club". Each keeps its Google Places evidence."""
+    category = {
+        b.get("place_id"): b.get("category", "other") for b in result.get("businesses") or []
+    }
+    found: dict[str, list[dict[str, Any]]] = {}
+    for f in facts:
+        v = f.get("value")
+        if not f["label"].startswith("Competitor discovered") or not isinstance(v, dict):
+            continue
+        found.setdefault(category.get(v.get("place_id"), "other"), []).append(f)
+    out = []
+    for cat, items in found.items():
+        items.sort(key=lambda f: f["value"].get("review_count") or 0, reverse=True)
+        for f in items[:EXAMPLES_PER_CATEGORY]:
+            v = f["value"]
+            said = [f"{v['distance_from_site_m']} m from the site"]
+            if v.get("rating") is not None:
+                said.append(f"rated {v['rating']} ({v.get('review_count') or 0} reviews)")
+            out.append(
+                {**f, "label": f"{cat.capitalize()}: {v.get('name')}", "value": ", ".join(said)}
+            )
+    return out
+
+
 def competitors_overview(result: dict[str, Any]) -> dict[str, Any]:
     """What Competitors found around the site, whatever types were asked (CompetitorsOutput
     summary and facts): the search radius, the places per category and the expert's answers.
@@ -138,7 +167,7 @@ def competitors_overview(result: dict[str, Any]) -> dict[str, Any]:
         or f["evidence"]["fact_type"] == "expert"
     ]
     radius = [as_dict(f) for f in result.get("radius_facts") or []]
-    keep = radius + [f for f in keep if f not in radius]
+    keep = radius + [f for f in keep if f not in radius] + examples(result, facts)
     found = len(result.get("businesses") or [])
     km = (result.get("search_radius_m") or 0) / 1000
     summary = f"Found {found} places within {km:g} km of the site."

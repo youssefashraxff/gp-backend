@@ -86,3 +86,29 @@ async def test_segments_fall_back_to_the_audience() -> None:
     }
     reply = await write_reply("segments", seg, Model(""))
     assert reply == "Young families.\n\n**Ages**\n- 25-40: Many young couples"
+
+
+def test_competitors_name_the_busiest_places_per_category() -> None:
+    from app.phases.research.graph import competitors_overview
+
+    def found(pid: str, name: str, reviews: int) -> dict:
+        value = {
+            "place_id": pid,
+            "name": name,
+            "rating": 4.5,
+            "review_count": reviews,
+            "distance_from_site_m": 900,
+        }
+        return {"label": f"Competitor discovered: {name}.", "value": value, "evidence": EV}
+
+    places = [found(f"p{i}", f"Club {i}", i) for i in range(5)]
+    result = {
+        "facts": places,
+        "businesses": [{"place_id": f"p{i}", "category": "sports"} for i in range(5)],
+        "search_radius_m": 7000,
+    }
+    labels = [f["label"] for f in competitors_overview(result)["facts"]]
+    assert labels == ["Sports: Club 4", "Sports: Club 3", "Sports: Club 2"]
+    first = competitors_overview(result)["facts"][0]
+    assert first["value"] == "900 m from the site, rated 4.5 (4 reviews)"
+    assert first["evidence"] == EV

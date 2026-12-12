@@ -22,7 +22,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 
 from app.shared.llm import openrouter
 
-MAX_FACTS = 60  # facts the writer sees, numbered [1]..[n]
+MAX_FACTS = 80  # facts the writer sees, numbered [1]..[n]
 MAX_TEXT = 300  # characters of one fact's value
 MAX_EXTRA = 12_000  # characters of the rest of the result
 
@@ -52,6 +52,8 @@ Rules:
 - Use ONLY what is in the result. Copy every number exactly as it is written there. Never
   add a number, a name or an estimate that is not in the result.
 - Never write internal ids such as F1, D7, P126, Q3 or S12: name the thing instead.
+- When the result names places (e.g. "Sports: Wadi Degla Club"), give 2 or 3 by name under
+  their topic, with their distance.
 - Plain words, short sentences, no tables, no headings with #, no closing remarks.
 - At most 220 words."""
 
